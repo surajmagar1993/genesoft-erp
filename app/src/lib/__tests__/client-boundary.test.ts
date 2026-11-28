@@ -63,12 +63,12 @@ describe("server/client boundary", () => {
     })
 
     it("catches the CRM edit-page mistake", () => {
-        const form = path.join(SRC, "components/crm/company-form.tsx")
+        const form = path.join(SRC, "components/crm/contact-form.tsx")
         const page = path.join(SRC, "app/x/page.tsx")
         const files = new Map([
-            [form, `"use client"\nexport const defaultCompanyForm = {}\nexport function CompanyForm() {}`],
-            [page, `import { CompanyForm, defaultCompanyForm } from "@/components/crm/company-form"`],
+            [form, `"use client"\nexport const emptyContactForm = {}\nexport function ContactForm() {}`],
+            [page, `import { ContactForm, emptyContactForm } from "@/components/crm/contact-form"`],
         ])
-        expect(offenders(files)).toEqual([`${path.relative(process.cwd(), page)} imports defaultCompanyForm`])
+        expect(offenders(files)).toEqual([`${path.relative(process.cwd(), page)} imports emptyContactForm`])
     })
 })

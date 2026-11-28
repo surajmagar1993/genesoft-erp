@@ -28,7 +28,7 @@ async function getCRMStats() {
     prisma.contact.count({ where: { tenantId } }),
     prisma.lead.count({ where: { tenantId } }),
     prisma.deal.count({ where: { tenantId } }),
-    prisma.company.count({ where: { tenantId } }),
+    prisma.contact.count({ where: { tenantId, type: "COMPANY" } }),
     prisma.lead.findMany({ where: { tenantId }, orderBy: { createdAt: "desc" }, take: 5 }),
     prisma.deal.findMany({ where: { tenantId }, orderBy: { createdAt: "desc" }, take: 5 }),
   ]);
@@ -103,7 +103,7 @@ export default async function CRMPage() {
         <Card className="bg-card border-border">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Total Contacts
+              Customers
             </CardTitle>
             <Users className="h-4 w-4 text-green-400" />
           </CardHeader>
@@ -112,7 +112,7 @@ export default async function CRMPage() {
             <p className="text-xs text-muted-foreground mt-1">
               <Link href="/crm/contacts" className="text-green-400 hover:underline inline-flex items-center">
                 <ArrowUpRight className="h-3 w-3 mr-1" />
-                View all contacts
+                View all customers
               </Link>
             </p>
           </CardContent>
@@ -121,16 +121,16 @@ export default async function CRMPage() {
         <Card className="bg-card border-border">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Companies
+              Business customers
             </CardTitle>
             <Building2 className="h-4 w-4 text-amber-400" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-foreground">{stats.companies}</div>
             <p className="text-xs text-muted-foreground mt-1">
-              <Link href="/crm/companies" className="text-amber-400 hover:underline inline-flex items-center">
+              <Link href="/crm/contacts?type=COMPANY" className="text-amber-400 hover:underline inline-flex items-center">
                 <ArrowUpRight className="h-3 w-3 mr-1" />
-                View all companies
+                View business customers
               </Link>
             </p>
           </CardContent>
@@ -144,8 +144,8 @@ export default async function CRMPage() {
           <Card className="bg-card border-border hover:bg-accent transition-colors cursor-pointer group">
             <CardHeader>
               <Users className="h-8 w-8 text-blue-400 group-hover:scale-110 transition-transform" />
-              <CardTitle className="pt-2 text-foreground">Contacts</CardTitle>
-              <CardContent className="p-0 text-muted-foreground text-sm">Manage individual relationships</CardContent>
+              <CardTitle className="pt-2 text-foreground">Customers</CardTitle>
+              <CardContent className="p-0 text-muted-foreground text-sm">People and businesses you sell to</CardContent>
             </CardHeader>
           </Card>
         </Link>
@@ -167,12 +167,12 @@ export default async function CRMPage() {
             </CardHeader>
           </Card>
         </Link>
-        <Link href="/crm/companies">
+        <Link href="/crm/contacts?type=COMPANY">
           <Card className="bg-card border-border hover:bg-accent transition-colors cursor-pointer group">
             <CardHeader>
               <Building2 className="h-8 w-8 text-amber-400 group-hover:scale-110 transition-transform" />
-              <CardTitle className="pt-2 text-foreground">Companies</CardTitle>
-              <CardContent className="p-0 text-muted-foreground text-sm">Organizational unit records</CardContent>
+              <CardTitle className="pt-2 text-foreground">Business customers</CardTitle>
+              <CardContent className="p-0 text-muted-foreground text-sm">Customers that are companies</CardContent>
             </CardHeader>
           </Card>
         </Link>
@@ -267,7 +267,7 @@ export default async function CRMPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
             <div className="bg-card rounded-lg p-4">
               <p className="text-muted-foreground text-xs uppercase tracking-wide mb-1">Total Records</p>
-              <p className="text-foreground text-xl font-bold">{stats.leads + stats.deals + stats.contacts + stats.companies}</p>
+              <p className="text-foreground text-xl font-bold">{stats.leads + stats.deals + stats.contacts}</p>
             </div>
             <div className="bg-card rounded-lg p-4">
               <p className="text-muted-foreground text-xs uppercase tracking-wide mb-1">Leads</p>

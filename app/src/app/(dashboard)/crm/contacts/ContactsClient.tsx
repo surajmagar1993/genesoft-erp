@@ -15,7 +15,7 @@ import {
     DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import {
-    Plus, Search, Filter, Download, Upload, MoreHorizontal,
+    Plus, Search, Download, Upload, MoreHorizontal,
     Mail, Phone, Building2, User, Pencil, Trash2, Receipt, Eye, Loader2,
 } from "lucide-react"
 import { deleteContact, type Contact, importContacts, exportContacts } from "@/app/actions/crm/contacts"
@@ -23,16 +23,41 @@ import { formatCurrency } from "@/lib/utils"
 import { RequireRole } from "@/components/auth/role-context"
 import { toast } from "sonner"
 
+/** Figures for the whole customer list, not just the page shown */
+export interface CustomerCounts {
+    all: number
+    COMPANY: number
+    INDIVIDUAL: number
+    outstanding: number
+}
+
+type CustomerFilter = "all" | "COMPANY" | "INDIVIDUAL"
+
 interface Props {
     initialContacts: Contact[]
     total: number
     baseCurrency: string
+    counts: CustomerCounts
+    type: CustomerFilter
 }
 
-export default function ContactsClient({ initialContacts, total, baseCurrency }: Props) {
+const FILTERS: { value: CustomerFilter; label: string }[] = [
+    { value: "all", label: "All" },
+    { value: "COMPANY", label: "Businesses" },
+    { value: "INDIVIDUAL", label: "Individuals" },
+]
+
+export default function ContactsClient({ initialContacts, total, baseCurrency, counts, type: filterType }: Props) {
     const router = useRouter()
     const [searchQuery, setSearchQuery] = useState("")
-    const [filterType, setFilterType] = useState<"all" | "INDIVIDUAL" | "COMPANY">("all")
+
+    const setFilterType = (value: CustomerFilter) => {
+        const params = new URLSearchParams(window.location.search)
+        if (value === "all") params.delete("type")
+        else params.set("type", value)
+        params.set("page", "1")
+        router.push(`/crm/contacts?${params.toString()}`)
+    }
     const [deletingId, setDeletingId] = useState<string | null>(null)
     const [isExporting, setIsExporting] = useState(false)
     const [isImporting, setIsImporting] = useState(false)
@@ -83,7 +108,7 @@ export default function ContactsClient({ initialContacts, total, baseCurrency }:
             const url = URL.createObjectURL(blob)
             const link = document.createElement("a")
             link.href = url
-            link.setAttribute("download", `contacts_export_${new Date().toISOString().split('T')[0]}.csv`)
+            link.setAttribute("download", `customers_export_${new Date().toISOString().split('T')[0]}.csv`)
             document.body.appendChild(link)
             link.click()
             document.body.removeChild(link)
@@ -113,7 +138,7 @@ export default function ContactsClient({ initialContacts, total, baseCurrency }:
                 if (error) {
                     toast.error(`Import failed: ${error}`)
                 } else {
-                    toast.success(`Successfully imported ${count} contacts.`)
+                    toast.success(`Imported ${count} customers.`)
                     router.refresh()
                 }
                 if (fileInputRef.current) {
@@ -128,14 +153,12 @@ export default function ContactsClient({ initialContacts, total, baseCurrency }:
         })
     }
 
-    const totalBalance = initialContacts.reduce((sum, c) => sum + (c.balance ?? 0), 0)
-
     return (
         <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight">Contacts</h1>
-                    <p className="text-muted-foreground mt-1">Manage customers, vendors, and leads</p>
+                    <h1 className="text-3xl font-bold tracking-tight">Customers</h1>
+                    <p className="text-muted-foreground mt-1">People and businesses you sell to or buy from</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                     <input 
@@ -154,56 +177,62 @@ export default function ContactsClient({ initialContacts, total, baseCurrency }:
                         Export
                     </Button>
                     <Button size="sm" onClick={() => router.push("/crm/contacts/new")}>
-                        <Plus className="h-4 w-4 mr-2" />New Contact
+                        <Plus className="h-4 w-4 mr-2" />New Customer
                     </Button>
                 </div>
             </div>
 
-            <div className="grid grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <Card>
                     <CardContent className="pt-4 pb-3">
-                        <p className="text-xs text-muted-foreground">Total Contacts</p>
-                        <p className="text-2xl font-bold">{total}</p>
+                        <p className="text-xs text-muted-foreground">All customers</p>
+                        <p className="text-2xl font-bold">{counts.all}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardContent className="pt-4 pb-3">
-                        <p className="text-xs text-muted-foreground">Companies</p>
-                        <p className="text-2xl font-bold">{initialContacts.filter((c) => c.type === "COMPANY").length}</p>
+                        <p className="text-xs text-muted-foreground">Businesses</p>
+                        <p className="text-2xl font-bold">{counts.COMPANY}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardContent className="pt-4 pb-3">
                         <p className="text-xs text-muted-foreground">Individuals</p>
-                        <p className="text-2xl font-bold">{initialContacts.filter((c) => c.type === "INDIVIDUAL").length}</p>
+                        <p className="text-2xl font-bold">{counts.INDIVIDUAL}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardContent className="pt-4 pb-3">
-                        <p className="text-xs text-muted-foreground">Total Outstanding</p>
-                        <p className="text-2xl font-bold">{formatCurrency(totalBalance, baseCurrency)}</p>
+                        <p className="text-xs text-muted-foreground">Total outstanding</p>
+                        <p className="text-2xl font-bold">{formatCurrency(counts.outstanding, baseCurrency)}</p>
                     </CardContent>
                 </Card>
             </div>
 
-            <div className="flex items-center gap-2">
-                <div className="relative flex-1 max-w-sm">
+            <div className="flex flex-wrap items-center gap-2">
+                <div className="relative flex-1 min-w-[12rem] max-w-sm">
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input
                         type="search"
-                        placeholder="Search contacts, emails, IDs..."
+                        placeholder="Search by name, email, phone or company"
                         className="pl-8"
                         value={searchQuery}
                         onChange={(e) => handleSearch(e.target.value)}
                     />
                 </div>
-                <Button variant="outline" className="gap-2">
-                    <Filter className="h-4 w-4" />Filter
-                </Button>
-                <div className="ml-auto flex gap-2">
-                    <Badge variant={filterType === "all" ? "default" : "outline"} className="cursor-pointer" onClick={() => setFilterType("all")}>All</Badge>
-                    <Badge variant={filterType === "COMPANY" ? "default" : "outline"} className="cursor-pointer" onClick={() => setFilterType("COMPANY")}>Companies</Badge>
-                    <Badge variant={filterType === "INDIVIDUAL" ? "default" : "outline"} className="cursor-pointer" onClick={() => setFilterType("INDIVIDUAL")}>Individuals</Badge>
+                <div className="ml-auto flex gap-1.5" role="group" aria-label="Show">
+                    {FILTERS.map((f) => (
+                        <Button
+                            key={f.value}
+                            size="sm"
+                            variant={filterType === f.value ? "default" : "outline"}
+                            aria-pressed={filterType === f.value}
+                            className="h-8 rounded-full text-xs"
+                            onClick={() => setFilterType(f.value)}
+                        >
+                            {f.label} ({counts[f.value]})
+                        </Button>
+                    ))}
                 </div>
             </div>
 
@@ -211,7 +240,7 @@ export default function ContactsClient({ initialContacts, total, baseCurrency }:
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Contact</TableHead>
+                            <TableHead>Customer</TableHead>
                             <TableHead>Contact Info</TableHead>
                             <TableHead>Tax IDs</TableHead>
                             <TableHead>Group</TableHead>
@@ -223,7 +252,7 @@ export default function ContactsClient({ initialContacts, total, baseCurrency }:
                         {initialContacts.length === 0 ? (
                             <TableRow>
                                 <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
-                                    No contacts found.
+                                    No customers found.
                                 </TableCell>
                             </TableRow>
                         ) : initialContacts.map((contact) => (
@@ -306,7 +335,7 @@ export default function ContactsClient({ initialContacts, total, baseCurrency }:
                                                 <Eye className="h-4 w-4 mr-2" />View Details
                                             </DropdownMenuItem>
                                             <DropdownMenuItem onClick={() => router.push(`/crm/contacts/${contact.id}/edit`)}>
-                                                <Pencil className="h-4 w-4 mr-2" />Edit Contact
+                                                <Pencil className="h-4 w-4 mr-2" />Edit Customer
                                             </DropdownMenuItem>
                                             <DropdownMenuItem onClick={() => router.push(`/crm/contacts/${contact.id}`)}>
                                                 <Receipt className="h-4 w-4 mr-2" />View Ledger
@@ -316,7 +345,7 @@ export default function ContactsClient({ initialContacts, total, baseCurrency }:
                                                 className="text-destructive focus:text-destructive"
                                                 onClick={() => handleDelete(contact.id)}
                                             >
-                                                <Trash2 className="h-4 w-4 mr-2" />Delete Contact
+                                                <Trash2 className="h-4 w-4 mr-2" />Delete Customer
                                             </DropdownMenuItem></RequireRole>
                                         </DropdownMenuContent>
                                     </DropdownMenu>
@@ -330,7 +359,7 @@ export default function ContactsClient({ initialContacts, total, baseCurrency }:
                         <p className="text-sm text-muted-foreground">
                             Showing <span className="font-medium">{(currentPage - 1) * limit + 1}</span> to{" "}
                             <span className="font-medium">{Math.min(currentPage * limit, total)}</span> of{" "}
-                            <span className="font-medium">{total}</span> contacts
+                            <span className="font-medium">{total}</span> customers
                         </p>
                         <div className="flex items-center gap-2">
                             <Button

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { prisma } from "@/lib/prisma"
 import { createVendor, createPurchaseOrder } from "@/app/actions/purchase"
-import { createCompany } from "@/app/actions/crm/companies"
 import { createLead } from "@/app/actions/crm/leads"
 import { actAs, createTestTenant } from "./helpers"
 
@@ -10,7 +9,7 @@ import { actAs, createTestTenant } from "./helpers"
  * (never the database default of IN / INR).
  */
 describe("a UAE business: new records default to AE / AED", () => {
-    it("vendor, purchase order, company and a lead's new contact", async () => {
+    it("vendor, purchase order and a lead's new contact", async () => {
         const { tenant, user } = await createTestTenant({ country: "AE", currency: "AED" })
         actAs(user)
 
@@ -24,11 +23,6 @@ describe("a UAE business: new records default to AE / AED", () => {
         expect(po).toMatchObject({ success: true })
         const order = await prisma.purchaseOrder.findFirstOrThrow({ where: { tenantId: tenant.id } })
         expect(order.currencyCode).toBe("AED")
-
-        const company = await createCompany({ name: "Desert Trading LLC" } as never)
-        expect(company.error).toBeNull()
-        const c = await prisma.company.findFirstOrThrow({ where: { tenantId: tenant.id } })
-        expect(c.countryCode).toBe("AE")
 
         const lead = await createLead({ title: "Website enquiry", contact_name: "Omar", email: "omar@example.test", phone: "", status: "NEW" } as never)
         expect(lead.error).toBeNull()

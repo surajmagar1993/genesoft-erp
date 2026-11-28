@@ -30,7 +30,7 @@ function NewInvoiceFormWrapper() {
 
     const handleSave = async (data: InvoiceFormData) => {
         if (!data.contactId) {
-            toast.error("Please select a registered CRM Contact to create an invoice.")
+            toast.error("Choose a customer for this invoice.")
             return
         }
         const supplyType = getSupplyTypeForRegime(regime?.mode ?? "IN_GST", data.supplierState, data.placeOfSupply)

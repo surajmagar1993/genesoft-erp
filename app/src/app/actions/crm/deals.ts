@@ -270,18 +270,13 @@ export type DealContactRow = {
   currency_code: string | null
 }
 
-/** The deal's company, as the deal page shows it */
+/** The deal's company: the business customer with the deal's company name */
 export type DealCompanyRow = {
   id: string
   name: string
   industry: string | null
-  website: string | null
-  phone: string | null
-  email: string | null
   city: string | null
   country: string | null
-  country_code: string | null
-  is_active: boolean
 }
 
 export async function getDealWithRelations(id: string): Promise<DealRelationsData> {
@@ -298,11 +293,18 @@ export async function getDealWithRelations(id: string): Promise<DealRelationsDat
         data: c ? pick(toRow("Contact", c), ["id", "display_name", "email", "phone", "mobile", "customer_group", "balance", "currency_code"]) as DealContactRow : null,
       })),
     deal.company
-      ? prisma.company
-          .findFirst({ where: { tenantId, name: deal.company } })
-          .then((c) => ({
-            data: c ? pick(toRow("Company", c), ["id", "name", "industry", "website", "phone", "email", "city", "country", "country_code", "is_active"]) as DealCompanyRow : null,
-          }))
+      ? prisma.contact
+          .findFirst({
+            where: { tenantId, type: "COMPANY", displayName: { equals: deal.company.trim(), mode: "insensitive" } },
+            select: { id: true, displayName: true, billingAddress: true },
+          })
+          .then((c) => {
+            const address = (c?.billingAddress ?? {}) as { city?: string; country?: string }
+            const row: DealCompanyRow | null = c
+              ? { id: c.id, name: c.displayName, industry: null, city: address.city || null, country: address.country || null }
+              : null
+            return { data: row }
+          })
       : Promise.resolve({ data: null }),
   ])
 

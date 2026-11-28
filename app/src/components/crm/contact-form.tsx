@@ -229,7 +229,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                 toast.error(result.error)
                 setIsSubmitting(false)
             } else {
-                toast.success(mode === "create" ? "Contact created successfully!" : "Contact updated successfully!")
+                toast.success(mode === "create" ? "Customer added" : "Customer updated")
                 router.push("/crm/contacts")
                 router.refresh()
             }
@@ -256,7 +256,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                     </Button>
                     <div>
                         <h1 className="text-3xl font-bold tracking-tight">
-                            {mode === "create" ? "New Contact" : "Edit Contact"}
+                            {mode === "create" ? "New Customer" : "Edit Customer"}
                         </h1>
                         <p className="text-muted-foreground mt-1">
                             {mode === "create"
@@ -272,7 +272,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                     </Button>
                     <Button onClick={handleSave} disabled={isSubmitting}>
                         <Save className="h-4 w-4 mr-2" />
-                        {isSubmitting ? "Saving..." : "Save Contact"}
+                        {isSubmitting ? "Saving..." : "Save Customer"}
                     </Button>
                 </div>
             </div>
@@ -289,19 +289,22 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
 
                         {/* ── Basic Info ── */}
                         <TabsContent value="basic" className="space-y-6">
-                            {/* Contact Type */}
+                            {/* Customer Type */}
                             <div className="space-y-2">
-                                <Label>Contact Type</Label>
-                                <div className="flex gap-2">
+                                <Label>Customer Type</Label>
+                                <div className="flex gap-2" role="group" aria-label="Customer type">
                                     {(["INDIVIDUAL", "COMPANY"] as const).map((t) => (
-                                        <Badge
+                                        <Button
                                             key={t}
+                                            type="button"
+                                            size="sm"
                                             variant={form.type === t ? "default" : "outline"}
-                                            className="cursor-pointer px-4 py-1.5 text-sm"
+                                            aria-pressed={form.type === t}
+                                            className="rounded-full px-4"
                                             onClick={() => update("type", t)}
                                         >
-                                            {t === "INDIVIDUAL" ? "👤 Individual" : "🏢 Company"}
-                                        </Badge>
+                                            {t === "INDIVIDUAL" ? "Individual" : "Business"}
+                                        </Button>
                                     ))}
                                 </div>
                             </div>

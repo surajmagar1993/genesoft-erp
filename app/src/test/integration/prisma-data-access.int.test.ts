@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest"
 import { prisma } from "@/lib/prisma"
-import { createCompany, deleteCompany, getCompanies, updateCompany } from "@/app/actions/crm/companies"
 import { createTask, deleteTask, getTasks, updateTask } from "@/app/actions/crm/tasks"
 import { createQuote, getQuoteById, updateQuote } from "@/app/actions/sales/quotes"
 import { createBill } from "@/app/actions/finance/bills"
@@ -18,28 +17,18 @@ const quotePayload = (contactId: string) => ({
 }) as never
 
 describe("M17 one data path (Prisma) with tenant isolation", () => {
-    it("another business can't see, change or delete a company or task", async () => {
+    it("another business can't see, change or delete a task", async () => {
         const a = await createTestTenant()
         actAs(a.user)
-        const company = (await createCompany({ name: "Acme Pvt", is_active: true } as never)).data!
-        expect(company).toMatchObject({ name: "Acme Pvt", tenant_id: a.tenant.id, is_active: true })
-        expect(company.created_at).toMatch(/\+00:00$/) // timestamptz, as Supabase returned it
         const task = (await createTask({ title: "Call", status: "TODO", priority: "LOW", due_date: "", assigned_to: "" } as never)).data!
         expect(task).toMatchObject({ title: "Call", due_date: null, assigned_to: null })
 
         const b = await createTestTenant()
         actAs(b.user)
-        expect((await getCompanies()).total).toBe(0)
-        expect((await updateCompany(company.id, { name: "Hacked" })).error).toBe("Company not found")
-        expect((await deleteCompany(company.id)).error).toBe("Company not found")
         expect((await updateTask(task.id, { title: "Hacked" })).error).toBe("Task not found")
         expect((await deleteTask(task.id)).error).toBe("Task not found")
         expect((await createTask({ title: "x", status: "TODO", priority: "LOW", contact_id: (await createCustomer(a.tenant.id)).id } as never)).error).toMatch(/Contact not found/)
         expect((await getTasks(1, 10, { contact_id: "not-a-uuid" })).data).toEqual([])
-
-        actAs(a.user)
-        expect((await getCompanies(1, 10, "acme")).data.map((c) => c.name)).toEqual(["Acme Pvt"])
-        expect((await prisma.company.findUniqueOrThrow({ where: { id: company.id } })).name).toBe("Acme Pvt")
     })
 
     it("a quote update can't touch another business's quote; totals come from the server", async () => {

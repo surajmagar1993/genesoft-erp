@@ -454,7 +454,7 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
                     variant="ghost"
                     size="sm"
                     className="h-7 text-xs px-2"
-                    onClick={() => router.push(`/crm/companies/${company.id}`)}
+                    onClick={() => router.push(`/crm/contacts/${company.id}`)}
                   >
                     View <ExternalLink className="h-3 w-3 ml-1" />
                   </Button>

@@ -50,6 +50,9 @@ const nextConfig: NextConfig = {
       { source: "/services.html", destination: "/services", permanent: true },
       { source: "/contact.html", destination: "/contact", permanent: true },
       { source: "/careers.html", destination: "/careers", permanent: true },
+      // Companies became business customers in the one Customers list (2026-11-29)
+      { source: "/crm/companies", destination: "/crm/contacts?type=COMPANY", permanent: true },
+      { source: "/crm/companies/:path*", destination: "/crm/contacts?type=COMPANY", permanent: true },
     ];
   },
   async headers() {

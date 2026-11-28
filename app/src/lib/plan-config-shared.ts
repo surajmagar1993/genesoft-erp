@@ -12,7 +12,7 @@ export type LimitKind = "users" | "contacts" | "invoicesPerMonth" | "warehouses"
 
 export const LIMIT_KINDS: { key: LimitKind; label: string; min: number }[] = [
     { key: "users", label: "Users (incl. pending invites)", min: 1 },
-    { key: "contacts", label: "Contacts", min: 0 },
+    { key: "contacts", label: "Customers", min: 0 },
     { key: "invoicesPerMonth", label: "Invoices a month", min: 0 },
     { key: "warehouses", label: "Warehouses", min: 0 },
 ]

@@ -58,13 +58,16 @@ export interface Contact {
 export async function getContacts(
   page: number = 1,
   limit: number = 10,
-  search?: string
+  search?: string,
+  /** Businesses or individuals only */
+  type?: "COMPANY" | "INDIVIDUAL"
 ): Promise<{ data: Contact[]; total: number }> {
   const tenantId = await getTenantId(CONTACT_LOOKUP)
   const offset = (page - 1) * limit
 
   try {
     const whereClause: Prisma.ContactWhereInput = { tenantId }
+    if (type === "COMPANY" || type === "INDIVIDUAL") whereClause.type = type
     if (search) {
       whereClause.OR = [
         { displayName: { contains: search, mode: "insensitive" } },
