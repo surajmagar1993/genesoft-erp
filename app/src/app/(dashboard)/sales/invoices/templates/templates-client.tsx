@@ -137,7 +137,7 @@ export function TemplatesClient({ defaultTemplate: initialDefault, initialDesign
                                     </div>
                                     <div className="flex flex-col items-end gap-1">
                                         {isDefault && (
-                                            <Badge className="bg-emerald-600 hover:bg-emerald-700 text-xs h-4 px-1.5">
+                                            <Badge className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs h-4 px-1.5">
                                                 Default
                                             </Badge>
                                         )}
@@ -214,7 +214,7 @@ export function TemplatesClient({ defaultTemplate: initialDefault, initialDesign
                                 Live Preview: {INVOICE_TEMPLATES[previewTemplate].name}
                             </CardTitle>
                             {currentDefault === previewTemplate && (
-                                <Badge className="bg-emerald-600 text-xs">
+                                <Badge className="bg-emerald-700 text-white text-xs">
                                     Active Default
                                 </Badge>
                             )}
@@ -246,7 +246,7 @@ export function TemplatesClient({ defaultTemplate: initialDefault, initialDesign
                     </div>
                 </CardHeader>
 
-                <CardContent className="p-6 bg-muted/40 overflow-y-auto max-h-[700px]">
+                <CardContent className="p-6 bg-muted/40 overflow-y-auto max-h-[700px]" tabIndex={0} role="region" aria-label="Invoice preview">
                     <div className="max-w-4xl mx-auto">
                         <InvoiceTemplateRenderer
                             invoice={sampleInvoice}

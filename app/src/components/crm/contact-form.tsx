@@ -354,7 +354,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                                 <div className="space-y-2">
                                     <Label htmlFor="customerGroup">Customer Group</Label>
                                     <Select value={form.customerGroup} onValueChange={(v) => update("customerGroup", v)}>
-                                        <SelectTrigger>
+                                        <SelectTrigger id="customerGroup">
                                             <SelectValue placeholder="Select group" />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -408,9 +408,9 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                         {/* ── Tax IDs ── */}
                         <TabsContent value="tax" className="space-y-6">
                             <div className="space-y-2 mb-6">
-                                <Label>Tax Country</Label>
+                                <Label htmlFor="taxCountry">Tax Country</Label>
                                 <Select value={form.countryCode} onValueChange={(v) => update("countryCode", v)}>
-                                    <SelectTrigger className="w-[280px]">
+                                    <SelectTrigger id="taxCountry" className="w-full sm:w-[280px]">
                                         <SelectValue placeholder="Select Country" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -632,7 +632,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                                 <div className="space-y-2">
                                     <Label htmlFor="currencyCode">Base Currency</Label>
                                     <Select value={form.currencyCode} onValueChange={(v) => update("currencyCode", v)}>
-                                        <SelectTrigger>
+                                        <SelectTrigger id="currencyCode">
                                             <SelectValue placeholder="Select Currency" />
                                         </SelectTrigger>
                                         <SelectContent>

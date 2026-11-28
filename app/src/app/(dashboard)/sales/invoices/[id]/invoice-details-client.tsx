@@ -355,7 +355,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                 </Card>
                 <Card className="bg-emerald-500/10 border-emerald-500/20">
                     <CardContent className="pt-4 pb-3">
-                        <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium uppercase tracking-wider mb-1">Amount Paid</p>
+                        <p className="text-xs text-emerald-700 dark:text-emerald-400 font-medium uppercase tracking-wider mb-1">Amount Paid</p>
                         <p className="text-xl font-bold text-emerald-700 dark:text-emerald-400">
                           {formatCurrency(totalPaid, invoice.currency_code)}
                         </p>
@@ -363,7 +363,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                 </Card>
                 <Card className="bg-orange-500/10 border-orange-500/20">
                     <CardContent className="pt-4 pb-3">
-                        <p className="text-xs text-orange-600 dark:text-orange-400 font-medium uppercase tracking-wider mb-1">Balance Due</p>
+                        <p className="text-xs text-orange-700 dark:text-orange-400 font-medium uppercase tracking-wider mb-1">Balance Due</p>
                         <p className="text-xl font-bold text-orange-700 dark:text-orange-400">
                           {formatCurrency(balanceDue, invoice.currency_code)}
                         </p>

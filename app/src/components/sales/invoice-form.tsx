@@ -595,12 +595,12 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
               {/* State / Place of Supply */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Supplier State</Label>
+                  <Label htmlFor="supplierState">Supplier State</Label>
                   <Select
                     value={form.supplierState}
                     onValueChange={(v) => update("supplierState", v)}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="supplierState">
                       <SelectValue placeholder="Select state" />
                     </SelectTrigger>
                     <SelectContent>
@@ -613,12 +613,12 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Place of Supply</Label>
+                  <Label htmlFor="placeOfSupply">Place of Supply</Label>
                   <Select
                     value={form.placeOfSupply}
                     onValueChange={(v) => update("placeOfSupply", v)}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="placeOfSupply">
                       <SelectValue placeholder="Select state" />
                     </SelectTrigger>
                     <SelectContent>

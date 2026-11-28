@@ -74,7 +74,7 @@ export default async function CRMPage() {
           <CardContent>
             <div className="text-2xl font-bold text-foreground">{stats.leads}</div>
             <p className="text-xs text-muted-foreground mt-1">
-              <Link href="/crm/leads" className="text-blue-400 hover:underline inline-flex items-center">
+              <Link href="/crm/leads" className="text-blue-700 dark:text-blue-400 hover:underline inline-flex items-center">
                 <ArrowUpRight className="h-3 w-3 mr-1" />
                 View all leads
               </Link>
@@ -92,7 +92,7 @@ export default async function CRMPage() {
           <CardContent>
             <div className="text-2xl font-bold text-foreground">{stats.deals}</div>
             <p className="text-xs text-muted-foreground mt-1">
-              <Link href="/crm/deals" className="text-purple-400 hover:underline inline-flex items-center">
+              <Link href="/crm/deals" className="text-purple-700 dark:text-purple-400 hover:underline inline-flex items-center">
                 <ArrowUpRight className="h-3 w-3 mr-1" />
                 View all deals
               </Link>
@@ -110,7 +110,7 @@ export default async function CRMPage() {
           <CardContent>
             <div className="text-2xl font-bold text-foreground">{stats.contacts}</div>
             <p className="text-xs text-muted-foreground mt-1">
-              <Link href="/crm/contacts" className="text-green-400 hover:underline inline-flex items-center">
+              <Link href="/crm/contacts" className="text-green-700 dark:text-green-400 hover:underline inline-flex items-center">
                 <ArrowUpRight className="h-3 w-3 mr-1" />
                 View all customers
               </Link>
@@ -128,7 +128,7 @@ export default async function CRMPage() {
           <CardContent>
             <div className="text-2xl font-bold text-foreground">{stats.companies}</div>
             <p className="text-xs text-muted-foreground mt-1">
-              <Link href="/crm/contacts?type=COMPANY" className="text-amber-400 hover:underline inline-flex items-center">
+              <Link href="/crm/contacts?type=COMPANY" className="text-amber-700 dark:text-amber-400 hover:underline inline-flex items-center">
                 <ArrowUpRight className="h-3 w-3 mr-1" />
                 View business customers
               </Link>
@@ -193,7 +193,7 @@ export default async function CRMPage() {
             {stats.recentLeads.length === 0 ? (
               <div className="text-muted-foreground text-sm text-center py-10 italic">
                 No leads yet.{" "}
-                <Link href="/crm/leads/new" className="text-blue-400 hover:underline">
+                <Link href="/crm/leads/new" className="text-blue-700 dark:text-blue-400 hover:underline">
                   Create your first lead →
                 </Link>
               </div>
@@ -230,7 +230,7 @@ export default async function CRMPage() {
             {stats.recentDeals.length === 0 ? (
               <div className="text-muted-foreground text-sm text-center py-10 italic">
                 No deals yet.{" "}
-                <Link href="/crm/deals/new" className="text-purple-400 hover:underline">
+                <Link href="/crm/deals/new" className="text-purple-700 dark:text-purple-400 hover:underline">
                   Create your first deal →
                 </Link>
               </div>
