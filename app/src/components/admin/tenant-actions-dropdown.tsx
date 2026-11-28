@@ -94,14 +94,14 @@ export function TenantActionsDropdown({ tenant }: { tenant: { id: string; isActi
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem 
-                    className="gap-2 text-amber-600 focus:text-amber-600 focus:bg-amber-50 cursor-pointer dark:focus:bg-amber-950"
+                    className="gap-2 text-amber-700 dark:text-amber-400 focus:text-amber-600 focus:bg-amber-50 cursor-pointer dark:focus:bg-amber-950"
                     onClick={handleUpgradePlan}
                 >
                     <CreditCard className="h-4 w-4 opacity-70" />
                     Upgrade to PRO
                 </DropdownMenuItem>
                 <DropdownMenuItem 
-                    className={tenant.isActive ? "text-rose-600 focus:text-rose-600 focus:bg-rose-50 dark:focus:bg-rose-950 gap-2 cursor-pointer" : "text-emerald-600 focus:text-emerald-600 focus:bg-emerald-50 dark:focus:bg-emerald-950 gap-2 cursor-pointer"}
+                    className={tenant.isActive ? "text-rose-700 dark:text-rose-400 focus:text-rose-600 focus:bg-rose-50 dark:focus:bg-rose-950 gap-2 cursor-pointer" : "text-emerald-700 dark:text-emerald-400 focus:text-emerald-600 focus:bg-emerald-50 dark:focus:bg-emerald-950 gap-2 cursor-pointer"}
                     onClick={handleToggleStatus}
                 >
                     {tenant.isActive ? (

@@ -132,7 +132,7 @@ function AdminSidebar() {
             <SidebarContent>
                 {adminNavigation.map((group) => (
                     <SidebarGroup key={group.label}>
-                        <SidebarGroupLabel className="text-xs font-bold uppercase tracking-wider opacity-60">
+                        <SidebarGroupLabel className="text-xs font-bold uppercase tracking-wider">
                             {group.label}
                         </SidebarGroupLabel>
                         <SidebarGroupContent>

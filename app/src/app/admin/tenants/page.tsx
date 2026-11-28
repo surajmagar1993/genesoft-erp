@@ -99,7 +99,7 @@ export default async function TenantsPage(props: {
                                                 {tenant.plan}
                                             </Badge>
                                             {tenant.isTrial && (
-                                                <span className="text-xs text-amber-500 font-bold uppercase tracking-widest">
+                                                <span className="text-xs text-amber-700 dark:text-amber-400 font-bold uppercase tracking-widest">
                                                     {trialActive(tenant.isTrial, tenant.trialEndsAt) ? "Trial Active" : "Trial Ended"}
                                                 </span>
                                             )}

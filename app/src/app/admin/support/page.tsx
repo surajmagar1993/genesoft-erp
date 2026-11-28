@@ -30,7 +30,7 @@ export default async function SupportInboxPage() {
                     </p>
                 </div>
                 <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="bg-rose-500/10 text-rose-600 border-rose-200">
+                    <Badge variant="outline" className="bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-200">
                         {tickets.filter((t) => t.status === "OPEN").length} Urgent
                     </Badge>
                     <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20">
@@ -109,7 +109,7 @@ export default async function SupportInboxPage() {
                                         <div className="flex flex-col items-center justify-center gap-3">
                                             <CheckCircle2 className="h-10 w-10 opacity-20" />
                                             <p className="font-medium text-lg">Inbox Zero achieved!</p>
-                                            <p className="text-sm opacity-60">All platform enquiries have been addressed.</p>
+                                            <p className="text-sm text-muted-foreground">All platform enquiries have been addressed.</p>
                                         </div>
                                     </TableCell>
                                 </TableRow>

@@ -226,7 +226,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                     {tenant.plan}
                                 </Badge>
                                 {tenant.isTrial && (
-                                    <span className="text-xs bg-amber-500/10 text-amber-600 font-bold px-2 py-0.5 rounded-full uppercase tracking-wider border border-amber-500/20">
+                                    <span className="text-xs bg-amber-500/10 text-amber-700 dark:text-amber-400 font-bold px-2 py-0.5 rounded-full uppercase tracking-wider border border-amber-500/20">
                                         {trialActive(tenant.isTrial, tenant.trialEndsAt) ? "Trial Active" : "Trial Ended"}
                                     </span>
                                 )}
@@ -293,7 +293,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                 {formatCurrency(tenant.totalRevenue, tenant.currencyCode)}
                             </div>
                         </div>
-                        <div className="h-10 w-10 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
+                        <div className="h-10 w-10 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
                             <CreditCard className="h-5 w-5" />
                         </div>
                     </CardContent>
@@ -307,7 +307,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                 {tenant._count?.invoices || 0}
                             </div>
                         </div>
-                        <div className="h-10 w-10 rounded-lg bg-blue-500/10 text-blue-600 flex items-center justify-center">
+                        <div className="h-10 w-10 rounded-lg bg-blue-500/10 text-blue-700 dark:text-blue-400 flex items-center justify-center">
                             <Receipt className="h-5 w-5" />
                         </div>
                     </CardContent>
@@ -321,7 +321,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                 {tenant._count?.contacts || 0}
                             </div>
                         </div>
-                        <div className="h-10 w-10 rounded-lg bg-purple-500/10 text-purple-600 flex items-center justify-center">
+                        <div className="h-10 w-10 rounded-lg bg-purple-500/10 text-purple-700 dark:text-purple-400 flex items-center justify-center">
                             <Users className="h-5 w-5" />
                         </div>
                     </CardContent>
@@ -335,7 +335,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                 {tenant._count?.users || 0}
                             </div>
                         </div>
-                        <div className="h-10 w-10 rounded-lg bg-amber-500/10 text-amber-600 flex items-center justify-center">
+                        <div className="h-10 w-10 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-400 flex items-center justify-center">
                             <Shield className="h-5 w-5" />
                         </div>
                     </CardContent>
@@ -444,6 +444,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                     <div className="flex items-center gap-2">
                                         <Badge variant="outline" className="font-bold">{tenant.plan}</Badge>
                                         <select
+                                            aria-label="Change plan"
                                             value={tenant.plan}
                                             onChange={e => handlePlanChange(e.target.value)}
                                             disabled={isLoading}
@@ -488,7 +489,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                 </div>
                                 <div className="flex justify-between py-1.5 border-b border-border/50">
                                     <span className="text-muted-foreground">Trial Expiration</span>
-                                    <span className="font-medium text-amber-600">
+                                    <span className="font-medium text-amber-700 dark:text-amber-400">
                                         {tenant.trialEndsAt ? format(inZone(tenant.trialEndsAt), "MMM d, yyyy (h:mm a)") : "No active trial expiration"}
                                     </span>
                                 </div>
@@ -644,7 +645,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                                 </Badge>
                                             </TableCell>
                                             <TableCell>
-                                                <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${u.isActive ? "text-emerald-600" : "text-rose-600"}`}>
+                                                <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${u.isActive ? "text-emerald-700 dark:text-emerald-400" : "text-rose-700 dark:text-rose-400"}`}>
                                                     <span className={`h-2 w-2 rounded-full ${u.isActive ? "bg-emerald-500" : "bg-rose-500"}`} />
                                                     {u.isActive ? "Active" : "Inactive"}
                                                 </span>
@@ -965,8 +966,9 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
 
                         <div className="space-y-4">
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-medium">Subscription Tier</Label>
+                                <Label htmlFor="invoiceTier" className="text-xs font-medium">Subscription Tier</Label>
                                 <select
+                                    id="invoiceTier"
                                     value={invoiceTier}
                                     onChange={e => setInvoiceTier(e.target.value as PlanTier)}
                                     className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
@@ -979,8 +981,9 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                             </div>
 
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-medium">Billing Frequency</Label>
+                                <Label htmlFor="invoiceCycle" className="text-xs font-medium">Billing Frequency</Label>
                                 <select
+                                    id="invoiceCycle"
                                     value={invoiceCycle}
                                     onChange={e => setInvoiceCycle(e.target.value as BillingCycle)}
                                     className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
@@ -995,7 +998,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                 <p>• Country Jurisdiction: <span className="font-medium text-foreground">{tenant.countryCode}</span></p>
                                 <p>• Currency: <span className="font-medium text-foreground">{tenant.currencyCode}</span></p>
                                 <p>• Sequential format: <span className="font-mono text-primary font-semibold">SAAS-INV-{new Date().getFullYear()}-XXXX</span></p>
-                                <p>• Status will be recorded as <span className="text-emerald-600 font-semibold">PAID</span> with regional tax breakdown.</p>
+                                <p>• Status will be recorded as <span className="text-emerald-700 dark:text-emerald-400 font-semibold">PAID</span> with regional tax breakdown.</p>
                             </div>
                         </div>
 

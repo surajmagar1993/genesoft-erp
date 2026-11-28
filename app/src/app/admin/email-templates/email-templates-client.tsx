@@ -261,11 +261,11 @@ export function EmailTemplatesClient({ initialData }: Props) {
     const categoryBadgeVariant = (cat: EmailTemplateCategory) => {
         switch (cat) {
             case "BILLING":
-                return "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20"
+                return "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20"
             case "ONBOARDING":
-                return "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
+                return "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20"
             case "DUNNING":
-                return "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20"
+                return "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20"
             case "SUPPORT":
                 return "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20"
             default:
@@ -323,9 +323,9 @@ export function EmailTemplatesClient({ initialData }: Props) {
                 >
                     <div className="flex items-center gap-2 text-sm font-medium">
                         {feedbackMessage.type === "success" ? (
-                            <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+                            <CheckCircle2 className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
                         ) : (
-                            <AlertTriangle className="h-5 w-5 text-rose-600 dark:text-rose-400" />
+                            <AlertTriangle className="h-5 w-5 text-rose-700 dark:text-rose-400" />
                         )}
                         <span>{feedbackMessage.text}</span>
                     </div>
@@ -360,10 +360,10 @@ export function EmailTemplatesClient({ initialData }: Props) {
                         <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                             Active Transports
                         </CardTitle>
-                        <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                        <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+                        <div className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">
                             {templates.filter((t) => t.isActive).length} / {templates.length}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">100% operational dispatch</p>
@@ -375,10 +375,10 @@ export function EmailTemplatesClient({ initialData }: Props) {
                         <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                             Merge Tag Library
                         </CardTitle>
-                        <Code2 className="h-4 w-4 text-blue-500" />
+                        <Code2 className="h-4 w-4 text-blue-700 dark:text-blue-400" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                        <div className="text-2xl font-bold text-blue-700 dark:text-blue-400">
                             {initialData.metrics.totalMergeTags} Tokens
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">Dynamic data variables</p>
@@ -390,7 +390,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
                         <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                             Outbound Gateway
                         </CardTitle>
-                        <Sparkles className="h-4 w-4 text-amber-500" />
+                        <Sparkles className="h-4 w-4 text-amber-700 dark:text-amber-400" />
                     </CardHeader>
                     <CardContent>
                         <div className="flex items-center gap-2">
@@ -401,8 +401,8 @@ export function EmailTemplatesClient({ initialData }: Props) {
                                 variant="outline"
                                 className={`text-xs uppercase font-bold px-1.5 py-0 ${
                                     gatewayStatus.isConfigured
-                                        ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
-                                        : "bg-amber-500/10 text-amber-600 border-amber-500/20"
+                                        ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20"
+                                        : "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20"
                                 }`}
                             >
                                 {gatewayStatus.isConfigured ? "Connected" : "Test Mode"}
@@ -529,7 +529,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
                                                     Customized
                                                 </Badge>
                                             ) : (
-                                                <span className="text-muted-foreground/70">Factory Default</span>
+                                                <span className="text-muted-foreground">Factory Default</span>
                                             )}
                                             <span
                                                 className={`size-2 rounded-full ${
@@ -574,10 +574,11 @@ export function EmailTemplatesClient({ initialData }: Props) {
 
                                 <div className="flex items-center gap-4">
                                     <div className="flex items-center gap-2">
-                                        <label className="text-xs font-semibold cursor-pointer">
+                                        <label htmlFor="templateActive" className="text-xs font-semibold cursor-pointer">
                                             Status:
                                         </label>
                                         <Switch
+                                            id="templateActive"
                                             checked={editIsActive}
                                             onCheckedChange={setEditIsActive}
                                         />
@@ -822,7 +823,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
                                                     size="icon"
                                                     className="h-7 w-7 text-muted-foreground group-hover:text-primary shrink-0" aria-label="Save">
                                                     {isCopied ? (
-                                                        <Check className="h-3.5 w-3.5 text-emerald-500" />
+                                                        <Check className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                                                     ) : (
                                                         <Copy className="h-3.5 w-3.5" />
                                                     )}
@@ -899,9 +900,9 @@ export function EmailTemplatesClient({ initialData }: Props) {
                             >
                                 <div className="flex items-center gap-2 font-semibold">
                                     {testResult.success ? (
-                                        <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                                        <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                                     ) : (
-                                        <AlertTriangle className="h-4 w-4 text-rose-600 dark:text-rose-400" />
+                                        <AlertTriangle className="h-4 w-4 text-rose-700 dark:text-rose-400" />
                                     )}
                                     <span>{testResult.success ? "Dispatch Successful" : "Dispatch Failed"}</span>
                                 </div>
@@ -943,7 +944,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
             <Dialog open={isResetConfirmOpen} onOpenChange={setIsResetConfirmOpen}>
                 <DialogContent className="max-w-md">
                     <DialogHeader>
-                        <DialogTitle className="flex items-center gap-2 text-rose-600">
+                        <DialogTitle className="flex items-center gap-2 text-rose-700 dark:text-rose-400">
                             <ShieldAlert className="h-5 w-5" />
                             Reset to Factory Defaults?
                         </DialogTitle>

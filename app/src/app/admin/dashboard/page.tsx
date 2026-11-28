@@ -43,12 +43,12 @@ export default async function AdminDashboardPage() {
     ]
 
     const quickActions = [
-        { title: "Manage Tenants", href: "/admin/tenants", icon: Building2, color: "text-blue-500" },
+        { title: "Manage Tenants", href: "/admin/tenants", icon: Building2, color: "text-blue-700 dark:text-blue-400" },
         { title: "Global Users", href: "/admin/users", icon: Users, color: "text-indigo-500" },
-        { title: "Subscriptions", href: "/admin/subscriptions", icon: Receipt, color: "text-emerald-500" },
+        { title: "Subscriptions", href: "/admin/subscriptions", icon: Receipt, color: "text-emerald-700 dark:text-emerald-400" },
         { title: "Support Inbox", href: "/admin/support", icon: MessageSquare, color: "text-purple-500" },
         { title: "Global Regions", href: "/admin/regions", icon: Globe, color: "text-cyan-500" },
-        { title: "System Settings", href: "/admin/settings", icon: Settings, color: "text-amber-500" },
+        { title: "System Settings", href: "/admin/settings", icon: Settings, color: "text-amber-700 dark:text-amber-400" },
     ]
 
     return (
@@ -173,7 +173,7 @@ export default async function AdminDashboardPage() {
                        <CardContent className="space-y-4">
                            <div className="flex items-center justify-between text-sm">
                                <span className="text-muted-foreground font-medium">Latency</span>
-                               <span className="font-mono text-emerald-500 font-bold">{health.latency}</span>
+                               <span className="font-mono text-emerald-700 dark:text-emerald-400 font-bold">{health.latency}</span>
                            </div>
                            <div className="flex items-center justify-between text-sm">
                                <span className="text-muted-foreground font-medium">Record Count</span>

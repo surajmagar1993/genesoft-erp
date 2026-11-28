@@ -24,7 +24,7 @@ export default async function RegionsPage() {
                     </p>
                 </div>
                 <div className="flex items-center gap-2">
-                    <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 text-xs py-1 px-2.5 font-bold flex items-center gap-1.5">
+                    <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20 text-xs py-1 px-2.5 font-bold flex items-center gap-1.5">
                         <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping" />
                         Global Mesh Synchronized
                     </Badge>
@@ -35,7 +35,7 @@ export default async function RegionsPage() {
             <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
                 <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
                     <CardContent className="p-4 flex items-center gap-4">
-                        <div className="h-10 w-10 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-500">
+                        <div className="h-10 w-10 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-700 dark:text-blue-400">
                             <Globe className="h-5 w-5" />
                         </div>
                         <div>
@@ -47,7 +47,7 @@ export default async function RegionsPage() {
 
                 <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
                     <CardContent className="p-4 flex items-center gap-4">
-                        <div className="h-10 w-10 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-500">
+                        <div className="h-10 w-10 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
                             <Server className="h-5 w-5" />
                         </div>
                         <div>
@@ -71,12 +71,12 @@ export default async function RegionsPage() {
 
                 <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
                     <CardContent className="p-4 flex items-center gap-4">
-                        <div className="h-10 w-10 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-500">
+                        <div className="h-10 w-10 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-700 dark:text-amber-400">
                             <Activity className="h-5 w-5" />
                         </div>
                         <div>
                             <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wider">Active Tenants</p>
-                            <p className="text-2xl font-black text-emerald-500">{data.regions.reduce((sum: number, r) => sum + r.activeTenants, 0)}</p>
+                            <p className="text-2xl font-black text-emerald-700 dark:text-emerald-400">{data.regions.reduce((sum: number, r) => sum + r.activeTenants, 0)}</p>
                         </div>
                     </CardContent>
                 </Card>
@@ -97,7 +97,7 @@ export default async function RegionsPage() {
                                         <CardDescription className="text-xs font-mono">Code: {region.code} • Currency: {region.currency}</CardDescription>
                                     </div>
                                 </div>
-                                <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 text-xs font-bold">
+                                <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20 text-xs font-bold">
                                     {region.status}
                                 </Badge>
                             </div>
@@ -132,7 +132,7 @@ export default async function RegionsPage() {
 
                                 <div className="flex items-center justify-between text-muted-foreground">
                                     <span className="flex items-center gap-1.5">
-                                        <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+                                        <ShieldCheck className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                                         Statutory Tax Engine
                                     </span>
                                     <span className="text-foreground font-medium">{region.taxScheme}</span>
@@ -140,10 +140,10 @@ export default async function RegionsPage() {
 
                                 <div className="flex items-center justify-between text-muted-foreground">
                                     <span className="flex items-center gap-1.5">
-                                        <Wifi className="h-3.5 w-3.5 text-blue-500" />
+                                        <Wifi className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
                                         Active Tenants
                                     </span>
-                                    <Badge variant="outline" className="text-xs text-emerald-600 dark:text-emerald-400 font-mono font-bold">
+                                    <Badge variant="outline" className="text-xs text-emerald-700 dark:text-emerald-400 font-mono font-bold">
                                         {region.activeTenants} of {region.tenantCount}
                                     </Badge>
                                 </div>

@@ -20,7 +20,7 @@ type Data = Awaited<ReturnType<typeof listLeads>>
 type Lead = Data["leads"][number]
 
 const STATUS_STYLE: Record<LeadStatus, string> = {
-    new: "bg-orange-500/15 text-orange-600 dark:text-orange-300",
+    new: "bg-orange-500/15 text-orange-700 dark:text-orange-300",
     contacted: "bg-blue-500/15 text-blue-700 dark:text-blue-300",
     quote_sent: "bg-violet-500/15 text-violet-700 dark:text-violet-300",
     won: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
@@ -97,7 +97,7 @@ export function LeadsClient({ data, status, kind }: { data: Data; status: string
                 <Link href={href("", kind)} className={cn("rounded-full px-3 py-1 text-sm", !status ? "bg-primary text-primary-foreground" : "border hover:bg-muted")}>All open</Link>
                 {LEAD_STATUSES.map((s) => (
                     <Link key={s} href={href(s, kind)} className={cn("rounded-full px-3 py-1 text-sm", status === s ? "bg-primary text-primary-foreground" : "border hover:bg-muted")}>
-                        {LEAD_STATUS_LABEL[s]} <span className="opacity-70">{data.counts[s]}</span>
+                        {LEAD_STATUS_LABEL[s]} <span>{data.counts[s]}</span>
                     </Link>
                 ))}
                 <span className="mx-1 w-px bg-border" aria-hidden="true" />

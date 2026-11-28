@@ -131,7 +131,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                 <div>
                     <div className="flex items-center gap-2">
                         <h1 className="text-2xl font-bold tracking-tight">Platform Security & Governance</h1>
-                        <Badge variant="outline" className="text-xs font-bold border-emerald-500/20 bg-emerald-500/10 text-emerald-600 gap-1">
+                        <Badge variant="outline" className="text-xs font-bold border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 gap-1">
                             <ShieldCheck className="h-3 w-3" />
                             Shield Active
                         </Badge>
@@ -161,7 +161,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                             </div>
                             <span className="text-xs text-muted-foreground">Admin Accounts</span>
                         </div>
-                        <div className={`h-10 w-10 rounded-lg flex items-center justify-center ${data.settings.enforce2FA ? "bg-emerald-500/10 text-emerald-600" : "bg-amber-500/10 text-amber-600"}`}>
+                        <div className={`h-10 w-10 rounded-lg flex items-center justify-center ${data.settings.enforce2FA ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : "bg-amber-500/10 text-amber-700 dark:text-amber-400"}`}>
                             <KeyRound className="h-5 w-5" />
                         </div>
                     </CardContent>
@@ -176,7 +176,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                             </div>
                             <span className="text-xs text-muted-foreground">Requests / minute</span>
                         </div>
-                        <div className="h-10 w-10 rounded-lg bg-blue-500/10 text-blue-600 flex items-center justify-center">
+                        <div className="h-10 w-10 rounded-lg bg-blue-500/10 text-blue-700 dark:text-blue-400 flex items-center justify-center">
                             <Server className="h-5 w-5" />
                         </div>
                     </CardContent>
@@ -191,7 +191,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                             </div>
                             <span className="text-xs text-muted-foreground">Blocked IPs</span>
                         </div>
-                        <div className="h-10 w-10 rounded-lg bg-rose-500/10 text-rose-600 flex items-center justify-center">
+                        <div className="h-10 w-10 rounded-lg bg-rose-500/10 text-rose-700 dark:text-rose-400 flex items-center justify-center">
                             <Ban className="h-5 w-5" />
                         </div>
                     </CardContent>
@@ -206,7 +206,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                             </div>
                             <span className="text-xs text-muted-foreground">Auto-lockout window</span>
                         </div>
-                        <div className="h-10 w-10 rounded-lg bg-purple-500/10 text-purple-600 flex items-center justify-center">
+                        <div className="h-10 w-10 rounded-lg bg-purple-500/10 text-purple-700 dark:text-purple-400 flex items-center justify-center">
                             <Clock className="h-5 w-5" />
                         </div>
                     </CardContent>
@@ -281,13 +281,14 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                             </div>
                             <div className="flex items-center justify-between p-3.5 rounded-lg border bg-muted/20">
                                 <div className="space-y-0.5">
-                                    <Label className="text-sm font-semibold">Enforce Two-Factor Authentication (2FA)</Label>
+                                    <Label htmlFor="enforce2FA" className="text-sm font-semibold">Enforce Two-Factor Authentication (2FA)</Label>
                                     <p className="text-xs text-muted-foreground">
                                         Mandate TOTP authenticator verification on login for all Super Admin and Tenant Admin accounts.
                                     </p>
                                 </div>
                                 <input
                                     type="checkbox"
+                                    id="enforce2FA"
                                     checked={policyForm.enforce2FA}
                                     onChange={e => setPolicyForm(prev => ({ ...prev, enforce2FA: e.target.checked }))}
                                     className="h-5 w-5 rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
@@ -343,7 +344,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                     <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
                         <CardHeader className="bg-muted/20 border-b pb-3">
                             <CardTitle className="text-base flex items-center gap-2">
-                                <AlertTriangle className="h-4 w-4 text-amber-500" />
+                                <AlertTriangle className="h-4 w-4 text-amber-700 dark:text-amber-400" />
                                 Emergency & Platform Governance Gates
                             </CardTitle>
                             <CardDescription>
@@ -353,13 +354,14 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                         <CardContent className="pt-6 space-y-4">
                             <div className="flex items-center justify-between p-3.5 rounded-lg border bg-muted/20">
                                 <div className="space-y-0.5">
-                                    <Label className="text-sm font-semibold">Allow New Tenant Registrations</Label>
+                                    <Label htmlFor="policyAllowSignups" className="text-sm font-semibold">Allow New Tenant Registrations</Label>
                                     <p className="text-xs text-muted-foreground">
                                         When disabled, new organization self-serve signups on `/register` are temporarily paused.
                                     </p>
                                 </div>
                                 <input
                                     type="checkbox"
+                                    id="policyAllowSignups"
                                     checked={policyForm.allowSignups}
                                     onChange={e => setPolicyForm(prev => ({ ...prev, allowSignups: e.target.checked }))}
                                     className="h-5 w-5 rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
@@ -368,13 +370,14 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
 
                             <div className="flex items-center justify-between p-3.5 rounded-lg border border-destructive/20 bg-destructive/5">
                                 <div className="space-y-0.5">
-                                    <Label className="text-sm font-semibold text-destructive">Platform Maintenance Lockdown</Label>
+                                    <Label htmlFor="policyMaintenance" className="text-sm font-semibold text-red-700 dark:text-red-400">Platform Maintenance Lockdown</Label>
                                     <p className="text-xs text-muted-foreground">
                                         Displays maintenance alert banners and restricts tenant data modifications during maintenance windows.
                                     </p>
                                 </div>
                                 <input
                                     type="checkbox"
+                                    id="policyMaintenance"
                                     checked={policyForm.maintenanceMode}
                                     onChange={e => setPolicyForm(prev => ({ ...prev, maintenanceMode: e.target.checked }))}
                                     className="h-5 w-5 rounded border-destructive text-destructive focus:ring-destructive cursor-pointer"

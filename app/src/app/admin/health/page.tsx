@@ -55,7 +55,7 @@ export default async function SystemHealthPage() {
                         <div className="flex items-center gap-4">
                             <div className={cn(
                                 "h-12 w-12 rounded-full flex items-center justify-center shadow-[0_0_15px_rgba(16,185,129,0.3)]",
-                                allOk ? "bg-emerald-500/20 text-emerald-500" : "bg-red-500/20 text-red-500"
+                                allOk ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-400" : "bg-red-500/20 text-red-700 dark:text-red-400"
                             )}>
                                 <ShieldCheck className="h-6 w-6" />
                             </div>
@@ -93,7 +93,7 @@ export default async function SystemHealthPage() {
                 </Card>
                 <Card className="bg-card/40 backdrop-blur border-primary/5">
                     <CardContent className="p-4 flex items-center gap-4">
-                        <div className="p-2 bg-emerald-500/10 rounded-lg text-emerald-500">
+                        <div className="p-2 bg-emerald-500/10 rounded-lg text-emerald-700 dark:text-emerald-400">
                            <Activity className="w-5 h-5" />
                         </div>
                         <div>
@@ -104,7 +104,7 @@ export default async function SystemHealthPage() {
                 </Card>
                 <Card className="bg-card/40 backdrop-blur border-primary/5">
                     <CardContent className="p-4 flex items-center gap-4">
-                        <div className="p-2 bg-amber-500/10 rounded-lg text-amber-500">
+                        <div className="p-2 bg-amber-500/10 rounded-lg text-amber-700 dark:text-amber-400">
                            <HardDrive className="w-5 h-5" />
                         </div>
                         <div>
@@ -137,8 +137,8 @@ export default async function SystemHealthPage() {
                                 </div>
                                 <Badge variant="secondary" className={cn(
                                     "border-none text-xs h-5",
-                                    service.status === "Operational" ? "bg-emerald-500/10 text-emerald-600"
-                                        : service.status === "Down" ? "bg-red-500/10 text-red-600"
+                                    service.status === "Operational" ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                                        : service.status === "Down" ? "bg-red-500/10 text-red-700 dark:text-red-400"
                                         : "bg-muted text-muted-foreground"
                                 )}>
                                     {service.status}

@@ -138,10 +138,10 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                                 </span>
                                 <div className="p-3.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-900 dark:text-amber-300 flex items-center justify-between text-xs font-semibold shadow-sm">
                                     <div className="flex items-center gap-2">
-                                        <Megaphone className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                                        <Megaphone className="h-4 w-4 text-amber-700 dark:text-amber-400 shrink-0" />
                                         <span>{bannerMessage}</span>
                                     </div>
-                                    <span className="text-xs uppercase opacity-70">Global Notice</span>
+                                    <span className="text-xs uppercase">Global Notice</span>
                                 </div>
                             </div>
                         )}
@@ -178,13 +178,14 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                             <div className="space-y-0.5 pr-4">
                                 <div className="flex items-center gap-2">
                                     <UserPlus className="h-4 w-4 text-primary" />
-                                    <Label className="text-sm font-bold">Allow Public Self-Serve Signups</Label>
+                                    <Label htmlFor="allowSignups" className="text-sm font-bold">Allow Public Self-Serve Signups</Label>
                                 </div>
                                 <p className="text-xs text-muted-foreground">
                                     When enabled, new organizations can register on <code>/register</code>. If disabled, new tenant registration is locked to Super Admin invitation only.
                                 </p>
                             </div>
                             <Switch
+                                id="allowSignups"
                                 checked={allowSignups}
                                 onCheckedChange={setAllowSignups}
                             />
@@ -194,13 +195,14 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                             <div className="space-y-0.5 pr-4">
                                 <div className="flex items-center gap-2">
                                     <AlertTriangle className="h-4 w-4 text-destructive" />
-                                    <Label className="text-sm font-bold text-destructive">Platform Maintenance Lockdown</Label>
+                                    <Label htmlFor="maintenanceMode" className="text-sm font-bold text-red-700 dark:text-red-400">Platform Maintenance Lockdown</Label>
                                 </div>
                                 <p className="text-xs text-muted-foreground">
                                     Activate during critical database migrations. Restricts write operations and alerts tenants that system maintenance is currently in progress.
                                 </p>
                             </div>
                             <Switch
+                                id="maintenanceMode"
                                 checked={maintenanceMode}
                                 onCheckedChange={setMaintenanceMode}
                             />
@@ -224,19 +226,19 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                             <div className="p-3.5 rounded-lg border bg-muted/20 space-y-1">
                                 <div className="flex items-center justify-between">
                                     <span className="font-semibold text-muted-foreground">Database Pooler</span>
-                                    <Database className="h-3.5 w-3.5 text-emerald-500" />
+                                    <Database className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                                 </div>
                                 <div className="font-bold text-foreground">PostgreSQL (Supabase)</div>
-                                <div className="text-xs text-emerald-600 font-semibold">Active & Pooling Connected</div>
+                                <div className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">Active & Pooling Connected</div>
                             </div>
 
                             <div className="p-3.5 rounded-lg border bg-muted/20 space-y-1">
                                 <div className="flex items-center justify-between">
                                     <span className="font-semibold text-muted-foreground">Outbound Mail Engine</span>
-                                    <Mail className="h-3.5 w-3.5 text-blue-500" />
+                                    <Mail className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
                                 </div>
                                 <div className="font-bold text-foreground">Resend API Gateway</div>
-                                <div className="text-xs text-blue-600 font-semibold">Transactional v2.0</div>
+                                <div className="text-xs text-blue-700 dark:text-blue-400 font-semibold">Transactional v2.0</div>
                             </div>
 
                             <div className="p-3.5 rounded-lg border bg-muted/20 space-y-1">
@@ -245,7 +247,7 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                                     <ShieldCheck className="h-3.5 w-3.5 text-purple-500" />
                                 </div>
                                 <div className="font-bold text-foreground">Razorpay</div>
-                                <div className="text-xs text-purple-600 font-semibold">All regions</div>
+                                <div className="text-xs text-purple-700 dark:text-purple-400 font-semibold">All regions</div>
                             </div>
                         </div>
                     </CardContent>

@@ -70,7 +70,7 @@ function RegionRow({ region }: { region: PricingRegionRow }) {
                     {region.currency} · Razorpay
                 </div>
                 {unsaved && (
-                    <Badge variant="outline" className="mt-1 h-5 border-amber-500/40 text-xs text-amber-600 dark:text-amber-400">
+                    <Badge variant="outline" className="mt-1 h-5 border-amber-500/40 text-xs text-amber-700 dark:text-amber-400">
                         Default prices, not saved
                     </Badge>
                 )}
@@ -105,7 +105,7 @@ function RegionRow({ region }: { region: PricingRegionRow }) {
                         </div>
                         <div className="mt-1 text-xs text-muted-foreground">
                             {monthly > 0 ? `${symbol} ${annualFromMonthly(monthly).toLocaleString()} / year` : "Enter a price"}
-                            {!d.isActive && <span className="font-medium text-amber-600 dark:text-amber-400"> · Hidden</span>}
+                            {!d.isActive && <span className="font-medium text-amber-700 dark:text-amber-400"> · Hidden</span>}
                         </div>
                     </div>
                 )

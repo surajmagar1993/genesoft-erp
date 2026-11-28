@@ -35,7 +35,7 @@ interface UsersClientProps {
 }
 
 function roleBadge(m: PlatformTeamMember) {
-    if (m.role === "SUPER_ADMIN") return { label: "Platform admin", className: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30" }
+    if (m.role === "SUPER_ADMIN") return { label: "Platform admin", className: "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/30" }
     if (m.isAdmin) return { label: "Admin", className: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30" }
     return { label: "Member", className: "bg-muted text-muted-foreground border-border" }
 }
@@ -247,7 +247,7 @@ export function UsersClient({
                                                         <DropdownMenuLabel>Account Controls</DropdownMenuLabel>
                                                         <DropdownMenuSeparator />
                                                         <DropdownMenuItem onClick={() => copyUserId(u.id)} className="gap-2 cursor-pointer text-xs">
-                                                            {copiedId === u.id ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5 opacity-70" />}
+                                                            {copiedId === u.id ? <Check className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" /> : <Copy className="h-3.5 w-3.5 opacity-70" />}
                                                             Copy User ID
                                                         </DropdownMenuItem>
                                                         <DropdownMenuItem asChild className="gap-2 cursor-pointer text-xs">
@@ -263,7 +263,7 @@ export function UsersClient({
                                                         <DropdownMenuSeparator />
                                                         <DropdownMenuItem
                                                             onClick={() => handleToggleStatus(u)}
-                                                            className={`gap-2 cursor-pointer text-xs ${u.isActive ? "text-rose-600 focus:text-rose-600" : "text-emerald-600 focus:text-emerald-600"}`}
+                                                            className={`gap-2 cursor-pointer text-xs ${u.isActive ? "text-rose-700 dark:text-rose-400 focus:text-rose-600" : "text-emerald-700 dark:text-emerald-400 focus:text-emerald-600"}`}
                                                         >
                                                             {u.isActive ? <UserX className="h-3.5 w-3.5" /> : <UserCheck className="h-3.5 w-3.5" />}
                                                             {u.isActive ? "Suspend account" : "Activate account"}

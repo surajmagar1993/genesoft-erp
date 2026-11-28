@@ -33,7 +33,7 @@ export default async function SystemLogsPage() {
                 <div className="flex flex-wrap items-center gap-4">
                     <PruneLogsButton />
                     <div className="flex h-10 items-center justify-center rounded-lg border border-primary/10 bg-muted/20 px-4 text-xs font-bold uppercase tracking-widest gap-2">
-                        <Activity className="h-3.5 w-3.5 text-emerald-500 animate-pulse" />
+                        <Activity className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400 animate-pulse" />
                         Live Feed Active
                     </div>
                 </div>
@@ -43,7 +43,7 @@ export default async function SystemLogsPage() {
                 {/* Stats */}
                 <Card className="md:col-span-1 border-primary/10 shadow-lg bg-card/40 backdrop-blur">
                     <CardHeader className="bg-muted/30 border-b">
-                        <CardTitle className="text-sm font-black uppercase tracking-wider opacity-60">
+                        <CardTitle className="text-sm font-black uppercase tracking-wider text-muted-foreground">
                             Health Status
                         </CardTitle>
                     </CardHeader>
@@ -64,7 +64,7 @@ export default async function SystemLogsPage() {
 
                         <div className="space-y-4">
                             <div className="flex items-center gap-3">
-                                <div className="h-8 w-8 rounded bg-emerald-500/10 flex items-center justify-center text-emerald-500">
+                                <div className="h-8 w-8 rounded bg-emerald-500/10 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
                                     <CheckCircleIcon className="h-4 w-4" />
                                 </div>
                                 <div>
@@ -73,7 +73,7 @@ export default async function SystemLogsPage() {
                                 </div>
                             </div>
                             <div className="flex items-center gap-3">
-                                <div className="h-8 w-8 rounded bg-amber-500/10 flex items-center justify-center text-amber-500">
+                                <div className="h-8 w-8 rounded bg-amber-500/10 flex items-center justify-center text-amber-700 dark:text-amber-400">
                                     <AlertTriangle className="h-4 w-4" />
                                 </div>
                                 <div>
@@ -116,8 +116,8 @@ export default async function SystemLogsPage() {
                                                     variant={getLevelVariant(log.level)} 
                                                     className={cn(
                                                         "text-xs font-black h-5 uppercase tracking-tighter",
-                                                        log.level === 'WARN' && "border-amber-500 text-amber-600 bg-amber-50",
-                                                        log.level === 'INFO' && "bg-emerald-50 text-emerald-600 border-emerald-200"
+                                                        log.level === 'WARN' && "border-amber-500 text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40",
+                                                        log.level === 'INFO' && "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800"
                                                     )}
                                                 >
                                                     {log.level}
@@ -134,7 +134,7 @@ export default async function SystemLogsPage() {
                                                     {log.message}
                                                 </p>
                                                 {log.path && (
-                                                    <span className="text-xs text-muted-foreground opacity-60">
+                                                    <span className="text-xs text-muted-foreground">
                                                         at: {log.path}
                                                     </span>
                                                 )}
@@ -147,7 +147,7 @@ export default async function SystemLogsPage() {
                                             </TableCell>
                                             <TableCell className="text-right pr-6 text-xs text-muted-foreground tabular-nums">
                                                 {format(new Date(log.timestamp), "HH:mm:ss")}
-                                                <span className="block text-xs opacity-60">
+                                                <span className="block text-xs text-muted-foreground">
                                                     {format(new Date(log.timestamp), "MMM dd")}
                                                 </span>
                                             </TableCell>

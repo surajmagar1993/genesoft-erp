@@ -116,11 +116,11 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                             <div className="text-xl font-bold mt-1 text-foreground">
                                 {formatCurrency(data.totalMrr)}
                             </div>
-                            <span className="text-xs text-emerald-600 font-semibold">
+                            <span className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">
                                 From {data.payingTenants ?? 0} paying tenant{data.payingTenants === 1 ? "" : "s"} (trials excluded)
                             </span>
                         </div>
-                        <div className="h-10 w-10 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
+                        <div className="h-10 w-10 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
                             <TrendingUp className="h-5 w-5" />
                         </div>
                     </CardContent>
@@ -133,9 +133,9 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                             <div className="text-xl font-bold mt-1 text-foreground">
                                 {formatCurrency(data.totalMrr * 12)}
                             </div>
-                            <span className="text-xs text-blue-600 font-semibold">Annual Projected</span>
+                            <span className="text-xs text-blue-700 dark:text-blue-400 font-semibold">Annual Projected</span>
                         </div>
-                        <div className="h-10 w-10 rounded-lg bg-blue-500/10 text-blue-600 flex items-center justify-center">
+                        <div className="h-10 w-10 rounded-lg bg-blue-500/10 text-blue-700 dark:text-blue-400 flex items-center justify-center">
                             <Receipt className="h-5 w-5" />
                         </div>
                     </CardContent>
@@ -150,7 +150,7 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                             </div>
                             <span className="text-xs text-muted-foreground">Across all regions</span>
                         </div>
-                        <div className="h-10 w-10 rounded-lg bg-purple-500/10 text-purple-600 flex items-center justify-center">
+                        <div className="h-10 w-10 rounded-lg bg-purple-500/10 text-purple-700 dark:text-purple-400 flex items-center justify-center">
                             <Building2 className="h-5 w-5" />
                         </div>
                     </CardContent>
@@ -163,9 +163,9 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                             <div className="text-xl font-bold mt-1 text-foreground">
                                 {data.tenants.filter(t => trialActive(t.isTrial, t.trialEndsAt)).length}
                             </div>
-                            <span className="text-xs text-amber-600 font-semibold">Not yet ended</span>
+                            <span className="text-xs text-amber-700 dark:text-amber-400 font-semibold">Not yet ended</span>
                         </div>
-                        <div className="h-10 w-10 rounded-lg bg-amber-500/10 text-amber-600 flex items-center justify-center">
+                        <div className="h-10 w-10 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-400 flex items-center justify-center">
                             <Clock className="h-5 w-5" />
                         </div>
                     </CardContent>
@@ -264,12 +264,12 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
 
                                         <TableCell className="text-xs text-muted-foreground">
                                             {t.isTrial && t.trialEndsAt ? (
-                                                <span className="text-amber-600 font-semibold flex items-center gap-1">
+                                                <span className="text-amber-700 dark:text-amber-400 font-semibold flex items-center gap-1">
                                                     <Clock className="h-3 w-3" />
                                                     {format(new Date(t.trialEndsAt), "MMM d, yyyy")}
                                                 </span>
                                             ) : (
-                                                <span className="text-muted-foreground/60">Standard Paid / Non-trial</span>
+                                                <span className="text-muted-foreground">Standard Paid / Non-trial</span>
                                             )}
                                         </TableCell>
 
@@ -378,7 +378,7 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                             <div className="text-center py-12 text-muted-foreground text-sm">
                                 <Receipt className="h-8 w-8 mx-auto mb-2 opacity-30" />
                                 <p className="font-semibold">No platform B2B invoices recorded yet.</p>
-                                <p className="text-xs opacity-70 mt-0.5">Invoices generated for tenants on their profile page will appear here.</p>
+                                <p className="text-xs mt-0.5">Invoices generated for tenants on their profile page will appear here.</p>
                             </div>
                         )}
                     </CardContent>

@@ -45,7 +45,7 @@ export function TenantFilters() {
                 defaultValue={searchParams.get("plan") || "ALL"} 
                 onValueChange={(val) => updateQuery("plan", val)}
             >
-                <SelectTrigger className="w-full md:w-[180px] bg-card/50">
+                <SelectTrigger aria-label="Filter by plan" className="w-full md:w-[180px] bg-card/50">
                     <SelectValue placeholder="Filter by Plan" />
                 </SelectTrigger>
                 <SelectContent>
@@ -61,7 +61,7 @@ export function TenantFilters() {
                 defaultValue={searchParams.get("status") || "ALL"} 
                 onValueChange={(val) => updateQuery("status", val)}
             >
-                <SelectTrigger className="w-full md:w-[150px] bg-card/50">
+                <SelectTrigger aria-label="Filter by status" className="w-full md:w-[150px] bg-card/50">
                     <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
