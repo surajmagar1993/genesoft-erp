@@ -137,6 +137,10 @@ describe("money guards", () => {
         expect(Number(after.creditLimit)).toBe(9000) // the workspace admin has full Finance access
 
         expect((await createContact({ type: "INDIVIDUAL" } as never)).error).toMatch(/name, a company name or an email/)
+        // Two addresses typed into one field, or no domain, are refused on create and edit
+        expect((await createContact({ display_name: "Twice", type: "COMPANY", email: "a@x.comb@x.com" } as never)).error).toMatch(/valid email/)
+        expect((await createContact({ display_name: "No domain", type: "COMPANY", email: "sales@" } as never)).error).toMatch(/valid email/)
+        expect((await updateContact(c.id, { email: "not an email" } as never)).error).toMatch(/valid email/)
     })
 
     it("deleting a paid invoice puts the customer's balance back to where it was", async () => {

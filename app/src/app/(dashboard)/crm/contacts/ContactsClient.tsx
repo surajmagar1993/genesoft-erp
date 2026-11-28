@@ -273,7 +273,7 @@ export default function ContactsClient({ initialContacts, total, baseCurrency, c
                                         <div>
                                             <p className="font-medium leading-none">{contact.display_name}</p>
                                             <p className="text-sm text-muted-foreground capitalize mt-1">
-                                                {contact.type.toLowerCase()}
+                                                {contact.type === "COMPANY" ? "Business" : "Individual"}
                                             </p>
                                         </div>
                                     </div>

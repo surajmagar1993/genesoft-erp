@@ -190,6 +190,9 @@ function contactInputProblem(formData: Partial<Omit<Contact, "id" | "created_at"
   const address = (formData.billing_address ?? {}) as AddressJson & { zip?: string; country?: string }
   const countryName = String(address.country ?? "").trim().toLowerCase()
   const country = COUNTRIES.find((c) => c.name.toLowerCase() === countryName)?.code || formData.country_code || ""
+  const email = String(formData.email ?? "").trim()
+  // One address: name@domain.tld, no spaces, a single @
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "Enter one valid email address (name@example.com)."
   return phoneProblem(formData.phone) || phoneProblem(formData.mobile) || postcodeProblem(address.zip ?? address.pincode ?? address.postalCode, country)
 }
 

@@ -34,35 +34,35 @@ export function DashboardCharts({ growthData, distributionData }: DashboardChart
           <div className="h-[300px] w-full mt-4">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={growthData}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--muted-foreground))" opacity={0.1} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--muted-foreground)" opacity={0.1} />
                 <XAxis 
                   dataKey="name" 
-                  stroke="hsl(var(--muted-foreground))" 
+                  stroke="var(--muted-foreground)" 
                   fontSize={12}
                   tickLine={false}
                   axisLine={false}
                 />
                 <YAxis 
-                   stroke="hsl(var(--muted-foreground))" 
+                   stroke="var(--muted-foreground)" 
                    fontSize={12}
                    tickLine={false}
                    axisLine={false}
                 />
                 <Tooltip 
                   contentStyle={{ 
-                    backgroundColor: 'hsl(var(--card))', 
-                    borderColor: 'hsl(var(--border))',
+                    backgroundColor: 'var(--card)', 
+                    borderColor: 'var(--border)',
                     borderRadius: '8px',
                     fontSize: '12px'
                   }}
-                  itemStyle={{ color: 'hsl(var(--primary))' }}
+                  itemStyle={{ color: 'var(--primary)' }}
                 />
                 <Line 
                   type="monotone" 
                   dataKey="total" 
-                  stroke="hsl(var(--primary))" 
+                  stroke="var(--primary)" 
                   strokeWidth={3} 
-                  dot={{ r: 4, fill: 'hsl(var(--primary))', strokeWidth: 2, stroke: 'hsl(var(--background))' }}
+                  dot={{ r: 4, fill: 'var(--primary)', strokeWidth: 2, stroke: 'var(--background)' }}
                   activeDot={{ r: 6, strokeWidth: 0 }}
                 />
               </LineChart>
@@ -96,8 +96,8 @@ export function DashboardCharts({ growthData, distributionData }: DashboardChart
                 </Pie>
                 <Tooltip 
                   contentStyle={{ 
-                    backgroundColor: 'hsl(var(--card))', 
-                    borderColor: 'hsl(var(--border))',
+                    backgroundColor: 'var(--card)', 
+                    borderColor: 'var(--border)',
                     borderRadius: '8px',
                     fontSize: '12px'
                   }}
