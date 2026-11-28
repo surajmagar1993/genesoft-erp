@@ -16,6 +16,7 @@ import type { InvoiceDB, InvoiceLineItemDB } from "@/app/actions/sales/invoices"
 import { computeInvoiceGstSummary, computeHsnSummary, invoiceDiscountFraction } from "@/lib/gst-engine"
 import { COMPANY } from "@/lib/constants/company"
 import { getCurrencySymbol } from "@/lib/utils"
+import { accentShades, DEFAULT_INVOICE_DESIGN } from "@/lib/invoice-design"
 
 // ─── Styles ──────────────────────────────────────────────────────────────────
 const colors = {
@@ -418,7 +419,12 @@ interface TaxInvoiceProps {
 
 export function TaxInvoice({ invoice, templateId, zatcaQrDataUrl }: TaxInvoiceProps) {
   const chosenTemplate = (templateId || invoice.template_id || "MODERN").toUpperCase()
-  const palette = TEMPLATE_PALETTES[chosenTemplate] || TEMPLATE_PALETTES.MODERN
+  const design = invoice.design ?? DEFAULT_INVOICE_DESIGN
+  const show = design.show
+  const shades = design.accentColor ? accentShades(design.accentColor) : null
+  const palette = shades
+    ? { primary: shades.accent, light: shades.tint, border: shades.soft }
+    : TEMPLATE_PALETTES[chosenTemplate] || TEMPLATE_PALETTES.MODERN
 
   const items: InvoiceLineItemDB[] = invoice.invoice_line_items ?? []
   const supplyType = invoice.supply_type ?? "intra"
@@ -445,7 +451,7 @@ export function TaxInvoice({ invoice, templateId, zatcaQrDataUrl }: TaxInvoicePr
   // Only logos in our own storage (or an embedded PNG/JPEG) are drawn: the renderer fetches the
   // address, so it must never be one a user typed in
   const rawLogo = tenant?.logo_url || ""
-  const logoSrc = /^data:image\/(png|jpe?g);base64,/.test(rawLogo) || isOwnStorageUrl(rawLogo, "tenant-logos") ? rawLogo : null
+  const logoSrc = !show.logo ? null : /^data:image\/(png|jpe?g);base64,/.test(rawLogo) || isOwnStorageUrl(rawLogo, "tenant-logos") ? rawLogo : null
   const supplierAddress = addressObj.street || COMPANY.address
   const supplierGstin = invoice.supplier_gstin || COMPANY.gstin
   const supplierState = invoice.supplier_state || COMPANY.state
@@ -715,9 +721,11 @@ export function TaxInvoice({ invoice, templateId, zatcaQrDataUrl }: TaxInvoicePr
         </View>
 
         {/* ── Amount in Words ── */}
-        <Text style={s.amountWords}>
-          Amount in Words: {numToWords(summary.grandTotal, invoice.currency_code)}
-        </Text>
+        {show.amountInWords && (
+          <Text style={s.amountWords}>
+            Amount in Words: {numToWords(summary.grandTotal, invoice.currency_code)}
+          </Text>
+        )}
 
         {/* ── Statutory Tax Exemption Notice Banner ── */}
         {isTaxExempt && (
@@ -732,7 +740,7 @@ export function TaxInvoice({ invoice, templateId, zatcaQrDataUrl }: TaxInvoicePr
         )}
 
         {/* ── HSN Summary Table (Indian GST only) ── */}
-        {isIndia && (
+        {isIndia && show.taxSummary && (
         <View style={s.hsnTable}>
           <Text style={[s.gstBoxTitle, { marginBottom: 4 }]}>HSN/SAC Summary</Text>
           <View style={s.hsnHeader}>
@@ -771,7 +779,7 @@ export function TaxInvoice({ invoice, templateId, zatcaQrDataUrl }: TaxInvoicePr
           {/* Left Column */}
           <View style={s.bottomLeftCol}>
             {/* Bank Details */}
-            {hasBank && (
+            {show.bankDetails && hasBank && (
               <View style={s.bankDetailsBox}>
                 <Text style={s.gstBoxTitle}>Bank Details for Payment</Text>
                 <View style={s.bankRow}>
@@ -796,7 +804,7 @@ export function TaxInvoice({ invoice, templateId, zatcaQrDataUrl }: TaxInvoicePr
             )}
 
             {/* Customer Notes */}
-            {invoice.notes ? (
+            {show.notes && invoice.notes ? (
               <View style={{ marginTop: 4, marginBottom: 4 }}>
                 <Text style={s.sectionTitle}>Notes & Remarks</Text>
                 <Text style={s.sectionText}>{invoice.notes}</Text>
@@ -804,16 +812,15 @@ export function TaxInvoice({ invoice, templateId, zatcaQrDataUrl }: TaxInvoicePr
             ) : null}
 
             {/* Statutory GST Declaration */}
-            <View style={s.declarationBox}>
-              <Text style={s.declarationTitle}>Declaration</Text>
-              <Text style={s.declarationText}>
-                {invoice.declaration ||
-                  "We declare that this invoice shows the actual price of the goods or services described and that all particulars are true and correct."}
-              </Text>
-            </View>
+            {show.declaration && invoice.declaration ? (
+              <View style={s.declarationBox}>
+                <Text style={s.declarationTitle}>Declaration</Text>
+                <Text style={s.declarationText}>{invoice.declaration}</Text>
+              </View>
+            ) : null}
 
             {/* Terms & Conditions */}
-            {invoice.terms_and_conditions ? (
+            {show.terms && invoice.terms_and_conditions ? (
               <View style={s.termsBox}>
                 <Text style={s.sectionTitle}>Terms & Conditions</Text>
                 {invoice.terms_and_conditions
@@ -830,6 +837,7 @@ export function TaxInvoice({ invoice, templateId, zatcaQrDataUrl }: TaxInvoicePr
 
           {/* Right Column: Authorized Signatory Block */}
           <View style={s.bottomRightCol}>
+            {show.signature && (
             <View style={s.signatureCard}>
               <Text style={s.signatureCompany}>For {supplierName}</Text>
               <View style={s.signatureArea}>
@@ -855,15 +863,23 @@ export function TaxInvoice({ invoice, templateId, zatcaQrDataUrl }: TaxInvoicePr
                 </Text>
               </View>
             </View>
+            )}
           </View>
         </View>
+
+        {/* The business's own footer line (Templates page) */}
+        {design.footer ? (
+          <Text style={{ marginTop: 10, paddingTop: 6, borderTop: `0.5 solid ${palette.border}`, fontSize: 7.5, color: colors.muted, textAlign: "center" }}>
+            {design.footer}
+          </Text>
+        ) : null}
 
         {/* ── Footer ── */}
         <View style={s.footer} fixed>
           <Text style={s.footerText}>
             {isProforma
               ? "This is a Proforma Invoice / Quotation only and does not constitute an official Tax Invoice."
-              : "This is a computer-generated tax invoice issued in accordance with applicable GST rules."}
+              : isIndia ? "This is a computer-generated tax invoice issued in accordance with applicable GST rules." : "This is a computer-generated invoice."}
           </Text>
           <Text
             style={s.footerText}

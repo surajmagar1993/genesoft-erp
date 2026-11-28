@@ -1,10 +1,11 @@
 "use client"
 
 import React from "react"
+import { TemplateExtras } from "./template-extras"
 import { TemplateProps, formatCurrency, formatDate, getInvoiceSummary } from "./template-common"
 
 export function TemplateMinimalist({ invoice }: TemplateProps) {
-    const { items, gstSummary, companyName, companyLogo, companyGstin, companyAddress, isInterState, isSingle, taxLabel, taxIdLabel } = getInvoiceSummary(invoice)
+    const { show, footer, items, gstSummary, companyName, companyLogo, companyGstin, companyAddress, isInterState, isSingle, taxLabel, taxIdLabel } = getInvoiceSummary(invoice)
 
     const isProforma = invoice.type === "PROFORMA"
     const docTitle = isProforma ? "Proforma" : "Invoice"
@@ -17,7 +18,7 @@ export function TemplateMinimalist({ invoice }: TemplateProps) {
                     <span className="text-xs uppercase tracking-widest text-zinc-400 font-medium">
                         {docTitle}
                     </span>
-                    <h1 className="text-3xl font-light tracking-tight text-zinc-950 font-mono mt-1">
+                    <h1 className="text-3xl font-light tracking-tight text-[var(--inv-accent)] font-mono mt-1">
                         #{invoice.invoice_number}
                     </h1>
                 </div>
@@ -145,9 +146,9 @@ export function TemplateMinimalist({ invoice }: TemplateProps) {
                         </div>
                     )}
 
-                    <div className="pt-3 border-t border-zinc-900 flex justify-between items-baseline mt-2">
+                    <div className="pt-3 border-t border-[var(--inv-accent)] flex justify-between items-baseline mt-2">
                         <span className="text-xs uppercase tracking-widest font-bold text-zinc-900">Total</span>
-                        <span className="text-xl font-light font-mono text-zinc-950">
+                        <span className="text-xl font-light font-mono text-[var(--inv-accent)]">
                             {formatCurrency(gstSummary.grandTotal, invoice.currency_code)}
                         </span>
                     </div>
@@ -157,17 +158,20 @@ export function TemplateMinimalist({ invoice }: TemplateProps) {
             {/* Subtle Footer */}
             <div className="mt-16 pt-6 border-t border-zinc-100 flex justify-between items-end text-[11px] text-zinc-400">
                 <div className="max-w-md space-y-1">
-                    <p className="text-zinc-600 font-medium">Notes &amp; Terms</p>
-                    <p className="leading-relaxed font-light">
-                        {invoice.terms_and_conditions || "Payment due as per contract schedule. Thank you for your business."}
-                    </p>
+                    {show.terms && invoice.terms_and_conditions && (
+                        <>
+                            <p className="text-zinc-600 font-medium">Terms</p>
+                            <p className="leading-relaxed font-light whitespace-pre-line">{invoice.terms_and_conditions}</p>
+                        </>
+                    )}
                 </div>
 
-                <div className="text-right">
+                <div className={show.signature ? "text-right" : "hidden"}>
                     <p className="text-zinc-900 font-medium">{invoice.signatory_name || companyName}</p>
                     <p className="font-light">{invoice.signatory_designation || "Authorized Signatory"}</p>
                 </div>
             </div>
+            <TemplateExtras invoice={invoice} show={show} footer={footer} includeTerms={false} />
         </div>
     )
 }

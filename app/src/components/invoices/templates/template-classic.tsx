@@ -1,6 +1,7 @@
 "use client"
 
 import React from "react"
+import { TemplateExtras } from "./template-extras"
 import { TemplateProps, formatCurrency, formatDate, getInvoiceSummary } from "./template-common"
 
 export function TemplateClassic({ invoice }: TemplateProps) {
@@ -18,14 +19,15 @@ export function TemplateClassic({ invoice }: TemplateProps) {
         isSingle,
         taxLabel,
         taxIdLabel,
-        docTitle: summaryDocTitle
+        docTitle: summaryDocTitle,
+        show, footer,
     } = getInvoiceSummary(invoice)
     const docTitle = summaryDocTitle
 
     return (
-        <div className="bg-white text-slate-900 font-serif p-8 max-w-4xl mx-auto rounded shadow-xs border-2 border-slate-800 print:border-2 print:shadow-none print:p-0 print:max-w-none">
+        <div className="bg-white text-slate-900 font-serif p-8 max-w-4xl mx-auto rounded shadow-xs border-2 border-[var(--inv-accent)] print:border-2 print:shadow-none print:p-0 print:max-w-none">
             {/* Header / Letterhead */}
-            <div className="text-center pb-4 border-b-2 border-slate-800">
+            <div className="text-center pb-4 border-b-2 border-[var(--inv-accent)]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {companyLogo && <img src={companyLogo} alt={companyName} className="mb-2 h-14 max-w-[200px] object-contain" />}
                 <h1 className="text-2xl font-bold tracking-wide uppercase text-slate-900">{companyName}</h1>
@@ -38,7 +40,7 @@ export function TemplateClassic({ invoice }: TemplateProps) {
             </div>
 
             {/* Document Title Banner */}
-            <div className="text-center py-2 bg-slate-100 border-b-2 border-slate-800">
+            <div className="text-center py-2 bg-slate-100 border-b-2 border-[var(--inv-accent)]">
                 <h2 className="text-base font-bold uppercase tracking-widest text-slate-900 font-sans">
                     {docTitle}
                 </h2>
@@ -50,9 +52,9 @@ export function TemplateClassic({ invoice }: TemplateProps) {
             </div>
 
             {/* Invoice & Parties Grid */}
-            <div className="grid grid-cols-2 border-b-2 border-slate-800 font-sans text-xs">
+            <div className="grid grid-cols-2 border-b-2 border-[var(--inv-accent)] font-sans text-xs">
                 {/* Left: Client Info */}
-                <div className="p-3 border-r-2 border-slate-800 space-y-1">
+                <div className="p-3 border-r-2 border-[var(--inv-accent)] space-y-1">
                     <p className="font-bold text-slate-800 uppercase text-[10px] tracking-wider border-b pb-1">
                         Details of Receiver / Billed To:
                     </p>
@@ -89,16 +91,16 @@ export function TemplateClassic({ invoice }: TemplateProps) {
             </div>
 
             {/* Line Items Table with Traditional Double / Boxed Borders */}
-            <div className="border-b-2 border-slate-800 font-sans text-xs">
+            <div className="border-b-2 border-[var(--inv-accent)] font-sans text-xs">
                 <table className="w-full text-left border-collapse">
-                    <thead className="bg-slate-200 border-b border-slate-800 text-[11px] font-bold">
+                    <thead className="bg-slate-200 border-b border-[var(--inv-accent)] text-[11px] font-bold">
                         <tr>
-                            <th className="p-2 border-r border-slate-800 w-10 text-center">S.N.</th>
-                            <th className="p-2 border-r border-slate-800">Description of Goods / Services</th>
-                            <th className="p-2 border-r border-slate-800 w-20 text-center">{isSingle ? "Code" : "HSN/SAC"}</th>
-                            <th className="p-2 border-r border-slate-800 w-16 text-right">Qty</th>
-                            <th className="p-2 border-r border-slate-800 w-24 text-right">Rate</th>
-                            <th className="p-2 border-r border-slate-800 w-20 text-right">Tax Rate</th>
+                            <th className="p-2 border-r border-[var(--inv-accent)] w-10 text-center">S.N.</th>
+                            <th className="p-2 border-r border-[var(--inv-accent)]">Description of Goods / Services</th>
+                            <th className="p-2 border-r border-[var(--inv-accent)] w-20 text-center">{isSingle ? "Code" : "HSN/SAC"}</th>
+                            <th className="p-2 border-r border-[var(--inv-accent)] w-16 text-right">Qty</th>
+                            <th className="p-2 border-r border-[var(--inv-accent)] w-24 text-right">Rate</th>
+                            <th className="p-2 border-r border-[var(--inv-accent)] w-20 text-right">Tax Rate</th>
                             <th className="p-2 text-right w-28">Amount</th>
                         </tr>
                     </thead>
@@ -140,10 +142,10 @@ export function TemplateClassic({ invoice }: TemplateProps) {
             </div>
 
             {/* Calculations and Accounting Sub-Summary */}
-            <div className="grid grid-cols-2 border-b-2 border-slate-800 font-sans text-xs">
+            <div className="grid grid-cols-2 border-b-2 border-[var(--inv-accent)] font-sans text-xs">
                 {/* Left Column: HSN Breakdown & Declarations */}
-                <div className="p-3 border-r-2 border-slate-800 space-y-3">
-                    {!isSingle && hsnSummary.length > 0 && (
+                <div className="p-3 border-r-2 border-[var(--inv-accent)] space-y-3">
+                    {show.taxSummary && !isSingle && hsnSummary.length > 0 && (
                         <div>
                             <p className="font-bold text-[10px] uppercase text-slate-700 mb-1">HSN/SAC Statutory Breakdown</p>
                             <table className="w-full text-[10px] border border-slate-400 text-left">
@@ -167,12 +169,12 @@ export function TemplateClassic({ invoice }: TemplateProps) {
                         </div>
                     )}
 
-                    <div className="text-[10px] text-slate-600 leading-tight">
-                        <p className="font-bold uppercase text-slate-800">Declaration:</p>
-                        <p className="mt-0.5 italic">
-                            {invoice.declaration || "Certified that all particulars given herein are true and correct and that invoice value represents full commercial consideration."}
-                        </p>
-                    </div>
+                    {show.declaration && invoice.declaration && (
+                        <div className="text-[10px] text-slate-600 leading-tight">
+                            <p className="font-bold uppercase text-slate-800">Declaration:</p>
+                            <p className="mt-0.5 italic">{invoice.declaration}</p>
+                        </div>
+                    )}
                 </div>
 
                 {/* Right Column: Final Financial Ledger */}
@@ -213,14 +215,14 @@ export function TemplateClassic({ invoice }: TemplateProps) {
                     )}
 
                     {/* Double underline accounting total */}
-                    <div className="pt-2 border-t-2 border-slate-800 border-b-4 border-double border-slate-800 flex justify-between items-baseline py-1">
+                    <div className="pt-2 border-t-2 border-[var(--inv-accent)] border-b-4 border-double border-[var(--inv-accent)] flex justify-between items-baseline py-1">
                         <span className="font-bold text-sm text-slate-900 uppercase">Grand Total:</span>
-                        <span className="font-bold text-base font-mono text-slate-950">
+                        <span className="font-bold text-base font-mono text-[var(--inv-accent)]">
                             {formatCurrency(gstSummary.grandTotal, invoice.currency_code)}
                         </span>
                     </div>
 
-                    {invoice.terms_and_conditions && (
+                    {show.terms && invoice.terms_and_conditions && (
                         <div className="pt-2 text-[10px] text-slate-500">
                             <span className="font-semibold text-slate-700">Terms:</span> {invoice.terms_and_conditions}
                         </div>
@@ -235,16 +237,19 @@ export function TemplateClassic({ invoice }: TemplateProps) {
                     <p>Computer-generated invoice. Registered under applicable tax laws.</p>
                 </div>
 
-                <div className="text-right space-y-10">
-                    <p className="font-bold text-slate-800">For {companyName}</p>
-                    <div>
-                        <div className="inline-block border-t border-slate-800 pt-1 w-48 text-center">
-                            <p className="font-bold text-slate-900">{invoice.signatory_name || "Authorized Signatory"}</p>
-                            <p className="text-[10px] text-slate-600">{invoice.signatory_designation || "Authorized Representative"}</p>
+                {show.signature && (
+                    <div className="text-right space-y-10">
+                        <p className="font-bold text-slate-800">For {companyName}</p>
+                        <div>
+                            <div className="inline-block border-t border-[var(--inv-accent)] pt-1 w-48 text-center">
+                                <p className="font-bold text-slate-900">{invoice.signatory_name || "Authorized Signatory"}</p>
+                                <p className="text-[10px] text-slate-600">{invoice.signatory_designation || "Authorized Representative"}</p>
+                            </div>
                         </div>
                     </div>
-                </div>
+                )}
             </div>
+            <TemplateExtras invoice={invoice} show={show} footer={footer} includeTerms={false} />
         </div>
     )
 }

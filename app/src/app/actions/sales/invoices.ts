@@ -24,6 +24,8 @@ import { nextInvoiceNumber } from "@/lib/invoice-number"
 import { planLimitError } from "@/lib/plan-limits"
 import { logTenantAudit } from "@/lib/tenant-audit"
 import { reportCaught } from "@/lib/error-reporting"
+import { invoiceDesignProblem, parseInvoiceDesign, type InvoiceDesign } from "@/lib/invoice-design"
+import { safeAction } from "@/lib/safe-action"
 
 /** Module access checked by the tenant helpers (src/lib/access.ts) */
 const MODULE = "sales" as const
@@ -32,6 +34,7 @@ const MODULE = "sales" as const
 export type InvoiceStatus = "DRAFT" | "SENT" | "ACCEPTED" | "REJECTED" | "EXPIRED" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "CANCELLED"
 export type InvoiceTypeEnum = "TAX_INVOICE" | "PROFORMA" | "CREDIT_NOTE" | "DEBIT_NOTE"
 export type InvoiceTemplateId = "MODERN" | "CLASSIC" | "MINIMALIST" | "COMPACT" | "CREATIVE"
+const TEMPLATE_IDS: readonly string[] = ["MODERN", "CLASSIC", "MINIMALIST", "COMPACT", "CREATIVE"]
 
 export interface InvoiceLineItemDB {
   id: string
@@ -105,6 +108,8 @@ export interface InvoiceDB {
   contact_id: string
   currency_code: string
   template_id?: InvoiceTemplateId
+  /** The business's invoice look (Templates page) */
+  design?: InvoiceDesign
   // Tax Exemption
   is_tax_exempt?: boolean
   tax_exemption_reason?: string | null
@@ -821,6 +826,7 @@ export async function updateInvoiceTemplate(
   templateId: InvoiceTemplateId
 ): Promise<{ success: boolean; error?: string }> {
   try {
+    if (!TEMPLATE_IDS.includes(templateId)) return { success: false, error: "Unknown template" }
     const tenantId = await getTenantWriterId(MODULE)
     const invoice = await prisma.invoice.findUnique({
       where: { id, tenantId },
@@ -855,6 +861,7 @@ export async function updateTenantDefaultTemplate(
   templateId: InvoiceTemplateId
 ): Promise<{ success: boolean; error?: string }> {
   try {
+    if (!TEMPLATE_IDS.includes(templateId)) return { success: false, error: "Unknown template" }
     const tenantId = await getTenantAdminId()
     await patchTenantSettings(tenantId, (settings) => ({ ...settings, invoice_template: templateId }))
 
@@ -867,3 +874,19 @@ export async function updateTenantDefaultTemplate(
   }
 }
 
+/** Saves the business's invoice look: colour, sections shown, title, footer and default text (admins). */
+async function _updateInvoiceDesign(raw: Partial<InvoiceDesign>): Promise<InvoiceDesign> {
+  const tenantId = await getTenantAdminId()
+  const problem = invoiceDesignProblem(raw)
+  if (problem) throw new Error(problem)
+  const design = parseInvoiceDesign(raw)
+  await patchTenantSettings(tenantId, (settings) => ({ ...settings, invoice_design: design }))
+  await logTenantAudit(tenantId, "INVOICE_DESIGN_UPDATED", { metadata: { fields: Object.keys(raw) } })
+  revalidatePath("/sales/invoices", "layout")
+  return design
+}
+
+/* Exported as ActionResult (safeAction): the screen shows the real message; the client calls unwrap() */
+export async function updateInvoiceDesign(...args: Parameters<typeof _updateInvoiceDesign>) {
+  return safeAction(() => _updateInvoiceDesign(...args))
+}

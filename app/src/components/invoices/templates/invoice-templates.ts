@@ -37,7 +37,7 @@ export const INVOICE_TEMPLATES: Record<InvoiceTemplateId, InvoiceTemplateMeta> =
         name: "Swiss Minimalist",
         category: "Design & High-End",
         description: "Ultra-clean typographical aesthetic, ample whitespace, hairline divider rules, monochromatic purity, and zero visual clutter.",
-        accentColor: "#0f172a", // Slate-900
+        accentColor: "#18181b", // Zinc-900
         badgeText: "Clean & Simple",
         recommendedFor: "Architecture, Creative Studios, Luxury Retail, Freelancers",
         previewThumbnailClasses: "bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800"
@@ -47,7 +47,7 @@ export const INVOICE_TEMPLATES: Record<InvoiceTemplateId, InvoiceTemplateMeta> =
         name: "Compact / Thermal",
         category: "Retail & Quick Sales",
         description: "High-density receipt slip format, condensed typography, minimal padding, and inline tax summary for counter sales and delivery dockets.",
-        accentColor: "#0d9488", // Teal-600
+        accentColor: "#1e293b", // Slate-800 (the layout's rules)
         badgeText: "Retail & Counter",
         recommendedFor: "Sales Counters, Hardware Stores, Fast Spares, Delivery Slips",
         previewThumbnailClasses: "bg-teal-50 dark:bg-teal-950/40 border-teal-200 dark:border-teal-800"
@@ -57,7 +57,7 @@ export const INVOICE_TEMPLATES: Record<InvoiceTemplateId, InvoiceTemplateMeta> =
         name: "Creative Bold",
         category: "Media & Agency",
         description: "Bold top gradient hero banner, eye-catching brand insignia, high-contrast callout boxes, and modern gradient totals badge.",
-        accentColor: "#8b5cf6", // Violet-600
+        accentColor: "#7e22ce", // Purple-700
         badgeText: "Bold Branding",
         recommendedFor: "Marketing Agencies, Video Production, Designers, Entertainment",
         previewThumbnailClasses: "bg-purple-50 dark:bg-purple-950/40 border-purple-200 dark:border-purple-800"

@@ -25,17 +25,22 @@ import {
     Eye
 } from "lucide-react"
 import { toast } from "sonner"
+import type { InvoiceDesign } from "@/lib/invoice-design"
+import { InvoiceDesignPanel } from "./invoice-design-panel"
 
 interface TemplatesClientProps {
     defaultTemplate: InvoiceTemplateId
     tenantName: string
+    initialDesign: InvoiceDesign
+    canEdit: boolean
 }
 
-export function TemplatesClient({ defaultTemplate: initialDefault }: TemplatesClientProps) {
+export function TemplatesClient({ defaultTemplate: initialDefault, initialDesign, canEdit }: TemplatesClientProps) {
     const router = useRouter()
     const [currentDefault, setCurrentDefault] = useState<InvoiceTemplateId>(initialDefault)
     const [previewTemplate, setPreviewTemplate] = useState<InvoiceTemplateId>(initialDefault)
     const [isPending, startTransition] = useTransition()
+    const [design, setDesign] = useState<InvoiceDesign>(initialDesign)
 
     const templateKeys = Object.keys(INVOICE_TEMPLATES) as InvoiceTemplateId[]
 
@@ -53,8 +58,8 @@ export function TemplatesClient({ defaultTemplate: initialDefault }: TemplatesCl
         status: "SENT",
         discount: 2500,
         discount_type: "FIXED",
-        notes: "Thank you for choosing Genesoft ERP.",
-        terms_and_conditions: "1. Net 15 days payment schedule.\n2. Interest @ 18% p.a. chargeable on overdue accounts.\n3. Goods subject to standard warranty terms.",
+        notes: design.defaultNotes || "Sample notes: your default notes appear here.",
+        terms_and_conditions: design.defaultTerms || "Sample terms: your default terms appear here.",
         declaration: "We declare that this invoice shows the actual price of the goods or services described and that all particulars are true and correct.",
         signatory_name: "Vikram Malhotra",
         signatory_designation: "Chief Financial Officer",
@@ -71,6 +76,8 @@ export function TemplatesClient({ defaultTemplate: initialDefault }: TemplatesCl
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         template_id: previewTemplate,
+        design,
+        ...(design.title ? { invoice_title: design.title } : {}),
         invoice_line_items: [
             {
                 id: "item-1",
@@ -259,6 +266,13 @@ export function TemplatesClient({ defaultTemplate: initialDefault }: TemplatesCl
                     )
                 })}
             </div>
+
+            <InvoiceDesignPanel
+                design={design}
+                onChange={setDesign}
+                templateColor={INVOICE_TEMPLATES[previewTemplate].accentColor}
+                canEdit={canEdit}
+            />
 
             {/* Live Interactive Preview Canvas */}
             <Card className="border shadow-xs overflow-hidden">

@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma"
 import { toRow, toRows } from "@/lib/pg-row"
 import { getTenantTaxContext } from "@/lib/tenant-tax"
+import { parseInvoiceDesign } from "@/lib/invoice-design"
 import { getTenantId, getTenantManagerId } from "@/lib/get-tenant-id"
 import { revalidatePath } from "next/cache"
 import { safeAction } from "@/lib/safe-action"
@@ -94,9 +95,15 @@ export async function getInvoiceTaxRegime(): Promise<{
     supplierState: string
     supplierTaxId: string
     countryCode: string
+    defaultNotes: string
+    defaultTerms: string
 }> {
     const tenantId = await getTenantId(MODULE)
-    const ctx = await getTenantTaxContext(tenantId)
+    const [ctx, tenant] = await Promise.all([
+        getTenantTaxContext(tenantId),
+        prisma.tenant.findUnique({ where: { id: tenantId }, select: { settings: true } }),
+    ])
+    const design = parseInvoiceDesign((tenant?.settings as Record<string, unknown> | null)?.invoice_design)
     return {
         mode: ctx.regime.mode,
         taxLabel: ctx.regime.taxLabel,
@@ -108,6 +115,8 @@ export async function getInvoiceTaxRegime(): Promise<{
         supplierState: ctx.supplierState,
         supplierTaxId: ctx.supplierTaxId,
         countryCode: ctx.regime.countryCode,
+        defaultNotes: design.defaultNotes,
+        defaultTerms: design.defaultTerms,
     }
 }
 

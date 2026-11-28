@@ -2,6 +2,7 @@ import { InvoiceDB } from "@/app/actions/sales/invoices"
 import { computeInvoiceGstSummary, computeHsnSummary, invoiceDiscountFraction, SupplyType } from "@/lib/gst-engine"
 import { COMPANY } from "@/lib/constants/company"
 import { localeForCurrency } from "@/lib/utils"
+import { DEFAULT_INVOICE_DESIGN } from "@/lib/invoice-design"
 
 export interface TemplateProps {
     invoice: InvoiceDB
@@ -67,9 +68,13 @@ export function getInvoiceSummary(invoice: InvoiceDB) {
     const companyPhone = invoice.tenants?.phone || ""
     const companyEmail = invoice.tenants?.email || ""
     // Uploaded in Settings → Organization & Branding (stored in our own storage)
-    const companyLogo = invoice.tenants?.logo_url || null
+    const design = invoice.design ?? DEFAULT_INVOICE_DESIGN
+    const show = design.show
+    const companyLogo = show.logo ? invoice.tenants?.logo_url || null : null
 
     return {
+        show,
+        footer: design.footer,
         items,
         gstSummary,
         hsnSummary,

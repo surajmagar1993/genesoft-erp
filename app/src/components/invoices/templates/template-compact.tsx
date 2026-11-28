@@ -1,6 +1,7 @@
 "use client"
 
 import React from "react"
+import { TemplateExtras } from "./template-extras"
 import { TemplateProps, formatCurrency, formatDate, getInvoiceSummary } from "./template-common"
 
 export function TemplateCompact({ invoice }: TemplateProps) {
@@ -16,7 +17,8 @@ export function TemplateCompact({ invoice }: TemplateProps) {
         isSingle,
         taxLabel,
         taxIdLabel,
-        docTitle: summaryDocTitle
+        docTitle: summaryDocTitle,
+        show, footer,
     } = getInvoiceSummary(invoice)
 
     return (
@@ -30,7 +32,7 @@ export function TemplateCompact({ invoice }: TemplateProps) {
                 {companyPhone && <p className="text-[10px] text-slate-600">TEL: {companyPhone}</p>}
                 {companyGstin && <p className="text-[10px] text-slate-800 font-bold">{taxIdLabel}: {companyGstin}</p>}
                 <div className="pt-1">
-                    <span className="inline-block border border-slate-800 px-2 py-0.5 text-[10px] font-bold uppercase">
+                    <span className="inline-block border border-[var(--inv-accent)] px-2 py-0.5 text-[10px] font-bold uppercase">
                         {invoice.type === "PROFORMA" ? "PROFORMA SLIP" : summaryDocTitle}
                     </span>
                 </div>
@@ -130,7 +132,7 @@ export function TemplateCompact({ invoice }: TemplateProps) {
                     </div>
                 )}
 
-                <div className="flex justify-between text-sm font-bold text-slate-950 pt-2 border-t border-slate-400">
+                <div className="flex justify-between text-sm font-bold text-[var(--inv-accent)] pt-2 border-t border-slate-400">
                     <span>TOTAL PAYABLE:</span>
                     <span>{formatCurrency(gstSummary.grandTotal, invoice.currency_code)}</span>
                 </div>
@@ -141,12 +143,13 @@ export function TemplateCompact({ invoice }: TemplateProps) {
                 <div className="font-mono text-center tracking-widest text-xs py-1 border border-slate-300 rounded bg-slate-50">
                     * {invoice.invoice_number} *
                 </div>
-                <p>THANK YOU FOR YOUR PATRONAGE</p>
-                <p className="text-[9px]">{invoice.declaration || "Goods once sold cannot be returned without original cash receipt."}</p>
-                {invoice.signatory_name && (
+                {!footer && <p>THANK YOU FOR YOUR PATRONAGE</p>}
+                {show.declaration && invoice.declaration && <p className="text-[9px]">{invoice.declaration}</p>}
+                {show.signature && invoice.signatory_name && (
                     <p className="pt-1 text-[9px] text-slate-400">Cashier: {invoice.signatory_name}</p>
                 )}
             </div>
+            <TemplateExtras invoice={invoice} show={show} footer={footer} />
         </div>
     )
 }

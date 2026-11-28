@@ -1,12 +1,13 @@
 "use client"
 
 import React from "react"
+import { TemplateExtras } from "./template-extras"
 import { TemplateProps, formatCurrency, formatDate, getInvoiceSummary } from "./template-common"
 import { Badge } from "@/components/ui/badge"
 import { Building2, User, MapPin } from "lucide-react"
 
 export function TemplateModern({ invoice }: TemplateProps) {
-    const { items, gstSummary, hsnSummary, companyName, companyLogo, companyGstin, companyAddress, isInterState, isSingle, taxLabel, taxIdLabel, docTitle: summaryDocTitle } = getInvoiceSummary(invoice)
+    const { show, footer, items, gstSummary, hsnSummary, companyName, companyLogo, companyGstin, companyAddress, isInterState, isSingle, taxLabel, taxIdLabel, docTitle: summaryDocTitle } = getInvoiceSummary(invoice)
 
     const isProforma = invoice.type === "PROFORMA"
     const docTitle = summaryDocTitle
@@ -14,7 +15,7 @@ export function TemplateModern({ invoice }: TemplateProps) {
     return (
         <div className="bg-white text-slate-900 font-sans p-8 max-w-4xl mx-auto rounded-xl shadow-xs border border-slate-200 print:border-0 print:shadow-none print:p-0 print:max-w-none">
             {/* Top Accent Ribbon */}
-            <div className="h-2 bg-gradient-to-r from-indigo-600 via-indigo-500 to-blue-500 rounded-t-xl -mt-8 -mx-8 mb-6 print:rounded-none print:mt-0 print:mx-0" />
+            <div className="h-2 bg-gradient-to-r from-[var(--inv-accent)] via-[var(--inv-accent)] to-[var(--inv-accent-soft)] rounded-t-xl -mt-8 -mx-8 mb-6 print:rounded-none print:mt-0 print:mx-0" />
 
             {/* Header Section */}
             <div className="flex flex-col sm:flex-row justify-between items-start gap-4 pb-6 border-b border-slate-200">
@@ -24,7 +25,7 @@ export function TemplateModern({ invoice }: TemplateProps) {
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={companyLogo} alt={companyName} className="h-11 max-w-[160px] object-contain" />
                         ) : (
-                            <div className="h-9 w-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-xs">
+                            <div className="h-9 w-9 rounded-lg bg-[var(--inv-accent)] text-white flex items-center justify-center font-bold text-lg shadow-xs">
                                 {companyName.charAt(0)}
                             </div>
                         )}
@@ -44,7 +45,7 @@ export function TemplateModern({ invoice }: TemplateProps) {
 
                 <div className="sm:text-right flex flex-col sm:items-end">
                     <div className="flex items-center gap-2">
-                        <Badge className={`${isProforma ? "bg-amber-600" : "bg-indigo-600"} text-white hover:bg-indigo-700`}>
+                        <Badge className={`${isProforma ? "bg-amber-600" : "bg-[var(--inv-accent)]"} text-white hover:bg-[var(--inv-accent-dark)]`}>
                             {docTitle}
                         </Badge>
                         <Badge variant="outline" className="border-slate-300 text-slate-700 text-xs">
@@ -52,7 +53,7 @@ export function TemplateModern({ invoice }: TemplateProps) {
                         </Badge>
                     </div>
                     <div className="mt-2 space-y-0.5">
-                        <p className="text-sm font-bold font-mono text-indigo-950">
+                        <p className="text-sm font-bold font-mono text-[var(--inv-accent-dark)]">
                             #{invoice.invoice_number}
                         </p>
                         <p className="text-xs text-slate-500">
@@ -75,8 +76,8 @@ export function TemplateModern({ invoice }: TemplateProps) {
             {/* Parties Info Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-6">
                 {/* Billed To */}
-                <div className="p-4 rounded-lg bg-indigo-50/50 border border-indigo-100">
-                    <p className="text-[11px] font-semibold text-indigo-700 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                <div className="p-4 rounded-lg bg-[var(--inv-accent-tint)] border border-[var(--inv-accent-soft)]">
+                    <p className="text-[11px] font-semibold text-[var(--inv-accent)] uppercase tracking-wider mb-2 flex items-center gap-1.5">
                         <User className="h-3.5 w-3.5" /> Billed To (Client)
                     </p>
                     <p className="font-bold text-slate-900 text-sm">{invoice.customer_name}</p>
@@ -116,7 +117,7 @@ export function TemplateModern({ invoice }: TemplateProps) {
             {/* Line Items Table */}
             <div className="my-6 overflow-x-auto rounded-lg border border-slate-200">
                 <table className="w-full text-xs text-left border-collapse">
-                    <thead className="bg-indigo-900 text-white uppercase text-[10px] tracking-wider">
+                    <thead className="bg-[var(--inv-accent-dark)] text-white uppercase text-[10px] tracking-wider">
                         <tr>
                             <th className="py-2.5 px-3 w-10 text-center">#</th>
                             <th className="py-2.5 px-3">Item Description</th>
@@ -172,7 +173,7 @@ export function TemplateModern({ invoice }: TemplateProps) {
             <div className="flex flex-col sm:flex-row justify-between items-start gap-6 my-6 pt-2">
                 {/* Left side: HSN Summary table & Payment details */}
                 <div className="w-full sm:w-7/12 space-y-4">
-                    {!isSingle && hsnSummary.length > 0 && (
+                    {show.taxSummary && !isSingle && hsnSummary.length > 0 && (
                         <div className="rounded border border-slate-200 overflow-hidden">
                             <div className="bg-slate-100 px-3 py-1.5 text-[10px] font-semibold text-slate-700 uppercase tracking-wider">
                                 Tax Breakup Summary (HSN/SAC)
@@ -266,7 +267,7 @@ export function TemplateModern({ invoice }: TemplateProps) {
 
                     <div className="pt-2 border-t border-slate-300 flex justify-between items-baseline">
                         <span className="text-sm font-bold text-slate-900">Grand Total</span>
-                        <span className="text-base font-bold font-mono text-indigo-700">
+                        <span className="text-base font-bold font-mono text-[var(--inv-accent)]">
                             {formatCurrency(gstSummary.grandTotal, invoice.currency_code)}
                         </span>
                     </div>
@@ -276,18 +277,20 @@ export function TemplateModern({ invoice }: TemplateProps) {
             {/* Bottom Grid: Signatory + Terms */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8 pt-4 border-t border-slate-200">
                 <div className="space-y-2 text-xs text-slate-600">
-                    <p className="font-semibold text-slate-900 uppercase text-[10px] tracking-wider">Terms &amp; Conditions</p>
-                    <p className="text-[11px] leading-relaxed whitespace-pre-line text-slate-500">
-                        {invoice.terms_and_conditions || "Payment due within 15 days of invoice date. All accounts are subject to commercial terms."}
-                    </p>
-                    <p className="text-[10px] italic text-slate-400 mt-2">
-                        {invoice.declaration || "We declare that this invoice shows the actual price of the goods or services described and that all particulars are true and correct."}
-                    </p>
+                    {show.terms && invoice.terms_and_conditions && (
+                        <>
+                            <p className="font-semibold text-slate-900 uppercase text-[10px] tracking-wider">Terms &amp; Conditions</p>
+                            <p className="text-[11px] leading-relaxed whitespace-pre-line text-slate-500">{invoice.terms_and_conditions}</p>
+                        </>
+                    )}
+                    {show.declaration && invoice.declaration && (
+                        <p className="text-[10px] italic text-slate-400 mt-2">{invoice.declaration}</p>
+                    )}
                 </div>
 
-                <div className="flex flex-col items-center sm:items-end justify-center">
-                    <div className="border border-dashed border-indigo-200 bg-indigo-50/40 rounded-lg p-3 text-center w-52">
-                        <p className="text-[10px] font-semibold text-indigo-700">For {companyName}</p>
+                {show.signature && <div className="flex flex-col items-center sm:items-end justify-center">
+                    <div className="border border-dashed border-[var(--inv-accent-soft)] bg-[var(--inv-accent-tint)] rounded-lg p-3 text-center w-52">
+                        <p className="text-[10px] font-semibold text-[var(--inv-accent)]">For {companyName}</p>
                         <div className="my-2 py-1">
                             <Badge variant="secondary" className="text-[9px] tracking-wide">
                                 Computer-generated document
@@ -296,8 +299,9 @@ export function TemplateModern({ invoice }: TemplateProps) {
                         <p className="text-xs font-bold text-slate-900">{invoice.signatory_name || "Authorized Representative"}</p>
                         <p className="text-[10px] text-slate-500">{invoice.signatory_designation || "Authorized Signatory"}</p>
                     </div>
-                </div>
+                </div>}
             </div>
+            <TemplateExtras invoice={invoice} show={show} footer={footer} includeTerms={false} />
         </div>
     )
 }

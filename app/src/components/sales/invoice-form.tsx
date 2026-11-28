@@ -159,6 +159,9 @@ export interface InvoiceTaxRegime {
   /** Defaults for new invoices, from Settings */
   supplierState?: string
   supplierTaxId?: string
+  /** From Sales → Invoices → Templates */
+  defaultNotes?: string
+  defaultTerms?: string
 }
 
 /** India's GST, used until the page passes the business's own setup */
@@ -195,6 +198,8 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
       ...defaultInvoiceForm,
       supplierGstin: regime.supplierTaxId || "",
       supplierState: regime.supplierState || "",
+      notes: regime.defaultNotes || "",
+      termsAndConditions: regime.defaultTerms || "",
       invoiceNumber: nextInvoiceNumber || "",
     }
   )

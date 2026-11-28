@@ -21,6 +21,7 @@ export const TENANT_ACTION_LABEL: Record<string, string> = {
     CUSTOMER_PORTAL_DISABLED: "Customer portal turned off",
     CUSTOMER_PORTAL_LINK_RENEWED: "Customer portal link renewed",
     SETTINGS_UPDATED: "Business settings changed",
+    INVOICE_DESIGN_UPDATED: "Invoice design changed",
     LOGO_UPLOADED: "Logo uploaded",
     LOGO_REMOVED: "Logo removed",
     PAYMENT_GATEWAY_UPDATED: "Payment gateway settings changed",

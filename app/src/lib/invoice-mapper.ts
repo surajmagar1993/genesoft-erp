@@ -3,6 +3,7 @@ import { COMPANY } from "@/lib/constants/company"
 import { getStateNameFromCode } from "@/lib/gst-returns-engine"
 import { resolveTaxRegime } from "@/lib/tax-jurisdiction"
 import { encodeZatcaTlv } from "@/lib/ksa-zatca-engine"
+import { parseInvoiceDesign } from "@/lib/invoice-design"
 import type {
   InvoiceDB,
   InvoiceStatus,
@@ -34,6 +35,7 @@ export function mapPrismaInvoiceToDB(inv: InvoiceWithRelations): InvoiceDB & { t
     tenantSettings.gstin || tenantSettings.vat_number || tenantSettings.ksa_vat_number || tenantSettings.trn ||
     tenantSettings.uk_vrn || tenantSettings.vrn || tenantSettings.abn || tenantSettings.ein || tenantSettings.tax_id ||
     COMPANY.gstin || ""
+  const design = parseInvoiceDesign((inv.tenant?.settings as Record<string, unknown> | null)?.invoice_design)
   const regime = resolveTaxRegime(inv.tenant?.countryCode, tenantSettings as { tax?: never }, inv.currencyCode)
   const gstinStateCode = regime.mode === "IN_GST" && /^\d{2}/.test(supplierGstin) ? supplierGstin.slice(0, 2) : ""
   const supplierState = tenantSettings.state || COMPANY.state || (gstinStateCode ? getStateNameFromCode(gstinStateCode) : "")
@@ -92,7 +94,8 @@ export function mapPrismaInvoiceToDB(inv: InvoiceWithRelations): InvoiceDB & { t
     tax_mode: regime.mode,
     tax_label: regime.taxLabel,
     tax_id_label: regime.taxIdLabel,
-    invoice_title: regime.invoiceTitle,
+    invoice_title: design.title || regime.invoiceTitle,
+    design,
     locale: regime.locale,
     zatca_tlv: zatcaTlv,
     pdf_url: inv.pdfUrl,
@@ -144,7 +147,9 @@ export function mapPrismaInvoiceToDB(inv: InvoiceWithRelations): InvoiceDB & { t
           email: inv.tenant.email,
           website: inv.tenant.website,
           fiscal_year_start: inv.tenant.fiscalYearStart || 4,
-          settings: (inv.tenant.settings || {}) as Record<string, unknown>,
+          // Only what the invoice shows: settings also hold team access, invites and saved credentials,
+          // and invoices reach the browser
+          settings: { bank_details: (inv.tenant.settings as Record<string, unknown> | null)?.bank_details ?? null },
         }
       : undefined,
   }
