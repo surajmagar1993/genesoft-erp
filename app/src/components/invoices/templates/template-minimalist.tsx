@@ -15,7 +15,7 @@ export function TemplateMinimalist({ invoice }: TemplateProps) {
             {/* Header: Large Minimal Typography */}
             <div className="flex justify-between items-baseline pb-10 border-b border-zinc-100">
                 <div>
-                    <span className="text-xs uppercase tracking-widest text-zinc-400 font-medium">
+                    <span className="text-xs uppercase tracking-widest text-zinc-500 font-medium">
                         {docTitle}
                     </span>
                     <h1 className="text-3xl font-light tracking-tight text-[var(--inv-accent)] font-mono mt-1">
@@ -27,7 +27,7 @@ export function TemplateMinimalist({ invoice }: TemplateProps) {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {companyLogo && <img src={companyLogo} alt={companyName} className="mb-2 h-10 max-w-[160px] object-contain" />}
                     <h2 className="text-base font-semibold text-zinc-900 tracking-tight">{companyName}</h2>
-                    <p className="text-xs text-zinc-400 mt-0.5">{companyAddress}</p>
+                    <p className="text-xs text-zinc-500 mt-0.5">{companyAddress}</p>
                     {companyGstin && (
                         <p className="text-[11px] font-mono text-zinc-500 mt-1">{taxIdLabel}: {companyGstin}</p>
                     )}
@@ -37,22 +37,22 @@ export function TemplateMinimalist({ invoice }: TemplateProps) {
             {/* Metadata Bar */}
             <div className="grid grid-cols-4 py-6 border-b border-zinc-100 text-xs">
                 <div>
-                    <span className="text-zinc-400 block uppercase text-[10px] tracking-wider">Date</span>
+                    <span className="text-zinc-500 block uppercase text-[10px] tracking-wider">Date</span>
                     <span className="font-medium text-zinc-800 mt-1 block">{formatDate(invoice.invoice_date, invoice.locale)}</span>
                 </div>
                 <div>
-                    <span className="text-zinc-400 block uppercase text-[10px] tracking-wider">Due</span>
+                    <span className="text-zinc-500 block uppercase text-[10px] tracking-wider">Due</span>
                     <span className="font-medium text-zinc-800 mt-1 block">{formatDate(invoice.valid_until, invoice.locale)}</span>
                 </div>
                 <div>
-                    <span className="text-zinc-400 block uppercase text-[10px] tracking-wider">Billed To</span>
+                    <span className="text-zinc-500 block uppercase text-[10px] tracking-wider">Billed To</span>
                     <span className="font-semibold text-zinc-900 mt-1 block">{invoice.customer_name}</span>
                     {invoice.customer_gstin && (
                         <span className="text-[10px] font-mono text-zinc-500 block">{invoice.customer_gstin}</span>
                     )}
                 </div>
                 <div className="text-right">
-                    <span className="text-zinc-400 block uppercase text-[10px] tracking-wider">Status</span>
+                    <span className="text-zinc-500 block uppercase text-[10px] tracking-wider">Status</span>
                     <span className="font-mono text-xs uppercase tracking-wider font-semibold text-zinc-700 mt-1 block">
                         {invoice.status}
                     </span>
@@ -62,7 +62,7 @@ export function TemplateMinimalist({ invoice }: TemplateProps) {
             {/* Line Items Table with Minimalist Lines */}
             <div className="my-8">
                 <table className="w-full text-xs text-left">
-                    <thead className="border-b border-zinc-200 text-zinc-400 uppercase text-[10px] tracking-wider">
+                    <thead className="border-b border-zinc-200 text-zinc-500 uppercase text-[10px] tracking-wider">
                         <tr>
                             <th className="pb-3 font-medium">Description</th>
                             <th className="pb-3 text-center font-medium w-20">{isSingle ? "Code" : "HSN"}</th>
@@ -86,10 +86,10 @@ export function TemplateMinimalist({ invoice }: TemplateProps) {
                                         <td className="py-4 pr-4">
                                             <p className="font-medium text-zinc-900">{li.product_name}</p>
                                             {li.description && (
-                                                <p className="text-[11px] text-zinc-400 mt-0.5 font-light">{li.description}</p>
+                                                <p className="text-[11px] text-zinc-500 mt-0.5 font-light">{li.description}</p>
                                             )}
                                         </td>
-                                        <td className="py-4 text-center font-mono text-zinc-400 text-[11px]">{li.hsn_sac || "—"}</td>
+                                        <td className="py-4 text-center font-mono text-zinc-500 text-[11px]">{li.hsn_sac || "—"}</td>
                                         <td className="py-4 text-right text-zinc-700">{li.qty}</td>
                                         <td className="py-4 text-right font-mono text-zinc-600">
                                             {formatCurrency(li.unit_price, invoice.currency_code)}
@@ -156,7 +156,7 @@ export function TemplateMinimalist({ invoice }: TemplateProps) {
             </div>
 
             {/* Subtle Footer */}
-            <div className="mt-16 pt-6 border-t border-zinc-100 flex justify-between items-end text-[11px] text-zinc-400">
+            <div className="mt-16 pt-6 border-t border-zinc-100 flex justify-between items-end text-[11px] text-zinc-500">
                 <div className="max-w-md space-y-1">
                     {show.terms && invoice.terms_and_conditions && (
                         <>

@@ -5,19 +5,12 @@ import { COMPLIANCE_MODULES_ENABLED, PARKED_MODULES_ENABLED } from "@/lib/featur
 
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
-import { ArrowLeft, Download, CreditCard, Pencil, Trash2, FileText, IndianRupee, ArrowRightLeft, Stamp, ShieldCheck, Scale, Truck, MessageSquare, ExternalLink, Loader2, Palette } from "lucide-react"
+import Link from "next/link"
+import { ArrowLeft, Download, CreditCard, Pencil, Trash2, ArrowRightLeft, ShieldCheck, Truck, MessageSquare, ExternalLink, Loader2, Palette, Send, MoreHorizontal } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from "@/components/ui/table"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import {
     Dialog,
     DialogContent,
@@ -30,13 +23,16 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 
-import { InvoiceDB, InvoiceTemplateId, deleteInvoice, convertProformaToInvoice } from "@/app/actions/sales/invoices"
+import { InvoiceDB, InvoiceTemplateId, deleteInvoice, convertProformaToInvoice, sendInvoiceEmail } from "@/app/actions/sales/invoices"
 import { PaymentDB, createPayment, deletePayment, CreatePaymentPayload, PaymentMethod } from "@/app/actions/finance/payments"
 import { sendInvoiceViaWhatsApp } from "@/app/actions/crm/whatsapp"
 import { generateWhatsAppDirectLink } from "@/lib/whatsapp-engine"
 import { COMPANY } from "@/lib/constants/company"
 import { InvoiceTemplateDialog } from "@/components/invoices/invoice-template-dialog"
 import { INVOICE_TEMPLATES } from "@/components/invoices/templates/invoice-templates"
+import { InvoiceTemplateRenderer } from "@/components/invoices/templates/invoice-template-renderer"
+import { roundMoney } from "@/lib/gst-engine"
+import { INVOICE_STATUS } from "../invoice-status"
 import { RequireRole } from "@/components/auth/role-context"
 import { toast } from "sonner"
 
@@ -49,20 +45,15 @@ const formatDate = (dateStr: string | null | undefined) => {
     return new Date(dateStr).toLocaleDateString("en-GB", { timeZone: "UTC", day: "2-digit", month: "short", year: "numeric" })
 }
 
-function calcInvoiceTotal(inv: InvoiceDB) {
-    const items = inv.invoice_line_items ?? []
-    const subtotal = items.reduce((s, li) => s + li.qty * li.unit_price, 0)
-    const tax = items.reduce((s, li) => s + li.qty * li.unit_price * (li.tax_percent / 100), 0)
-    const disc = inv.discount_type === "PERCENT" ? subtotal * (inv.discount / 100) : inv.discount
-    return subtotal + tax - disc
-}
 
 interface Props {
     invoice: InvoiceDB & { contact_id?: string }
     payments: PaymentDB[]
+    /** The list's filters, kept when going back on a phone */
+    listQuery?: string
 }
 
-export default function InvoiceDetailsClient({ invoice, payments: initialPayments }: Props) {
+export default function InvoiceDetailsClient({ invoice, payments: initialPayments, listQuery = "" }: Props) {
     const router = useRouter()
     // Straight from the server: router.refresh() after a payment brings the new list
     const payments = initialPayments
@@ -73,24 +64,11 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
     const [currentTemplate, setCurrentTemplate] = useState<InvoiceTemplateId>(
         invoice.template_id || "MODERN"
     )
-    
-    // Status color mapping
-    const getVariant = (s: string) => {
-      switch(s) {
-        case "DRAFT": return "secondary"
-        case "SENT": return "default"
-        case "ACCEPTED": return "outline"
-        case "PARTIALLY_PAID": return "secondary"
-        case "PAID": return "default"
-        case "REJECTED": return "destructive"
-        case "CANCELLED": return "destructive"
-        default: return "default"
-      }
-    }
 
-    const totalInvoiceAmount = calcInvoiceTotal(invoice)
-    const totalPaid = payments.reduce((acc, p) => acc + Number(p.amount), 0)
-    const balanceDue = Math.max(0, totalInvoiceAmount - totalPaid)
+    // The saved total (discount before tax, worked out on the server), never a browser recount
+    const totalInvoiceAmount = Number(invoice.total || 0)
+    const totalPaid = roundMoney(payments.reduce((acc, p) => acc + Number(p.amount), 0))
+    const balanceDue = Math.max(0, roundMoney(totalInvoiceAmount - totalPaid))
 
     const ewayBillNo = invoice.eway_bill_no
 
@@ -186,9 +164,20 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
         startTransition(async () => {
             const { error } = await deleteInvoice(invoice.id)
             if (!error) {
-                router.push("/sales/invoices")
+                router.push(`/sales/invoices${listQuery ? `?${listQuery}` : ""}`)
             } else {
                 toast.error(`Failed to delete invoice: ${error}`)
+            }
+        })
+    }
+
+    const handleSendEmail = () => {
+        startTransition(async () => {
+            const { error } = await sendInvoiceEmail(invoice.id)
+            if (error) toast.error(error)
+            else {
+                toast.success(`Invoice sent to ${invoice.customer_email || "the customer"}`)
+                router.refresh()
             }
         })
     }
@@ -208,356 +197,162 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
         })
     }
 
+    const status = INVOICE_STATUS[invoice.status] ?? INVOICE_STATUS.DRAFT
+    const money = (n: number) => formatCurrency(n, invoice.currency_code)
+    const isOverdue = invoice.status !== "PAID" && invoice.status !== "CANCELLED" && !!invoice.valid_until && new Date(invoice.valid_until) < new Date(new Date().toDateString())
+
     return (
-        <div className="space-y-6 max-w-5xl mx-auto pb-12">
-            <div className="mb-4 flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-                <div className="flex items-center gap-4">
-                    <Button variant="ghost" size="icon" onClick={() => router.push("/sales/invoices")} aria-label="Back to invoices">
-                        <ArrowLeft className="h-4 w-4" />
-                    </Button>
-                    <div>
-                        <div className="flex flex-wrap items-center gap-3">
-                            <h1 className="whitespace-nowrap text-3xl font-bold tracking-tight">{invoice.invoice_number}</h1>
-                            {invoice.type === "PROFORMA" && (
-                                <Badge variant="outline" className="border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-400 font-bold uppercase tracking-wider text-xs px-2.5 py-0.5">
-                                    PROFORMA INVOICE
-                                </Badge>
-                            )}
-                            <Badge variant={getVariant(invoice.status)} className="uppercase px-2 h-6 tracking-wider font-semibold text-xs">
-                                {invoice.status.replace('_', ' ')}
-                            </Badge>
+        <div className="space-y-4 pb-12">
+            {/* ── Header: what it is, and what you can do with it ── */}
+            <div className="rounded-lg border bg-card p-4 space-y-3">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="flex min-w-0 items-start gap-2">
+                        <Button asChild variant="ghost" size="icon" className="lg:hidden shrink-0" aria-label="Back to invoices">
+                            <Link href={`/sales/invoices${listQuery ? `?${listQuery}` : ""}`}><ArrowLeft className="h-4 w-4" /></Link>
+                        </Button>
+                        <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <h2 className="text-2xl font-bold tracking-tight">{invoice.invoice_number}</h2>
+                                <Badge variant={status.variant}>{status.label}</Badge>
+                                {invoice.type === "PROFORMA" && (
+                                    <Badge variant="outline" className="border-amber-500/50 text-amber-700 dark:text-amber-400">Proforma</Badge>
+                                )}
+                            </div>
+                            <p className="mt-0.5 truncate text-sm text-muted-foreground">
+                                {invoice.customer_name}{invoice.customer_email ? ` · ${invoice.customer_email}` : ""}
+                            </p>
                         </div>
-                        <p className="text-muted-foreground mt-1">
-                            Billed to <span className="font-semibold text-foreground">{invoice.customer_name}</span>
-                        </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Button size="sm" disabled={balanceDue <= 0 || isPending} onClick={openPaymentDialog}>
+                            <CreditCard className="mr-1.5 h-4 w-4" /> Record payment
+                        </Button>
+                        <Button size="sm" variant="outline" disabled={isPending || !invoice.customer_email} onClick={handleSendEmail}
+                            title={invoice.customer_email ? `Email to ${invoice.customer_email}` : "Add the customer's email first"}>
+                            <Send className="mr-1.5 h-4 w-4" /> Send
+                        </Button>
+                        <Button asChild size="sm" variant="outline">
+                            <a href={`/api/invoices/${invoice.id}/pdf?template=${currentTemplate.toLowerCase()}`} target="_blank" rel="noreferrer">
+                                <Download className="mr-1.5 h-4 w-4" /> PDF
+                            </a>
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={() => router.push(`/sales/invoices/${invoice.id}/edit`)}>
+                            <Pencil className="mr-1.5 h-4 w-4" /> Edit
+                        </Button>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button size="sm" variant="outline" aria-label="More actions"><MoreHorizontal className="h-4 w-4" /></Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuItem onClick={() => setOpenTemplateModal(true)}>
+                                    <Palette className="mr-2 h-4 w-4" /> Template: {INVOICE_TEMPLATES[currentTemplate]?.name || "Modern"}
+                                </DropdownMenuItem>
+                                {invoice.type === "PROFORMA" && (
+                                    <DropdownMenuItem onClick={handleConvertToInvoice} disabled={isPending}>
+                                        <ArrowRightLeft className="mr-2 h-4 w-4" /> Convert to tax invoice
+                                    </DropdownMenuItem>
+                                )}
+                                {COMPLIANCE_MODULES_ENABLED && invoice.type === "TAX_INVOICE" && (
+                                    <DropdownMenuItem onClick={() => router.push("/sales/eway-bills")}>
+                                        <Truck className="mr-2 h-4 w-4" /> {ewayBillNo ? `E-way bill draft #${ewayBillNo}` : "Create e-way bill"}
+                                    </DropdownMenuItem>
+                                )}
+                                {PARKED_MODULES_ENABLED && (
+                                    <DropdownMenuItem onClick={() => setOpenWhatsAppModal(true)}>
+                                        <MessageSquare className="mr-2 h-4 w-4" /> Share on WhatsApp
+                                    </DropdownMenuItem>
+                                )}
+                                <RequireRole min="MANAGER">
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem onClick={handleDeleteInvoice} className="text-destructive focus:text-destructive">
+                                        <Trash2 className="mr-2 h-4 w-4" /> Delete invoice
+                                    </DropdownMenuItem>
+                                </RequireRole>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
                     </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        className="border-indigo-500/40 text-indigo-700 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 font-semibold"
-                        onClick={() => setOpenTemplateModal(true)}
-                    >
-                        <Palette className="mr-1.5 h-4 w-4 text-indigo-700 dark:text-indigo-400" />
-                        Template: {INVOICE_TEMPLATES[currentTemplate]?.name || "Modern"}
-                    </Button>
-                    <a href={`/api/invoices/${invoice.id}/pdf?template=${currentTemplate.toLowerCase()}`} target="_blank" rel="noreferrer">
-                        <Button variant="outline" size="sm">
-                            <Download className="mr-2 h-4 w-4" />
-                            PDF
-                        </Button>
-                    </a>
-                    {PARKED_MODULES_ENABLED && (
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            className="border-emerald-500/40 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 font-semibold"
-                            onClick={() => setOpenWhatsAppModal(true)}
-                        >
-                            <MessageSquare className="mr-1.5 h-4 w-4 text-emerald-700 dark:text-emerald-400" />
-                            WhatsApp
-                        </Button>
-                    )}
-                    {invoice.type === "PROFORMA" && (
-                        <Button
-                            size="sm"
-                            variant="default"
-                            className="bg-amber-600 hover:bg-amber-700 text-white"
-                            onClick={handleConvertToInvoice}
-                            disabled={isPending}
-                        >
-                            <ArrowRightLeft className="mr-2 h-4 w-4" />
-                            Convert to Tax Invoice
-                        </Button>
-                    )}
-                    {COMPLIANCE_MODULES_ENABLED && invoice.type === "TAX_INVOICE" && (
-                        ewayBillNo ? (
-                            <Button 
-                                variant="outline" 
-                                size="sm" 
-                                className="border-emerald-500 text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40"
-                                onClick={() => router.push("/sales/eway-bills")}
-                            >
-                                <Truck className="mr-2 h-4 w-4 text-emerald-700 dark:text-emerald-400" />
-                                EWB draft #{ewayBillNo}
-                            </Button>
-                        ) : (
-                            <Button 
-                                variant="outline" 
-                                size="sm" 
-                                className={totalInvoiceAmount >= 50000 ? "border-blue-400 text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/40 font-semibold" : ""}
-                                onClick={() => router.push("/sales/eway-bills")}
-                            >
-                                <Truck className="mr-2 h-4 w-4 text-blue-700 dark:text-blue-400" />
-                                Generate E-Way Bill
-                            </Button>
-                        )
-                    )}
-                    <Button variant="outline" size="sm" onClick={() => router.push(`/sales/invoices/${invoice.id}/edit`)}>
-                        <Pencil className="mr-2 h-4 w-4" />
-                        Edit
-                    </Button>
-                    <RequireRole min="MANAGER"><Button variant="outline" size="sm" onClick={handleDeleteInvoice} className="text-destructive hover:bg-destructive/10">
-                        <Trash2 className="mr-2 h-4 w-4" />
-                        Delete
-                    </Button></RequireRole>
-                    <Button 
-                        size="sm" 
-                        disabled={balanceDue <= 0 || isPending}
-                        onClick={openPaymentDialog}
-                    >
-                        <CreditCard className="mr-2 h-4 w-4" />
-                        Record Payment
-                    </Button>
-                </div>
+
+                {/* Amounts at a glance */}
+                <dl className="grid grid-cols-2 gap-3 border-t pt-3 text-sm sm:grid-cols-4">
+                    <div><dt className="text-xs text-muted-foreground">Total</dt><dd className="text-base font-semibold tabular-nums">{money(totalInvoiceAmount)}</dd></div>
+                    <div><dt className="text-xs text-muted-foreground">Paid</dt><dd className="text-base font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">{money(totalPaid)}</dd></div>
+                    <div><dt className="text-xs text-muted-foreground">Balance due</dt><dd className={`text-base font-semibold tabular-nums ${balanceDue > 0 ? "text-orange-700 dark:text-orange-400" : ""}`}>{money(balanceDue)}</dd></div>
+                    <div><dt className="text-xs text-muted-foreground">Due date</dt><dd className={`text-base font-semibold ${isOverdue ? "text-red-700 dark:text-red-400" : ""}`}>{formatDate(invoice.valid_until)}{isOverdue && <span className="ml-1 text-xs font-medium">(overdue)</span>}</dd></div>
+                </dl>
             </div>
 
             {/* Rule 138 E-Way Bill Requirement Notice */}
             {COMPLIANCE_MODULES_ENABLED && invoice.currency_code === "INR" && invoice.type === "TAX_INVOICE" && totalInvoiceAmount >= 50000 && !ewayBillNo && (
                 <div className="p-3 rounded-lg border border-amber-500/30 bg-amber-500/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-amber-800 dark:text-amber-300">
                     <div className="flex items-center gap-2">
-                        <Truck className="h-4 w-4 text-amber-700 dark:text-amber-400 shrink-0" />
-                        <span>
-                            <strong>Rule 138 Notice:</strong> Consignment value exceeds ₹50,000. Statutory Indian E-Way Bill is required before movement of goods.
-                        </span>
+                        <Truck className="h-4 w-4 shrink-0" />
+                        <span><strong>Rule 138 Notice:</strong> Consignment value exceeds ₹50,000. Statutory Indian E-Way Bill is required before movement of goods.</span>
                     </div>
-                    <Button size="sm" variant="outline" className="h-7 text-xs bg-background text-amber-800 dark:text-amber-200 border-amber-300 shrink-0" onClick={() => router.push("/sales/eway-bills")}>
-                        Create E-Way Bill &rarr;
-                    </Button>
+                    <Button size="sm" variant="outline" className="h-7 text-xs shrink-0" onClick={() => router.push("/sales/eway-bills")}>Create E-Way Bill</Button>
                 </div>
             )}
 
-            {/* Statutory Tax Exemption Notice */}
             {Boolean(invoice.is_tax_exempt) && (
-                <div className="p-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-emerald-800 dark:text-emerald-300">
-                    <div className="flex items-center gap-2">
-                        <ShieldCheck className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
-                        <span>
-                            <strong>Statutory Tax Exemption:</strong> Supplied at 0.00% tax under exemption category{" "}
-                            <span className="font-semibold">{invoice.tax_exemption_reason || "Statutory Exemption"}</span>
-                            {invoice.tax_exemption_certificate && <span className="font-mono ml-1 font-medium">[{invoice.tax_exemption_certificate}]</span>}.
-                        </span>
-                    </div>
-                    <Badge variant="outline" className="bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-400">
-                        Tax Exempt (0.00%)
-                    </Badge>
+                <div className="p-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 flex items-center gap-2 text-xs text-emerald-800 dark:text-emerald-300">
+                    <ShieldCheck className="h-4 w-4 shrink-0" />
+                    <span>
+                        <strong>Tax exempt:</strong> supplied at 0% tax under{" "}
+                        <span className="font-semibold">{invoice.tax_exemption_reason || "a statutory exemption"}</span>
+                        {invoice.tax_exemption_certificate && <span className="font-mono ml-1">[{invoice.tax_exemption_certificate}]</span>}.
+                    </span>
                 </div>
             )}
 
-            {/* Quick Stats Banner */}
-            <div className="grid gap-4 md:grid-cols-4">
-                <Card className="bg-muted/30">
-                    <CardContent className="pt-4 pb-3">
-                        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-1">Total Amount</p>
-                        <p className="text-xl font-bold">{formatCurrency(totalInvoiceAmount, invoice.currency_code)}</p>
-                    </CardContent>
-                </Card>
-                <Card className="bg-emerald-500/10 border-emerald-500/20">
-                    <CardContent className="pt-4 pb-3">
-                        <p className="text-xs text-emerald-700 dark:text-emerald-400 font-medium uppercase tracking-wider mb-1">Amount Paid</p>
-                        <p className="text-xl font-bold text-emerald-700 dark:text-emerald-400">
-                          {formatCurrency(totalPaid, invoice.currency_code)}
-                        </p>
-                    </CardContent>
-                </Card>
-                <Card className="bg-orange-500/10 border-orange-500/20">
-                    <CardContent className="pt-4 pb-3">
-                        <p className="text-xs text-orange-700 dark:text-orange-400 font-medium uppercase tracking-wider mb-1">Balance Due</p>
-                        <p className="text-xl font-bold text-orange-700 dark:text-orange-400">
-                          {formatCurrency(balanceDue, invoice.currency_code)}
-                        </p>
-                    </CardContent>
-                </Card>
-                <Card className="bg-muted/30">
-                    <CardContent className="pt-4 pb-3">
-                        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-1">Due Date</p>
-                        <p className="text-xl font-bold">{formatDate(invoice.valid_until)}</p>
-                    </CardContent>
-                </Card>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
-                
-                {/* Information Column */}
-                <div className="md:col-span-1 space-y-6">
-                    <Card>
-                        <CardHeader className="pb-3">
-                            <CardTitle className="text-base flex items-center gap-2">
-                                <FileText className="h-4 w-4 text-primary" /> Invoice Summary
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-4 text-sm">
-                            <div className="grid grid-cols-2 gap-1 border-b pb-3">
-                                <span className="text-muted-foreground">Invoice Date</span>
-                                <span className="font-medium text-right">{formatDate(invoice.invoice_date)}</span>
-                            </div>
-                            <div className="grid grid-cols-2 gap-1 border-b pb-3">
-                                <span className="text-muted-foreground">Reference #</span>
-                                <span className="font-medium text-right">{invoice.reference || "—"}</span>
-                            </div>
-                            <div className="grid grid-cols-2 gap-1 pb-1">
-                                <span className="text-muted-foreground">Customer Email</span>
-                                <span className="font-medium text-right break-words">{invoice.customer_email || "—"}</span>
-                            </div>
-                        </CardContent>
-                    </Card>
-
-                    <Card>
-                        <CardHeader className="pb-3">
-                            <CardTitle className="text-base flex items-center gap-2">
-                                <IndianRupee className="h-4 w-4 text-primary" /> Line Items
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="space-y-3">
-                                {(invoice.invoice_line_items ?? []).map((li, i) => (
-                                    <div key={li.id || i} className="flex justify-between text-sm py-2 border-b last:border-0 last:pb-0">
-                                        <div>
-                                            <p className="font-medium">{li.product_name}</p>
-                                            <p className="text-xs text-muted-foreground mt-0.5">
-                                                {li.qty} × {formatCurrency(li.unit_price, invoice.currency_code)}
-                                            </p>
-                                        </div>
-                                        <div className="font-semibold text-right">
-                                            {formatCurrency(li.qty * li.unit_price, invoice.currency_code)}
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </CardContent>
-                    </Card>
-
-                    {/* Authorized Signatory Block */}
-                    <Card className="border-primary/20 bg-muted/10">
-                        <CardHeader className="pb-3">
-                            <CardTitle className="text-base flex items-center justify-between">
-                                <span className="flex items-center gap-2">
-                                    <Stamp className="h-4 w-4 text-primary" /> Authorized Signatory
-                                </span>
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-2">
-                            <div className="rounded border border-dashed border-primary/30 p-3 bg-card text-center space-y-1">
-                                <p className="text-xs font-semibold text-primary">For {invoice.tenants?.name || COMPANY.name}</p>
-                                <div className="py-1">
-                                    <Badge variant="secondary" className="text-xs tracking-wide">
-                                        Computer-generated document
-                                    </Badge>
-                                </div>
-                                <p className="text-sm font-bold text-foreground">{invoice.signatory_name || "Authorized Representative"}</p>
-                                <p className="text-xs text-muted-foreground">{invoice.signatory_designation || "Authorized Signatory"}</p>
-                                <p className="text-xs text-muted-foreground pt-1">
-                                    Date: {formatDate(invoice.invoice_date)}
-                                </p>
-                            </div>
-                        </CardContent>
-                    </Card>
-
-                    {/* Terms & Conditions */}
-                    <Card>
-                        <CardHeader className="pb-3">
-                            <CardTitle className="text-base flex items-center gap-2">
-                                <Scale className="h-4 w-4 text-primary" /> Terms &amp; Conditions
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            {invoice.terms_and_conditions ? (
-                                <div className="space-y-1 text-xs text-muted-foreground whitespace-pre-line leading-relaxed">
-                                    {invoice.terms_and_conditions}
-                                </div>
-                            ) : (
-                                <p className="text-xs text-muted-foreground italic">Standard commercial terms apply.</p>
-                            )}
-                        </CardContent>
-                    </Card>
-
-                    {/* Statutory Declaration */}
-                    <Card>
-                        <CardHeader className="pb-3">
-                            <CardTitle className="text-base flex items-center gap-2">
-                                <ShieldCheck className="h-4 w-4 text-primary" /> Statutory Declaration
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-xs text-muted-foreground leading-relaxed">
-                                {invoice.declaration || "We declare that this invoice shows the actual price of the goods or services described and that all particulars are true and correct."}
-                            </p>
-                        </CardContent>
-                    </Card>
-                </div>
-
-                {/* Main Content Column */}
-                <div className="md:col-span-2 space-y-6">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="text-lg">Payment Ledger</CardTitle>
-                            <CardDescription>History of receipts against this invoice.</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            {payments.length === 0 ? (
-                                <div className="text-center p-8 border border-dashed rounded-lg bg-muted/20">
-                                    <p className="text-muted-foreground">No payments recorded yet.</p>
-                                    <Button 
-                                        variant="link" 
-                                        className="mt-2" 
-                                        onClick={openPaymentDialog}
-                                        disabled={balanceDue <= 0}
-                                    >
-                                        Record the first payment
-                                    </Button>
-                                </div>
-                            ) : (
-                                <div className="rounded-md border bg-muted/10 overflow-hidden">
-                                    <Table>
-                                        <TableHeader>
-                                            <TableRow className="bg-muted/30 hover:bg-muted/30">
-                                                <TableHead>Date</TableHead>
-                                                <TableHead>Method</TableHead>
-                                                <TableHead>Ref</TableHead>
-                                                <TableHead className="text-right">Amount</TableHead>
-                                                <TableHead className="text-right w-16"></TableHead>
-                                            </TableRow>
-                                        </TableHeader>
-                                        <TableBody>
-                                            {payments.map(p => (
-                                                <TableRow key={p.id}>
-                                                    <TableCell className="font-medium">{formatDate(p.payment_date)}</TableCell>
-                                                    <TableCell>
-                                                        <Badge variant="outline" className="text-xs font-semibold uppercase">{p.payment_method.replace('_', ' ')}</Badge>
-                                                    </TableCell>
-                                                    <TableCell className="text-muted-foreground">{p.reference || "—"}</TableCell>
-                                                    <TableCell className="text-right font-medium text-emerald-700 dark:text-emerald-400">
-                                                        {formatCurrency(p.amount, invoice.currency_code)}
-                                                    </TableCell>
-                                                    <TableCell className="text-right p-2">
-                                                        <RequireRole min="MANAGER"><Button
-                                                            variant="ghost"
-                                                            size="icon"
-                                                            disabled={isPending}
-                                                            onClick={async () => {
-                                                                if (await confirmAction("Delete this payment? Invoice status will recalculate.")) {
-                                                                    handleDeletePayment(p.id)
-                                                                }
-                                                            }} aria-label="Delete">
-                                                            <Trash2 className="h-4 w-4 text-destructive/80" />
-                                                        </Button></RequireRole>
-                                                    </TableCell>
-                                                </TableRow>
-                                            ))}
-                                            <TableRow className="bg-muted/20 hover:bg-muted/20 border-t-2">
-                                                <TableCell colSpan={3} className="font-semibold text-right">Total Paid</TableCell>
-                                                <TableCell className="text-right font-bold text-emerald-700 dark:text-emerald-300">{formatCurrency(totalPaid, invoice.currency_code)}</TableCell>
-                                                <TableCell></TableCell>
-                                            </TableRow>
-                                        </TableBody>
-                                    </Table>
-                                </div>
-                            )}
-                        </CardContent>
-                    </Card>
+            {/* ── The invoice itself, as the customer sees it ── */}
+            <div className="rounded-lg border bg-muted/40 p-3 sm:p-6">
+                <div className="mx-auto max-w-4xl overflow-x-auto">
+                    <InvoiceTemplateRenderer invoice={invoice} templateId={currentTemplate} />
                 </div>
             </div>
+
+            {/* ── Payments ── */}
+            <section aria-labelledby="payments-heading" className="rounded-lg border bg-card p-4">
+                <div className="flex items-center justify-between gap-2">
+                    <h3 id="payments-heading" className="text-base font-semibold">Payments</h3>
+                    {balanceDue > 0 && (
+                        <Button size="sm" variant="outline" onClick={openPaymentDialog} disabled={isPending}>
+                            <CreditCard className="mr-1.5 h-4 w-4" /> Record payment
+                        </Button>
+                    )}
+                </div>
+                {payments.length === 0 ? (
+                    <p className="mt-2 text-sm text-muted-foreground">No payments recorded yet.</p>
+                ) : (
+                    <ul className="mt-3 divide-y rounded-md border">
+                        {payments.map((p) => (
+                            <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
+                                <div className="min-w-0">
+                                    <p className="font-medium">{formatDate(p.payment_date)} · {p.payment_method.replace(/_/g, " ").toLowerCase()}</p>
+                                    {p.reference && <p className="truncate text-xs text-muted-foreground">Ref: {p.reference}</p>}
+                                </div>
+                                <div className="flex items-center gap-1">
+                                    <span className="font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">{money(Number(p.amount))}</span>
+                                    <RequireRole min="MANAGER">
+                                        <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            className="h-8 w-8"
+                                            disabled={isPending}
+                                            aria-label={`Delete payment of ${money(Number(p.amount))}`}
+                                            onClick={async () => {
+                                                if (await confirmAction("Delete this payment? The invoice status will be worked out again.")) handleDeletePayment(p.id)
+                                            }}
+                                        >
+                                            <Trash2 className="h-4 w-4 text-destructive" />
+                                        </Button>
+                                    </RequireRole>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </section>
 
             {/* RECORD PAYMENT DIALOG */}
             <Dialog open={openPaymentModal} onOpenChange={setOpenPaymentModal}>

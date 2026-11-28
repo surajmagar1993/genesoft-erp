@@ -107,7 +107,7 @@ export function TemplateClassic({ invoice }: TemplateProps) {
                     <tbody className="divide-y divide-slate-300">
                         {items.length === 0 ? (
                             <tr>
-                                <td colSpan={7} className="p-4 text-center text-slate-400 italic">No entries recorded</td>
+                                <td colSpan={7} className="p-4 text-center text-slate-500 italic">No entries recorded</td>
                             </tr>
                         ) : (
                             items.map((li, idx) => {

@@ -3,18 +3,27 @@ import { notFound } from "next/navigation"
 import { getInvoiceById } from "@/app/actions/sales/invoices"
 import { getPaymentsByInvoice } from "@/app/actions/finance/payments"
 import InvoiceDetailsClient from "./invoice-details-client"
+import { InvoiceListPane } from "../invoice-list-pane"
+import { InvoiceWorkspace } from "../invoice-workspace"
+import { loadInvoiceList, type ListParams } from "../invoice-list-data"
+
+export const dynamic = "force-dynamic"
 
 interface Props {
     params: Promise<{ id: string }>
+    searchParams: Promise<ListParams>
 }
 
-export default async function InvoiceDetailsPage({ params }: Props) {
+/** One invoice, opened beside the invoice list */
+export default async function InvoiceDetailsPage({ params, searchParams }: Props) {
     const { id } = await params
     if (!isRecordId(id)) notFound()
-    const invoice = await getInvoiceById(id)
+    const [invoice, payments, list] = await Promise.all([getInvoiceById(id), getPaymentsByInvoice(id), loadInvoiceList(await searchParams)])
     if (!invoice) notFound()
 
-    const payments = await getPaymentsByInvoice(id)
-
-    return <InvoiceDetailsClient invoice={invoice} payments={payments} />
+    return (
+        <InvoiceWorkspace hasSelection list={<InvoiceListPane {...list} selectedId={id} />}>
+            <InvoiceDetailsClient key={id} invoice={invoice} payments={payments} listQuery={list.query} />
+        </InvoiceWorkspace>
+    )
 }

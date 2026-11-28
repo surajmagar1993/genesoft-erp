@@ -131,7 +131,7 @@ export function TemplateModern({ invoice }: TemplateProps) {
                     <tbody className="divide-y divide-slate-200">
                         {items.length === 0 ? (
                             <tr>
-                                <td colSpan={7} className="py-4 text-center text-slate-400">No line items</td>
+                                <td colSpan={7} className="py-4 text-center text-slate-500">No line items</td>
                             </tr>
                         ) : (
                             items.map((li, idx) => {
@@ -139,7 +139,7 @@ export function TemplateModern({ invoice }: TemplateProps) {
                                 const rowTotal = li.qty * li.unit_price
                                 return (
                                     <tr key={li.id || idx} className="hover:bg-slate-50/80 transition-colors">
-                                        <td className="py-2.5 px-3 text-center text-slate-400">{idx + 1}</td>
+                                        <td className="py-2.5 px-3 text-center text-slate-500">{idx + 1}</td>
                                         <td className="py-2.5 px-3 font-medium text-slate-900">
                                             {li.product_name}
                                             {li.description && (
@@ -284,7 +284,7 @@ export function TemplateModern({ invoice }: TemplateProps) {
                         </>
                     )}
                     {show.declaration && invoice.declaration && (
-                        <p className="text-[10px] italic text-slate-400 mt-2">{invoice.declaration}</p>
+                        <p className="text-[10px] italic text-slate-600 mt-2">{invoice.declaration}</p>
                     )}
                 </div>
 
@@ -297,7 +297,7 @@ export function TemplateModern({ invoice }: TemplateProps) {
                             </Badge>
                         </div>
                         <p className="text-xs font-bold text-slate-900">{invoice.signatory_name || "Authorized Representative"}</p>
-                        <p className="text-[10px] text-slate-500">{invoice.signatory_designation || "Authorized Signatory"}</p>
+                        <p className="text-[10px] text-slate-600">{invoice.signatory_designation || "Authorized Signatory"}</p>
                     </div>
                 </div>}
             </div>

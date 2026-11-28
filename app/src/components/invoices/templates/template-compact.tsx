@@ -72,7 +72,7 @@ export function TemplateCompact({ invoice }: TemplateProps) {
                 </div>
 
                 {items.length === 0 ? (
-                    <p className="text-center py-2 text-slate-400">No items on slip</p>
+                    <p className="text-center py-2 text-slate-500">No items on slip</p>
                 ) : (
                     items.map((li, idx) => {
                         const rowTotal = li.qty * li.unit_price
@@ -146,7 +146,7 @@ export function TemplateCompact({ invoice }: TemplateProps) {
                 {!footer && <p>THANK YOU FOR YOUR PATRONAGE</p>}
                 {show.declaration && invoice.declaration && <p className="text-[9px]">{invoice.declaration}</p>}
                 {show.signature && invoice.signatory_name && (
-                    <p className="pt-1 text-[9px] text-slate-400">Cashier: {invoice.signatory_name}</p>
+                    <p className="pt-1 text-[9px] text-slate-500">Cashier: {invoice.signatory_name}</p>
                 )}
             </div>
             <TemplateExtras invoice={invoice} show={show} footer={footer} />

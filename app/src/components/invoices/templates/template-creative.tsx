@@ -89,7 +89,7 @@ export function TemplateCreative({ invoice }: TemplateProps) {
                         <tbody className="divide-y divide-slate-100">
                             {items.length === 0 ? (
                                 <tr>
-                                    <td colSpan={7} className="p-6 text-center text-slate-400">No items available</td>
+                                    <td colSpan={7} className="p-6 text-center text-slate-500">No items available</td>
                                 </tr>
                             ) : (
                                 items.map((li, idx) => {
@@ -97,7 +97,7 @@ export function TemplateCreative({ invoice }: TemplateProps) {
                                     const rowTotal = li.qty * li.unit_price
                                     return (
                                         <tr key={li.id || idx} className={idx % 2 === 1 ? "bg-[var(--inv-accent-tint)]" : "bg-white"}>
-                                            <td className="py-3 px-3 text-center text-slate-400">{idx + 1}</td>
+                                            <td className="py-3 px-3 text-center text-slate-500">{idx + 1}</td>
                                             <td className="py-3 px-3">
                                                 <p className="font-bold text-slate-900">{li.product_name}</p>
                                                 {li.description && <p className="text-[11px] text-slate-500 mt-0.5">{li.description}</p>}
@@ -126,7 +126,7 @@ export function TemplateCreative({ invoice }: TemplateProps) {
                     <div className="w-full sm:w-1/2 space-y-3">
                         {show.declaration && invoice.declaration && (
                             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-                                <p className="text-[10px] text-slate-500 italic">{invoice.declaration}</p>
+                                <p className="text-[10px] text-slate-600 italic">{invoice.declaration}</p>
                             </div>
                         )}
                     </div>
