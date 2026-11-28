@@ -153,7 +153,7 @@ export function TemplateModern({ invoice }: TemplateProps) {
                                         </td>
                                         <td className="py-2.5 px-3 text-right text-slate-600">
                                             {li.is_exempt ? (
-                                                <span className="text-emerald-600 font-semibold">Exempt</span>
+                                                <span className="text-emerald-700 font-semibold">Exempt</span>
                                             ) : (
                                                 `${rate}%`
                                             )}
@@ -236,7 +236,7 @@ export function TemplateModern({ invoice }: TemplateProps) {
                     </div>
 
                     {gstSummary.discountAmount > 0 && (
-                        <div className="flex justify-between text-emerald-600 font-medium">
+                        <div className="flex justify-between text-emerald-700 font-medium">
                             <span>Discount</span>
                             <span className="font-mono">- {formatCurrency(gstSummary.discountAmount, invoice.currency_code)}</span>
                         </div>

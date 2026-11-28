@@ -88,28 +88,28 @@ export default function PaymentsClient({ initialPayments }: Props) {
                 <Card className="bg-emerald-500/5 border-emerald-500/20">
                     <CardContent className="pt-4 pb-3">
                         <div className="flex items-center gap-2">
-                            <Banknote className="h-4 w-4 text-emerald-500" />
+                            <Banknote className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                             <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Total Inbound</p>
                         </div>
-                        <p className="text-2xl font-bold mt-1 text-emerald-600">{formatCurrency(totalInbound)}</p>
+                        <p className="text-2xl font-bold mt-1 text-emerald-700 dark:text-emerald-400">{formatCurrency(totalInbound)}</p>
                     </CardContent>
                 </Card>
                 <Card className="bg-orange-500/5 border-orange-500/20">
                     <CardContent className="pt-4 pb-3">
                         <div className="flex items-center gap-2">
-                            <Banknote className="h-4 w-4 text-orange-500" />
+                            <Banknote className="h-4 w-4 text-orange-700 dark:text-orange-400" />
                             <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Total Outbound</p>
                         </div>
-                        <p className="text-2xl font-bold mt-1 text-orange-600">{formatCurrency(totalOutbound)}</p>
+                        <p className="text-2xl font-bold mt-1 text-orange-700 dark:text-orange-400">{formatCurrency(totalOutbound)}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardContent className="pt-4 pb-3">
                         <div className="flex items-center gap-2">
-                            <Calendar className="h-4 w-4 text-blue-500" />
+                            <Calendar className="h-4 w-4 text-blue-700 dark:text-blue-400" />
                             <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Net Cash Flow (MoM)</p>
                         </div>
-                        <p className={`text-2xl font-bold mt-1 ${thisMonthPayments >= 0 ? 'text-blue-600' : 'text-destructive'}`}>
+                        <p className={`text-2xl font-bold mt-1 ${thisMonthPayments >= 0 ? 'text-blue-700 dark:text-blue-400' : 'text-destructive'}`}>
                             {formatCurrency(thisMonthPayments)}
                         </p>
                     </CardContent>
@@ -117,10 +117,10 @@ export default function PaymentsClient({ initialPayments }: Props) {
                 <Card>
                     <CardContent className="pt-4 pb-3">
                         <div className="flex items-center gap-2">
-                            <Receipt className="h-4 w-4 text-purple-500" />
+                            <Receipt className="h-4 w-4 text-purple-700 dark:text-purple-400" />
                             <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Total Transactions</p>
                         </div>
-                        <p className="text-2xl font-bold mt-1 text-purple-600">{payments.length}</p>
+                        <p className="text-2xl font-bold mt-1 text-purple-700 dark:text-purple-400">{payments.length}</p>
                     </CardContent>
                 </Card>
             </div>
@@ -168,7 +168,7 @@ export default function PaymentsClient({ initialPayments }: Props) {
                                             <TableRow key={p.id}>
                                                 <TableCell className="font-medium whitespace-nowrap">{formatDate(p.payment_date)}</TableCell>
                                                 <TableCell>
-                                                    <Badge variant={isOutbound ? "outline" : "secondary"} className={`text-xs tracking-widest uppercase font-bold px-1.5 ${isOutbound ? 'border-orange-500 text-orange-600' : 'bg-emerald-500/10 text-emerald-700'}`}>
+                                                    <Badge variant={isOutbound ? "outline" : "secondary"} className={`text-xs tracking-widest uppercase font-bold px-1.5 ${isOutbound ? 'border-orange-500 text-orange-700 dark:text-orange-400' : 'bg-emerald-500/10 text-emerald-700'}`}>
                                                         {isOutbound ? "Outbound" : "Inbound"}
                                                     </Badge>
                                                 </TableCell>
@@ -176,14 +176,14 @@ export default function PaymentsClient({ initialPayments }: Props) {
                                                     {p.invoice_id ? (
                                                         <span 
                                                           onClick={() => router.push(`/sales/invoices/${p.invoice_id}`)}
-                                                          className="text-blue-600 hover:underline cursor-pointer font-medium"
+                                                          className="text-blue-700 dark:text-blue-400 hover:underline cursor-pointer font-medium"
                                                         >
                                                             {p.invoices?.invoice_number || "—"}
                                                         </span>
                                                     ) : p.bill_id ? (
                                                         <span 
                                                           onClick={() => router.push(`/finance/bills/${p.bill_id}`)}
-                                                          className="text-orange-600 hover:underline cursor-pointer font-medium"
+                                                          className="text-orange-700 dark:text-orange-400 hover:underline cursor-pointer font-medium"
                                                         >
                                                             {p.bills?.bill_number || "—"}
                                                         </span>
@@ -198,7 +198,7 @@ export default function PaymentsClient({ initialPayments }: Props) {
                                                         {p.payment_method.replace('_', ' ')}
                                                     </Badge>
                                                 </TableCell>
-                                                <TableCell className={`text-right font-bold ${isOutbound ? 'text-orange-600' : 'text-emerald-600'}`}>
+                                                <TableCell className={`text-right font-bold ${isOutbound ? 'text-orange-700 dark:text-orange-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
                                                     {isOutbound ? "-" : ""}{formatCurrency(p.amount, p.currency_code)}
                                                 </TableCell>
                                                 <TableCell className="text-right">

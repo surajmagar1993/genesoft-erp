@@ -129,7 +129,7 @@ export function LeadForm({ initialData, mode }: LeadFormProps) {
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label>Contact Name</Label>
-                                <Input
+                                <Input aria-label="Contact Name"
                                     value={form.contactName}
                                     onChange={(e) => update("contactName", e.target.value)}
                                     placeholder="Enter contact name"
@@ -137,7 +137,7 @@ export function LeadForm({ initialData, mode }: LeadFormProps) {
                             </div>
                             <div className="space-y-2">
                                 <Label>Assigned To</Label>
-                                <Input
+                                <Input aria-label="Assigned To"
                                     value={form.assignedTo}
                                     onChange={(e) => update("assignedTo", e.target.value)}
                                     placeholder="Sales rep name"
@@ -148,7 +148,7 @@ export function LeadForm({ initialData, mode }: LeadFormProps) {
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label>Email</Label>
-                                <Input
+                                <Input aria-label="Email"
                                     type="email"
                                     value={form.email}
                                     onChange={(e) => update("email", e.target.value)}
@@ -157,7 +157,7 @@ export function LeadForm({ initialData, mode }: LeadFormProps) {
                             </div>
                             <div className="space-y-2">
                                 <Label>Phone</Label>
-                                <Input
+                                <Input aria-label="Phone"
                                     value={form.phone}
                                     onChange={(e) => update("phone", e.target.value)}
                                     placeholder="Enter phone number"
@@ -169,7 +169,7 @@ export function LeadForm({ initialData, mode }: LeadFormProps) {
                             <div className="space-y-2">
                                 <Label>Status</Label>
                                 <Select value={form.status} onValueChange={(v) => update("status", v as LeadStatus)}>
-                                    <SelectTrigger>
+                                    <SelectTrigger aria-label="Status">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -183,7 +183,7 @@ export function LeadForm({ initialData, mode }: LeadFormProps) {
                             </div>
                             <div className="space-y-2">
                                 <Label>Source</Label>
-                                <Input
+                                <Input aria-label="Source"
                                     value={form.source}
                                     onChange={(e) => update("source", e.target.value)}
                                     placeholder="Enter source"
@@ -191,7 +191,7 @@ export function LeadForm({ initialData, mode }: LeadFormProps) {
                             </div>
                             <div className="space-y-2">
                                 <Label>Score (0-100)</Label>
-                                <Input
+                                <Input aria-label="Score (0-100)"
                                     type="number"
                                     min="0"
                                     max="100"
@@ -203,7 +203,7 @@ export function LeadForm({ initialData, mode }: LeadFormProps) {
 
                         <div className="space-y-2">
                             <Label>Notes</Label>
-                            <Textarea
+                            <Textarea aria-label="Notes"
                                 value={form.notes}
                                 onChange={(e) => update("notes", e.target.value)}
                                 placeholder="Add initial notes or requirements here..."

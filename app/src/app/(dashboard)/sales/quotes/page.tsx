@@ -16,5 +16,5 @@ export default async function QuotesPage({
 
     const { data: quotes, total } = await getQuotes(page, limit, { status, search })
     
-    return <QuotesClient initialQuotes={quotes} total={total} />
+    return <QuotesClient initialQuotes={quotes} total={total} page={page} pageSize={limit} />
 }

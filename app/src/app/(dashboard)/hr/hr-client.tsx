@@ -520,7 +520,7 @@ export function HRClient({ initialData, payrollData, recruitmentData }: HRClient
                             variant="outline"
                             size="sm"
                             asChild
-                            className="bg-indigo-500/10 text-indigo-600 hover:bg-indigo-500/20 border-indigo-500/20"
+                            className="bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 hover:bg-indigo-500/20 border-indigo-500/20"
                         >
                             <Link href="/hr/performance">
                                 <Award className="mr-2 h-4 w-4" />
@@ -565,7 +565,7 @@ export function HRClient({ initialData, payrollData, recruitmentData }: HRClient
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Total Headcount
                         </CardTitle>
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-500/10 text-blue-700 dark:text-blue-400">
                             <Users className="h-4 w-4" />
                         </div>
                     </CardHeader>
@@ -584,7 +584,7 @@ export function HRClient({ initialData, payrollData, recruitmentData }: HRClient
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Present Today
                         </CardTitle>
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
                             <UserCheck className="h-4 w-4" />
                         </div>
                     </CardHeader>
@@ -603,7 +603,7 @@ export function HRClient({ initialData, payrollData, recruitmentData }: HRClient
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Pending Leaves
                         </CardTitle>
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400">
                             <CalendarDays className="h-4 w-4" />
                         </div>
                     </CardHeader>
@@ -622,7 +622,7 @@ export function HRClient({ initialData, payrollData, recruitmentData }: HRClient
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Departments & Teams
                         </CardTitle>
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-purple-500/10 text-purple-700 dark:text-purple-400">
                             <Building2 className="h-4 w-4" />
                         </div>
                     </CardHeader>
@@ -670,7 +670,7 @@ export function HRClient({ initialData, payrollData, recruitmentData }: HRClient
                             <span>Organization</span>
                         </TabsTrigger>
                         <TabsTrigger value="payroll" className="flex items-center gap-2">
-                            <DollarSign className="h-4 w-4 text-emerald-600" />
+                            <DollarSign className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                             <span>Payroll</span>
                             {payrollData && payrollData.telemetry.pendingApprovals > 0 && (
                                 <Badge variant="secondary" className="ml-1 px-1.5 py-0 text-xs bg-emerald-500/20 text-emerald-700 dark:text-emerald-400">
@@ -680,7 +680,7 @@ export function HRClient({ initialData, payrollData, recruitmentData }: HRClient
                         </TabsTrigger>
                         {PARKED_MODULES_ENABLED && (
                             <TabsTrigger value="recruitment" className="flex items-center gap-2">
-                                <Briefcase className="h-4 w-4 text-blue-600" />
+                                <Briefcase className="h-4 w-4 text-blue-700 dark:text-blue-400" />
                                 <span>Recruitment</span>
                                 {recruitmentData && recruitmentData.stats.activeJobsCount > 0 && (
                                     <Badge variant="secondary" className="ml-1 px-1.5 py-0 text-xs bg-blue-500/20 text-blue-700 dark:text-blue-400">
@@ -714,7 +714,7 @@ export function HRClient({ initialData, payrollData, recruitmentData }: HRClient
                                         />
                                     </div>
                                     <Select value={deptFilter} onValueChange={setDeptFilter}>
-                                        <SelectTrigger className="w-full sm:w-44">
+                                        <SelectTrigger aria-label="Department" className="w-full sm:w-44">
                                             <SelectValue placeholder="Department" />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -727,7 +727,7 @@ export function HRClient({ initialData, payrollData, recruitmentData }: HRClient
                                         </SelectContent>
                                     </Select>
                                     <Select value={statusFilter} onValueChange={setStatusFilter}>
-                                        <SelectTrigger className="w-full sm:w-36">
+                                        <SelectTrigger aria-label="Status" className="w-full sm:w-36">
                                             <SelectValue placeholder="Status" />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -1037,7 +1037,7 @@ export function HRClient({ initialData, payrollData, recruitmentData }: HRClient
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <Select value={leaveStatusFilter} onValueChange={setLeaveStatusFilter}>
-                                        <SelectTrigger className="w-40">
+                                        <SelectTrigger aria-label="Status" className="w-40">
                                             <SelectValue placeholder="Status" />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -1128,7 +1128,7 @@ export function HRClient({ initialData, payrollData, recruitmentData }: HRClient
                                                                 <RequireRole min="MANAGER"><Button
                                                                     variant="outline"
                                                                     size="sm"
-                                                                    className="h-8 text-xs text-emerald-600 hover:text-emerald-700"
+                                                                    className="h-8 text-xs text-emerald-700 dark:text-emerald-400 hover:text-emerald-700"
                                                                     onClick={() => handleLeaveDecision(leave.id, "APPROVED")}
                                                                 >
                                                                     <Check className="mr-1 h-3.5 w-3.5" />
@@ -1137,7 +1137,7 @@ export function HRClient({ initialData, payrollData, recruitmentData }: HRClient
                                                                 <RequireRole min="MANAGER"><Button
                                                                     variant="outline"
                                                                     size="sm"
-                                                                    className="h-8 text-xs text-red-600 hover:text-red-700"
+                                                                    className="h-8 text-xs text-red-700 dark:text-red-400 hover:text-red-700"
                                                                     onClick={() => handleLeaveDecision(leave.id, "REJECTED")}
                                                                 >
                                                                     <X className="mr-1 h-3.5 w-3.5" />

@@ -237,7 +237,7 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
                 <div className="space-y-2">
                   <Label>Vendor *</Label>
                   <Select value={vendorId} onValueChange={setVendorId}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Vendor">
                       <SelectValue placeholder="Select a vendor" />
                     </SelectTrigger>
                     <SelectContent>
@@ -251,7 +251,7 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
                 </div>
                 <div className="space-y-2">
                   <Label>Bill Number *</Label>
-                  <Input 
+                  <Input aria-label="Bill Number" 
                     value={billNumber} 
                     onChange={(e) => setBillNumber(e.target.value)} 
                     placeholder="Enter bill number"
@@ -262,7 +262,7 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
               <div className="grid grid-cols-3 gap-4">
                 <div className="space-y-2">
                   <Label>Bill Date</Label>
-                  <Input 
+                  <Input aria-label="Bill Date" 
                     type="date" 
                     value={billDate} 
                     onChange={(e) => setBillDate(e.target.value)} 
@@ -270,7 +270,7 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
                 </div>
                 <div className="space-y-2">
                   <Label>Due Date</Label>
-                  <Input 
+                  <Input aria-label="Due Date" 
                     type="date" 
                     value={dueDate} 
                     onChange={(e) => setDueDate(e.target.value)} 
@@ -279,7 +279,7 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
                 <div className="space-y-2">
                   <Label>Status</Label>
                   <Select value={status} onValueChange={(v) => setStatus(v as BillStatus)}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Status">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -364,7 +364,7 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
                         </TableCell>
                         <TableCell>
                           <Button variant="ghost" size="icon" onClick={() => removeLineItem(index)} aria-label="Delete">
-                            <Trash2 className="h-4 w-4 text-red-500" />
+                            <Trash2 className="h-4 w-4 text-red-700 dark:text-red-400" />
                           </Button>
                         </TableCell>
                       </TableRow>
@@ -378,7 +378,7 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
           <Card>
             <CardContent className="pt-6">
               <Label>Notes / Terms</Label>
-              <Textarea 
+              <Textarea aria-label="Notes / Terms" 
                 className="mt-2" 
                 placeholder="Internal notes or vendor terms..." 
                 value={notes}
@@ -408,6 +408,7 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
                   <span>-</span>
                   <Input 
                     type="number" 
+                    aria-label="Discount"
                     className="h-8 w-24 text-right" 
                     value={discount}
                     onChange={(e) => setDiscount(Number(e.target.value))}
@@ -416,7 +417,7 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
               </div>
               <div className="pt-4 border-t flex justify-between items-center">
                 <span className="font-bold">Total Bill Amount</span>
-                <span className="text-xl font-bold text-indigo-600">
+                <span className="text-xl font-bold text-indigo-700 dark:text-indigo-400">
                   {formatMoney(totals.grandTotal)}
                 </span>
               </div>
@@ -427,14 +428,14 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
                     <Label className="text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
-                      <Percent className="h-3.5 w-3.5 text-amber-600" />
+                      <Percent className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" />
                       Apply Indian TDS Withholding
                     </Label>
                     <p className="text-xs text-muted-foreground">
                       Deduct tax at source per CBDT rates
                     </p>
                   </div>
-                  <Switch
+                  <Switch aria-label="Apply Indian TDS Withholding"
                     checked={tdsEnabled}
                     onCheckedChange={setTdsEnabled}
                   />
@@ -445,7 +446,7 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
                     <div className="space-y-1.5">
                       <Label className="text-xs text-muted-foreground">TDS Section *</Label>
                       <Select value={tdsSection} onValueChange={setTdsSection}>
-                        <SelectTrigger className="h-8 text-xs bg-background">
+                        <SelectTrigger aria-label="TDS Section" className="h-8 text-xs bg-background">
                           <SelectValue placeholder="Select section" />
                         </SelectTrigger>
                         <SelectContent>
@@ -491,7 +492,7 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
                         </div>
                         <div className="flex justify-between font-semibold pt-1 border-t border-amber-500/20 text-foreground">
                           <span>Net Payable to Vendor:</span>
-                          <span className="text-emerald-600 dark:text-emerald-400 font-bold">
+                          <span className="text-emerald-700 dark:text-emerald-400 font-bold">
                             {formatMoney(
                               Math.max(0, totals.grandTotal - tdsCalc.tdsAmount)
                             )}
@@ -513,12 +514,12 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
             </CardContent>
           </Card>
           
-          <Card className="bg-indigo-50/50 border-indigo-100">
+          <Card className="bg-indigo-50/50 dark:bg-indigo-950/30 border-indigo-100 dark:border-indigo-900">
             <CardContent className="pt-6 space-y-2">
-              <h4 className="font-semibold text-indigo-900 flex items-center gap-2">
-                <Badge variant="outline" className="bg-indigo-100 text-indigo-600 border-indigo-200">Pro Tip</Badge>
+              <h4 className="font-semibold text-indigo-900 dark:text-indigo-300 flex items-center gap-2">
+                <Badge variant="outline" className="bg-indigo-100 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 border-indigo-200">Pro Tip</Badge>
               </h4>
-              <p className="text-xs text-indigo-800 leading-relaxed">
+              <p className="text-xs text-indigo-800 dark:text-indigo-300 leading-relaxed">
                 {isIndia
                   ? "Recording bills accurately helps in claiming Input Tax Credit (ITC) during GST filing. Ensure vendor GSTIN is captured in the contact profile."
                   : `Record the ${taxLabel} on each bill so the ${taxLabel} Summary shows what you can reclaim.`}

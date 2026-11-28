@@ -443,7 +443,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b pb-4">
                 <div>
                     <div className="flex items-center gap-2">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600/10 text-indigo-600 dark:text-indigo-400">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600/10 text-indigo-700 dark:text-indigo-400">
                             <Award className="h-5 w-5" />
                         </div>
                         <h1 className="text-2xl font-bold tracking-tight">Performance & Training</h1>
@@ -495,7 +495,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Appraisal Completion
                         </CardTitle>
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-500/10 text-indigo-700 dark:text-indigo-400">
                             <Award className="h-4 w-4" />
                         </div>
                     </CardHeader>
@@ -517,7 +517,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Average Org Rating
                         </CardTitle>
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400">
                             <Star className="h-4 w-4 fill-amber-500" />
                         </div>
                     </CardHeader>
@@ -539,7 +539,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Active Goals & OKRs
                         </CardTitle>
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
                             <Target className="h-4 w-4" />
                         </div>
                     </CardHeader>
@@ -549,7 +549,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                         </div>
                         <div className="mt-2 flex items-center gap-2">
                             <Progress value={initialData.telemetry.avgGoalProgress} className="h-2 flex-1 bg-emerald-100 dark:bg-emerald-950 [&>div]:bg-emerald-600" />
-                            <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                            <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                                 {initialData.telemetry.avgGoalProgress}% avg
                             </span>
                         </div>
@@ -561,7 +561,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Corporate Training
                         </CardTitle>
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-500/10 text-blue-700 dark:text-blue-400">
                             <GraduationCap className="h-4 w-4" />
                         </div>
                     </CardHeader>
@@ -580,28 +580,28 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
             <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val as typeof activeTab)} className="space-y-4">
                 <TabsList className="w-full sm:w-auto h-auto p-1 gap-1">
                     <TabsTrigger value="reviews" className="flex items-center gap-2">
-                        <Award className="h-4 w-4 text-indigo-600" />
+                        <Award className="h-4 w-4 text-indigo-700 dark:text-indigo-400" />
                         <span>Appraisals & Reviews</span>
                         <Badge variant="secondary" className="ml-1 px-1.5 py-0 text-xs">
                             {initialData.reviews.length}
                         </Badge>
                     </TabsTrigger>
                     <TabsTrigger value="goals" className="flex items-center gap-2">
-                        <Target className="h-4 w-4 text-emerald-600" />
+                        <Target className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                         <span>Goals & OKRs</span>
                         <Badge variant="secondary" className="ml-1 px-1.5 py-0 text-xs">
                             {initialData.goals.length}
                         </Badge>
                     </TabsTrigger>
                     <TabsTrigger value="training" className="flex items-center gap-2">
-                        <BookOpen className="h-4 w-4 text-blue-600" />
+                        <BookOpen className="h-4 w-4 text-blue-700 dark:text-blue-400" />
                         <span>Training Catalog</span>
                         <Badge variant="secondary" className="ml-1 px-1.5 py-0 text-xs">
                             {initialData.programs.length}
                         </Badge>
                     </TabsTrigger>
                     <TabsTrigger value="enrollments" className="flex items-center gap-2">
-                        <GraduationCap className="h-4 w-4 text-purple-600" />
+                        <GraduationCap className="h-4 w-4 text-purple-700 dark:text-purple-400" />
                         <span>Certifications & Enrollments</span>
                         <Badge variant="secondary" className="ml-1 px-1.5 py-0 text-xs">
                             {initialData.enrollments.length}
@@ -631,7 +631,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                                         />
                                     </div>
                                     <Select value={cycleFilter} onValueChange={setCycleFilter}>
-                                        <SelectTrigger className="w-full sm:w-44 text-xs h-9">
+                                        <SelectTrigger aria-label="Filter by cycle" className="w-full sm:w-44 text-xs h-9">
                                             <SelectValue placeholder="All Cycles" />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -642,7 +642,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                                         </SelectContent>
                                     </Select>
                                     <Select value={reviewStatusFilter} onValueChange={setReviewStatusFilter}>
-                                        <SelectTrigger className="w-full sm:w-36 text-xs h-9">
+                                        <SelectTrigger aria-label="Filter by status" className="w-full sm:w-36 text-xs h-9">
                                             <SelectValue placeholder="All Status" />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -682,7 +682,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                                         ) : (
                                             filteredReviews.map((r) => (
                                                 <TableRow key={r.id} className="hover:bg-muted/40 transition-colors">
-                                                    <TableCell className="font-mono text-xs font-semibold text-indigo-600">
+                                                    <TableCell className="font-mono text-xs font-semibold text-indigo-700 dark:text-indigo-400">
                                                         {r.reviewCode}
                                                     </TableCell>
                                                     <TableCell>
@@ -741,7 +741,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                                                             {r.status.replace("_", " ")}
                                                         </Badge>
                                                         {r.promotionRecommended && (
-                                                            <Badge variant="outline" className="ml-1 text-xs border-purple-400 text-purple-600">
+                                                            <Badge variant="outline" className="ml-1 text-xs border-purple-400 text-purple-700 dark:text-purple-400">
                                                                 PROMO
                                                             </Badge>
                                                         )}
@@ -789,7 +789,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                                         />
                                     </div>
                                     <Select value={goalCategoryFilter} onValueChange={setGoalCategoryFilter}>
-                                        <SelectTrigger className="w-full sm:w-36 text-xs h-9">
+                                        <SelectTrigger aria-label="Filter by category" className="w-full sm:w-36 text-xs h-9">
                                             <SelectValue placeholder="All Categories" />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -858,7 +858,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                                                 <div className="space-y-1">
                                                     <div className="flex justify-between text-xs font-semibold">
                                                         <span>Progress</span>
-                                                        <span className={g.progress === 100 ? "text-emerald-600" : ""}>
+                                                        <span className={g.progress === 100 ? "text-emerald-700 dark:text-emerald-400" : ""}>
                                                             {g.progress}%
                                                         </span>
                                                     </div>
@@ -1010,7 +1010,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                                                 </div>
 
                                                 <div className="flex items-center justify-between pt-2 border-t">
-                                                    <span className="text-xs text-emerald-600 font-medium">
+                                                    <span className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">
                                                         {p.completedCount} completed
                                                     </span>
                                                     <RequireRole min="MANAGER"><Button
@@ -1111,7 +1111,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                                                     </TableCell>
                                                     <TableCell className="text-xs">
                                                         {e.status === "COMPLETED" ? (
-                                                            <div className="flex items-center gap-1 text-emerald-600 font-medium">
+                                                            <div className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-medium">
                                                                 <BadgeCheck className="h-4 w-4" />
                                                                 <span>Certified</span>
                                                             </div>
@@ -1153,7 +1153,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                     <form onSubmit={handleCreateCycle} className="space-y-4 py-2">
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">Cycle Title</Label>
-                            <Input
+                            <Input aria-label="Cycle Title"
                                 placeholder="Enter cycle title"
                                 value={cycleForm.title}
                                 onChange={(e) => setCycleForm({ ...cycleForm, title: e.target.value })}
@@ -1164,7 +1164,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                         <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1.5">
                                 <Label className="text-xs font-semibold">Start Date</Label>
-                                <Input
+                                <Input aria-label="Start Date"
                                     type="date"
                                     value={cycleForm.startDate}
                                     onChange={(e) => setCycleForm({ ...cycleForm, startDate: e.target.value })}
@@ -1174,7 +1174,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                             </div>
                             <div className="space-y-1.5">
                                 <Label className="text-xs font-semibold">End Date</Label>
-                                <Input
+                                <Input aria-label="End Date"
                                     type="date"
                                     value={cycleForm.endDate}
                                     onChange={(e) => setCycleForm({ ...cycleForm, endDate: e.target.value })}
@@ -1185,7 +1185,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                         </div>
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">Description / Guidelines</Label>
-                            <Textarea
+                            <Textarea aria-label="Description / Guidelines"
                                 placeholder="Instructions for employees and evaluating managers..."
                                 value={cycleForm.description}
                                 onChange={(e) => setCycleForm({ ...cycleForm, description: e.target.value })}
@@ -1220,7 +1220,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                                 value={reviewForm.cycleId}
                                 onValueChange={(val) => setReviewForm({ ...reviewForm, cycleId: val })}
                             >
-                                <SelectTrigger className="text-xs h-9">
+                                <SelectTrigger aria-label="Appraisal Cycle" className="text-xs h-9">
                                     <SelectValue placeholder="Select Cycle" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1236,7 +1236,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                                 value={reviewForm.employeeId}
                                 onValueChange={(val) => setReviewForm({ ...reviewForm, employeeId: val })}
                             >
-                                <SelectTrigger className="text-xs h-9">
+                                <SelectTrigger aria-label="Employee" className="text-xs h-9">
                                     <SelectValue placeholder="Select Employee" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1254,7 +1254,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                                 value={reviewForm.reviewerId}
                                 onValueChange={(val) => setReviewForm({ ...reviewForm, reviewerId: val })}
                             >
-                                <SelectTrigger className="text-xs h-9">
+                                <SelectTrigger aria-label="Reviewer / Manager (Optional)" className="text-xs h-9">
                                     <SelectValue placeholder="Auto-assign reporting manager" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1339,7 +1339,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
 
                             <div className="space-y-1.5">
                                 <Label className="text-xs font-semibold">Self Feedback & Deliverables Completed</Label>
-                                <Textarea
+                                <Textarea aria-label="Self Feedback & Deliverables Completed"
                                     placeholder="Describe your achievements, completed milestones, and skills enhanced..."
                                     value={selfEvalForm.selfFeedback}
                                     onChange={(e) => setSelfEvalForm({ ...selfEvalForm, selfFeedback: e.target.value })}
@@ -1448,7 +1448,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                             <div className="grid grid-cols-2 gap-3">
                                 <div className="space-y-1.5">
                                     <Label className="text-xs font-semibold">Key Strengths</Label>
-                                    <Textarea
+                                    <Textarea aria-label="Key Strengths"
                                         placeholder="Excellence in delivery, mentor to peers..."
                                         value={mgrEvalForm.strengths}
                                         onChange={(e) => setMgrEvalForm({ ...mgrEvalForm, strengths: e.target.value })}
@@ -1457,7 +1457,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                                 </div>
                                 <div className="space-y-1.5">
                                     <Label className="text-xs font-semibold">Areas of Improvement</Label>
-                                    <Textarea
+                                    <Textarea aria-label="Areas of Improvement"
                                         placeholder="Target areas for Q2 growth..."
                                         value={mgrEvalForm.areasOfImprovement}
                                         onChange={(e) => setMgrEvalForm({ ...mgrEvalForm, areasOfImprovement: e.target.value })}
@@ -1468,7 +1468,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
 
                             <div className="space-y-1.5">
                                 <Label className="text-xs font-semibold">Manager Feedback & Development Plan</Label>
-                                <Textarea
+                                <Textarea aria-label="Manager Feedback & Development Plan"
                                     placeholder="Comprehensive evaluation summary and recommended milestones..."
                                     value={mgrEvalForm.managerFeedback}
                                     onChange={(e) => setMgrEvalForm({ ...mgrEvalForm, managerFeedback: e.target.value })}
@@ -1483,7 +1483,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                                     id="promotion"
                                     checked={mgrEvalForm.promotionRecommended}
                                     onChange={(e) => setMgrEvalForm({ ...mgrEvalForm, promotionRecommended: e.target.checked })}
-                                    className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                                    className="h-4 w-4 rounded border-gray-300 text-indigo-700 dark:text-indigo-400 focus:ring-indigo-500"
                                 />
                                 <Label htmlFor="promotion" className="text-xs font-medium cursor-pointer">
                                     Recommend employee for promotion / salary band increment
@@ -1519,7 +1519,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                                 value={goalForm.employeeId}
                                 onValueChange={(val) => setGoalForm({ ...goalForm, employeeId: val })}
                             >
-                                <SelectTrigger className="text-xs h-9">
+                                <SelectTrigger aria-label="Employee" className="text-xs h-9">
                                     <SelectValue placeholder="Select Employee" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1533,7 +1533,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                         </div>
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">Goal Title</Label>
-                            <Input
+                            <Input aria-label="Goal Title"
                                 placeholder="Enter goal title"
                                 value={goalForm.title}
                                 onChange={(e) => setGoalForm({ ...goalForm, title: e.target.value })}
@@ -1548,7 +1548,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                                     value={goalForm.category}
                                     onValueChange={(val: GoalCategory) => setGoalForm({ ...goalForm, category: val })}
                                 >
-                                    <SelectTrigger className="text-xs h-9">
+                                    <SelectTrigger aria-label="Category" className="text-xs h-9">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -1561,7 +1561,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                             </div>
                             <div className="space-y-1.5">
                                 <Label className="text-xs font-semibold">Weightage (%)</Label>
-                                <Input
+                                <Input aria-label="Weightage (%)"
                                     type="number"
                                     min="5"
                                     max="100"
@@ -1573,7 +1573,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                         </div>
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">Target Metric / Measurable Outcome</Label>
-                            <Input
+                            <Input aria-label="Target Metric / Measurable Outcome"
                                 placeholder="Enter the measurable outcome"
                                 value={goalForm.targetMetric}
                                 onChange={(e) => setGoalForm({ ...goalForm, targetMetric: e.target.value })}
@@ -1587,7 +1587,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                                     value={goalForm.cycleId}
                                     onValueChange={(val) => setGoalForm({ ...goalForm, cycleId: val })}
                                 >
-                                    <SelectTrigger className="text-xs h-9">
+                                    <SelectTrigger aria-label="Appraisal Cycle (Optional)" className="text-xs h-9">
                                         <SelectValue placeholder="Link cycle" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -1600,7 +1600,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                             </div>
                             <div className="space-y-1.5">
                                 <Label className="text-xs font-semibold">Due Date</Label>
-                                <Input
+                                <Input aria-label="Due Date"
                                     type="date"
                                     value={goalForm.dueDate}
                                     onChange={(e) => setGoalForm({ ...goalForm, dueDate: e.target.value })}
@@ -1610,7 +1610,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                         </div>
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">Description</Label>
-                            <Textarea
+                            <Textarea aria-label="Description"
                                 placeholder="Key results and execution steps..."
                                 value={goalForm.description}
                                 onChange={(e) => setGoalForm({ ...goalForm, description: e.target.value })}
@@ -1641,7 +1641,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                     <form onSubmit={handleCreateProgram} className="space-y-4 py-2">
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">Course Title</Label>
-                            <Input
+                            <Input aria-label="Course Title"
                                 placeholder="Enter course title"
                                 value={programForm.title}
                                 onChange={(e) => setProgramForm({ ...programForm, title: e.target.value })}
@@ -1656,7 +1656,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                                     value={programForm.category}
                                     onValueChange={(val: TrainingCategory) => setProgramForm({ ...programForm, category: val })}
                                 >
-                                    <SelectTrigger className="text-xs h-9">
+                                    <SelectTrigger aria-label="Category" className="text-xs h-9">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -1674,7 +1674,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                                     value={programForm.mode}
                                     onValueChange={(val: TrainingMode) => setProgramForm({ ...programForm, mode: val })}
                                 >
-                                    <SelectTrigger className="text-xs h-9">
+                                    <SelectTrigger aria-label="Delivery Mode" className="text-xs h-9">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -1688,7 +1688,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                         <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1.5">
                                 <Label className="text-xs font-semibold">Trainer / Faculty</Label>
-                                <Input
+                                <Input aria-label="Trainer / Faculty"
                                     placeholder="Enter trainer name"
                                     value={programForm.trainer}
                                     onChange={(e) => setProgramForm({ ...programForm, trainer: e.target.value })}
@@ -1697,7 +1697,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                             </div>
                             <div className="space-y-1.5">
                                 <Label className="text-xs font-semibold">Duration (Hours)</Label>
-                                <Input
+                                <Input aria-label="Duration (Hours)"
                                     type="number"
                                     step="0.5"
                                     value={programForm.durationHours}
@@ -1709,7 +1709,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                         <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1.5">
                                 <Label className="text-xs font-semibold">Max Participants</Label>
-                                <Input
+                                <Input aria-label="Max Participants"
                                     type="number"
                                     value={programForm.maxParticipants}
                                     onChange={(e) => setProgramForm({ ...programForm, maxParticipants: parseInt(e.target.value) || 20 })}
@@ -1718,7 +1718,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                             </div>
                             <div className="space-y-1.5">
                                 <Label className="text-xs font-semibold">Start Date</Label>
-                                <Input
+                                <Input aria-label="Start Date"
                                     type="date"
                                     value={programForm.startDate}
                                     onChange={(e) => setProgramForm({ ...programForm, startDate: e.target.value })}
@@ -1728,7 +1728,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                         </div>
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">Course Description</Label>
-                            <Textarea
+                            <Textarea aria-label="Course Description"
                                 placeholder="Syllabus, prerequisites, and learning objectives..."
                                 value={programForm.description}
                                 onChange={(e) => setProgramForm({ ...programForm, description: e.target.value })}
@@ -1763,7 +1763,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                                 value={enrollProgramId}
                                 onValueChange={setEnrollProgramId}
                             >
-                                <SelectTrigger className="text-xs h-9">
+                                <SelectTrigger aria-label="Training Course" className="text-xs h-9">
                                     <SelectValue placeholder="Select Course" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1781,7 +1781,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                                 value={enrollEmployeeId}
                                 onValueChange={setEnrollEmployeeId}
                             >
-                                <SelectTrigger className="text-xs h-9">
+                                <SelectTrigger aria-label="Employee" className="text-xs h-9">
                                     <SelectValue placeholder="Select Employee" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1821,7 +1821,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                                 value={gradeForm.status}
                                 onValueChange={(val: EnrollmentStatus) => setGradeForm({ ...gradeForm, status: val })}
                             >
-                                <SelectTrigger className="text-xs h-9">
+                                <SelectTrigger aria-label="Enrollment Status" className="text-xs h-9">
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1835,7 +1835,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
 
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">Assessment Score (%)</Label>
-                            <Input
+                            <Input aria-label="Assessment Score (%)"
                                 type="number"
                                 min="0"
                                 max="100"
@@ -1847,7 +1847,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
 
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">Instructor Feedback / Remarks</Label>
-                            <Textarea
+                            <Textarea aria-label="Instructor Feedback / Remarks"
                                 placeholder="Student performance, practical lab results..."
                                 value={gradeForm.feedback}
                                 onChange={(e) => setGradeForm({ ...gradeForm, feedback: e.target.value })}

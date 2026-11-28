@@ -291,7 +291,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                         </div>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold tracking-tight text-emerald-400">
+                        <div className="text-2xl font-bold tracking-tight text-emerald-700 dark:text-emerald-400">
                             {formatCurrency(data.kpis.mrr)}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">

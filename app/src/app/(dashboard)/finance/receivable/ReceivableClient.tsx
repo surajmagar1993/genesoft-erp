@@ -85,7 +85,7 @@ export default function ReceivableClient({ summary, debtors }: ReceivableClientP
         <Card className="hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Outstanding</CardTitle>
-            <TrendingUp className="h-4 w-4 text-blue-500" />
+            <TrendingUp className="h-4 w-4 text-blue-700 dark:text-blue-400" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{formatCurrency(summary.totalOutstanding, summary.currency)}</div>
@@ -98,11 +98,11 @@ export default function ReceivableClient({ summary, debtors }: ReceivableClientP
         <Card className="hover:shadow-md transition-shadow border-red-100 bg-red-50/10">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Overdue</CardTitle>
-            <AlertCircle className="h-4 w-4 text-red-500" />
+            <AlertCircle className="h-4 w-4 text-red-700 dark:text-red-400" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-red-600">{formatCurrency(summary.totalOverdue, summary.currency)}</div>
-            <p className="text-xs text-red-500/80 mt-1">
+            <div className="text-2xl font-bold text-red-700 dark:text-red-400">{formatCurrency(summary.totalOverdue, summary.currency)}</div>
+            <p className="text-xs text-red-700 dark:text-red-400 mt-1">
               {summary.totalOutstanding > 0 
                 ? `${((summary.totalOverdue / summary.totalOutstanding) * 100).toFixed(1)}% of total debt`
                 : "No outstanding debt"}
@@ -113,7 +113,7 @@ export default function ReceivableClient({ summary, debtors }: ReceivableClientP
         <Card className="hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Aging Bucket (90+)</CardTitle>
-            <Clock className="h-4 w-4 text-amber-500" />
+            <Clock className="h-4 w-4 text-amber-700 dark:text-amber-400" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{formatCurrency(summary.agingBuckets.ninetyPlus, summary.currency)}</div>
@@ -126,11 +126,11 @@ export default function ReceivableClient({ summary, debtors }: ReceivableClientP
         <Card className="hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Healthy Bucket (0-30)</CardTitle>
-            <ArrowUpRight className="h-4 w-4 text-green-500" />
+            <ArrowUpRight className="h-4 w-4 text-green-700 dark:text-green-400" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{formatCurrency(summary.agingBuckets.current, summary.currency)}</div>
-            <p className="text-xs text-green-600 mt-1">
+            <p className="text-xs text-green-700 dark:text-green-400 mt-1">
               Current receivables
             </p>
           </CardContent>

@@ -1,4 +1,5 @@
 "use client"
+import { ListPager } from "@/components/list-pager"
 
 import { confirmAction } from "@/components/confirm-dialog"
 import { useState, useTransition, useEffect } from "react"
@@ -42,9 +43,11 @@ const formatDate = (dateStr: string) => {
 interface Props {
     initialQuotes: QuoteDB[]
     total: number
+    page: number
+    pageSize: number
 }
 
-export default function QuotesClient({ initialQuotes, total }: Props) {
+export default function QuotesClient({ initialQuotes, total, page, pageSize }: Props) {
     const router = useRouter()
     const pathname = usePathname()
     const searchParams = useSearchParams()
@@ -198,7 +201,7 @@ export default function QuotesClient({ initialQuotes, total }: Props) {
                                             <TableCell className="text-right flex items-center justify-end gap-1">
                                                 {q.status !== "ACCEPTED" && q.status !== "REJECTED" && (
                                                     <Button variant="ghost" size="icon" disabled={pendingId === q.id} onClick={() => handleConvertToOrder(q.id)} aria-label="Convert to order">
-                                                        <ShoppingCart className="h-4 w-4 text-emerald-600" />
+                                                        <ShoppingCart className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                                                     </Button>
                                                 )}
                                                 <Button variant="ghost" size="icon" onClick={() => router.push(`/sales/quotes/${q.id}/edit`)} aria-label="Edit">
@@ -216,6 +219,8 @@ export default function QuotesClient({ initialQuotes, total }: Props) {
                     </div>
                 </CardContent>
             </Card>
+            {/* Older quotes are on the next pages */}
+            <ListPager total={total} page={page} pageSize={pageSize} label="Quote" />
         </div>
     )
 }

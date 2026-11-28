@@ -1,4 +1,5 @@
 "use client"
+import { ListPager } from "@/components/list-pager"
 
 import { useState, useTransition, useEffect } from "react"
 import { useRouter, useSearchParams, usePathname } from "next/navigation"
@@ -21,19 +22,21 @@ import { PageHeader } from "@/components/ui/page-header"
 import { RequireRole } from "@/components/auth/role-context"
 
 const statusConfig: Record<LeadStatus, { label: string; color: string; icon: React.ElementType }> = {
-    NEW: { label: "New", color: "bg-blue-500/10 text-blue-500 border-blue-500/20", icon: Sparkles },
-    CONTACTED: { label: "Contacted", color: "bg-amber-500/10 text-amber-500 border-amber-500/20", icon: PhoneCall },
-    QUALIFIED: { label: "Qualified", color: "bg-purple-500/10 text-purple-500 border-purple-500/20", icon: Target },
-    CONVERTED: { label: "Converted", color: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20", icon: CheckCircle2 },
-    LOST: { label: "Lost", color: "bg-red-500/10 text-red-500 border-red-500/20", icon: XCircle },
+    NEW: { label: "New", color: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20", icon: Sparkles },
+    CONTACTED: { label: "Contacted", color: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20", icon: PhoneCall },
+    QUALIFIED: { label: "Qualified", color: "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20", icon: Target },
+    CONVERTED: { label: "Converted", color: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20", icon: CheckCircle2 },
+    LOST: { label: "Lost", color: "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20", icon: XCircle },
 }
 
 interface Props {
     initialLeads: Lead[]
     total: number
+    page: number
+    pageSize: number
 }
 
-export default function LeadsClient({ initialLeads, total }: Props) {
+export default function LeadsClient({ initialLeads, total, page, pageSize }: Props) {
     const router = useRouter()
     const pathname = usePathname()
     const searchParams = useSearchParams()
@@ -229,7 +232,7 @@ export default function LeadsClient({ initialLeads, total }: Props) {
                                                         </DropdownMenuItem>
                                                     )}
                                                     <DropdownMenuSeparator />
-                                                    <RequireRole min="MANAGER"><DropdownMenuItem className="text-red-500" onClick={() => handleDelete(lead.id)}>
+                                                    <RequireRole min="MANAGER"><DropdownMenuItem className="text-red-700 dark:text-red-400" onClick={() => handleDelete(lead.id)}>
                                                         <Trash2 className="mr-2 h-4 w-4" />Delete
                                                     </DropdownMenuItem></RequireRole>
                                                 </DropdownMenuContent>
@@ -242,6 +245,8 @@ export default function LeadsClient({ initialLeads, total }: Props) {
                     </Table>
                 </CardContent>
             </Card>
+            {/* Older leads are on the next pages */}
+            <ListPager total={total} page={page} pageSize={pageSize} label="Lead" />
         </div>
     )
 }

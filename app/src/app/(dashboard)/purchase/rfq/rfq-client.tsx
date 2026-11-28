@@ -285,25 +285,25 @@ export function RfqClient({ initialData, initialRfqId }: RfqClientProps) {
                 )
             case RfqStatus.SENT:
                 return (
-                    <Badge variant="outline" className="border-amber-500/30 text-amber-600 dark:text-amber-400 bg-amber-500/10 flex items-center gap-1">
+                    <Badge variant="outline" className="border-amber-500/30 text-amber-700 dark:text-amber-400 bg-amber-500/10 flex items-center gap-1">
                         <Clock className="w-3 h-3 animate-pulse" /> Bidding Open
                     </Badge>
                 )
             case RfqStatus.BIDDING_CLOSED:
                 return (
-                    <Badge variant="outline" className="border-blue-500/30 text-blue-600 dark:text-blue-400 bg-blue-500/10">
+                    <Badge variant="outline" className="border-blue-500/30 text-blue-700 dark:text-blue-400 bg-blue-500/10">
                         Under Evaluation
                     </Badge>
                 )
             case RfqStatus.CONVERTED:
                 return (
-                    <Badge variant="outline" className="border-emerald-500/30 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 flex items-center gap-1">
+                    <Badge variant="outline" className="border-emerald-500/30 text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 flex items-center gap-1">
                         <CheckCircle2 className="w-3 h-3" /> Awarded (PO)
                     </Badge>
                 )
             case RfqStatus.CANCELLED:
                 return (
-                    <Badge variant="outline" className="border-rose-500/30 text-rose-600 dark:text-rose-400 bg-rose-500/10">
+                    <Badge variant="outline" className="border-rose-500/30 text-rose-700 dark:text-rose-400 bg-rose-500/10">
                         Cancelled
                     </Badge>
                 )
@@ -328,7 +328,7 @@ export function RfqClient({ initialData, initialRfqId }: RfqClientProps) {
                 )
             case RfqVendorStatus.SUBMITTED:
                 return (
-                    <Badge variant="outline" className="text-blue-600 border-blue-500/30 bg-blue-500/10">
+                    <Badge variant="outline" className="text-blue-700 dark:text-blue-400 border-blue-500/30 bg-blue-500/10">
                         Bid Submitted
                     </Badge>
                 )
@@ -338,7 +338,7 @@ export function RfqClient({ initialData, initialRfqId }: RfqClientProps) {
                 )
             case RfqVendorStatus.REJECTED:
                 return (
-                    <Badge variant="outline" className="text-rose-500 border-rose-500/20 bg-rose-500/5">
+                    <Badge variant="outline" className="text-rose-700 dark:text-rose-400 border-rose-500/20 bg-rose-500/5">
                         Not Selected
                     </Badge>
                 )
@@ -425,10 +425,10 @@ export function RfqClient({ initialData, initialRfqId }: RfqClientProps) {
                     <CardContent className="p-5 flex items-center justify-between">
                         <div className="space-y-1">
                             <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Active Bidding</p>
-                            <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">{initialData.telemetry.activeBidding}</p>
+                            <p className="text-2xl font-bold text-amber-700 dark:text-amber-400">{initialData.telemetry.activeBidding}</p>
                             <p className="text-xs text-muted-foreground">Vendors currently submitting proposals</p>
                         </div>
-                        <div className="p-3 bg-amber-500/10 rounded-xl text-amber-600 dark:text-amber-400">
+                        <div className="p-3 bg-amber-500/10 rounded-xl text-amber-700 dark:text-amber-400">
                             <Clock className="w-6 h-6" />
                         </div>
                     </CardContent>
@@ -438,10 +438,10 @@ export function RfqClient({ initialData, initialRfqId }: RfqClientProps) {
                     <CardContent className="p-5 flex items-center justify-between">
                         <div className="space-y-1">
                             <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Under Evaluation</p>
-                            <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{initialData.telemetry.pendingReview}</p>
+                            <p className="text-2xl font-bold text-blue-700 dark:text-blue-400">{initialData.telemetry.pendingReview}</p>
                             <p className="text-xs text-muted-foreground">Bids received awaiting awarding</p>
                         </div>
-                        <div className="p-3 bg-blue-500/10 rounded-xl text-blue-600 dark:text-blue-400">
+                        <div className="p-3 bg-blue-500/10 rounded-xl text-blue-700 dark:text-blue-400">
                             <SlidersHorizontal className="w-6 h-6" />
                         </div>
                     </CardContent>
@@ -451,12 +451,12 @@ export function RfqClient({ initialData, initialRfqId }: RfqClientProps) {
                     <CardContent className="p-5 flex items-center justify-between">
                         <div className="space-y-1">
                             <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Awarded & Converted</p>
-                            <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{initialData.telemetry.convertedCount}</p>
+                            <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">{initialData.telemetry.convertedCount}</p>
                             <p className="text-xs text-muted-foreground flex items-center gap-1">
-                                Awarded: <span className="font-semibold text-emerald-600 dark:text-emerald-400">{formatCurrency(initialData.telemetry.awardedSpend)}</span>
+                                Awarded: <span className="font-semibold text-emerald-700 dark:text-emerald-400">{formatCurrency(initialData.telemetry.awardedSpend)}</span>
                             </p>
                         </div>
-                        <div className="p-3 bg-emerald-500/10 rounded-xl text-emerald-600 dark:text-emerald-400">
+                        <div className="p-3 bg-emerald-500/10 rounded-xl text-emerald-700 dark:text-emerald-400">
                             <Award className="w-6 h-6" />
                         </div>
                     </CardContent>
@@ -489,7 +489,7 @@ export function RfqClient({ initialData, initialRfqId }: RfqClientProps) {
                                         />
                                     </div>
                                     <Select value={statusFilter} onValueChange={setStatusFilter}>
-                                        <SelectTrigger className="h-8 text-xs w-36">
+                                        <SelectTrigger aria-label="Filter by status" className="h-8 text-xs w-36">
                                             <SelectValue placeholder="All Statuses" />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -593,7 +593,7 @@ export function RfqClient({ initialData, initialRfqId }: RfqClientProps) {
                                                         <Calendar className="w-3.5 h-3.5" />
                                                         <span>Due {format(new Date(rfq.dueDate), "MMM dd")}</span>
                                                         {daysLeft >= 0 && rfq.status === RfqStatus.SENT && (
-                                                            <span className="text-xs text-amber-600 dark:text-amber-400 font-medium">
+                                                            <span className="text-xs text-amber-700 dark:text-amber-400 font-medium">
                                                                 ({daysLeft}d left)
                                                             </span>
                                                         )}
@@ -698,7 +698,7 @@ export function RfqClient({ initialData, initialRfqId }: RfqClientProps) {
                                                 {activeRfq.status !== RfqStatus.CONVERTED && (
                                                     <RequireRole min="MANAGER"><DropdownMenuItem
                                                         onClick={() => handleDeleteRfq(activeRfq.id)}
-                                                        className="text-rose-600 dark:text-rose-400 focus:text-rose-600"
+                                                        className="text-rose-700 dark:text-rose-400 focus:text-rose-600"
                                                     >
                                                         <Trash2 className="w-4 h-4 mr-2" />
                                                         Delete RFQ
@@ -713,7 +713,7 @@ export function RfqClient({ initialData, initialRfqId }: RfqClientProps) {
                                 {activeRfq.status === RfqStatus.CONVERTED && activeRfq.convertedPoNumber && (
                                     <div className="mt-3 p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg flex items-center justify-between">
                                         <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300 text-xs">
-                                            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                                            <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                                             <span>
                                                 Awarded to <strong>{activeRfq.bestVendorName || "winning vendor"}</strong> and converted to <strong>{activeRfq.convertedPoNumber}</strong>
                                             </span>
@@ -752,7 +752,7 @@ export function RfqClient({ initialData, initialRfqId }: RfqClientProps) {
                                         <div className="flex items-center justify-between">
                                             <div>
                                                 <h4 className="text-sm font-semibold flex items-center gap-2">
-                                                    <Sparkles className="w-4 h-4 text-amber-500" />
+                                                    <Sparkles className="w-4 h-4 text-amber-700 dark:text-amber-400" />
                                                     Side-by-Side Proposal Comparison Matrix
                                                 </h4>
                                                 <p className="text-xs text-muted-foreground">
@@ -922,7 +922,7 @@ export function RfqClient({ initialData, initialRfqId }: RfqClientProps) {
                                                                                     {formatCurrency(vendorQuote.totalAmount, vendorQuote.currencyCode)}
                                                                                 </div>
                                                                                 {isLowestTotal && (
-                                                                                    <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                                                                                    <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">
                                                                                         ⭐ Best Bid
                                                                                     </span>
                                                                                 )}
@@ -978,7 +978,7 @@ export function RfqClient({ initialData, initialRfqId }: RfqClientProps) {
                                                                     <TableCell
                                                                         key={vendorQuote.id}
                                                                         className={`text-right font-mono text-xs ${
-                                                                            isSavings ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"
+                                                                            isSavings ? "text-emerald-700 dark:text-emerald-400" : "text-amber-700 dark:text-amber-400"
                                                                         }`}
                                                                     >
                                                                         <span className="flex items-center justify-end gap-0.5">
@@ -1244,7 +1244,7 @@ export function RfqClient({ initialData, initialRfqId }: RfqClientProps) {
                                                     </p>
                                                 </div>
                                                 <div className="text-right">
-                                                    <span className="font-mono text-sm font-bold text-blue-800 bg-blue-50 px-2 py-1 rounded">
+                                                    <span className="font-mono text-sm font-bold text-blue-800 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/40 px-2 py-1 rounded">
                                                         {activeRfq.rfqNumber}
                                                     </span>
                                                     <p className="text-xs text-zinc-600 mt-1">
@@ -1362,7 +1362,7 @@ export function RfqClient({ initialData, initialRfqId }: RfqClientProps) {
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div className="space-y-1">
                                     <Label className="text-xs">Supplier Quote Ref #</Label>
-                                    <Input
+                                    <Input aria-label="Supplier Quote Ref #"
                                         className="h-8 text-xs font-mono"
                                         placeholder="Enter the supplier's quote reference"
                                         value={bidQuoteRef}
@@ -1371,7 +1371,7 @@ export function RfqClient({ initialData, initialRfqId }: RfqClientProps) {
                                 </div>
                                 <div className="space-y-1">
                                     <Label className="text-xs">Quote Date</Label>
-                                    <Input
+                                    <Input aria-label="Quote Date"
                                         className="h-8 text-xs"
                                         type="date"
                                         value={bidQuoteDate}
@@ -1380,7 +1380,7 @@ export function RfqClient({ initialData, initialRfqId }: RfqClientProps) {
                                 </div>
                                 <div className="space-y-1">
                                     <Label className="text-xs">Delivery Lead Time (Days)</Label>
-                                    <Input
+                                    <Input aria-label="Delivery Lead Time (Days)"
                                         className="h-8 text-xs font-mono"
                                         type="number"
                                         min="1"
@@ -1481,7 +1481,7 @@ export function RfqClient({ initialData, initialRfqId }: RfqClientProps) {
 
                             <div className="space-y-1">
                                 <Label className="text-xs">Supplier Terms & Notes</Label>
-                                <Textarea
+                                <Textarea aria-label="Supplier Terms & Notes"
                                     className="text-xs"
                                     rows={2}
                                     placeholder="Payment terms, warranty period, or exceptions..."

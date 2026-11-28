@@ -83,7 +83,7 @@ export default function EntityTasks({ entityId, entityType, initialTasks }: Prop
                                       value={formData.priority} 
                                       onValueChange={(v) => setFormData({ ...formData, priority: v as TaskPriority })}
                                   >
-                                      <SelectTrigger><SelectValue /></SelectTrigger>
+                                      <SelectTrigger aria-label="Priority"><SelectValue /></SelectTrigger>
                                       <SelectContent>
                                           <SelectItem value="LOW">Low</SelectItem>
                                           <SelectItem value="MEDIUM">Medium</SelectItem>
@@ -94,7 +94,7 @@ export default function EntityTasks({ entityId, entityType, initialTasks }: Prop
                               </div>
                               <div className="space-y-2">
                                   <Label>Due Date</Label>
-                                  <Input 
+                                  <Input aria-label="Due Date" 
                                       type="date" 
                                       value={formData.due_date} 
                                       onChange={(e) => setFormData({ ...formData, due_date: e.target.value })} 

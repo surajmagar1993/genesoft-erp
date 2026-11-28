@@ -17,5 +17,5 @@ export default async function InvoicesPage({
 
     const { data: invoices, total } = await getInvoices(page, limit, { status, type, search })
     
-    return <InvoicesClient initialInvoices={invoices} total={total} />
+    return <InvoicesClient initialInvoices={invoices} total={total} page={page} pageSize={limit} />
 }

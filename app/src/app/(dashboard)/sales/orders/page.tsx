@@ -16,5 +16,5 @@ export default async function OrdersPage({
 
     const { data: orders, total } = await getOrders(page, limit, { status, search })
     
-    return <OrdersClient initialOrders={orders} total={total} />
+    return <OrdersClient initialOrders={orders} total={total} page={page} pageSize={limit} />
 }

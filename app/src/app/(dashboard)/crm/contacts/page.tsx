@@ -40,7 +40,7 @@ export default async function ContactsPage({
     if (!loaded) {
         return (
             <div className="flex h-[400px] items-center justify-center font-bold">
-                <p className="text-red-500">Failed to load customers. Please try again.</p>
+                <p className="text-red-700 dark:text-red-400">Failed to load customers. Please try again.</p>
             </div>
         )
     }

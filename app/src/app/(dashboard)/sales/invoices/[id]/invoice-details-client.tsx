@@ -219,7 +219,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                         <div className="flex flex-wrap items-center gap-3">
                             <h1 className="whitespace-nowrap text-3xl font-bold tracking-tight">{invoice.invoice_number}</h1>
                             {invoice.type === "PROFORMA" && (
-                                <Badge variant="outline" className="border-amber-500/50 bg-amber-500/10 text-amber-600 dark:text-amber-400 font-bold uppercase tracking-wider text-xs px-2.5 py-0.5">
+                                <Badge variant="outline" className="border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-400 font-bold uppercase tracking-wider text-xs px-2.5 py-0.5">
                                     PROFORMA INVOICE
                                 </Badge>
                             )}
@@ -239,7 +239,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                         className="border-indigo-500/40 text-indigo-700 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 font-semibold"
                         onClick={() => setOpenTemplateModal(true)}
                     >
-                        <Palette className="mr-1.5 h-4 w-4 text-indigo-600" />
+                        <Palette className="mr-1.5 h-4 w-4 text-indigo-700 dark:text-indigo-400" />
                         Template: {INVOICE_TEMPLATES[currentTemplate]?.name || "Modern"}
                     </Button>
                     <a href={`/api/invoices/${invoice.id}/pdf?template=${currentTemplate.toLowerCase()}`} target="_blank" rel="noreferrer">
@@ -255,7 +255,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                             className="border-emerald-500/40 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 font-semibold"
                             onClick={() => setOpenWhatsAppModal(true)}
                         >
-                            <MessageSquare className="mr-1.5 h-4 w-4 text-emerald-600" />
+                            <MessageSquare className="mr-1.5 h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                             WhatsApp
                         </Button>
                     )}
@@ -279,7 +279,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                                 className="border-emerald-500 text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40"
                                 onClick={() => router.push("/sales/eway-bills")}
                             >
-                                <Truck className="mr-2 h-4 w-4 text-emerald-600" />
+                                <Truck className="mr-2 h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                                 EWB draft #{ewayBillNo}
                             </Button>
                         ) : (
@@ -289,7 +289,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                                 className={totalInvoiceAmount >= 50000 ? "border-blue-400 text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/40 font-semibold" : ""}
                                 onClick={() => router.push("/sales/eway-bills")}
                             >
-                                <Truck className="mr-2 h-4 w-4 text-blue-600" />
+                                <Truck className="mr-2 h-4 w-4 text-blue-700 dark:text-blue-400" />
                                 Generate E-Way Bill
                             </Button>
                         )
@@ -317,7 +317,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
             {COMPLIANCE_MODULES_ENABLED && invoice.currency_code === "INR" && invoice.type === "TAX_INVOICE" && totalInvoiceAmount >= 50000 && !ewayBillNo && (
                 <div className="p-3 rounded-lg border border-amber-500/30 bg-amber-500/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-amber-800 dark:text-amber-300">
                     <div className="flex items-center gap-2">
-                        <Truck className="h-4 w-4 text-amber-600 shrink-0" />
+                        <Truck className="h-4 w-4 text-amber-700 dark:text-amber-400 shrink-0" />
                         <span>
                             <strong>Rule 138 Notice:</strong> Consignment value exceeds ₹50,000. Statutory Indian E-Way Bill is required before movement of goods.
                         </span>
@@ -332,7 +332,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
             {Boolean(invoice.is_tax_exempt) && (
                 <div className="p-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-emerald-800 dark:text-emerald-300">
                     <div className="flex items-center gap-2">
-                        <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
+                        <ShieldCheck className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                         <span>
                             <strong>Statutory Tax Exemption:</strong> Supplied at 0.00% tax under exemption category{" "}
                             <span className="font-semibold">{invoice.tax_exemption_reason || "Statutory Exemption"}</span>
@@ -527,7 +527,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                                                         <Badge variant="outline" className="text-xs font-semibold uppercase">{p.payment_method.replace('_', ' ')}</Badge>
                                                     </TableCell>
                                                     <TableCell className="text-muted-foreground">{p.reference || "—"}</TableCell>
-                                                    <TableCell className="text-right font-medium text-emerald-600">
+                                                    <TableCell className="text-right font-medium text-emerald-700 dark:text-emerald-400">
                                                         {formatCurrency(p.amount, invoice.currency_code)}
                                                     </TableCell>
                                                     <TableCell className="text-right p-2">
@@ -547,7 +547,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                                             ))}
                                             <TableRow className="bg-muted/20 hover:bg-muted/20 border-t-2">
                                                 <TableCell colSpan={3} className="font-semibold text-right">Total Paid</TableCell>
-                                                <TableCell className="text-right font-bold text-emerald-700">{formatCurrency(totalPaid, invoice.currency_code)}</TableCell>
+                                                <TableCell className="text-right font-bold text-emerald-700 dark:text-emerald-300">{formatCurrency(totalPaid, invoice.currency_code)}</TableCell>
                                                 <TableCell></TableCell>
                                             </TableRow>
                                         </TableBody>
@@ -600,7 +600,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                                 onValueChange={(v) => setPaymentFormsState((s: CreatePaymentPayload) => ({ ...s, payment_method: v as PaymentMethod }))}
                                 disabled={isPending}
                             >
-                                <SelectTrigger>
+                                <SelectTrigger id="method">
                                     <SelectValue placeholder="Select method" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -656,7 +656,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                 <DialogContent className="sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <MessageSquare className="h-5 w-5 text-emerald-600" />
+                            <MessageSquare className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
                             Share Invoice via WhatsApp
                         </DialogTitle>
                     </DialogHeader>
@@ -678,7 +678,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                                 value={whatsAppTemplate}
                                 onValueChange={(v) => setWhatsAppTemplate(v as typeof whatsAppTemplate)}
                             >
-                                <SelectTrigger>
+                                <SelectTrigger id="waTmpl">
                                     <SelectValue placeholder="Select template" />
                                 </SelectTrigger>
                                 <SelectContent>

@@ -475,7 +475,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                     <Button 
                         variant="outline" 
                         size="sm" 
-                        className="gap-2 text-indigo-600 dark:text-indigo-400 border-indigo-200 dark:border-indigo-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 font-semibold"
+                        className="gap-2 text-indigo-700 dark:text-indigo-400 border-indigo-200 dark:border-indigo-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 font-semibold"
                         onClick={() => setIsScannerOpen(true)}
                     >
                         <ScanLine className="h-4 w-4" />
@@ -535,7 +535,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                 <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-amber-900 dark:text-amber-200">
                     <div className="flex items-center gap-3">
                         <div className="p-2 bg-amber-500/20 rounded-lg">
-                            <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+                            <AlertTriangle className="h-5 w-5 text-amber-700 dark:text-amber-400" />
                         </div>
                         <div>
                             <p className="text-sm font-semibold">
@@ -562,14 +562,14 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
                         <CardTitle className="text-sm font-medium text-muted-foreground">Total Valuation</CardTitle>
-                        <Package className="h-4 w-4 text-emerald-500" />
+                        <Package className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold tracking-tight">
                             {formatCurrency(initialData.telemetry.totalValuation)}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
-                            <TrendingUp className="h-3 w-3 text-emerald-500" />
+                            <TrendingUp className="h-3 w-3 text-emerald-700 dark:text-emerald-400" />
                             Across {initialData.telemetry.totalProductsCount} catalog products
                         </p>
                     </CardContent>
@@ -578,14 +578,14 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
                         <CardTitle className="text-sm font-medium text-muted-foreground">Total Stock Units</CardTitle>
-                        <Boxes className="h-4 w-4 text-blue-500" />
+                        <Boxes className="h-4 w-4 text-blue-700 dark:text-blue-400" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold tracking-tight">
                             {initialData.telemetry.totalUnits.toLocaleString()}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
-                            <Layers className="h-3 w-3 text-blue-500" />
+                            <Layers className="h-3 w-3 text-blue-700 dark:text-blue-400" />
                             Physical units in storage
                         </p>
                     </CardContent>
@@ -594,14 +594,14 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
                         <CardTitle className="text-sm font-medium text-muted-foreground">Active Warehouses</CardTitle>
-                        <WarehouseIcon className="h-4 w-4 text-indigo-500" />
+                        <WarehouseIcon className="h-4 w-4 text-indigo-700 dark:text-indigo-400" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold tracking-tight">
                             {initialData.telemetry.activeWarehousesCount}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
-                            <Building2 className="h-3 w-3 text-indigo-500" />
+                            <Building2 className="h-3 w-3 text-indigo-700 dark:text-indigo-400" />
                             Primary: {initialData.warehouses.find(w => w.isDefault)?.name || "Main Hub"}
                         </p>
                     </CardContent>
@@ -610,19 +610,19 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
                         <CardTitle className="text-sm font-medium text-muted-foreground">Low / Out of Stock</CardTitle>
-                        <AlertCircle className="h-4 w-4 text-amber-500" />
+                        <AlertCircle className="h-4 w-4 text-amber-700 dark:text-amber-400" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold tracking-tight flex items-baseline gap-2">
                             <span>{initialData.telemetry.lowStockItemsCount}</span>
                             {initialData.telemetry.outOfStockCount > 0 && (
-                                <span className="text-xs font-normal text-rose-500">
+                                <span className="text-xs font-normal text-rose-700 dark:text-rose-400">
                                     ({initialData.telemetry.outOfStockCount} zero stock)
                                 </span>
                             )}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
-                            <AlertTriangle className="h-3 w-3 text-amber-500" />
+                            <AlertTriangle className="h-3 w-3 text-amber-700 dark:text-amber-400" />
                             Requiring purchase restocking
                         </p>
                     </CardContent>
@@ -641,7 +641,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                     </TabsTrigger>
                     {PARKED_MODULES_ENABLED && (
                         <TabsTrigger value="batch-serial" className="gap-2">
-                            <QrIcon className="h-4 w-4 text-purple-500" />
+                            <QrIcon className="h-4 w-4 text-purple-700 dark:text-purple-400" />
                             Batch &amp; Serial
                             <Badge variant="secondary" className="ml-1 text-xs px-1.5 py-0 bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300">
                                 {batchSerialData.telemetry.totalBatches}
@@ -649,7 +649,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                         </TabsTrigger>
                     )}
                     <TabsTrigger value="barcodes" className="gap-2">
-                        <BarcodeIcon className="h-4 w-4 text-indigo-500" />
+                        <BarcodeIcon className="h-4 w-4 text-indigo-700 dark:text-indigo-400" />
                         Barcodes &amp; Labels
                     </TabsTrigger>
                     <TabsTrigger value="warehouses" className="gap-2">
@@ -676,7 +676,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                         )}
                     </TabsTrigger>
                     <TabsTrigger value="reports" className="gap-2">
-                        <BarChart3 className="h-4 w-4 text-emerald-500" />
+                        <BarChart3 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                         Reports Studio
                         <Badge variant="secondary" className="ml-1 text-xs px-1.5 py-0 bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
                             P2
@@ -701,7 +701,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                             <div className="flex items-center gap-2">
                                 <Label className="text-xs text-muted-foreground shrink-0">Warehouse:</Label>
                                 <Select value={warehouseFilter} onValueChange={setWarehouseFilter}>
-                                    <SelectTrigger className="w-[180px] h-9 text-xs">
+                                    <SelectTrigger aria-label="Warehouse" className="w-[180px] h-9 text-xs">
                                         <SelectValue placeholder="All Warehouses" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -716,7 +716,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                             <div className="flex items-center gap-2">
                                 <Label className="text-xs text-muted-foreground shrink-0">Status:</Label>
                                 <Select value={statusFilter} onValueChange={setStatusFilter}>
-                                    <SelectTrigger className="w-[140px] h-9 text-xs">
+                                    <SelectTrigger aria-label="Status" className="w-[140px] h-9 text-xs">
                                         <SelectValue placeholder="All Status" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -827,17 +827,17 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                             </TableCell>
                                             <TableCell className="text-center">
                                                 {product.status === "IN_STOCK" && (
-                                                    <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 text-xs">
+                                                    <Badge variant="outline" className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20 text-xs">
                                                         In Stock
                                                     </Badge>
                                                 )}
                                                 {product.status === "LOW_STOCK" && (
-                                                    <Badge variant="outline" className="bg-amber-500/10 text-amber-600 border-amber-500/20 text-xs">
+                                                    <Badge variant="outline" className="bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20 text-xs">
                                                         Low Stock
                                                     </Badge>
                                                 )}
                                                 {product.status === "OUT_OF_STOCK" && (
-                                                    <Badge variant="outline" className="bg-rose-500/10 text-rose-600 border-rose-500/20 text-xs">
+                                                    <Badge variant="outline" className="bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20 text-xs">
                                                         Out of Stock
                                                     </Badge>
                                                 )}
@@ -898,7 +898,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                             <div className="flex items-center gap-2">
                                                 <CardTitle className="text-base font-bold">{warehouse.name}</CardTitle>
                                                 {warehouse.isDefault && (
-                                                    <Badge variant="secondary" className="text-xs bg-indigo-500/10 text-indigo-600 border-indigo-500/20">
+                                                    <Badge variant="secondary" className="text-xs bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-500/20">
                                                         Primary Hub
                                                     </Badge>
                                                 )}
@@ -999,32 +999,32 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                             </TableCell>
                                             <TableCell className="text-center">
                                                 {m.type === "IN" && (
-                                                    <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 text-xs">
+                                                    <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20 text-xs">
                                                         STOCK IN
                                                     </Badge>
                                                 )}
                                                 {m.type === "OUT" && (
-                                                    <Badge className="bg-rose-500/10 text-rose-600 border-rose-500/20 text-xs">
+                                                    <Badge className="bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20 text-xs">
                                                         STOCK OUT
                                                     </Badge>
                                                 )}
                                                 {m.type === "ADJUSTMENT" && (
-                                                    <Badge className="bg-blue-500/10 text-blue-600 border-blue-500/20 text-xs">
+                                                    <Badge className="bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20 text-xs">
                                                         CORRECTION
                                                     </Badge>
                                                 )}
                                                 {m.type === "TRANSFER" && (
-                                                    <Badge className="bg-purple-500/10 text-purple-600 border-purple-500/20 text-xs">
+                                                    <Badge className="bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20 text-xs">
                                                         TRANSFER
                                                     </Badge>
                                                 )}
                                                 {m.type === "DAMAGE" && (
-                                                    <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/20 text-xs">
+                                                    <Badge className="bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20 text-xs">
                                                         WRITE-OFF
                                                     </Badge>
                                                 )}
                                                 {m.type === "RETURN" && (
-                                                    <Badge className="bg-teal-500/10 text-teal-600 border-teal-500/20 text-xs">
+                                                    <Badge className="bg-teal-500/10 text-teal-700 dark:text-teal-400 border-teal-500/20 text-xs">
                                                         RETURN
                                                     </Badge>
                                                 )}
@@ -1042,16 +1042,16 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                             </TableCell>
                                             <TableCell className="text-right font-mono text-xs font-semibold">
                                                 {(m.type === "IN" || m.type === "RETURN") && (
-                                                    <span className="text-emerald-600">+{m.quantity}</span>
+                                                    <span className="text-emerald-700 dark:text-emerald-400">+{m.quantity}</span>
                                                 )}
                                                 {(m.type === "OUT" || m.type === "DAMAGE") && (
-                                                    <span className="text-rose-600">-{m.quantity}</span>
+                                                    <span className="text-rose-700 dark:text-rose-400">-{m.quantity}</span>
                                                 )}
                                                 {m.type === "ADJUSTMENT" && (
-                                                    <span className="text-blue-600">{m.newQty >= m.previousQty ? `+${m.quantity}` : `-${m.quantity}`}</span>
+                                                    <span className="text-blue-700 dark:text-blue-400">{m.newQty >= m.previousQty ? `+${m.quantity}` : `-${m.quantity}`}</span>
                                                 )}
                                                 {m.type === "TRANSFER" && (
-                                                    <span className="text-purple-600">{m.quantity}</span>
+                                                    <span className="text-purple-700 dark:text-purple-400">{m.quantity}</span>
                                                 )}
                                             </TableCell>
                                             <TableCell className="text-right font-mono text-xs">
@@ -1100,7 +1100,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                 {lowStockProducts.length === 0 ? (
                                     <TableRow>
                                         <TableCell colSpan={8} className="text-center py-12 text-muted-foreground">
-                                            <CheckCircle2 className="h-10 w-10 mx-auto mb-3 text-emerald-500 opacity-80" />
+                                            <CheckCircle2 className="h-10 w-10 mx-auto mb-3 text-emerald-700 dark:text-emerald-400 opacity-80" />
                                             <p className="font-medium text-foreground">All inventory levels healthy!</p>
                                             <p className="text-xs mt-1">No products are currently at or below their reorder thresholds.</p>
                                         </TableCell>
@@ -1118,12 +1118,12 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                                 </TableCell>
                                                 <TableCell className="font-mono text-xs">{p.sku || "—"}</TableCell>
                                                 <TableCell className="text-right">
-                                                    <span className="font-bold text-sm text-rose-500">{p.stockQty} {p.unit}</span>
+                                                    <span className="font-bold text-sm text-rose-700 dark:text-rose-400">{p.stockQty} {p.unit}</span>
                                                 </TableCell>
                                                 <TableCell className="text-right font-mono text-xs">
                                                     {p.reorderPoint} {p.unit}
                                                 </TableCell>
-                                                <TableCell className="text-right font-mono text-xs font-bold text-amber-600">
+                                                <TableCell className="text-right font-mono text-xs font-bold text-amber-700 dark:text-amber-400">
                                                     +{deficit} {p.unit}
                                                 </TableCell>
                                                 <TableCell className="text-right font-mono text-xs">
@@ -1159,10 +1159,10 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                             <CardHeader className="pb-3">
                                 <div className="flex items-center justify-between">
                                     <CardTitle className="text-base font-semibold flex items-center gap-2">
-                                        <ScanLine className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+                                        <ScanLine className="h-5 w-5 text-indigo-700 dark:text-indigo-400" />
                                         Barcode Scanner Desk
                                     </CardTitle>
-                                    <Badge variant="outline" className="bg-indigo-500/10 text-indigo-600 border-indigo-500/20 text-xs">
+                                    <Badge variant="outline" className="bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-500/20 text-xs">
                                         Live
                                     </Badge>
                                 </div>
@@ -1185,10 +1185,10 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                             <CardHeader className="pb-3">
                                 <div className="flex items-center justify-between">
                                     <CardTitle className="text-base font-semibold flex items-center gap-2">
-                                        <Printer className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+                                        <Printer className="h-5 w-5 text-purple-700 dark:text-purple-400" />
                                         Printable Label Studio
                                     </CardTitle>
-                                    <Badge variant="outline" className="bg-purple-500/10 text-purple-600 border-purple-500/20 text-xs">
+                                    <Badge variant="outline" className="bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20 text-xs">
                                         A4 & Thermal
                                     </Badge>
                                 </div>
@@ -1215,7 +1215,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                             <CardHeader className="pb-3">
                                 <div className="flex items-center justify-between">
                                     <CardTitle className="text-base font-semibold flex items-center gap-2">
-                                        <BarcodeIcon className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+                                        <BarcodeIcon className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
                                         Catalog Coverage
                                     </CardTitle>
                                     <Badge variant="secondary" className="text-xs">
@@ -1368,7 +1368,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                                         <Button 
                                                             variant="ghost" 
                                                             size="sm" 
-                                                            className="h-8 text-xs gap-1 text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-950/40"
+                                                            className="h-8 text-xs gap-1 text-indigo-700 dark:text-indigo-400 hover:text-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-950/40"
                                                             onClick={() => setIsScannerOpen(true)}
                                                         >
                                                             <ScanLine className="h-3.5 w-3.5" />
@@ -1392,10 +1392,10 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                         <div className="space-y-1">
                             <div className="flex items-center gap-2">
                                 <h2 className="text-lg font-bold tracking-tight text-foreground flex items-center gap-2">
-                                    <BarChart3 className="h-5 w-5 text-emerald-600" />
+                                    <BarChart3 className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
                                     Inventory Valuation & Analytics Studio
                                 </h2>
-                                <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 text-xs">
+                                <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20 text-xs">
                                     Live Financial Audit
                                 </Badge>
                             </div>
@@ -1464,7 +1464,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                 <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
                                     Asset Cost Value
                                 </CardTitle>
-                                <div className="h-8 w-8 rounded-lg bg-blue-50 dark:bg-blue-950/50 flex items-center justify-center text-blue-600">
+                                <div className="h-8 w-8 rounded-lg bg-blue-50 dark:bg-blue-950/50 flex items-center justify-center text-blue-700 dark:text-blue-400">
                                     <Package className="h-4 w-4" />
                                 </div>
                             </CardHeader>
@@ -1483,7 +1483,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                 <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
                                     Retail Market Value
                                 </CardTitle>
-                                <div className="h-8 w-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 flex items-center justify-center text-emerald-600">
+                                <div className="h-8 w-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
                                     <TrendingUp className="h-4 w-4" />
                                 </div>
                             </CardHeader>
@@ -1502,7 +1502,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                 <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
                                     Gross Margin Yield
                                 </CardTitle>
-                                <div className="h-8 w-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 flex items-center justify-center text-indigo-600">
+                                <div className="h-8 w-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 flex items-center justify-center text-indigo-700 dark:text-indigo-400">
                                     <Percent className="h-4 w-4" />
                                 </div>
                             </CardHeader>
@@ -1511,7 +1511,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                     <span className="text-2xl font-bold tracking-tight">
                                         {formatCurrency(reportsData.kpis.potentialGrossProfit)}
                                     </span>
-                                    <Badge variant="outline" className="text-xs font-semibold text-indigo-600 border-indigo-200">
+                                    <Badge variant="outline" className="text-xs font-semibold text-indigo-700 dark:text-indigo-400 border-indigo-200">
                                         {reportsData.kpis.grossMarginPercent}%
                                     </Badge>
                                 </div>
@@ -1526,7 +1526,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                 <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
                                     Tracked SKUs & Health
                                 </CardTitle>
-                                <div className="h-8 w-8 rounded-lg bg-amber-50 dark:bg-amber-950/50 flex items-center justify-center text-amber-600">
+                                <div className="h-8 w-8 rounded-lg bg-amber-50 dark:bg-amber-950/50 flex items-center justify-center text-amber-700 dark:text-amber-400">
                                     <Boxes className="h-4 w-4" />
                                 </div>
                             </CardHeader>
@@ -1540,7 +1540,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                             {reportsData.kpis.deficitSKUCount} Deficit
                                         </Badge>
                                     ) : (
-                                        <Badge variant="outline" className="text-xs px-1.5 py-0 text-emerald-600 border-emerald-200">
+                                        <Badge variant="outline" className="text-xs px-1.5 py-0 text-emerald-700 dark:text-emerald-400 border-emerald-200">
                                             100% Healthy
                                         </Badge>
                                     )}
@@ -1564,7 +1564,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                         : "text-muted-foreground hover:text-foreground"
                                 }`}
                             >
-                                <CircleDollarSign className="h-3.5 w-3.5 text-blue-500" />
+                                <CircleDollarSign className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
                                 Stock Valuation Matrix
                                 <Badge variant="secondary" className="text-xs px-1.5 py-0">
                                     {reportsData.valuationReport.length}
@@ -1580,7 +1580,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                         : "text-muted-foreground hover:text-foreground"
                                 }`}
                             >
-                                <Flame className="h-3.5 w-3.5 text-orange-500" />
+                                <Flame className="h-3.5 w-3.5 text-orange-700 dark:text-orange-400" />
                                 Turnover & Velocity Analysis
                                 <Badge variant="secondary" className="text-xs px-1.5 py-0">
                                     {reportsData.velocityReport.length}
@@ -1596,7 +1596,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                         : "text-muted-foreground hover:text-foreground"
                                 }`}
                             >
-                                <WarehouseIcon className="h-3.5 w-3.5 text-indigo-500" />
+                                <WarehouseIcon className="h-3.5 w-3.5 text-indigo-700 dark:text-indigo-400" />
                                 Multi-Depot Distribution
                                 <Badge variant="secondary" className="text-xs px-1.5 py-0">
                                     {reportsData.matrixReport.warehouses.length} Hubs
@@ -1617,7 +1617,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
 
                             {reportsSubView === "valuation" && (
                                 <Select value={reportsStatusFilter} onValueChange={setReportsStatusFilter}>
-                                    <SelectTrigger className="h-8 text-xs w-32">
+                                    <SelectTrigger aria-label="Filter by status" className="h-8 text-xs w-32">
                                         <SelectValue placeholder="All Status" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -1631,7 +1631,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
 
                             {reportCategories.length > 0 && (
                                 <Select value={reportsCategoryFilter} onValueChange={setReportsCategoryFilter}>
-                                    <SelectTrigger className="h-8 text-xs w-36">
+                                    <SelectTrigger aria-label="Filter by category" className="h-8 text-xs w-36">
                                         <SelectValue placeholder="All Categories" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -1701,17 +1701,17 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                                 <TableCell className="text-right font-mono text-xs text-muted-foreground">
                                                     {formatCurrency(item.costPrice)}
                                                 </TableCell>
-                                                <TableCell className="text-right font-mono text-xs font-semibold text-blue-600 dark:text-blue-400">
+                                                <TableCell className="text-right font-mono text-xs font-semibold text-blue-700 dark:text-blue-400">
                                                     {formatCurrency(item.totalCostValue)}
                                                 </TableCell>
                                                 <TableCell className="text-right font-mono text-xs text-muted-foreground">
                                                     {formatCurrency(item.sellingPrice)}
                                                 </TableCell>
-                                                <TableCell className="text-right font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                                                <TableCell className="text-right font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                                                     {formatCurrency(item.totalRetailValue)}
                                                 </TableCell>
                                                 <TableCell className="text-right font-mono text-xs">
-                                                    <div className="font-semibold text-indigo-600 dark:text-indigo-400">
+                                                    <div className="font-semibold text-indigo-700 dark:text-indigo-400">
                                                         {formatCurrency(item.potentialMarginAmount)}
                                                     </div>
                                                     <div className="text-xs text-muted-foreground">
@@ -1762,8 +1762,8 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                         <TableHead className="w-[260px]">Product / Item</TableHead>
                                         <TableHead>SKU</TableHead>
                                         <TableHead className="text-right">Current Stock</TableHead>
-                                        <TableHead className="text-right text-emerald-600">Total Inflow (+)</TableHead>
-                                        <TableHead className="text-right text-rose-600">Total Outflow (-)</TableHead>
+                                        <TableHead className="text-right text-emerald-700 dark:text-emerald-400">Total Inflow (+)</TableHead>
+                                        <TableHead className="text-right text-rose-700 dark:text-rose-400">Total Outflow (-)</TableHead>
                                         <TableHead className="text-right">Net Change</TableHead>
                                         <TableHead className="text-right">Log Count</TableHead>
                                         <TableHead className="text-center">Turnover Velocity</TableHead>
@@ -1787,14 +1787,14 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                                 </TableCell>
                                                 <TableCell className="font-mono text-xs">{item.sku || "—"}</TableCell>
                                                 <TableCell className="text-right font-medium">{item.currentStock}</TableCell>
-                                                <TableCell className="text-right font-mono text-xs font-semibold text-emerald-600">
+                                                <TableCell className="text-right font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                                                     +{item.totalInflow}
                                                 </TableCell>
-                                                <TableCell className="text-right font-mono text-xs font-semibold text-rose-600">
+                                                <TableCell className="text-right font-mono text-xs font-semibold text-rose-700 dark:text-rose-400">
                                                     -{item.totalOutflow}
                                                 </TableCell>
                                                 <TableCell className="text-right font-mono text-xs font-semibold">
-                                                    <span className={item.netChange > 0 ? "text-emerald-600" : item.netChange < 0 ? "text-rose-600" : "text-muted-foreground"}>
+                                                    <span className={item.netChange > 0 ? "text-emerald-700 dark:text-emerald-400" : item.netChange < 0 ? "text-rose-700 dark:text-rose-400" : "text-muted-foreground"}>
                                                         {item.netChange > 0 ? `+${item.netChange}` : item.netChange}
                                                     </span>
                                                 </TableCell>
@@ -1804,13 +1804,13 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                                 <TableCell className="text-center">
                                                     {item.turnoverVelocity === "FAST_MOVING" && (
                                                         <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 gap-1 text-xs">
-                                                            <Flame className="h-3 w-3 text-emerald-600 fill-emerald-600" />
+                                                            <Flame className="h-3 w-3 text-emerald-700 dark:text-emerald-400 fill-emerald-600" />
                                                             Fast Moving
                                                         </Badge>
                                                     )}
                                                     {item.turnoverVelocity === "MODERATE" && (
                                                         <Badge variant="secondary" className="bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30 gap-1 text-xs">
-                                                            <TrendingUp className="h-3 w-3 text-blue-600" />
+                                                            <TrendingUp className="h-3 w-3 text-blue-700 dark:text-blue-400" />
                                                             Moderate
                                                         </Badge>
                                                     )}
@@ -1933,7 +1933,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                         <div className="space-y-2">
                             <Label className="text-xs font-medium">Product Item *</Label>
                             <Select value={adjustProductId} onValueChange={setAdjustProductId}>
-                                <SelectTrigger className="text-xs">
+                                <SelectTrigger aria-label="Product Item" className="text-xs">
                                     <SelectValue placeholder="Select product" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1950,7 +1950,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                             <div className="space-y-2">
                                 <Label className="text-xs font-medium">Facility / Warehouse *</Label>
                                 <Select value={adjustWarehouseId} onValueChange={setAdjustWarehouseId}>
-                                    <SelectTrigger className="text-xs">
+                                    <SelectTrigger aria-label="Facility / Warehouse" className="text-xs">
                                         <SelectValue placeholder="Select warehouse" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -1964,7 +1964,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                             <div className="space-y-2">
                                 <Label className="text-xs font-medium">Adjustment Type *</Label>
                                 <Select value={adjustType} onValueChange={(val) => setAdjustType(val as typeof adjustType)}>
-                                    <SelectTrigger className="text-xs">
+                                    <SelectTrigger aria-label="Adjustment Type" className="text-xs">
                                         <SelectValue placeholder="Select type" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -1996,7 +1996,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                             </div>
                             <div className="space-y-2">
                                 <Label className="text-xs font-medium">Reference # (Optional)</Label>
-                                <Input 
+                                <Input aria-label="Reference # (Optional)" 
                                     placeholder="PO-2026-001 or AUDIT-04" 
                                     value={adjustReference}
                                     onChange={(e) => setAdjustReference(e.target.value)}
@@ -2007,7 +2007,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
 
                         <div className="space-y-2">
                             <Label className="text-xs font-medium">Reason / Operational Notes</Label>
-                            <Textarea 
+                            <Textarea aria-label="Reason / Operational Notes" 
                                 placeholder="Explain the context for this inventory modification..."
                                 value={adjustReason}
                                 onChange={(e) => setAdjustReason(e.target.value)}
@@ -2067,7 +2067,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                         <div className="space-y-2">
                             <Label className="text-xs font-medium">Product Item *</Label>
                             <Select value={transferProductId} onValueChange={setTransferProductId}>
-                                <SelectTrigger className="text-xs">
+                                <SelectTrigger aria-label="Product Item" className="text-xs">
                                     <SelectValue placeholder="Select product" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -2084,7 +2084,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                             <div className="space-y-2">
                                 <Label className="text-xs font-medium">Origin Facility *</Label>
                                 <Select value={transferFromWarehouseId} onValueChange={setTransferFromWarehouseId}>
-                                    <SelectTrigger className="text-xs">
+                                    <SelectTrigger aria-label="Origin Facility" className="text-xs">
                                         <SelectValue placeholder="Source" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -2098,7 +2098,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                             <div className="space-y-2">
                                 <Label className="text-xs font-medium">Destination Facility *</Label>
                                 <Select value={transferToWarehouseId} onValueChange={setTransferToWarehouseId}>
-                                    <SelectTrigger className="text-xs">
+                                    <SelectTrigger aria-label="Destination Facility" className="text-xs">
                                         <SelectValue placeholder="Destination" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -2119,7 +2119,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label className="text-xs font-medium">Units to Transfer *</Label>
-                                <Input 
+                                <Input aria-label="Units to Transfer" 
                                     type="number" 
                                     step="any"
                                     min="1"
@@ -2132,7 +2132,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                             </div>
                             <div className="space-y-2">
                                 <Label className="text-xs font-medium">Waybill / Transfer Ref</Label>
-                                <Input 
+                                <Input aria-label="Waybill / Transfer Ref" 
                                     placeholder="TRF-2026-09" 
                                     value={transferReference}
                                     onChange={(e) => setTransferReference(e.target.value)}
@@ -2143,7 +2143,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
 
                         <div className="space-y-2">
                             <Label className="text-xs font-medium">Dispatch Note</Label>
-                            <Input 
+                            <Input aria-label="Dispatch Note" 
                                 placeholder="Enter dispatch note"
                                 value={transferReason}
                                 onChange={(e) => setTransferReason(e.target.value)}

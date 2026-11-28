@@ -59,11 +59,11 @@ export default function BillsClient({ bills }: BillsClientProps) {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "PAID":
-        return <Badge className="bg-green-100 text-green-700 hover:bg-green-100 border-none">Paid</Badge>
+        return <Badge className="bg-green-100 dark:bg-green-950/40 text-green-700 dark:text-green-300 hover:bg-green-100 border-none">Paid</Badge>
       case "PARTIALLY_PAID":
-        return <Badge className="bg-blue-100 text-blue-700 hover:bg-blue-100 border-none">Partial</Badge>
+        return <Badge className="bg-blue-100 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 hover:bg-blue-100 border-none">Partial</Badge>
       case "OPEN":
-        return <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-100 border-none">Open</Badge>
+        return <Badge className="bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 hover:bg-amber-100 border-none">Open</Badge>
       case "VOID":
         return <Badge variant="secondary">Void</Badge>
       default:
@@ -209,7 +209,7 @@ export default function BillsClient({ bills }: BillsClientProps) {
                           </DropdownMenuItem>
                           <DropdownMenuSeparator />
                           <RequireRole min="MANAGER"><DropdownMenuItem 
-                            className="text-red-600 focus:text-red-600"
+                            className="text-red-700 dark:text-red-400 focus:text-red-600"
                             onClick={() => handleDelete(bill.id)}
                           >
                             <Trash2 className="mr-2 h-4 w-4" /> Delete

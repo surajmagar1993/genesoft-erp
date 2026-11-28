@@ -300,7 +300,7 @@ export default function PriceListsClient({
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-2 border-b">
                 <div>
                     <h1 className="text-3xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
-                        <Tag className="h-8 w-8 text-indigo-500" />
+                        <Tag className="h-8 w-8 text-indigo-700 dark:text-indigo-400" />
                         Price Lists & Customer Tier Pricing
                     </h1>
                     <p className="text-sm text-muted-foreground mt-1">
@@ -342,7 +342,7 @@ export default function PriceListsClient({
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Active Rate Cards
                         </CardTitle>
-                        <div className="p-2 rounded-lg bg-indigo-100 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400">
+                        <div className="p-2 rounded-lg bg-indigo-100 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-400">
                             <Tag className="h-4 w-4" />
                         </div>
                     </CardHeader>
@@ -362,7 +362,7 @@ export default function PriceListsClient({
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Product Price Rules
                         </CardTitle>
-                        <div className="p-2 rounded-lg bg-purple-100 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400">
+                        <div className="p-2 rounded-lg bg-purple-100 dark:bg-purple-950/50 text-purple-700 dark:text-purple-400">
                             <Layers className="h-4 w-4" />
                         </div>
                     </CardHeader>
@@ -382,7 +382,7 @@ export default function PriceListsClient({
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Avg Tier Discount
                         </CardTitle>
-                        <div className="p-2 rounded-lg bg-emerald-100 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400">
+                        <div className="p-2 rounded-lg bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400">
                             <TrendingDown className="h-4 w-4" />
                         </div>
                     </CardHeader>
@@ -402,7 +402,7 @@ export default function PriceListsClient({
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Assigned Accounts
                         </CardTitle>
-                        <div className="p-2 rounded-lg bg-amber-100 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400">
+                        <div className="p-2 rounded-lg bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400">
                             <Users className="h-4 w-4" />
                         </div>
                     </CardHeader>
@@ -452,7 +452,7 @@ export default function PriceListsClient({
                         </div>
 
                         <div className="flex items-center gap-2">
-                            <select
+                            <select aria-label="Filter by customer group"
                                 value={targetGroupFilter}
                                 onChange={(e) => setTargetGroupFilter(e.target.value)}
                                 className="h-9 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
@@ -493,11 +493,11 @@ export default function PriceListsClient({
                                         <tr key={pl.id} className="hover:bg-muted/30 transition-colors">
                                             <td className="py-3.5 px-4">
                                                 <div className="flex items-center gap-2">
-                                                    <span className="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                                                    <span className="font-mono text-xs font-bold text-indigo-700 dark:text-indigo-400">
                                                         {pl.code}
                                                     </span>
                                                     {pl.isDefault && (
-                                                        <Badge variant="secondary" className="text-xs bg-indigo-50 text-indigo-700 border-indigo-200">
+                                                        <Badge variant="secondary" className="text-xs bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border-indigo-200">
                                                             Default
                                                         </Badge>
                                                     )}
@@ -522,7 +522,7 @@ export default function PriceListsClient({
                                                     {pl.targetGroup || "ALL"}
                                                 </Badge>
                                             </td>
-                                            <td className="py-3.5 px-4 text-center font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                                            <td className="py-3.5 px-4 text-center font-mono font-bold text-emerald-700 dark:text-emerald-400">
                                                 {pl.defaultDiscount > 0 ? `${pl.defaultDiscount}%` : "—"}
                                             </td>
                                             <td className="py-3.5 px-4 text-center font-medium">
@@ -553,7 +553,7 @@ export default function PriceListsClient({
                                                         })
                                                         setIsCreateItemOverrideOpen(true)
                                                     }}
-                                                    className="h-8 px-2 text-xs text-indigo-600 hover:bg-indigo-50"
+                                                    className="h-8 px-2 text-xs text-indigo-700 dark:text-indigo-400 hover:bg-indigo-50"
                                                 >
                                                     <Plus className="h-3.5 w-3.5 mr-1" />
                                                     Add Item
@@ -643,7 +643,7 @@ export default function PriceListsClient({
                                                                 {priceInfo.discountPercent > 0 && (
                                                                     <Badge
                                                                         variant="outline"
-                                                                        className="text-xs text-emerald-600 border-emerald-300 font-mono"
+                                                                        className="text-xs text-emerald-700 dark:text-emerald-400 border-emerald-300 font-mono"
                                                                     >
                                                                         -{priceInfo.discountPercent}%
                                                                     </Badge>
@@ -651,7 +651,7 @@ export default function PriceListsClient({
                                                                 {priceInfo.hasVolumeTiers && (
                                                                     <Badge
                                                                         variant="secondary"
-                                                                        className="text-xs bg-indigo-50 text-indigo-700"
+                                                                        className="text-xs bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300"
                                                                     >
                                                                         Volume Tiers
                                                                     </Badge>
@@ -693,7 +693,7 @@ export default function PriceListsClient({
                             <Card key={pl.id} className="border-border/60 shadow-sm flex flex-col justify-between">
                                 <CardHeader className="pb-2">
                                     <div className="flex items-center justify-between">
-                                        <Badge variant="outline" className="font-mono text-xs text-indigo-600">
+                                        <Badge variant="outline" className="font-mono text-xs text-indigo-700 dark:text-indigo-400">
                                             {pl.code}
                                         </Badge>
                                         <Badge variant="secondary" className="text-xs">
@@ -727,7 +727,7 @@ export default function PriceListsClient({
                                                         {formatMoney(it.effectiveUnitPrice)}
                                                     </div>
                                                     {it.discountPercent !== null && (
-                                                        <span className="text-xs text-emerald-600 font-mono block">
+                                                        <span className="text-xs text-emerald-700 dark:text-emerald-400 font-mono block">
                                                             {it.discountPercent}% off
                                                         </span>
                                                     )}
@@ -746,7 +746,7 @@ export default function PriceListsClient({
                     <Card className="border-border/60">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2 text-lg">
-                                <Calculator className="h-5 w-5 text-indigo-500" />
+                                <Calculator className="h-5 w-5 text-indigo-700 dark:text-indigo-400" />
                                 Real-Time Price Resolution Simulator
                             </CardTitle>
                             <CardDescription>
@@ -760,7 +760,7 @@ export default function PriceListsClient({
                                     <label className="text-xs font-semibold text-foreground">
                                         1. Target Customer
                                     </label>
-                                    <select
+                                    <select aria-label="1. Target Customer"
                                         value={simCustomerId}
                                         onChange={(e) => {
                                             setSimCustomerId(e.target.value)
@@ -784,7 +784,7 @@ export default function PriceListsClient({
                                     <label className="text-xs font-semibold text-foreground">
                                         2. Product / Service
                                     </label>
-                                    <select
+                                    <select aria-label="2. Product / Service"
                                         value={simProductId}
                                         onChange={(e) => setSimProductId(e.target.value)}
                                         className="w-full h-9 rounded-md border border-input bg-background px-3 text-xs focus:outline-none focus:ring-1 focus:ring-ring"
@@ -830,7 +830,7 @@ export default function PriceListsClient({
                                 <div className="rounded-xl border border-indigo-200 dark:border-indigo-900/50 bg-gradient-to-br from-indigo-50/40 via-background to-purple-50/20 p-6 space-y-6">
                                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-indigo-100 dark:border-indigo-900/30">
                                         <div>
-                                            <div className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                                            <div className="text-xs font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">
                                                 Pricing Resolution Summary
                                             </div>
                                             <div className="text-lg font-bold text-foreground mt-0.5">
@@ -856,7 +856,7 @@ export default function PriceListsClient({
                                         </div>
                                         <div className="p-3 rounded-lg bg-background/60 border">
                                             <span className="text-xs text-muted-foreground block">Effective Contract Unit Price</span>
-                                            <span className="text-xl font-mono font-bold text-indigo-600 dark:text-indigo-400">
+                                            <span className="text-xl font-mono font-bold text-indigo-700 dark:text-indigo-400">
                                                 {formatMoney(simResult.unitPrice)}
                                             </span>
                                         </div>
@@ -870,14 +870,14 @@ export default function PriceListsClient({
                                             <span className="text-xs text-emerald-700 dark:text-emerald-400 font-medium block">
                                                 Total Customer Savings
                                             </span>
-                                            <span className="text-xl font-mono font-bold text-emerald-600 dark:text-emerald-300">
+                                            <span className="text-xl font-mono font-bold text-emerald-700 dark:text-emerald-300">
                                                 {formatMoney(simResult.totalSavings)} ({simResult.discountPercent}%)
                                             </span>
                                         </div>
                                     </div>
 
                                     <div className="text-xs text-muted-foreground flex items-center gap-2 pt-1">
-                                        <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+                                        <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                                         <span>
                                             Volume tier break matching Quantity ≥ {simResult.appliedTierMinQuantity} units was successfully resolved by the pricing engine.
                                         </span>
@@ -894,7 +894,7 @@ export default function PriceListsClient({
                 <DialogContent className="max-w-lg">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <Tag className="h-5 w-5 text-indigo-500" />
+                            <Tag className="h-5 w-5 text-indigo-700 dark:text-indigo-400" />
                             Create New Price List / Rate Card
                         </DialogTitle>
                         <DialogDescription>
@@ -948,7 +948,7 @@ export default function PriceListsClient({
 
                             <div className="space-y-1.5">
                                 <label className="text-xs font-semibold text-foreground">Pricing Scheme</label>
-                                <select
+                                <select aria-label="Pricing Scheme"
                                     value={plForm.pricingScheme}
                                     onChange={(e) =>
                                         setPlForm({ ...plForm, pricingScheme: e.target.value as PricingScheme })
@@ -976,7 +976,7 @@ export default function PriceListsClient({
 
                             <div className="space-y-1.5">
                                 <label className="text-xs font-semibold text-foreground">Target Customer Group</label>
-                                <select
+                                <select aria-label="Target Customer Group"
                                     value={plForm.targetGroup}
                                     onChange={(e) => setPlForm({ ...plForm, targetGroup: e.target.value })}
                                     className="w-full h-9 rounded-md border border-input bg-background px-3 text-xs focus:outline-none focus:ring-1 focus:ring-ring"
@@ -1042,7 +1042,7 @@ export default function PriceListsClient({
                 <DialogContent className="max-w-md">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <Layers className="h-5 w-5 text-indigo-500" />
+                            <Layers className="h-5 w-5 text-indigo-700 dark:text-indigo-400" />
                             Add Product Price Override Rule
                         </DialogTitle>
                         <DialogDescription>
@@ -1061,7 +1061,7 @@ export default function PriceListsClient({
                         <div className="space-y-3">
                             <div className="space-y-1.5">
                                 <label className="text-xs font-semibold text-foreground">Target Rate Card *</label>
-                                <select
+                                <select aria-label="Target Rate Card"
                                     required
                                     value={overrideForm.priceListId}
                                     onChange={(e) =>
@@ -1079,7 +1079,7 @@ export default function PriceListsClient({
 
                             <div className="space-y-1.5">
                                 <label className="text-xs font-semibold text-foreground">Target Product *</label>
-                                <select
+                                <select aria-label="Target Product"
                                     required
                                     value={overrideForm.productId}
                                     onChange={(e) =>
@@ -1171,7 +1171,7 @@ export default function PriceListsClient({
                 <DialogContent className="max-w-md">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <Users className="h-5 w-5 text-indigo-500" />
+                            <Users className="h-5 w-5 text-indigo-700 dark:text-indigo-400" />
                             Map Customer to Pricing Rate Card
                         </DialogTitle>
                         <DialogDescription>
@@ -1183,7 +1183,7 @@ export default function PriceListsClient({
                         <div className="space-y-3">
                             <div className="space-y-1.5">
                                 <label className="text-xs font-semibold text-foreground">Customer Contact *</label>
-                                <select
+                                <select aria-label="Customer Contact"
                                     required
                                     value={assignForm.contactId}
                                     onChange={(e) =>
@@ -1204,7 +1204,7 @@ export default function PriceListsClient({
                                 <label className="text-xs font-semibold text-foreground">
                                     Assigned Rate Card *
                                 </label>
-                                <select
+                                <select aria-label="Assigned Rate Card"
                                     value={assignForm.priceListId}
                                     onChange={(e) =>
                                         setAssignForm({ ...assignForm, priceListId: e.target.value })

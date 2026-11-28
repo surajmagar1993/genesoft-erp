@@ -290,7 +290,7 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
 
                             <CardDescription className="text-muted-foreground font-medium text-sm">
                                 {trialActive ? (
-                                    <span className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400 font-semibold">
+                                    <span className="flex items-center gap-1.5 text-amber-700 dark:text-amber-400 font-semibold">
                                         <Clock className="h-4 w-4" />
                                         PRO Trial Active &bull; {trialDaysRemaining} {trialDaysRemaining === 1 ? "day" : "days"} remaining (ends{" "}
                                         {new Date(settings?.trial_ends_at ?? "").toLocaleDateString()})
@@ -306,7 +306,7 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
                                         Free plan &bull; Nothing to pay
                                     </span>
                                 ) : (
-                                    <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
+                                    <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
                                         <CheckCircle2 className="h-4 w-4" />
                                         Active Subscription &bull; Next renewal on{" "}
                                         {subSettings?.renewalDate
@@ -337,7 +337,7 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
                 {scheduledDowngrade && (
                     <div className="mx-6 mb-6 p-3.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                            <AlertTriangle className="h-4 w-4 text-amber-600" />
+                            <AlertTriangle className="h-4 w-4 text-amber-700 dark:text-amber-400" />
                             <span>
                                 <strong>Scheduled Downgrade:</strong> Your account will switch to{" "}
                                 <strong>{scheduledDowngrade.targetPlan}</strong> on{" "}
@@ -380,7 +380,7 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
                         }`}
                     >
                         <span>Annual Billing</span>
-                        <Badge variant="secondary" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 text-xs py-0">
+                        <Badge variant="secondary" className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20 text-xs py-0">
                             Save 20%
                         </Badge>
                     </button>
@@ -454,7 +454,7 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
                                     {(planFeatures?.[tier] ?? plan.features).map((f) => (
                                         <div key={f} className="flex items-start gap-2.5">
                                             <div className="mt-0.5 rounded-full bg-emerald-500/10 p-0.5 shrink-0">
-                                                <Check className="h-3 w-3 text-emerald-600 stroke-[3]" />
+                                                <Check className="h-3 w-3 text-emerald-700 dark:text-emerald-400 stroke-[3]" />
                                             </div>
                                             <span className="text-muted-foreground">{f}</span>
                                         </div>
@@ -536,7 +536,7 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
                                         <TableCell>
                                             <Badge
                                                 variant="outline"
-                                                className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 text-xs font-bold"
+                                                className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20 text-xs font-bold"
                                             >
                                                 {inv.status}
                                             </Badge>
@@ -577,7 +577,7 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
                                 </>
                             ) : (
                                 <>
-                                    <AlertTriangle className="h-5 w-5 text-amber-500" />
+                                    <AlertTriangle className="h-5 w-5 text-amber-700 dark:text-amber-400" />
                                     Confirm Plan Downgrade
                                 </>
                             )}
@@ -617,7 +617,7 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
                                     </span>
                                 </div>
                                 {prorationQuote.unusedCredit > 0 && (
-                                    <div className="flex items-center justify-between text-emerald-600 dark:text-emerald-400">
+                                    <div className="flex items-center justify-between text-emerald-700 dark:text-emerald-400">
                                         <span>
                                             Unused Credit from Current Cycle ({prorationQuote.daysRemaining} days):
                                         </span>
@@ -671,7 +671,7 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
                             {/* Feature Diff Info */}
                             {prorationQuote.unlockedFeatures.length > 0 && (
                                 <div className="space-y-1.5 text-xs">
-                                    <span className="font-bold text-emerald-600">New Capabilities Unlocked:</span>
+                                    <span className="font-bold text-emerald-700 dark:text-emerald-400">New Capabilities Unlocked:</span>
                                     <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
                                         {prorationQuote.unlockedFeatures.slice(0, 3).map((f) => (
                                             <li key={f}>{f}</li>
@@ -682,7 +682,7 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
 
                             {prorationQuote.reducedFeatures.length > 0 && (
                                 <div className="space-y-1.5 text-xs">
-                                    <span className="font-bold text-rose-600">Features Reduced or Removed:</span>
+                                    <span className="font-bold text-rose-700 dark:text-rose-400">Features Reduced or Removed:</span>
                                     <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
                                         {prorationQuote.reducedFeatures.slice(0, 3).map((f) => (
                                             <li key={f}>{f}</li>
@@ -748,7 +748,7 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
                                         <p className="text-muted-foreground">{PLATFORM.email}</p>
                                     </div>
                                     <div className="text-right">
-                                        <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20">
+                                        <Badge variant="outline" className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20">
                                             {selectedInvoice.status}
                                         </Badge>
                                         <div className="font-mono font-bold mt-1 text-sm">{selectedInvoice.invoiceNumber}</div>

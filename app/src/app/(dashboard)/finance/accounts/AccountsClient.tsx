@@ -60,11 +60,11 @@ function flattenTree(nodes: Account[], depth = 0): Account[] {
 }
 
 const TYPE_CONFIG: Record<AccountType, { label: string; color: string; icon: React.ReactNode }> = {
-  ASSET: { label: "Asset", color: "bg-blue-50 text-blue-700 border-blue-200", icon: <Wallet className="h-3.5 w-3.5" /> },
-  LIABILITY: { label: "Liability", color: "bg-red-50 text-red-700 border-red-200", icon: <TrendingDown className="h-3.5 w-3.5" /> },
-  EQUITY: { label: "Equity", color: "bg-purple-50 text-purple-700 border-purple-200", icon: <Scale className="h-3.5 w-3.5" /> },
-  REVENUE: { label: "Revenue", color: "bg-emerald-50 text-emerald-700 border-emerald-200", icon: <TrendingUp className="h-3.5 w-3.5" /> },
-  EXPENSE: { label: "Expense", color: "bg-amber-50 text-amber-700 border-amber-200", icon: <Landmark className="h-3.5 w-3.5" /> },
+  ASSET: { label: "Asset", color: "bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200", icon: <Wallet className="h-3.5 w-3.5" /> },
+  LIABILITY: { label: "Liability", color: "bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border-red-200", icon: <TrendingDown className="h-3.5 w-3.5" /> },
+  EQUITY: { label: "Equity", color: "bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border-purple-200", icon: <Scale className="h-3.5 w-3.5" /> },
+  REVENUE: { label: "Revenue", color: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200", icon: <TrendingUp className="h-3.5 w-3.5" /> },
+  EXPENSE: { label: "Expense", color: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200", icon: <Landmark className="h-3.5 w-3.5" /> },
 }
 
 function formatCurrency(amount: number, currency: string) {
@@ -179,10 +179,10 @@ export default function AccountsClient({ initialAccounts }: Props) {
       {/* Stats */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {[
-          { label: "Total Assets", value: totalAssets, color: "text-blue-600", bg: "bg-blue-500/10", icon: <Wallet className="h-5 w-5 text-blue-500" /> },
-          { label: "Total Liabilities", value: totalLiabilities, color: "text-red-600", bg: "bg-red-500/10", icon: <TrendingDown className="h-5 w-5 text-red-500" /> },
-          { label: "Total Revenue", value: totalRevenue, color: "text-emerald-600", bg: "bg-emerald-500/10", icon: <TrendingUp className="h-5 w-5 text-emerald-500" /> },
-          { label: "Total Expenses", value: totalExpenses, color: "text-amber-600", bg: "bg-amber-500/10", icon: <Landmark className="h-5 w-5 text-amber-500" /> },
+          { label: "Total Assets", value: totalAssets, color: "text-blue-700 dark:text-blue-400", bg: "bg-blue-500/10", icon: <Wallet className="h-5 w-5 text-blue-700 dark:text-blue-400" /> },
+          { label: "Total Liabilities", value: totalLiabilities, color: "text-red-700 dark:text-red-400", bg: "bg-red-500/10", icon: <TrendingDown className="h-5 w-5 text-red-700 dark:text-red-400" /> },
+          { label: "Total Revenue", value: totalRevenue, color: "text-emerald-700 dark:text-emerald-400", bg: "bg-emerald-500/10", icon: <TrendingUp className="h-5 w-5 text-emerald-700 dark:text-emerald-400" /> },
+          { label: "Total Expenses", value: totalExpenses, color: "text-amber-700 dark:text-amber-400", bg: "bg-amber-500/10", icon: <Landmark className="h-5 w-5 text-amber-700 dark:text-amber-400" /> },
         ].map((stat, i) => (
           <Card key={i} className="shadow-sm">
             <CardContent className="p-4">

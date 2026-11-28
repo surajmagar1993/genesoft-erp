@@ -143,7 +143,7 @@ export function DealForm({ initialData, mode }: DealFormProps) {
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label>Contact Name</Label>
-                                <Input
+                                <Input aria-label="Contact Name"
                                     value={form.contactName}
                                     onChange={(e) => update("contactName", e.target.value)}
                                     placeholder="Enter contact name"
@@ -151,7 +151,7 @@ export function DealForm({ initialData, mode }: DealFormProps) {
                             </div>
                             <div className="space-y-2">
                                 <Label>Company</Label>
-                                <Input
+                                <Input aria-label="Company"
                                     value={form.company}
                                     onChange={(e) => update("company", e.target.value)}
                                     placeholder="Enter company name"
@@ -162,7 +162,7 @@ export function DealForm({ initialData, mode }: DealFormProps) {
                         <div className="grid grid-cols-3 gap-4">
                             <div className="space-y-2">
                                 <Label>Deal Value</Label>
-                                <Input
+                                <Input aria-label="Deal Value"
                                     type="number"
                                     min="0"
                                     value={form.value}
@@ -171,7 +171,7 @@ export function DealForm({ initialData, mode }: DealFormProps) {
                             </div>
                             <div className="space-y-2">
                                 <Label>Expected Close Date</Label>
-                                <Input
+                                <Input aria-label="Expected Close Date"
                                     type="date"
                                     value={form.expectedClose}
                                     onChange={(e) => update("expectedClose", e.target.value)}
@@ -179,7 +179,7 @@ export function DealForm({ initialData, mode }: DealFormProps) {
                             </div>
                             <div className="space-y-2">
                                 <Label>Assigned To</Label>
-                                <Input
+                                <Input aria-label="Assigned To"
                                     value={form.assignedTo}
                                     onChange={(e) => update("assignedTo", e.target.value)}
                                     placeholder="Sales rep name"
@@ -191,7 +191,7 @@ export function DealForm({ initialData, mode }: DealFormProps) {
                             <div className="space-y-2">
                                 <Label>Pipeline Stage</Label>
                                 <Select value={form.stage} onValueChange={(v) => update("stage", v as DealStage)}>
-                                    <SelectTrigger>
+                                    <SelectTrigger aria-label="Pipeline Stage">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -206,7 +206,7 @@ export function DealForm({ initialData, mode }: DealFormProps) {
                             </div>
                             <div className="space-y-2">
                                 <Label>Probability (%)</Label>
-                                <Input
+                                <Input aria-label="Probability (%)"
                                     type="number"
                                     min="0"
                                     max="100"
@@ -218,7 +218,7 @@ export function DealForm({ initialData, mode }: DealFormProps) {
 
                         <div className="space-y-2">
                             <Label>Notes</Label>
-                            <Textarea
+                            <Textarea aria-label="Notes"
                                 value={form.notes}
                                 onChange={(e) => update("notes", e.target.value)}
                                 placeholder="Add deal requirements or details here..."

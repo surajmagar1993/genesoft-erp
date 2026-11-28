@@ -506,17 +506,17 @@ export function FormsClient({ initialData }: FormsClientProps) {
     const getTypeBadge = (type: WebFormType) => {
         switch (type) {
             case WebFormType.CONTACT:
-                return <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 font-medium">Contact</Badge>
+                return <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20 font-medium">Contact</Badge>
             case WebFormType.QUOTE_REQUEST:
-                return <Badge className="bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20 font-medium">Quote / RFQ</Badge>
+                return <Badge className="bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20 font-medium">Quote / RFQ</Badge>
             case WebFormType.DEMO_REQUEST:
-                return <Badge className="bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20 font-medium">Demo Request</Badge>
+                return <Badge className="bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-500/20 font-medium">Demo Request</Badge>
             case WebFormType.FEEDBACK:
-                return <Badge className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 font-medium">Feedback</Badge>
+                return <Badge className="bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20 font-medium">Feedback</Badge>
             case WebFormType.SUPPORT:
-                return <Badge className="bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20 font-medium">Support</Badge>
+                return <Badge className="bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20 font-medium">Support</Badge>
             default:
-                return <Badge className="bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20 font-medium">Custom</Badge>
+                return <Badge className="bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20 font-medium">Custom</Badge>
         }
     }
 
@@ -563,7 +563,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                         }}
                         className="gap-1.5 border-indigo-200 text-indigo-700 hover:bg-indigo-50 dark:border-indigo-800 dark:text-indigo-400 dark:hover:bg-indigo-950/30"
                     >
-                        <Play className="h-4 w-4 text-indigo-600" />
+                        <Play className="h-4 w-4 text-indigo-700 dark:text-indigo-400" />
                         Test Simulator
                     </Button>
                     <Button
@@ -594,7 +594,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                 </span>
                             </div>
                         </div>
-                        <div className="p-3 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-xl">
+                        <div className="p-3 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 rounded-xl">
                             <ShieldCheck className="h-5 w-5" />
                         </div>
                     </CardContent>
@@ -615,7 +615,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                 </span>
                             </div>
                         </div>
-                        <div className="p-3 bg-blue-500/10 text-blue-600 dark:text-blue-400 rounded-xl">
+                        <div className="p-3 bg-blue-500/10 text-blue-700 dark:text-blue-400 rounded-xl">
                             <Inbox className="h-5 w-5" />
                         </div>
                     </CardContent>
@@ -633,13 +633,13 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                 </span>
                                 <Link
                                     href="/crm/leads"
-                                    className="text-xs text-indigo-600 hover:underline flex items-center gap-0.5"
+                                    className="text-xs text-indigo-700 dark:text-indigo-400 hover:underline flex items-center gap-0.5"
                                 >
                                     View in CRM <ArrowUpRight className="h-3 w-3" />
                                 </Link>
                             </div>
                         </div>
-                        <div className="p-3 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded-xl">
+                        <div className="p-3 bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 rounded-xl">
                             <UserPlus className="h-5 w-5" />
                         </div>
                     </CardContent>
@@ -655,12 +655,12 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                 <span className="text-2xl font-bold text-slate-900 dark:text-slate-50">
                                     {kpis.conversionRate}%
                                 </span>
-                                <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+                                <span className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">
                                     Top-funnel
                                 </span>
                             </div>
                         </div>
-                        <div className="p-3 bg-amber-500/10 text-amber-600 dark:text-amber-400 rounded-xl">
+                        <div className="p-3 bg-amber-500/10 text-amber-700 dark:text-amber-400 rounded-xl">
                             <Activity className="h-5 w-5" />
                         </div>
                     </CardContent>
@@ -674,7 +674,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                         onClick={() => setActiveTab("directory")}
                         className={`pb-3 px-3 text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 ${
                             activeTab === "directory"
-                                ? "border-indigo-600 text-indigo-600 dark:text-indigo-400"
+                                ? "border-indigo-600 text-indigo-700 dark:text-indigo-400"
                                 : "border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
                         }`}
                     >
@@ -685,7 +685,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                         onClick={() => setActiveTab("studio")}
                         className={`pb-3 px-3 text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 ${
                             activeTab === "studio"
-                                ? "border-indigo-600 text-indigo-600 dark:text-indigo-400"
+                                ? "border-indigo-600 text-indigo-700 dark:text-indigo-400"
                                 : "border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
                         }`}
                     >
@@ -696,7 +696,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                         onClick={() => setActiveTab("submissions")}
                         className={`pb-3 px-3 text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 ${
                             activeTab === "submissions"
-                                ? "border-indigo-600 text-indigo-600 dark:text-indigo-400"
+                                ? "border-indigo-600 text-indigo-700 dark:text-indigo-400"
                                 : "border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
                         }`}
                     >
@@ -707,7 +707,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                         onClick={() => setActiveTab("integrations")}
                         className={`pb-3 px-3 text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 ${
                             activeTab === "integrations"
-                                ? "border-indigo-600 text-indigo-600 dark:text-indigo-400"
+                                ? "border-indigo-600 text-indigo-700 dark:text-indigo-400"
                                 : "border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
                         }`}
                     >
@@ -733,7 +733,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                         </div>
 
                         <div className="flex items-center gap-2.5 w-full sm:w-auto overflow-x-auto">
-                            <select
+                            <select aria-label="Filter by form type"
                                 value={typeFilter}
                                 onChange={(e) => setTypeFilter(e.target.value)}
                                 className="h-9 px-3 py-1 text-xs border rounded-md bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800"
@@ -747,7 +747,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                 <option value={WebFormType.PARTNERSHIP}>Partnership</option>
                             </select>
 
-                            <select
+                            <select aria-label="Filter by status"
                                 value={statusFilter}
                                 onChange={(e) => setStatusFilter(e.target.value)}
                                 className="h-9 px-3 py-1 text-xs border rounded-md bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800"
@@ -804,7 +804,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                                     <span
                                                         className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
                                                             isActive
-                                                                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
+                                                                ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20"
                                                                 : "bg-slate-500/10 text-slate-500 border border-slate-500/20"
                                                         }`}
                                                     >
@@ -842,7 +842,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                                         size="sm"
                                                         onClick={() => handleOpenSimulator(form)}
                                                         title="Test live form simulator"
-                                                        className="h-8 px-2 text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 text-xs gap-1"
+                                                        className="h-8 px-2 text-indigo-700 dark:text-indigo-400 hover:text-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 text-xs gap-1"
                                                     >
                                                         <Play className="h-3.5 w-3.5" />
                                                         Preview
@@ -881,9 +881,9 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                                         className="h-8 w-8 p-0 text-slate-600 hover:text-slate-900"
                                                     >
                                                         {isActive ? (
-                                                            <EyeOff className="h-3.5 w-3.5 text-amber-600" />
+                                                            <EyeOff className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" />
                                                         ) : (
-                                                            <Eye className="h-3.5 w-3.5 text-emerald-600" />
+                                                            <Eye className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                                                         )}
                                                     </Button>
                                                     <RequireRole min="MANAGER"><Button
@@ -891,7 +891,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                                         size="sm"
                                                         onClick={() => handleDeleteForm(form.id, form.title)}
                                                         title="Delete form"
-                                                        className="h-8 w-8 p-0 text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                                                        className="h-8 w-8 p-0 text-rose-700 dark:text-rose-400 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/30"
                                                     >
                                                         <Trash2 className="h-3.5 w-3.5" />
                                                     </Button></RequireRole>
@@ -960,7 +960,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                         <Card className="border shadow-xs bg-white dark:bg-slate-900">
                             <CardContent className="p-5 space-y-4">
                                 <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
-                                    <Settings2 className="h-4 w-4 text-indigo-600" />
+                                    <Settings2 className="h-4 w-4 text-indigo-700 dark:text-indigo-400" />
                                     Form Settings & Branding
                                 </h3>
 
@@ -993,7 +993,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                         <label className="text-xs font-medium text-slate-600 dark:text-slate-400">
                                             Form Category
                                         </label>
-                                        <select
+                                        <select aria-label="Form Category"
                                             value={studioType}
                                             onChange={(e) => setStudioType(e.target.value as WebFormType)}
                                             className="w-full h-9 px-3 text-xs border rounded-md bg-white dark:bg-slate-900"
@@ -1065,7 +1065,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-100 dark:border-slate-800">
                                     <div className="space-y-1.5">
                                         <label className="text-xs font-medium text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
-                                            <Bell className="h-3 w-3 text-indigo-600" />
+                                            <Bell className="h-3 w-3 text-indigo-700 dark:text-indigo-400" />
                                             <span>Alert Email Address</span>
                                         </label>
                                         <Input
@@ -1081,7 +1081,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                         <label className="text-xs font-medium text-slate-600 dark:text-slate-400">
                                             Default Lead Status
                                         </label>
-                                        <select
+                                        <select aria-label="Default Lead Status"
                                             value={studioDefaultLeadStatus}
                                             onChange={(e) => setStudioDefaultLeadStatus(e.target.value)}
                                             className="w-full h-9 px-3 text-xs border rounded-md bg-white dark:bg-slate-900"
@@ -1113,14 +1113,14 @@ export function FormsClient({ initialData }: FormsClientProps) {
                             <CardContent className="p-5 space-y-4">
                                 <div className="flex items-center justify-between">
                                     <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
-                                        <Sliders className="h-4 w-4 text-indigo-600" />
+                                        <Sliders className="h-4 w-4 text-indigo-700 dark:text-indigo-400" />
                                         Input Fields Schema ({studioFields.length})
                                     </h3>
                                     <Button
                                         variant="outline"
                                         size="sm"
                                         onClick={handleAddField}
-                                        className="text-xs gap-1.5 h-8 text-indigo-600 border-indigo-200 dark:border-indigo-800"
+                                        className="text-xs gap-1.5 h-8 text-indigo-700 dark:text-indigo-400 border-indigo-200 dark:border-indigo-800"
                                     >
                                         <Plus className="h-3.5 w-3.5" />
                                         Add Custom Field
@@ -1142,7 +1142,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                                         {field.label}
                                                     </span>
                                                     {field.required && (
-                                                        <span className="text-rose-500 text-xs font-bold">*</span>
+                                                        <span className="text-rose-700 dark:text-rose-400 text-xs font-bold">*</span>
                                                     )}
                                                 </div>
 
@@ -1169,7 +1169,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                                         variant="ghost"
                                                         size="sm"
                                                         onClick={() => handleRemoveField(idx)}
-                                                        className="h-7 w-7 p-0 text-rose-500 hover:text-rose-700"
+                                                        className="h-7 w-7 p-0 text-rose-700 dark:text-rose-400 hover:text-rose-700"
                                                      aria-label="Delete">
                                                         <Trash2 className="h-3.5 w-3.5" />
                                                     </Button>
@@ -1207,7 +1207,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                                     <label className="text-xs font-medium text-slate-500">
                                                         Input Type
                                                     </label>
-                                                    <select
+                                                    <select aria-label="Input Type"
                                                         value={field.type}
                                                         onChange={(e) =>
                                                             handleUpdateField(idx, {
@@ -1235,7 +1235,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                                                     required: e.target.checked,
                                                                 })
                                                             }
-                                                            className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                                                            className="rounded border-slate-300 text-indigo-700 dark:text-indigo-400 focus:ring-indigo-500"
                                                         />
                                                         Required
                                                     </label>
@@ -1275,7 +1275,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                         <div className="sticky top-6">
                             <div className="flex items-center justify-between pb-2">
                                 <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                                    <Laptop className="h-4 w-4 text-indigo-600" />
+                                    <Laptop className="h-4 w-4 text-indigo-700 dark:text-indigo-400" />
                                     Live Preview & Styling
                                 </h3>
                                 <span className="text-xs text-slate-400">Updates in real time</span>
@@ -1300,7 +1300,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                             <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1">
                                                 {field.label}
                                                 {field.required && (
-                                                    <span className="text-rose-500">*</span>
+                                                    <span className="text-rose-700 dark:text-rose-400">*</span>
                                                 )}
                                             </label>
 
@@ -1341,7 +1341,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                     </Button>
 
                                     <p className="text-xs text-center text-slate-400 flex items-center justify-center gap-1 pt-1">
-                                        <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+                                        <ShieldCheck className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                                         Spam protected by Honeypot & CRM Lead Gateway
                                     </p>
                                 </div>
@@ -1461,7 +1461,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                                         {sub.lead ? (
                                                             <Link
                                                                 href="/crm/leads"
-                                                                className="inline-flex items-center gap-1 text-indigo-600 hover:text-indigo-800 font-medium bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded border border-indigo-200 dark:border-indigo-800"
+                                                                className="inline-flex items-center gap-1 text-indigo-700 dark:text-indigo-400 hover:text-indigo-800 font-medium bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded border border-indigo-200 dark:border-indigo-800"
                                                             >
                                                                 <UserPlus className="h-3 w-3" />
                                                                 {sub.lead.title || "Lead Created"}
@@ -1475,10 +1475,10 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                                         <span
                                                             className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
                                                                 sub.status === FormSubmissionStatus.PROCESSED
-                                                                    ? "bg-emerald-500/10 text-emerald-600 border border-emerald-500/20"
+                                                                    ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20"
                                                                     : sub.status === FormSubmissionStatus.SPAM
-                                                                    ? "bg-rose-500/10 text-rose-600 border border-rose-500/20"
-                                                                    : "bg-blue-500/10 text-blue-600 border border-blue-500/20"
+                                                                    ? "bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20"
+                                                                    : "bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/20"
                                                             }`}
                                                         >
                                                             {sub.status}
@@ -1513,7 +1513,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                     <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div>
                             <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                                <Code2 className="h-4 w-4 text-indigo-600" />
+                                <Code2 className="h-4 w-4 text-indigo-700 dark:text-indigo-400" />
                                 Embed Code & API Generator
                             </h3>
                             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -1548,7 +1548,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                     onClick={() => setEmbedTab("iframe")}
                                     className={`pb-2.5 px-3 text-xs font-semibold border-b-2 transition-colors flex items-center gap-1.5 ${
                                         embedTab === "iframe"
-                                            ? "border-indigo-600 text-indigo-600 dark:text-indigo-400"
+                                            ? "border-indigo-600 text-indigo-700 dark:text-indigo-400"
                                             : "border-transparent text-slate-500 hover:text-slate-800"
                                     }`}
                                 >
@@ -1559,7 +1559,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                     onClick={() => setEmbedTab("widget")}
                                     className={`pb-2.5 px-3 text-xs font-semibold border-b-2 transition-colors flex items-center gap-1.5 ${
                                         embedTab === "widget"
-                                            ? "border-indigo-600 text-indigo-600 dark:text-indigo-400"
+                                            ? "border-indigo-600 text-indigo-700 dark:text-indigo-400"
                                             : "border-transparent text-slate-500 hover:text-slate-800"
                                     }`}
                                 >
@@ -1570,7 +1570,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                     onClick={() => setEmbedTab("url")}
                                     className={`pb-2.5 px-3 text-xs font-semibold border-b-2 transition-colors flex items-center gap-1.5 ${
                                         embedTab === "url"
-                                            ? "border-indigo-600 text-indigo-600 dark:text-indigo-400"
+                                            ? "border-indigo-600 text-indigo-700 dark:text-indigo-400"
                                             : "border-transparent text-slate-500 hover:text-slate-800"
                                     }`}
                                 >
@@ -1581,7 +1581,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                     onClick={() => setEmbedTab("curl")}
                                     className={`pb-2.5 px-3 text-xs font-semibold border-b-2 transition-colors flex items-center gap-1.5 ${
                                         embedTab === "curl"
-                                            ? "border-indigo-600 text-indigo-600 dark:text-indigo-400"
+                                            ? "border-indigo-600 text-indigo-700 dark:text-indigo-400"
                                             : "border-transparent text-slate-500 hover:text-slate-800"
                                     }`}
                                 >
@@ -1605,7 +1605,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                                 className="text-xs h-8 gap-1.5"
                                             >
                                                 {copiedSnippet === "iFrame Snippet" ? (
-                                                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                                                    <Check className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                                                 ) : (
                                                     <Copy className="h-3.5 w-3.5" />
                                                 )}
@@ -1633,7 +1633,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                                 className="text-xs h-8 gap-1.5"
                                             >
                                                 {copiedSnippet === "Widget Script" ? (
-                                                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                                                    <Check className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                                                 ) : (
                                                     <Copy className="h-3.5 w-3.5" />
                                                 )}
@@ -1665,7 +1665,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                                 className="h-10 px-4 text-xs gap-1.5 shrink-0"
                                             >
                                                 {copiedSnippet === "Direct URL" ? (
-                                                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                                                    <Check className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                                                 ) : (
                                                     <Copy className="h-3.5 w-3.5" />
                                                 )}
@@ -1681,7 +1681,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                     <CardContent className="p-5 space-y-3">
                                         <div className="flex items-center justify-between">
                                             <p className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                                                CORS-enabled public intake API route (<code className="text-indigo-600">POST</code>). Honeypot anti-spam protected:
+                                                CORS-enabled public intake API route (<code className="text-indigo-700 dark:text-indigo-400">POST</code>). Honeypot anti-spam protected:
                                             </p>
                                             <Button
                                                 size="sm"
@@ -1690,7 +1690,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                                 className="text-xs h-8 gap-1.5"
                                             >
                                                 {copiedSnippet === "cURL Request" ? (
-                                                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                                                    <Check className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                                                 ) : (
                                                     <Copy className="h-3.5 w-3.5" />
                                                 )}
@@ -1709,7 +1709,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                 <CardContent className="p-5 space-y-2">
                                     <div className="flex items-center justify-between">
                                         <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                                            <Shield className="h-4 w-4 text-emerald-600" />
+                                            <Shield className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                                             Spam Protection
                                         </h4>
                                         <Badge variant="outline" className="text-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300">
@@ -1732,7 +1732,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                 <DialogContent className="sm:max-w-[620px]">
                     <DialogHeader>
                         <DialogTitle className="text-base font-bold flex items-center gap-2">
-                            <Plus className="h-4 w-4 text-indigo-600" />
+                            <Plus className="h-4 w-4 text-indigo-700 dark:text-indigo-400" />
                             Choose Form Blueprint Template
                         </DialogTitle>
                         <DialogDescription className="text-xs text-slate-500">
@@ -1746,7 +1746,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                             className="p-4 border rounded-xl hover:border-indigo-600 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/20 cursor-pointer transition-all space-y-1.5"
                         >
                             <div className="flex items-center gap-2">
-                                <div className="p-1.5 bg-emerald-500/10 text-emerald-600 rounded-md">
+                                <div className="p-1.5 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 rounded-md">
                                     <Globe className="h-4 w-4" />
                                 </div>
                                 <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">
@@ -1763,7 +1763,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                             className="p-4 border rounded-xl hover:border-blue-600 hover:bg-blue-50/50 dark:hover:bg-blue-950/20 cursor-pointer transition-all space-y-1.5"
                         >
                             <div className="flex items-center gap-2">
-                                <div className="p-1.5 bg-blue-500/10 text-blue-600 rounded-md">
+                                <div className="p-1.5 bg-blue-500/10 text-blue-700 dark:text-blue-400 rounded-md">
                                     <Flame className="h-4 w-4" />
                                 </div>
                                 <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">
@@ -1780,7 +1780,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                             className="p-4 border rounded-xl hover:border-indigo-600 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/20 cursor-pointer transition-all space-y-1.5"
                         >
                             <div className="flex items-center gap-2">
-                                <div className="p-1.5 bg-indigo-500/10 text-indigo-600 rounded-md">
+                                <div className="p-1.5 bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 rounded-md">
                                     <Laptop className="h-4 w-4" />
                                 </div>
                                 <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">
@@ -1797,7 +1797,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                             className="p-4 border rounded-xl hover:border-purple-600 hover:bg-purple-50/50 dark:hover:bg-purple-950/20 cursor-pointer transition-all space-y-1.5"
                         >
                             <div className="flex items-center gap-2">
-                                <div className="p-1.5 bg-purple-500/10 text-purple-600 rounded-md">
+                                <div className="p-1.5 bg-purple-500/10 text-purple-700 dark:text-purple-400 rounded-md">
                                     <Sliders className="h-4 w-4" />
                                 </div>
                                 <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">
@@ -1823,7 +1823,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                 <DialogContent className="sm:max-w-[560px]">
                     <DialogHeader>
                         <DialogTitle className="text-base font-bold flex items-center gap-2">
-                            <Play className="h-4 w-4 text-indigo-600" />
+                            <Play className="h-4 w-4 text-indigo-700 dark:text-indigo-400" />
                             Live Form Submission Simulator
                         </DialogTitle>
                         <DialogDescription className="text-xs text-slate-500">
@@ -1882,7 +1882,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                                 <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1">
                                                     {field.label}
                                                     {field.required && (
-                                                        <span className="text-rose-500">*</span>
+                                                        <span className="text-rose-700 dark:text-rose-400">*</span>
                                                     )}
                                                 </label>
 
@@ -1956,7 +1956,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                 <DialogContent className="sm:max-w-[600px]">
                     <DialogHeader>
                         <DialogTitle className="text-base font-bold flex items-center gap-2">
-                            <Code2 className="h-4 w-4 text-indigo-600" />
+                            <Code2 className="h-4 w-4 text-indigo-700 dark:text-indigo-400" />
                             Embed Form: {activeTargetForm?.title}
                         </DialogTitle>
                         <DialogDescription className="text-xs text-slate-500">
@@ -1971,7 +1971,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                     onClick={() => setEmbedTab("iframe")}
                                     className={`font-semibold pb-1 border-b-2 ${
                                         embedTab === "iframe"
-                                            ? "border-indigo-600 text-indigo-600"
+                                            ? "border-indigo-600 text-indigo-700 dark:text-indigo-400"
                                             : "border-transparent text-slate-500"
                                     }`}
                                 >
@@ -1981,7 +1981,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                     onClick={() => setEmbedTab("widget")}
                                     className={`font-semibold pb-1 border-b-2 ${
                                         embedTab === "widget"
-                                            ? "border-indigo-600 text-indigo-600"
+                                            ? "border-indigo-600 text-indigo-700 dark:text-indigo-400"
                                             : "border-transparent text-slate-500"
                                     }`}
                                 >
@@ -1991,7 +1991,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                     onClick={() => setEmbedTab("url")}
                                     className={`font-semibold pb-1 border-b-2 ${
                                         embedTab === "url"
-                                            ? "border-indigo-600 text-indigo-600"
+                                            ? "border-indigo-600 text-indigo-700 dark:text-indigo-400"
                                             : "border-transparent text-slate-500"
                                     }`}
                                 >
@@ -2001,7 +2001,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                     onClick={() => setEmbedTab("curl")}
                                     className={`font-semibold pb-1 border-b-2 ${
                                         embedTab === "curl"
-                                            ? "border-indigo-600 text-indigo-600"
+                                            ? "border-indigo-600 text-indigo-700 dark:text-indigo-400"
                                             : "border-transparent text-slate-500"
                                     }`}
                                 >
@@ -2061,7 +2061,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                 <DialogContent className="sm:max-w-[560px]">
                     <DialogHeader>
                         <DialogTitle className="text-base font-bold flex items-center gap-2">
-                            <Eye className="h-4 w-4 text-indigo-600" />
+                            <Eye className="h-4 w-4 text-indigo-700 dark:text-indigo-400" />
                             Form Submission Inspector
                         </DialogTitle>
                         <DialogDescription className="text-xs text-slate-500">
@@ -2095,7 +2095,7 @@ export function FormsClient({ initialData }: FormsClientProps) {
                                     {selectedSubmission.lead ? (
                                         <Link
                                             href="/crm/leads"
-                                            className="text-indigo-600 hover:underline font-semibold flex items-center gap-1"
+                                            className="text-indigo-700 dark:text-indigo-400 hover:underline font-semibold flex items-center gap-1"
                                         >
                                             {selectedSubmission.lead.title}
                                             <ArrowUpRight className="h-3 w-3" />

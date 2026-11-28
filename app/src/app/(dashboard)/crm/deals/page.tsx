@@ -16,5 +16,5 @@ export default async function DealsPage({
 
     const { data: deals, total } = await getDeals(page, limit, { stage, search })
     
-    return <DealsClient initialDeals={deals} total={total} />
+    return <DealsClient initialDeals={deals} total={total} page={page} pageSize={limit} />
 }

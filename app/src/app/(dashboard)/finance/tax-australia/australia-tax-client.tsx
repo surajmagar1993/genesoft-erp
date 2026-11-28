@@ -182,7 +182,7 @@ export function AustraliaTaxClient({ initialData }: Props) {
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               1A: GST on Sales (Collected)
             </span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
               <DollarSign className="h-4 w-4" />
             </div>
           </div>
@@ -202,7 +202,7 @@ export function AustraliaTaxClient({ initialData }: Props) {
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               1B: GST on Purchases (Credits)
             </span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10 text-blue-700 dark:text-blue-400">
               <Download className="h-4 w-4" />
             </div>
           </div>
@@ -225,8 +225,8 @@ export function AustraliaTaxClient({ initialData }: Props) {
             <div
               className={`flex h-8 w-8 items-center justify-center rounded-lg ${
                 telemetry.isPayable
-                  ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                  : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                  ? "bg-amber-500/10 text-amber-700 dark:text-amber-400"
+                  : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
               }`}
             >
               <FileSpreadsheet className="h-4 w-4" />
@@ -235,7 +235,7 @@ export function AustraliaTaxClient({ initialData }: Props) {
           <div className="mt-3 flex items-baseline gap-2">
             <span
               className={`text-2xl font-bold tracking-tight ${
-                telemetry.isPayable ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400"
+                telemetry.isPayable ? "text-amber-700 dark:text-amber-400" : "text-emerald-700 dark:text-emerald-400"
               }`}
             >
               AUD ${telemetry.netGst9.toLocaleString(undefined, { minimumFractionDigits: 2 })}
@@ -257,12 +257,12 @@ export function AustraliaTaxClient({ initialData }: Props) {
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               8A: Total Owed (GST + PAYG)
             </span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-500/10 text-purple-700 dark:text-purple-400">
               <ShieldCheck className="h-4 w-4" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl font-bold tracking-tight text-purple-600 dark:text-purple-400">
+            <span className="text-2xl font-bold tracking-tight text-purple-700 dark:text-purple-400">
               AUD ${telemetry.totalOwedToAto8A.toLocaleString(undefined, { minimumFractionDigits: 2 })}
             </span>
           </div>
@@ -342,7 +342,7 @@ export function AustraliaTaxClient({ initialData }: Props) {
                 onClick={handleExportJson}
                 className="flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-accent"
               >
-                <Download className="h-3.5 w-3.5 text-emerald-600" />
+                <Download className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                 Export BAS JSON
               </button>
               <button
@@ -358,7 +358,7 @@ export function AustraliaTaxClient({ initialData }: Props) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Sales Calculation Sheet */}
             <div className="rounded-xl border border-border bg-card p-5 shadow-sm space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 border-b border-border pb-2 flex items-center gap-2">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 border-b border-border pb-2 flex items-center gap-2">
                 <Building2 className="h-4 w-4" />
                 GST Calculation — Sales (G1 to G4)
               </h3>
@@ -383,7 +383,7 @@ export function AustraliaTaxClient({ initialData }: Props) {
 
                 <div className="flex justify-between py-2 pt-3 font-bold bg-muted/40 px-3 rounded-lg text-sm">
                   <span>1A: GST on Sales (Collected)</span>
-                  <span className="font-mono text-emerald-600 dark:text-emerald-400">
+                  <span className="font-mono text-emerald-700 dark:text-emerald-400">
                     AUD ${report.box1AGstOnSales.toFixed(2)}
                   </span>
                 </div>
@@ -392,7 +392,7 @@ export function AustraliaTaxClient({ initialData }: Props) {
 
             {/* Purchases Calculation Sheet */}
             <div className="rounded-xl border border-border bg-card p-5 shadow-sm space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 border-b border-border pb-2 flex items-center gap-2">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400 border-b border-border pb-2 flex items-center gap-2">
                 <Download className="h-4 w-4" />
                 GST Calculation — Purchases (G10 to G11)
               </h3>
@@ -409,7 +409,7 @@ export function AustraliaTaxClient({ initialData }: Props) {
 
                 <div className="flex justify-between py-2 pt-8 font-bold bg-muted/40 px-3 rounded-lg text-sm">
                   <span>1B: GST on Purchases (Credits Claimed)</span>
-                  <span className="font-mono text-blue-600 dark:text-blue-400">
+                  <span className="font-mono text-blue-700 dark:text-blue-400">
                     AUD ${report.box1BGstOnPurchases.toFixed(2)}
                   </span>
                 </div>
@@ -425,7 +425,7 @@ export function AustraliaTaxClient({ initialData }: Props) {
               </div>
               <div className="text-3xl font-black text-foreground mt-1">
                 AUD ${Math.abs(report.box9NetGst).toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                <span className="ml-2 text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+                <span className="ml-2 text-sm font-semibold text-emerald-700 dark:text-emerald-400">
                   {report.box9NetGst >= 0 ? "Payable to ATO" : "Refundable Credit"}
                 </span>
               </div>
@@ -443,7 +443,7 @@ export function AustraliaTaxClient({ initialData }: Props) {
         <div className="max-w-2xl mx-auto space-y-4 rounded-xl border border-border bg-card p-6 shadow-sm">
           <div className="border-b border-border pb-3">
             <h3 className="text-base font-bold text-foreground flex items-center gap-2">
-              <Search className="h-5 w-5 text-emerald-600" />
+              <Search className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
               ATO Modulus 89 ABN Verification Engine
             </h3>
             <p className="text-xs text-muted-foreground">
@@ -473,9 +473,9 @@ export function AustraliaTaxClient({ initialData }: Props) {
               }`}
             >
               {abnValidation.isValid ? (
-                <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
+                <CheckCircle2 className="h-5 w-5 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
               ) : (
-                <AlertCircle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
+                <AlertCircle className="h-5 w-5 text-red-700 dark:text-red-400 shrink-0 mt-0.5" />
               )}
               <div className="space-y-1 text-xs">
                 <div className="font-bold text-sm">
@@ -525,7 +525,7 @@ export function AustraliaTaxClient({ initialData }: Props) {
           <div className="bg-card p-5 rounded-xl border border-border shadow-sm space-y-4">
             <div>
               <h3 className="text-base font-bold text-foreground flex items-center gap-2">
-                <Users className="h-5 w-5 text-purple-600" />
+                <Users className="h-5 w-5 text-purple-700 dark:text-purple-400" />
                 PAYG Tax Withheld (Option 4: W1 & W2)
               </h3>
               <p className="text-xs text-muted-foreground">
@@ -550,7 +550,7 @@ export function AustraliaTaxClient({ initialData }: Props) {
                 <span className="text-xs text-muted-foreground font-semibold">
                   W2: Amounts withheld from payments shown at W1
                 </span>
-                <div className="text-xl font-bold font-mono text-purple-600 dark:text-purple-400">
+                <div className="text-xl font-bold font-mono text-purple-700 dark:text-purple-400">
                   AUD ${report.boxW2TaxWithheld.toFixed(2)}
                 </div>
                 <div className="text-xs text-muted-foreground">
@@ -584,7 +584,7 @@ export function AustraliaTaxClient({ initialData }: Props) {
             <div className="flex justify-between items-center border-b border-border pb-3">
               <div>
                 <h3 className="text-base font-bold text-foreground flex items-center gap-2">
-                  <Receipt className="h-5 w-5 text-emerald-600" />
+                  <Receipt className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
                   ATO Tax Invoice Statutory Standards
                 </h3>
                 <p className="text-xs text-muted-foreground">
@@ -654,7 +654,7 @@ export function AustraliaTaxClient({ initialData }: Props) {
                 <div>
                   <DialogTitle className="text-xl font-bold">{report.taxpayerLegalName}</DialogTitle>
                   <div className="text-xs text-slate-600">{report.taxpayerAddress}</div>
-                  <div className="text-xs font-mono font-bold text-emerald-800 mt-1">
+                  <div className="text-xs font-mono font-bold text-emerald-800 dark:text-emerald-300 mt-1">
                     ABN: {report.taxpayerAbn}
                   </div>
                 </div>
@@ -680,7 +680,7 @@ export function AustraliaTaxClient({ initialData }: Props) {
 
                 <div className="p-3 rounded border border-slate-200 space-y-1">
                   <span className="font-bold text-slate-700 uppercase">GST Registration & Compliance:</span>
-                  <div className="text-xs text-emerald-800 font-semibold">
+                  <div className="text-xs text-emerald-800 dark:text-emerald-300 font-semibold">
                     Registered for Australian GST (10%)
                   </div>
                   <div className="text-xs text-slate-500">
@@ -704,7 +704,7 @@ export function AustraliaTaxClient({ initialData }: Props) {
                     <td className="p-2 font-medium">Enterprise Cloud ERP Subscription (Quarterly)</td>
                     <td className="p-2 text-right font-mono">$1,000.00</td>
                     <td className="p-2 text-right font-mono">10.00%</td>
-                    <td className="p-2 text-right font-mono text-emerald-800 font-semibold">$100.00</td>
+                    <td className="p-2 text-right font-mono text-emerald-800 dark:text-emerald-300 font-semibold">$100.00</td>
                     <td className="p-2 text-right font-mono font-bold">$1,100.00</td>
                   </tr>
                 </tbody>

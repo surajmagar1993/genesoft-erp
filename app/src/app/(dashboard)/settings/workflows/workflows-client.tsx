@@ -83,12 +83,12 @@ import {
 } from "@/app/actions/settings/workflows"
 
 const CATEGORY_COLORS: Record<TriggerCategory, { badge: string; border: string; bg: string }> = {
-    SALES: { badge: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30", border: "border-emerald-500/20", bg: "bg-emerald-500/5" },
-    CRM: { badge: "bg-violet-500/15 text-violet-600 dark:text-violet-400 border-violet-500/30", border: "border-violet-500/20", bg: "bg-violet-500/5" },
-    INVENTORY: { badge: "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30", border: "border-amber-500/20", bg: "bg-amber-500/5" },
-    FINANCE: { badge: "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border-indigo-500/30", border: "border-indigo-500/20", bg: "bg-indigo-500/5" },
-    HR: { badge: "bg-pink-500/15 text-pink-600 dark:text-pink-400 border-pink-500/30", border: "border-pink-500/20", bg: "bg-pink-500/5" },
-    SUPPORT: { badge: "bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30", border: "border-blue-500/20", bg: "bg-blue-500/5" },
+    SALES: { badge: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30", border: "border-emerald-500/20", bg: "bg-emerald-500/5" },
+    CRM: { badge: "bg-violet-500/15 text-violet-700 dark:text-violet-400 border-violet-500/30", border: "border-violet-500/20", bg: "bg-violet-500/5" },
+    INVENTORY: { badge: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30", border: "border-amber-500/20", bg: "bg-amber-500/5" },
+    FINANCE: { badge: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-400 border-indigo-500/30", border: "border-indigo-500/20", bg: "bg-indigo-500/5" },
+    HR: { badge: "bg-pink-500/15 text-pink-700 dark:text-pink-400 border-pink-500/30", border: "border-pink-500/20", bg: "bg-pink-500/5" },
+    SUPPORT: { badge: "bg-blue-500/15 text-blue-700 dark:text-blue-400 border-blue-500/30", border: "border-blue-500/20", bg: "bg-blue-500/5" },
 }
 
 interface WorkflowsClientProps {
@@ -537,7 +537,7 @@ export function WorkflowsClient({
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
                             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Active Automations</p>
-                            <h3 className="text-2xl font-bold mt-1 text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
+                            <h3 className="text-2xl font-bold mt-1 text-emerald-700 dark:text-emerald-400 flex items-center gap-2">
                                 {stats.activeRules}
                                 <span className="relative flex h-2 w-2">
                                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -548,7 +548,7 @@ export function WorkflowsClient({
                                 Live trigger listeners active
                             </p>
                         </div>
-                        <div className="h-10 w-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                        <div className="h-10 w-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
                             <Zap className="h-5 w-5" />
                         </div>
                     </CardContent>
@@ -563,7 +563,7 @@ export function WorkflowsClient({
                                 Last 30 days execution log
                             </p>
                         </div>
-                        <div className="h-10 w-10 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+                        <div className="h-10 w-10 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-700 dark:text-indigo-400">
                             <Activity className="h-5 w-5" />
                         </div>
                     </CardContent>
@@ -578,7 +578,7 @@ export function WorkflowsClient({
                                 <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${stats.successRate}%` }}></div>
                             </div>
                         </div>
-                        <div className="h-10 w-10 rounded-xl bg-violet-500/10 flex items-center justify-center text-violet-600 dark:text-violet-400">
+                        <div className="h-10 w-10 rounded-xl bg-violet-500/10 flex items-center justify-center text-violet-700 dark:text-violet-400">
                             <CheckCircle2 className="h-5 w-5" />
                         </div>
                     </CardContent>
@@ -700,7 +700,7 @@ export function WorkflowsClient({
                                                             <DropdownMenuSeparator />
                                                             <DropdownMenuItem
                                                                 onClick={() => handleDeleteRule(rule.id)}
-                                                                className="text-red-600 focus:text-red-600"
+                                                                className="text-red-700 dark:text-red-400 focus:text-red-600"
                                                             >
                                                                 <Trash2 className="h-3.5 w-3.5 mr-2" /> Delete Workflow
                                                             </DropdownMenuItem>
@@ -750,10 +750,10 @@ export function WorkflowsClient({
                                                             className="flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-background border border-border/60"
                                                         >
                                                             {act.actionType === "SEND_NOTIFICATION" && <Bell className="h-3 w-3 text-primary" />}
-                                                            {act.actionType === "SEND_EMAIL" && <Mail className="h-3 w-3 text-emerald-500" />}
-                                                            {act.actionType === "CREATE_TASK" && <CheckSquare className="h-3 w-3 text-amber-500" />}
-                                                            {act.actionType === "CALL_WEBHOOK" && <Globe className="h-3 w-3 text-blue-500" />}
-                                                            {act.actionType === "UPDATE_STATUS" && <RefreshCw className="h-3 w-3 text-violet-500" />}
+                                                            {act.actionType === "SEND_EMAIL" && <Mail className="h-3 w-3 text-emerald-700 dark:text-emerald-400" />}
+                                                            {act.actionType === "CREATE_TASK" && <CheckSquare className="h-3 w-3 text-amber-700 dark:text-amber-400" />}
+                                                            {act.actionType === "CALL_WEBHOOK" && <Globe className="h-3 w-3 text-blue-700 dark:text-blue-400" />}
+                                                            {act.actionType === "UPDATE_STATUS" && <RefreshCw className="h-3 w-3 text-violet-700 dark:text-violet-400" />}
                                                             <span>
                                                                 {act.actionType === "SEND_NOTIFICATION" && "In-App Notice"}
                                                                 {act.actionType === "SEND_EMAIL" && "Email"}
@@ -852,17 +852,17 @@ export function WorkflowsClient({
                                                 </td>
                                                 <td className="px-4 py-3">
                                                     {exec.status === "SUCCESS" && (
-                                                        <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-xs">
+                                                        <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 text-xs">
                                                             SUCCESS
                                                         </Badge>
                                                     )}
                                                     {exec.status === "SKIPPED" && (
-                                                        <Badge className="bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-xs">
+                                                        <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 text-xs">
                                                             SKIPPED
                                                         </Badge>
                                                     )}
                                                     {exec.status === "FAILED" && (
-                                                        <Badge className="bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30 text-xs">
+                                                        <Badge className="bg-red-500/15 text-red-700 dark:text-red-400 border border-red-500/30 text-xs">
                                                             FAILED
                                                         </Badge>
                                                     )}
@@ -912,7 +912,7 @@ export function WorkflowsClient({
                                             value={simSelectedWorkflowId}
                                             onValueChange={handleSelectSimWorkflow}
                                         >
-                                            <SelectTrigger className="text-xs">
+                                            <SelectTrigger aria-label="Select Target Workflow" className="text-xs">
                                                 <SelectValue placeholder="Choose a workflow rule to test" />
                                             </SelectTrigger>
                                             <SelectContent className="text-xs">
@@ -962,7 +962,7 @@ export function WorkflowsClient({
                             <Card className="border-border/60 shadow-sm bg-card/60 h-full flex flex-col">
                                 <CardHeader className="p-4 pb-3 border-b border-border/50">
                                     <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                                        <Terminal className="h-4 w-4 text-emerald-500" />
+                                        <Terminal className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                                         Simulator Execution Trace
                                     </CardTitle>
                                     <CardDescription className="text-xs">
@@ -1022,7 +1022,7 @@ export function WorkflowsClient({
                                                                 key={i}
                                                                 className="p-2.5 rounded-lg border border-border/60 bg-muted/20 flex items-start gap-2.5 text-xs"
                                                             >
-                                                                <div className="p-1 rounded bg-emerald-500/10 text-emerald-600 mt-0.5">
+                                                                <div className="p-1 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 mt-0.5">
                                                                     <CheckCircle2 className="h-3.5 w-3.5" />
                                                                 </div>
                                                                 <div className="space-y-0.5">
@@ -1063,7 +1063,7 @@ export function WorkflowsClient({
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">Workflow Name *</Label>
-                                <Input
+                                <Input aria-label="Workflow Name"
                                     value={formName}
                                     onChange={e => setFormName(e.target.value)}
                                     placeholder="Enter workflow name"
@@ -1072,7 +1072,7 @@ export function WorkflowsClient({
                             </div>
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">Description</Label>
-                                <Input
+                                <Input aria-label="Description"
                                     value={formDescription}
                                     onChange={e => setFormDescription(e.target.value)}
                                     placeholder="Enter description"
@@ -1097,7 +1097,7 @@ export function WorkflowsClient({
                                     }
                                 }}
                             >
-                                <SelectTrigger className="text-xs h-9 bg-background">
+                                <SelectTrigger aria-label="Choose an event trigger" className="text-xs h-9 bg-background">
                                     <SelectValue placeholder="Choose an event trigger" />
                                 </SelectTrigger>
                                 <SelectContent className="text-xs max-h-60">
@@ -1165,7 +1165,7 @@ export function WorkflowsClient({
                                                 value={cond.operator}
                                                 onValueChange={val => updateCondition(i, "operator", val)}
                                             >
-                                                <SelectTrigger className="w-32 h-7 text-xs">
+                                                <SelectTrigger aria-label="Equals (==)" className="w-32 h-7 text-xs">
                                                     <SelectValue />
                                                 </SelectTrigger>
                                                 <SelectContent className="text-xs">
@@ -1189,7 +1189,7 @@ export function WorkflowsClient({
                                                 variant="ghost"
                                                 size="icon"
                                                 onClick={() => removeCondition(i)}
-                                                className="h-7 w-7 text-red-500 hover:text-red-600"
+                                                className="h-7 w-7 text-red-700 dark:text-red-400 hover:text-red-600"
                                              aria-label="Delete">
                                                 <Trash2 className="h-3.5 w-3.5" />
                                             </Button>
@@ -1228,7 +1228,7 @@ export function WorkflowsClient({
                                                     value={act.actionType}
                                                     onValueChange={(val: ActionType) => updateActionType(i, val)}
                                                 >
-                                                    <SelectTrigger className="w-48 h-7 text-xs font-semibold">
+                                                    <SelectTrigger aria-label="In-App Notification" className="w-48 h-7 text-xs font-semibold">
                                                         <SelectValue />
                                                     </SelectTrigger>
                                                     <SelectContent className="text-xs">
@@ -1247,7 +1247,7 @@ export function WorkflowsClient({
                                                     variant="ghost"
                                                     size="icon"
                                                     onClick={() => removeAction(i)}
-                                                    className="h-6 w-6 text-red-500"
+                                                    className="h-6 w-6 text-red-700 dark:text-red-400"
                                                  aria-label="Delete">
                                                     <Trash2 className="h-3 w-3" />
                                                 </Button>
@@ -1263,7 +1263,7 @@ export function WorkflowsClient({
                                                         value={act.params.recipientRole || "ADMIN"}
                                                         onValueChange={val => updateActionParam(i, "recipientRole", val)}
                                                     >
-                                                        <SelectTrigger className="h-7 text-xs">
+                                                        <SelectTrigger aria-label="Recipient Role" className="h-7 text-xs">
                                                             <SelectValue />
                                                         </SelectTrigger>
                                                         <SelectContent className="text-xs">
@@ -1278,7 +1278,7 @@ export function WorkflowsClient({
                                                 </div>
                                                 <div>
                                                     <Label className="text-xs text-muted-foreground uppercase font-bold">Message Content</Label>
-                                                    <Input
+                                                    <Input aria-label="Message Content"
                                                         value={act.params.message || ""}
                                                         onChange={e => updateActionParam(i, "message", e.target.value)}
                                                         placeholder="Notification text"
@@ -1292,7 +1292,7 @@ export function WorkflowsClient({
                                             <div className="space-y-1.5 pt-1">
                                                 <div>
                                                     <Label className="text-xs text-muted-foreground uppercase font-bold">Subject Line</Label>
-                                                    <Input
+                                                    <Input aria-label="Subject Line"
                                                         value={act.params.emailSubject || ""}
                                                         onChange={e => updateActionParam(i, "emailSubject", e.target.value)}
                                                         placeholder="Enter subject line"
@@ -1301,7 +1301,7 @@ export function WorkflowsClient({
                                                 </div>
                                                 <div>
                                                     <Label className="text-xs text-muted-foreground uppercase font-bold">Email Message</Label>
-                                                    <Textarea
+                                                    <Textarea aria-label="Email Message"
                                                         value={act.params.emailBody || ""}
                                                         onChange={e => updateActionParam(i, "emailBody", e.target.value)}
                                                         placeholder="Email body text..."
@@ -1316,7 +1316,7 @@ export function WorkflowsClient({
                                             <div className="grid grid-cols-3 gap-2 pt-1">
                                                 <div className="col-span-2">
                                                     <Label className="text-xs text-muted-foreground uppercase font-bold">Task Title</Label>
-                                                    <Input
+                                                    <Input aria-label="Task Title"
                                                         value={act.params.taskTitle || ""}
                                                         onChange={e => updateActionParam(i, "taskTitle", e.target.value)}
                                                         placeholder="Task title"
@@ -1329,7 +1329,7 @@ export function WorkflowsClient({
                                                         value={act.params.taskPriority || "MEDIUM"}
                                                         onValueChange={val => updateActionParam(i, "taskPriority", val)}
                                                     >
-                                                        <SelectTrigger className="h-7 text-xs">
+                                                        <SelectTrigger aria-label="Priority" className="h-7 text-xs">
                                                             <SelectValue />
                                                         </SelectTrigger>
                                                         <SelectContent className="text-xs">
@@ -1346,7 +1346,7 @@ export function WorkflowsClient({
                                         {act.actionType === "CALL_WEBHOOK" && (
                                             <div className="pt-1">
                                                 <Label className="text-xs text-muted-foreground uppercase font-bold">Endpoint Webhook URL</Label>
-                                                <Input
+                                                <Input aria-label="Endpoint Webhook URL"
                                                     value={act.params.webhookUrl || ""}
                                                     onChange={e => updateActionParam(i, "webhookUrl", e.target.value)}
                                                     placeholder="Your endpoint (must start with https://)"
@@ -1358,7 +1358,7 @@ export function WorkflowsClient({
                                         {act.actionType === "UPDATE_STATUS" && (
                                             <div className="pt-1">
                                                 <Label className="text-xs text-muted-foreground uppercase font-bold">New Status Code</Label>
-                                                <Input
+                                                <Input aria-label="New Status Code"
                                                     value={act.params.newStatus || ""}
                                                     onChange={e => updateActionParam(i, "newStatus", e.target.value)}
                                                     placeholder="Enter new status code"
@@ -1379,7 +1379,7 @@ export function WorkflowsClient({
                                     When enabled, this rule will actively evaluate on matching events.
                                 </p>
                             </div>
-                            <Switch checked={formIsActive} onCheckedChange={setFormIsActive} />
+                            <Switch aria-label="Activate Immediately" checked={formIsActive} onCheckedChange={setFormIsActive} />
                         </div>
                     </div>
 

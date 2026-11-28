@@ -401,7 +401,7 @@ export function GanttChartView({
                     </div>
 
                     <Select value={filterMilestone} onValueChange={setFilterMilestone}>
-                        <SelectTrigger className="w-full sm:w-36 h-8 text-xs">
+                        <SelectTrigger aria-label="Filter by milestone" className="w-full sm:w-36 h-8 text-xs">
                             <SelectValue placeholder="All Milestones" />
                         </SelectTrigger>
                         <SelectContent>
@@ -416,7 +416,7 @@ export function GanttChartView({
                     </Select>
 
                     <Select value={filterStatus} onValueChange={setFilterStatus}>
-                        <SelectTrigger className="w-full sm:w-32 h-8 text-xs">
+                        <SelectTrigger aria-label="Filter by status" className="w-full sm:w-32 h-8 text-xs">
                             <SelectValue placeholder="All Statuses" />
                         </SelectTrigger>
                         <SelectContent>
@@ -430,7 +430,7 @@ export function GanttChartView({
                     </Select>
 
                     <Select value={filterAssignee} onValueChange={setFilterAssignee}>
-                        <SelectTrigger className="w-full sm:w-36 h-8 text-xs">
+                        <SelectTrigger aria-label="Filter by assignee" className="w-full sm:w-36 h-8 text-xs">
                             <SelectValue placeholder="All Assignees" />
                         </SelectTrigger>
                         <SelectContent>
@@ -496,7 +496,7 @@ export function GanttChartView({
                         className="h-8 text-xs gap-1"
                         title="Center timeline on today"
                     >
-                        <CalendarDays className="h-3.5 w-3.5 text-indigo-500" />
+                        <CalendarDays className="h-3.5 w-3.5 text-indigo-700 dark:text-indigo-400" />
                         Today
                     </Button>
 
@@ -517,7 +517,7 @@ export function GanttChartView({
             {milestones.length > 0 && (
                 <div className="flex items-center gap-3 overflow-x-auto p-2 bg-muted/20 rounded-lg border text-xs">
                     <span className="font-semibold text-muted-foreground uppercase text-xs tracking-wider whitespace-nowrap flex items-center gap-1">
-                        <MilestoneIcon className="h-3.5 w-3.5 text-indigo-500" />
+                        <MilestoneIcon className="h-3.5 w-3.5 text-indigo-700 dark:text-indigo-400" />
                         Key Deliverables:
                     </span>
                     <div className="flex items-center gap-2">
@@ -626,7 +626,7 @@ export function GanttChartView({
                                         style={{ width: `${interval.width}px` }}
                                         className={`flex-shrink-0 border-r px-1 flex flex-col items-center justify-center text-xs transition-colors ${
                                             interval.isToday
-                                                ? "bg-indigo-500/10 font-bold text-indigo-600 dark:text-indigo-400"
+                                                ? "bg-indigo-500/10 font-bold text-indigo-700 dark:text-indigo-400"
                                                 : interval.isWeekend
                                                 ? "bg-muted/50 text-muted-foreground"
                                                 : "text-muted-foreground"
@@ -770,7 +770,7 @@ export function GanttChartView({
                         {showCriticalPath && (
                             <div className="flex items-center gap-1.5">
                                 <span className="h-3 w-3 rounded ring-2 ring-amber-500 bg-transparent" />
-                                <span className="text-amber-600 dark:text-amber-400 font-semibold">Critical Path</span>
+                                <span className="text-amber-700 dark:text-amber-400 font-semibold">Critical Path</span>
                             </div>
                         )}
                     </div>
@@ -788,7 +788,7 @@ export function GanttChartView({
                 <DialogContent className="sm:max-w-[480px]">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <CalendarIcon className="h-5 w-5 text-indigo-600" />
+                            <CalendarIcon className="h-5 w-5 text-indigo-700 dark:text-indigo-400" />
                             Reschedule Task ({rescheduleTask?.taskCode})
                         </DialogTitle>
                         <DialogDescription className="truncate">
@@ -801,7 +801,7 @@ export function GanttChartView({
                             <div className="grid grid-cols-2 gap-3">
                                 <div className="space-y-1">
                                     <Label className="text-xs font-semibold">Start Date</Label>
-                                    <Input
+                                    <Input aria-label="Start Date"
                                         type="date"
                                         value={rescheduleForm.startDate}
                                         onChange={(e) => setRescheduleForm({ ...rescheduleForm, startDate: e.target.value })}
@@ -811,7 +811,7 @@ export function GanttChartView({
 
                                 <div className="space-y-1">
                                     <Label className="text-xs font-semibold">Due Date</Label>
-                                    <Input
+                                    <Input aria-label="Due Date"
                                         type="date"
                                         value={rescheduleForm.dueDate}
                                         onChange={(e) => setRescheduleForm({ ...rescheduleForm, dueDate: e.target.value })}
@@ -861,7 +861,7 @@ export function GanttChartView({
                                         value={rescheduleForm.status}
                                         onValueChange={(val: ProjectTaskStatus) => setRescheduleForm({ ...rescheduleForm, status: val })}
                                     >
-                                        <SelectTrigger className="text-xs">
+                                        <SelectTrigger aria-label="Status" className="text-xs">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -880,7 +880,7 @@ export function GanttChartView({
                                         value={rescheduleForm.priority}
                                         onValueChange={(val: ProjectPriority) => setRescheduleForm({ ...rescheduleForm, priority: val })}
                                     >
-                                        <SelectTrigger className="text-xs">
+                                        <SelectTrigger aria-label="Priority" className="text-xs">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -899,7 +899,7 @@ export function GanttChartView({
                                     value={rescheduleForm.milestoneId}
                                     onValueChange={(val) => setRescheduleForm({ ...rescheduleForm, milestoneId: val })}
                                 >
-                                    <SelectTrigger className="text-xs">
+                                    <SelectTrigger aria-label="Linked Milestone" className="text-xs">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>

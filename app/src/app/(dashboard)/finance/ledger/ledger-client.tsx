@@ -24,7 +24,7 @@ import {
 
 function BalancedBadge({ ok }: { ok: boolean }) {
     return ok ? (
-        <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600"><CheckCircle2 className="h-3.5 w-3.5" /> Balanced</span>
+        <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-400"><CheckCircle2 className="h-3.5 w-3.5" /> Balanced</span>
     ) : (
         <span className="inline-flex items-center gap-1 text-xs font-medium text-destructive"><AlertTriangle className="h-3.5 w-3.5" /> Out of balance</span>
     )
@@ -261,7 +261,7 @@ export function LedgerClient({
                         <div className="space-y-1">
                             <Label>Account</Label>
                             <Select value={accountId} onValueChange={setAccountId}>
-                                <SelectTrigger className="w-72"><SelectValue placeholder="Choose an account" /></SelectTrigger>
+                                <SelectTrigger aria-label="Account" className="w-72"><SelectValue placeholder="Choose an account" /></SelectTrigger>
                                 <SelectContent>
                                     {data.accounts.map((a) => (
                                         <SelectItem key={a.id} value={a.id}>{a.code} · {a.name}</SelectItem>
@@ -352,7 +352,7 @@ export function LedgerClient({
                                         <TableRow key={i}>
                                             <TableCell>
                                                 <Select value={l.accountId} onValueChange={(v) => setObLines(obLines.map((x, j) => (j === i ? { ...x, accountId: v } : x)))}>
-                                                    <SelectTrigger><SelectValue placeholder="Choose an account" /></SelectTrigger>
+                                                    <SelectTrigger aria-label="Choose an account"><SelectValue placeholder="Choose an account" /></SelectTrigger>
                                                     <SelectContent>
                                                         {data.accounts.map((a) => (
                                                             <SelectItem key={a.id} value={a.id}>{a.code} · {a.name}</SelectItem>

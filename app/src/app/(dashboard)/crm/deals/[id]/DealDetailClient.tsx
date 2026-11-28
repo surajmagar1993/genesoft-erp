@@ -48,12 +48,12 @@ const activeStages: StageConfig[] = [
 ]
 
 const stageInfoMap: Record<DealStage, { label: string; badgeColor: string }> = {
-  PROSPECTING: { label: "Prospecting", badgeColor: "bg-blue-500/10 text-blue-500 border-blue-500/20" },
-  QUALIFICATION: { label: "Qualification", badgeColor: "bg-amber-500/10 text-amber-500 border-amber-500/20" },
-  PROPOSAL: { label: "Proposal", badgeColor: "bg-purple-500/10 text-purple-500 border-purple-500/20" },
-  NEGOTIATION: { label: "Negotiation", badgeColor: "bg-orange-500/10 text-orange-500 border-orange-500/20" },
-  CLOSED_WON: { label: "Closed Won", badgeColor: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20" },
-  CLOSED_LOST: { label: "Closed Lost", badgeColor: "bg-red-500/10 text-red-500 border-red-500/20" },
+  PROSPECTING: { label: "Prospecting", badgeColor: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20" },
+  QUALIFICATION: { label: "Qualification", badgeColor: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20" },
+  PROPOSAL: { label: "Proposal", badgeColor: "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20" },
+  NEGOTIATION: { label: "Negotiation", badgeColor: "bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/20" },
+  CLOSED_WON: { label: "Closed Won", badgeColor: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20" },
+  CLOSED_LOST: { label: "Closed Lost", badgeColor: "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20" },
 }
 
 interface Props {
@@ -183,7 +183,7 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
                     isCurrent
                       ? "bg-primary text-primary-foreground border-primary shadow-sm ring-2 ring-primary/20"
                       : isPast
-                      ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20"
+                      ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20"
                       : "bg-muted/40 text-muted-foreground border-transparent hover:bg-muted hover:text-foreground"
                   }`}
                 >
@@ -193,7 +193,7 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
                     ) : isCurrent ? (
                       <Sparkles className="h-3.5 w-3.5" />
                     ) : isPast ? (
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                     ) : (
                       <span className="h-2 w-2 rounded-full bg-muted-foreground/40 group-hover:bg-muted-foreground" />
                     )}
@@ -256,7 +256,7 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
                 <p className="text-2xl font-bold mt-1">{probability}%</p>
               </div>
               <div className="h-10 w-10 rounded-lg bg-amber-500/10 flex items-center justify-center">
-                <TrendingUp className="h-5 w-5 text-amber-500" />
+                <TrendingUp className="h-5 w-5 text-amber-700 dark:text-amber-400" />
               </div>
             </div>
           </CardContent>
@@ -267,10 +267,10 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Weighted Forecast</p>
-                <p className="text-2xl font-bold mt-1 text-emerald-600">{formatCurrency(weightedValue)}</p>
+                <p className="text-2xl font-bold mt-1 text-emerald-700 dark:text-emerald-400">{formatCurrency(weightedValue)}</p>
               </div>
               <div className="h-10 w-10 rounded-lg bg-emerald-500/10 flex items-center justify-center">
-                <Briefcase className="h-5 w-5 text-emerald-500" />
+                <Briefcase className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
               </div>
             </div>
           </CardContent>
@@ -292,7 +292,7 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
                 </p>
               </div>
               <div className="h-10 w-10 rounded-lg bg-purple-500/10 flex items-center justify-center">
-                <Calendar className="h-5 w-5 text-purple-500" />
+                <Calendar className="h-5 w-5 text-purple-700 dark:text-purple-400" />
               </div>
             </div>
           </CardContent>
@@ -498,7 +498,7 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
                 <Button
                   variant="outline"
                   size="sm"
-                  className="w-full justify-start text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 border-emerald-500/20"
+                  className="w-full justify-start text-emerald-700 dark:text-emerald-400 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 border-emerald-500/20"
                   disabled={isPending}
                   onClick={() => handleStageChange("CLOSED_WON")}
                 >

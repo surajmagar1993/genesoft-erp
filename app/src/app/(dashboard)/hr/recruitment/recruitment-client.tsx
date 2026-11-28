@@ -492,7 +492,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                         <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                             Active Openings
                         </CardTitle>
-                        <Briefcase className="h-4 w-4 text-blue-600" />
+                        <Briefcase className="h-4 w-4 text-blue-700 dark:text-blue-400" />
                     </CardHeader>
                     <CardContent className="p-4 pt-0">
                         <div className="text-2xl font-bold text-foreground">
@@ -509,7 +509,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                         <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                             Pipeline Candidates
                         </CardTitle>
-                        <Users className="h-4 w-4 text-purple-600" />
+                        <Users className="h-4 w-4 text-purple-700 dark:text-purple-400" />
                     </CardHeader>
                     <CardContent className="p-4 pt-0">
                         <div className="text-2xl font-bold text-foreground">
@@ -526,7 +526,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                         <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                             Scheduled Rounds
                         </CardTitle>
-                        <Calendar className="h-4 w-4 text-amber-600" />
+                        <Calendar className="h-4 w-4 text-amber-700 dark:text-amber-400" />
                     </CardHeader>
                     <CardContent className="p-4 pt-0">
                         <div className="text-2xl font-bold text-foreground">
@@ -543,7 +543,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                         <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                             Hires & Acceptance
                         </CardTitle>
-                        <Award className="h-4 w-4 text-emerald-600" />
+                        <Award className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                     </CardHeader>
                     <CardContent className="p-4 pt-0">
                         <div className="text-2xl font-bold text-foreground flex items-center gap-2">
@@ -573,7 +573,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
 
                 <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap">
                     <Select value={selectedJobFilter} onValueChange={setSelectedJobFilter}>
-                        <SelectTrigger className="h-9 text-xs w-[180px] bg-background">
+                        <SelectTrigger aria-label="Filter by job opening" className="h-9 text-xs w-[180px] bg-background">
                             <SelectValue placeholder="All Job Openings" />
                         </SelectTrigger>
                         <SelectContent>
@@ -589,7 +589,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                     {activeTab === "pipeline" && (
                         <>
                             <Select value={selectedStageFilter} onValueChange={setSelectedStageFilter}>
-                                <SelectTrigger className="h-9 text-xs w-[140px] bg-background">
+                                <SelectTrigger aria-label="Filter by stage" className="h-9 text-xs w-[140px] bg-background">
                                     <SelectValue placeholder="All Stages" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -724,12 +724,12 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                                                                         Schedule Interview
                                                                     </DropdownMenuItem>
                                                                     {cand.stage !== "HIRED" && (
-                                                                        <DropdownMenuItem onClick={() => openHireModal(cand)} className="text-emerald-600 font-semibold">
+                                                                        <DropdownMenuItem onClick={() => openHireModal(cand)} className="text-emerald-700 dark:text-emerald-400 font-semibold">
                                                                             1-Click Hire Candidate
                                                                         </DropdownMenuItem>
                                                                     )}
                                                                     {stage !== "REJECTED" && (
-                                                                        <DropdownMenuItem onClick={() => handleStageAdvance(cand, ApplicantStage.REJECTED)} className="text-rose-600">
+                                                                        <DropdownMenuItem onClick={() => handleStageAdvance(cand, ApplicantStage.REJECTED)} className="text-rose-700 dark:text-rose-400">
                                                                             Mark as Rejected
                                                                         </DropdownMenuItem>
                                                                     )}
@@ -801,7 +801,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                                                                     Interview
                                                                 </Button>
                                                             ) : stage === "HIRED" && cand.convertedEmployeeNumber ? (
-                                                                <span className="text-xs font-mono text-emerald-600 dark:text-emerald-400 font-medium">
+                                                                <span className="text-xs font-mono text-emerald-700 dark:text-emerald-400 font-medium">
                                                                     {cand.convertedEmployeeNumber}
                                                                 </span>
                                                             ) : null}
@@ -897,7 +897,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                                                                     1-Click Hire
                                                                 </Button>
                                                             ) : (
-                                                                <Badge variant="outline" className="border-emerald-200 text-emerald-700 text-xs">
+                                                                <Badge variant="outline" className="border-emerald-200 text-emerald-700 dark:text-emerald-300 text-xs">
                                                                     Hired ({cand.convertedEmployeeNumber})
                                                                 </Badge>
                                                             )}
@@ -1004,12 +1004,12 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                                                         variant="outline"
                                                         className={
                                                             job.status === "PUBLISHED"
-                                                                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                                                ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200"
                                                                 : job.status === "ON_HOLD"
-                                                                    ? "bg-amber-50 text-amber-700 border-amber-200"
+                                                                    ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200"
                                                                     : job.status === "CLOSED"
                                                                         ? "bg-muted text-muted-foreground border-border"
-                                                                        : "bg-blue-50 text-blue-700 border-blue-200"
+                                                                        : "bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200"
                                                         }
                                                     >
                                                         {job.status}
@@ -1035,7 +1035,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                                                                 </DropdownMenuItem>
                                                             )}
                                                             {job.status !== "CLOSED" && (
-                                                                <DropdownMenuItem onClick={() => handleToggleJobStatus(job, JobStatus.CLOSED)} className="text-rose-600">
+                                                                <DropdownMenuItem onClick={() => handleToggleJobStatus(job, JobStatus.CLOSED)} className="text-rose-700 dark:text-rose-400">
                                                                     Close Requisition
                                                                 </DropdownMenuItem>
                                                             )}
@@ -1129,7 +1129,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                                                 <TableCell>
                                                     {inv.status === "COMPLETED" ? (
                                                         <div>
-                                                            <div className="flex items-center gap-1 text-amber-500">
+                                                            <div className="flex items-center gap-1 text-amber-700 dark:text-amber-400">
                                                                 {Array.from({ length: inv.rating || 0 }).map((_, i) => (
                                                                     <Star key={i} className="h-3.5 w-3.5 fill-current" />
                                                                 ))}
@@ -1138,7 +1138,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                                                                 </span>
                                                             </div>
                                                             {inv.recommendation && (
-                                                                <div className="text-xs font-medium text-emerald-600 mt-0.5">
+                                                                <div className="text-xs font-medium text-emerald-700 dark:text-emerald-400 mt-0.5">
                                                                     {inv.recommendation.replace("_", " ")}
                                                                 </div>
                                                             )}
@@ -1152,10 +1152,10 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                                                         variant="outline"
                                                         className={
                                                             inv.status === "COMPLETED"
-                                                                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                                                ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200"
                                                                 : inv.status === "CANCELLED" || inv.status === "NO_SHOW"
-                                                                    ? "bg-rose-50 text-rose-700 border-rose-200"
-                                                                    : "bg-blue-50 text-blue-700 border-blue-200"
+                                                                    ? "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200"
+                                                                    : "bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200"
                                                         }
                                                     >
                                                         {inv.status}
@@ -1208,7 +1208,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">Department</Label>
                             <Select value={newJobDeptId} onValueChange={setNewJobDeptId}>
-                                <SelectTrigger className="h-9 text-xs">
+                                <SelectTrigger aria-label="Department" className="h-9 text-xs">
                                     <SelectValue placeholder="Select Department" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1222,7 +1222,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">Designation / Level</Label>
                             <Select value={newJobDesigId} onValueChange={setNewJobDesigId}>
-                                <SelectTrigger className="h-9 text-xs">
+                                <SelectTrigger aria-label="Designation / Level" className="h-9 text-xs">
                                     <SelectValue placeholder="Select Designation" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1236,7 +1236,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">Employment Type</Label>
                             <Select value={newJobType} onValueChange={(v) => setNewJobType(v as EmploymentType)}>
-                                <SelectTrigger className="h-9 text-xs">
+                                <SelectTrigger aria-label="Employment Type" className="h-9 text-xs">
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1250,7 +1250,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
 
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">Work Location</Label>
-                            <Input
+                            <Input aria-label="Work Location"
                                 placeholder="Enter work location"
                                 value={newJobLocation}
                                 onChange={(e) => setNewJobLocation(e.target.value)}
@@ -1259,7 +1259,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
 
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">Open Positions Count</Label>
-                            <Input
+                            <Input aria-label="Open Positions Count"
                                 type="number"
                                 min={1}
                                 value={newJobPositions}
@@ -1269,7 +1269,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
 
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">Target Hiring Date</Label>
-                            <Input
+                            <Input aria-label="Target Hiring Date"
                                 type="date"
                                 value={newJobTargetDate}
                                 onChange={(e) => setNewJobTargetDate(e.target.value)}
@@ -1278,7 +1278,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
 
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">Salary Min</Label>
-                            <Input
+                            <Input aria-label="Salary Min"
                                 type="number"
                                 placeholder="Enter salary min"
                                 value={newJobSalaryMin}
@@ -1288,7 +1288,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
 
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">Salary Max</Label>
-                            <Input
+                            <Input aria-label="Salary Max"
                                 type="number"
                                 placeholder="Enter salary max"
                                 value={newJobSalaryMax}
@@ -1298,7 +1298,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
 
                         <div className="sm:col-span-2 space-y-1.5">
                             <Label className="text-xs font-semibold">Job Description & Responsibilities</Label>
-                            <Textarea
+                            <Textarea aria-label="Job Description & Responsibilities"
                                 rows={3}
                                 placeholder="Outline core duties and mission of this role..."
                                 value={newJobDescription}
@@ -1308,7 +1308,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
 
                         <div className="sm:col-span-2 space-y-1.5">
                             <Label className="text-xs font-semibold">Requirements & Qualifications</Label>
-                            <Textarea
+                            <Textarea aria-label="Requirements & Qualifications"
                                 rows={2}
                                 placeholder="Required tech stack, certifications, or years of domain experience..."
                                 value={newJobRequirements}
@@ -1346,7 +1346,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                         <div className="sm:col-span-2 space-y-1.5">
                             <Label className="text-xs font-semibold">Target Job Opening *</Label>
                             <Select value={candJobId} onValueChange={setCandJobId}>
-                                <SelectTrigger className="h-9 text-xs">
+                                <SelectTrigger aria-label="Target Job Opening" className="h-9 text-xs">
                                     <SelectValue placeholder="Select Open Requisition" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1361,7 +1361,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
 
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">Candidate Full Name *</Label>
-                            <Input
+                            <Input aria-label="Candidate Full Name"
                                 placeholder="Enter candidate full name"
                                 value={candFullName}
                                 onChange={(e) => setCandFullName(e.target.value)}
@@ -1370,7 +1370,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
 
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">Email Address *</Label>
-                            <Input
+                            <Input aria-label="Email Address"
                                 type="email"
                                 placeholder="Enter email address"
                                 value={candEmail}
@@ -1380,7 +1380,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
 
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">Phone Number</Label>
-                            <Input
+                            <Input aria-label="Phone Number"
                                 placeholder="Enter phone number with country code"
                                 value={candPhone}
                                 onChange={(e) => setCandPhone(e.target.value)}
@@ -1389,7 +1389,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
 
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">Years of Experience</Label>
-                            <Input
+                            <Input aria-label="Years of Experience"
                                 type="number"
                                 step="0.5"
                                 placeholder="Enter years of experience"
@@ -1400,7 +1400,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
 
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">Current Designation / Role</Label>
-                            <Input
+                            <Input aria-label="Current Designation / Role"
                                 placeholder="Enter current role"
                                 value={candRole}
                                 onChange={(e) => setCandRole(e.target.value)}
@@ -1409,7 +1409,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
 
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">Current Employer</Label>
-                            <Input
+                            <Input aria-label="Current Employer"
                                 placeholder="Enter current employer"
                                 value={candCompany}
                                 onChange={(e) => setCandCompany(e.target.value)}
@@ -1418,7 +1418,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
 
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">Current Annual CTC</Label>
-                            <Input
+                            <Input aria-label="Current Annual CTC"
                                 type="number"
                                 placeholder="Enter current annual CTC"
                                 value={candCurrentSal}
@@ -1428,7 +1428,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
 
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">Expected Annual CTC</Label>
-                            <Input
+                            <Input aria-label="Expected Annual CTC"
                                 type="number"
                                 placeholder="Enter expected annual CTC"
                                 value={candExpectedSal}
@@ -1438,7 +1438,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
 
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">Notice Period (Days)</Label>
-                            <Input
+                            <Input aria-label="Notice Period (Days)"
                                 type="number"
                                 value={candNoticeDays}
                                 onChange={(e) => setCandNoticeDays(Number(e.target.value))}
@@ -1447,7 +1447,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
 
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">Resume Link / URL</Label>
-                            <Input
+                            <Input aria-label="Resume Link / URL"
                                 placeholder="Paste a link to the document"
                                 value={candResumeUrl}
                                 onChange={(e) => setCandResumeUrl(e.target.value)}
@@ -1456,7 +1456,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
 
                         <div className="sm:col-span-2 space-y-1.5">
                             <Label className="text-xs font-semibold">Recruiter Notes / Observations</Label>
-                            <Textarea
+                            <Textarea aria-label="Recruiter Notes / Observations"
                                 rows={2}
                                 placeholder="Initial impression, key strengths, referral source..."
                                 value={candNotes}
@@ -1493,7 +1493,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                     <div className="space-y-3.5 py-3">
                         <div className="space-y-1">
                             <Label className="text-xs font-semibold">Candidate</Label>
-                            <Input
+                            <Input aria-label="Candidate"
                                 disabled
                                 value={selectedCandidate ? `${selectedCandidate.fullName} (${selectedCandidate.applicantNumber})` : ""}
                                 className="bg-muted"
@@ -1503,7 +1503,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                         <div className="space-y-1">
                             <Label className="text-xs font-semibold">Interview Round Name *</Label>
                             <Select value={intRoundName} onValueChange={setIntRoundName}>
-                                <SelectTrigger className="h-9 text-xs">
+                                <SelectTrigger aria-label="Interview Round Name" className="h-9 text-xs">
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1524,7 +1524,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                                 const emp = initialData.employees.find(e => e.id === val)
                                 if (emp) setIntInterviewerName(emp.displayName)
                             }}>
-                                <SelectTrigger className="h-9 text-xs">
+                                <SelectTrigger aria-label="Evaluator / Interviewer" className="h-9 text-xs">
                                     <SelectValue placeholder="Select internal interviewer" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1540,7 +1540,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                         <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">Date & Time *</Label>
-                                <Input
+                                <Input aria-label="Date & Time"
                                     type="datetime-local"
                                     value={intScheduledAt}
                                     onChange={(e) => setIntScheduledAt(e.target.value)}
@@ -1549,7 +1549,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                             </div>
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">Duration (Minutes)</Label>
-                                <Input
+                                <Input aria-label="Duration (Minutes)"
                                     type="number"
                                     value={intDuration}
                                     onChange={(e) => setIntDuration(Number(e.target.value))}
@@ -1560,7 +1560,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
 
                         <div className="space-y-1">
                             <Label className="text-xs font-semibold">Meeting URL (Google Meet / Zoom)</Label>
-                            <Input
+                            <Input aria-label="Meeting URL (Google Meet / Zoom)"
                                 placeholder="https://meet.google.com/..."
                                 value={intMeetingLink}
                                 onChange={(e) => setIntMeetingLink(e.target.value)}
@@ -1586,7 +1586,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                 <DialogContent className="sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <Star className="h-5 w-5 text-amber-500 fill-amber-500" />
+                            <Star className="h-5 w-5 text-amber-700 dark:text-amber-400 fill-amber-500" />
                             Submit Interview Feedback & Scorecard
                         </DialogTitle>
                         <DialogDescription>
@@ -1626,7 +1626,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                         <div className="space-y-1">
                             <Label className="text-xs font-semibold">Recommendation</Label>
                             <Select value={fbRecommendation} onValueChange={(v) => setFbRecommendation(v as typeof fbRecommendation)}>
-                                <SelectTrigger className="h-9 text-xs">
+                                <SelectTrigger aria-label="Recommendation" className="h-9 text-xs">
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1640,7 +1640,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
 
                         <div className="space-y-1">
                             <Label className="text-xs font-semibold">Detailed Feedback & Notes</Label>
-                            <Textarea
+                            <Textarea aria-label="Detailed Feedback & Notes"
                                 rows={4}
                                 placeholder="Highlight technical problem solving, domain depth, communication, and areas for growth..."
                                 value={fbNotes}
@@ -1677,7 +1677,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                     <div className="space-y-3.5 py-3">
                         <div className="p-3 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 rounded-lg text-xs space-y-1">
                             <div className="font-semibold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
-                                <Sparkles className="h-4 w-4 text-emerald-600" />
+                                <Sparkles className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                                 Automated Employee Profile Generation
                             </div>
                             <p className="text-emerald-700 dark:text-emerald-400 text-xs">
@@ -1688,7 +1688,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                         <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">First Name *</Label>
-                                <Input
+                                <Input aria-label="First Name"
                                     value={hireFirstName}
                                     onChange={(e) => setHireFirstName(e.target.value)}
                                     className="h-9 text-xs"
@@ -1696,7 +1696,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                             </div>
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">Last Name</Label>
-                                <Input
+                                <Input aria-label="Last Name"
                                     value={hireLastName}
                                     onChange={(e) => setHireLastName(e.target.value)}
                                     className="h-9 text-xs"
@@ -1707,7 +1707,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                         <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">Official Email *</Label>
-                                <Input
+                                <Input aria-label="Official Email"
                                     type="email"
                                     value={hireEmail}
                                     onChange={(e) => setHireEmail(e.target.value)}
@@ -1716,7 +1716,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                             </div>
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">Phone</Label>
-                                <Input
+                                <Input aria-label="Phone"
                                     value={hirePhone}
                                     onChange={(e) => setHirePhone(e.target.value)}
                                     className="h-9 text-xs"
@@ -1728,7 +1728,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">Department</Label>
                                 <Select value={hireDeptId} onValueChange={setHireDeptId}>
-                                    <SelectTrigger className="h-9 text-xs">
+                                    <SelectTrigger aria-label="Department" className="h-9 text-xs">
                                         <SelectValue placeholder="Department" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -1741,7 +1741,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">Designation</Label>
                                 <Select value={hireDesigId} onValueChange={setHireDesigId}>
-                                    <SelectTrigger className="h-9 text-xs">
+                                    <SelectTrigger aria-label="Designation" className="h-9 text-xs">
                                         <SelectValue placeholder="Designation" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -1756,7 +1756,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                         <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">Monthly Basic Salary *</Label>
-                                <Input
+                                <Input aria-label="Monthly Basic Salary"
                                     type="number"
                                     value={hireSalary}
                                     onChange={(e) => setHireSalary(e.target.value)}
@@ -1765,7 +1765,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                             </div>
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">Joining Date *</Label>
-                                <Input
+                                <Input aria-label="Joining Date"
                                     type="date"
                                     value={hireJoiningDate}
                                     onChange={(e) => setHireJoiningDate(e.target.value)}
@@ -1839,7 +1839,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
                                 </div>
                                 <div>
                                     <span className="text-muted-foreground">Expected CTC: </span>
-                                    <span className="font-medium text-emerald-600 font-semibold">{selectedCandidate.expectedSalary ? formatCurrency(selectedCandidate.expectedSalary) : "N/A"}</span>
+                                    <span className="font-medium text-emerald-700 dark:text-emerald-400 font-semibold">{selectedCandidate.expectedSalary ? formatCurrency(selectedCandidate.expectedSalary) : "N/A"}</span>
                                 </div>
                             </div>
 

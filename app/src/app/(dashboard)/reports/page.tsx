@@ -72,7 +72,7 @@ export default async function DashboardPage() {
 
     const quickLinks = [
         ...(stats.showMoney ? [{ label: "New invoice", icon: FilePlus2, href: "/sales/invoices/new" }] : []),
-        ...(stats.showCrm ? [{ label: "New contact", icon: Users, href: "/crm/contacts/new" }, { label: "Leads", icon: UserPlus, href: "/crm/leads" }] : []),
+        ...(stats.showCrm ? [{ label: "New customer", icon: Users, href: "/crm/contacts/new" }, { label: "Leads", icon: UserPlus, href: "/crm/leads" }] : []),
         ...(stats.showMoney ? [{ label: "Customers who owe", icon: HandCoins, href: "/finance/receivable" }] : []),
         ...(canInventory ? [{ label: "Stock levels", icon: Package, href: "/inventory" }] : []),
         ...(PARKED_MODULES_ENABLED ? [{ label: "Report builder", icon: FileSpreadsheet, href: "/reports/builder" }] : []),
@@ -89,7 +89,7 @@ export default async function DashboardPage() {
                             <Card className={`h-full shadow-sm transition-colors group-hover:border-primary/50 ${stat.tone === "warning" ? "border-amber-500/50" : ""}`}>
                                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                                     <CardTitle className="text-sm font-medium text-muted-foreground">{stat.title}</CardTitle>
-                                    <stat.icon className={`h-4 w-4 ${stat.tone === "warning" ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground"}`} aria-hidden="true" />
+                                    <stat.icon className={`h-4 w-4 ${stat.tone === "warning" ? "text-amber-700 dark:text-amber-400" : "text-muted-foreground"}`} aria-hidden="true" />
                                 </CardHeader>
                                 <CardContent>
                                     <div className="text-2xl font-bold tabular-nums">{stat.value}</div>

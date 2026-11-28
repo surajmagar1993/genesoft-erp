@@ -1,4 +1,5 @@
 "use client"
+import { ListPager } from "@/components/list-pager"
 
 import { confirmAction } from "@/components/confirm-dialog"
 import { useState, useTransition, useEffect } from "react"
@@ -41,9 +42,11 @@ const formatDate = (dateStr: string) => {
 interface Props {
     initialOrders: SalesOrderDB[]
     total: number
+    page: number
+    pageSize: number
 }
 
-export default function OrdersClient({ initialOrders, total }: Props) {
+export default function OrdersClient({ initialOrders, total, page, pageSize }: Props) {
     const router = useRouter()
     const pathname = usePathname()
     const searchParams = useSearchParams()
@@ -195,6 +198,8 @@ export default function OrdersClient({ initialOrders, total }: Props) {
                     </div>
                 </CardContent>
             </Card>
+            {/* Older orders are on the next pages */}
+            <ListPager total={total} page={page} pageSize={pageSize} label="Order" />
         </div>
     )
 }

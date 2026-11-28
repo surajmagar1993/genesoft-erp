@@ -312,13 +312,13 @@ export function TdsClient({ initialData }: TdsClientProps) {
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between border-b pb-5">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+            <div className="p-2 rounded-lg bg-indigo-500/10 text-indigo-700 dark:text-indigo-400">
               <ShieldCheck className="h-6 w-6" />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-2xl font-bold tracking-tight">TDS & Tax Withholding</h1>
-                <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 text-xs font-semibold">
+                <Badge variant="outline" className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20 text-xs font-semibold">
                   Form 26Q & Challan 281
                 </Badge>
               </div>
@@ -333,7 +333,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
         <div className="flex flex-wrap items-center gap-2">
           {/* FY Select */}
           <Select value={selectedFy} onValueChange={(val) => handlePeriodChange(val, selectedQuarter)}>
-            <SelectTrigger className="w-[125px] h-9 text-xs font-semibold">
+            <SelectTrigger aria-label="FY" className="w-[125px] h-9 text-xs font-semibold">
               <SelectValue placeholder="FY" />
             </SelectTrigger>
             <SelectContent>
@@ -390,14 +390,14 @@ export function TdsClient({ initialData }: TdsClientProps) {
         <Card className="relative overflow-hidden">
           <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
             <CardTitle className="text-sm font-medium text-muted-foreground">Total TDS Deducted</CardTitle>
-            <Percent className="h-4 w-4 text-indigo-500" />
+            <Percent className="h-4 w-4 text-indigo-700 dark:text-indigo-400" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold tracking-tight text-indigo-600 dark:text-indigo-400">
+            <div className="text-2xl font-bold tracking-tight text-indigo-700 dark:text-indigo-400">
               {formatCurrency(initialData.telemetry.totalDeducted)}
             </div>
             <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
-              <FileText className="h-3 w-3 text-indigo-500" />
+              <FileText className="h-3 w-3 text-indigo-700 dark:text-indigo-400" />
               Across {initialData.deductions.length} payments in {selectedQuarter} FY {selectedFy}
             </p>
           </CardContent>
@@ -407,14 +407,14 @@ export function TdsClient({ initialData }: TdsClientProps) {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
             <CardTitle className="text-sm font-medium text-muted-foreground">Deposited (Challan 281)</CardTitle>
-            <Landmark className="h-4 w-4 text-emerald-500" />
+            <Landmark className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
+            <div className="text-2xl font-bold tracking-tight text-emerald-700 dark:text-emerald-400">
               {formatCurrency(initialData.telemetry.totalDeposited)}
             </div>
             <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
-              <CheckCircle2 className="h-3 w-3 text-emerald-500" />
+              <CheckCircle2 className="h-3 w-3 text-emerald-700 dark:text-emerald-400" />
               {initialData.challans.length} paid Challans recorded
             </p>
           </CardContent>
@@ -424,14 +424,14 @@ export function TdsClient({ initialData }: TdsClientProps) {
         <Card className={initialData.telemetry.totalPending > 0 ? "border-amber-500/30 bg-amber-500/5" : ""}>
           <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
             <CardTitle className="text-sm font-medium text-muted-foreground">Pending Deposit</CardTitle>
-            <Clock className="h-4 w-4 text-amber-500" />
+            <Clock className="h-4 w-4 text-amber-700 dark:text-amber-400" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold tracking-tight text-amber-600 dark:text-amber-400">
+            <div className="text-2xl font-bold tracking-tight text-amber-700 dark:text-amber-400">
               {formatCurrency(initialData.telemetry.totalPending)}
             </div>
             <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
-              <AlertTriangle className="h-3 w-3 text-amber-500" />
+              <AlertTriangle className="h-3 w-3 text-amber-700 dark:text-amber-400" />
               Due by 7th: {new Date(initialData.telemetry.nextDepositDueDate).toLocaleDateString("en-IN", { month: "short", day: "numeric" })}
             </p>
           </CardContent>
@@ -441,7 +441,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
             <CardTitle className="text-sm font-medium text-muted-foreground">PAN Compliance</CardTitle>
-            <ShieldCheck className="h-4 w-4 text-blue-500" />
+            <ShieldCheck className="h-4 w-4 text-blue-700 dark:text-blue-400" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold tracking-tight">
@@ -452,11 +452,11 @@ export function TdsClient({ initialData }: TdsClientProps) {
             </div>
             <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
               {initialData.telemetry.panNonCompliantCount > 0 ? (
-                <span className="text-rose-500 font-semibold flex items-center gap-1">
+                <span className="text-rose-700 dark:text-rose-400 font-semibold flex items-center gap-1">
                   <XCircle className="h-3 w-3" /> {initialData.telemetry.panNonCompliantCount} missing PAN (Sec 206AA: 20%)
                 </span>
               ) : (
-                <span className="text-emerald-600 flex items-center gap-1">
+                <span className="text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
                   <CheckCircle2 className="h-3 w-3" /> All deductees PAN verified
                 </span>
               )}
@@ -529,7 +529,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
 
             <div className="grid grid-cols-2 sm:flex sm:items-center gap-2">
               <Select value={sectionFilter} onValueChange={setSectionFilter}>
-                <SelectTrigger className="w-full sm:w-[140px] h-9 text-xs">
+                <SelectTrigger aria-label="Filter by section" className="w-full sm:w-[140px] h-9 text-xs">
                   <SelectValue placeholder="All Sections" />
                 </SelectTrigger>
                 <SelectContent>
@@ -543,7 +543,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
               </Select>
 
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-full sm:w-[130px] h-9 text-xs">
+                <SelectTrigger aria-label="Filter by status" className="w-full sm:w-[130px] h-9 text-xs">
                   <SelectValue placeholder="All Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -602,9 +602,9 @@ export function TdsClient({ initialData }: TdsClientProps) {
                         <div className="font-mono text-xs font-semibold">{d.vendorPan || "PANNOTAVBL"}</div>
                         <div className="text-xs text-muted-foreground">
                           {d.vendorPan ? (
-                            <span className="text-emerald-600">Valid PAN ({d.vendorType})</span>
+                            <span className="text-emerald-700 dark:text-emerald-400">Valid PAN ({d.vendorType})</span>
                           ) : (
-                            <span className="text-rose-500 font-semibold">No PAN (20% Sec 206AA)</span>
+                            <span className="text-rose-700 dark:text-rose-400 font-semibold">No PAN (20% Sec 206AA)</span>
                           )}
                         </div>
                       </TableCell>
@@ -622,10 +622,10 @@ export function TdsClient({ initialData }: TdsClientProps) {
                       <TableCell className="text-right font-mono text-xs font-semibold">
                         {d.tdsRate}%
                         {d.is206AAPenaltyApplied && (
-                          <span className="block text-xs text-rose-500 font-normal">206AA</span>
+                          <span className="block text-xs text-rose-700 dark:text-rose-400 font-normal">206AA</span>
                         )}
                       </TableCell>
-                      <TableCell className="text-right font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                      <TableCell className="text-right font-mono text-xs font-bold text-indigo-700 dark:text-indigo-400">
                         {formatCurrency(d.tdsAmount)}
                       </TableCell>
                       <TableCell className="text-right font-mono text-xs font-medium text-muted-foreground">
@@ -633,11 +633,11 @@ export function TdsClient({ initialData }: TdsClientProps) {
                       </TableCell>
                       <TableCell className="text-center">
                         {d.status === "DEPOSITED" ? (
-                          <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 text-xs">
+                          <Badge variant="outline" className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20 text-xs">
                             Deposited
                           </Badge>
                         ) : (
-                          <Badge variant="outline" className="bg-amber-500/10 text-amber-600 border-amber-500/20 text-xs">
+                          <Badge variant="outline" className="bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20 text-xs">
                             Pending
                           </Badge>
                         )}
@@ -739,11 +739,11 @@ export function TdsClient({ initialData }: TdsClientProps) {
                       <TableCell className="text-right font-mono text-xs text-muted-foreground">
                         {formatCurrency(c.interest + c.penalty)}
                       </TableCell>
-                      <TableCell className="text-right font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                      <TableCell className="text-right font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400">
                         {formatCurrency(c.totalAmount)}
                       </TableCell>
                       <TableCell className="text-center">
-                        <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 text-xs">
+                        <Badge variant="outline" className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20 text-xs">
                           Paid & Verified
                         </Badge>
                       </TableCell>
@@ -792,7 +792,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
                   </div>
                   <div>
                     <span className="text-muted-foreground block">Form 26Q Due Date:</span>
-                    <span className="font-mono font-bold text-sm text-indigo-600">
+                    <span className="font-mono font-bold text-sm text-indigo-700 dark:text-indigo-400">
                       {new Date(initialData.telemetry.form26QDueDate).toLocaleDateString("en-IN", {
                         day: "2-digit",
                         month: "short",
@@ -842,7 +842,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-base font-bold flex items-center gap-2">
-                  <FileSpreadsheet className="h-5 w-5 text-indigo-600" />
+                  <FileSpreadsheet className="h-5 w-5 text-indigo-700 dark:text-indigo-400" />
                   e-TDS Filing Package
                 </CardTitle>
                 <CardDescription className="text-xs">
@@ -869,7 +869,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
 
                 <div className="p-3 bg-muted/60 rounded-lg text-xs space-y-1.5 text-muted-foreground">
                   <p className="font-semibold text-foreground flex items-center gap-1.5">
-                    <ShieldCheck className="h-4 w-4 text-emerald-600" /> Filing Checklist:
+                    <ShieldCheck className="h-4 w-4 text-emerald-700 dark:text-emerald-400" /> Filing Checklist:
                   </p>
                   <p>1. TAN & Responsible Person details verified</p>
                   <p>2. All Challan 281 BSR codes matched</p>
@@ -887,7 +887,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-base font-bold flex items-center gap-2">
-                  <Calculator className="h-5 w-5 text-indigo-600" />
+                  <Calculator className="h-5 w-5 text-indigo-700 dark:text-indigo-400" />
                   Statutory TDS Tax Calculator
                 </CardTitle>
                 <CardDescription className="text-xs">
@@ -898,7 +898,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
                 <div className="space-y-2">
                   <Label className="text-xs font-medium">TDS Section Code *</Label>
                   <Select value={calcSection} onValueChange={setCalcSection}>
-                    <SelectTrigger className="text-xs">
+                    <SelectTrigger aria-label="TDS Section Code" className="text-xs">
                       <SelectValue placeholder="Select Section" />
                     </SelectTrigger>
                     <SelectContent>
@@ -914,7 +914,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-2">
                     <Label className="text-xs font-medium">Gross Payment (INR) *</Label>
-                    <Input
+                    <Input aria-label="Gross Payment (INR)"
                       type="number"
                       step="any"
                       value={calcGross}
@@ -924,7 +924,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
                   </div>
                   <div className="space-y-2">
                     <Label className="text-xs font-medium">Deductee PAN</Label>
-                    <Input
+                    <Input aria-label="Deductee PAN"
                       placeholder="ABCDE1234F"
                       value={calcPan}
                       onChange={(e) => setCalcPan(e.target.value.toUpperCase())}
@@ -946,25 +946,25 @@ export function TdsClient({ initialData }: TdsClientProps) {
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-muted-foreground">Applicable Tax Rate:</span>
-                    <span className="font-mono font-bold text-sm text-indigo-600">
+                    <span className="font-mono font-bold text-sm text-indigo-700 dark:text-indigo-400">
                       {calcResult.appliedRate}%
                     </span>
                   </div>
                   <div className="flex justify-between items-center pb-2 border-b">
                     <span className="text-muted-foreground">TDS Withheld:</span>
-                    <span className="font-mono font-bold text-base text-rose-600">
+                    <span className="font-mono font-bold text-base text-rose-700 dark:text-rose-400">
                       - {formatCurrency(calcResult.tdsAmount)}
                     </span>
                   </div>
                   <div className="flex justify-between items-center text-sm font-bold pt-1">
                     <span className="text-foreground">Net Payable to Vendor:</span>
-                    <span className="font-mono text-emerald-600 text-base">
+                    <span className="font-mono text-emerald-700 dark:text-emerald-400 text-base">
                       {formatCurrency(calcResult.netPayableAmount)}
                     </span>
                   </div>
 
                   {calcResult.is206AAPenaltyApplied && (
-                    <div className="mt-2 p-2 bg-rose-500/10 border border-rose-500/20 rounded text-xs text-rose-600 flex items-start gap-1.5 font-medium">
+                    <div className="mt-2 p-2 bg-rose-500/10 border border-rose-500/20 rounded text-xs text-rose-700 dark:text-rose-400 flex items-start gap-1.5 font-medium">
                       <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                       <div>
                         <strong>Section 206AA Penalty Applied:</strong> Valid PAN not provided. Tax deducted at higher statutory rate of 20%.
@@ -979,7 +979,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-base font-bold flex items-center gap-2">
-                  <Percent className="h-5 w-5 text-emerald-600" />
+                  <Percent className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
                   Indian Statutory TDS Rate Card
                 </CardTitle>
                 <CardDescription className="text-xs">
@@ -1030,7 +1030,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
           <Card className="max-w-3xl">
             <CardHeader className="pb-3">
               <CardTitle className="text-base font-bold flex items-center gap-2">
-                <Building2 className="h-5 w-5 text-indigo-600" />
+                <Building2 className="h-5 w-5 text-indigo-700 dark:text-indigo-400" />
                 Deductor TAN & Legal Tax Profile
               </CardTitle>
               <CardDescription className="text-xs">
@@ -1042,7 +1042,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-2">
                     <Label className="text-xs font-medium">Deductor TAN *</Label>
-                    <Input
+                    <Input aria-label="Deductor TAN"
                       placeholder="MUMA12345B"
                       value={profileTan}
                       onChange={(e) => setProfileTan(e.target.value.toUpperCase())}
@@ -1053,7 +1053,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
                   </div>
                   <div className="space-y-2">
                     <Label className="text-xs font-medium">Company PAN *</Label>
-                    <Input
+                    <Input aria-label="Company PAN"
                       placeholder="AAACA1234K"
                       value={profilePan}
                       onChange={(e) => setProfilePan(e.target.value.toUpperCase())}
@@ -1067,7 +1067,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-2">
                     <Label className="text-xs font-medium">Deductor Legal Name *</Label>
-                    <Input
+                    <Input aria-label="Deductor Legal Name"
                       placeholder="Legal name as per PAN"
                       value={profileDeductorName}
                       onChange={(e) => setProfileDeductorName(e.target.value)}
@@ -1078,7 +1078,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
                   <div className="space-y-2">
                     <Label className="text-xs font-medium">Deductor Category *</Label>
                     <Select value={profileCategory} onValueChange={(val) => setProfileCategory(val as typeof profileCategory)}>
-                      <SelectTrigger className="text-xs">
+                      <SelectTrigger aria-label="Deductor Category" className="text-xs">
                         <SelectValue placeholder="Select Category" />
                       </SelectTrigger>
                       <SelectContent>
@@ -1098,7 +1098,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="space-y-2">
                       <Label className="text-xs font-medium">Responsible Person Name *</Label>
-                      <Input
+                      <Input aria-label="Responsible Person Name"
                         placeholder="Rajesh Sharma"
                         value={profilePersonName}
                         onChange={(e) => setProfilePersonName(e.target.value)}
@@ -1108,7 +1108,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
                     </div>
                     <div className="space-y-2">
                       <Label className="text-xs font-medium">Designation</Label>
-                      <Input
+                      <Input aria-label="Designation"
                         placeholder="Director / Principal Officer"
                         value={profilePersonDesignation}
                         onChange={(e) => setProfilePersonDesignation(e.target.value)}
@@ -1117,7 +1117,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
                     </div>
                     <div className="space-y-2">
                       <Label className="text-xs font-medium">Responsible Person PAN</Label>
-                      <Input
+                      <Input aria-label="Responsible Person PAN"
                         placeholder="ABCPS1234K"
                         value={profilePersonPan}
                         onChange={(e) => setProfilePersonPan(e.target.value.toUpperCase())}
@@ -1181,7 +1181,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
         <DialogContent className="sm:max-w-[550px]">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Landmark className="h-5 w-5 text-indigo-600" />
+              <Landmark className="h-5 w-5 text-indigo-700 dark:text-indigo-400" />
               Record Challan 281 Deposit
             </DialogTitle>
             <DialogDescription className="text-xs">
@@ -1193,7 +1193,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
                 <Label className="text-xs font-medium">Bank BSR Code (7 Digits) *</Label>
-                <Input
+                <Input aria-label="Bank BSR Code (7 Digits)"
                   placeholder="0210001"
                   value={bsrCode}
                   onChange={(e) => setBsrCode(e.target.value)}
@@ -1204,7 +1204,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
               </div>
               <div className="space-y-2">
                 <Label className="text-xs font-medium">Challan Serial No *</Label>
-                <Input
+                <Input aria-label="Challan Serial No"
                   placeholder="00042"
                   value={challanNo}
                   onChange={(e) => setChallanNo(e.target.value)}
@@ -1218,7 +1218,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="space-y-2">
                 <Label className="text-xs font-medium">Deposit Date *</Label>
-                <Input
+                <Input aria-label="Deposit Date"
                   type="date"
                   value={depositDate}
                   onChange={(e) => setDepositDate(e.target.value)}
@@ -1229,7 +1229,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
               <div className="space-y-2">
                 <Label className="text-xs font-medium">Major Head</Label>
                 <Select value={majorHead} onValueChange={(val) => setMajorHead(val as typeof majorHead)}>
-                  <SelectTrigger className="text-xs">
+                  <SelectTrigger aria-label="Major Head" className="text-xs">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1241,7 +1241,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
               <div className="space-y-2">
                 <Label className="text-xs font-medium">Minor Head</Label>
                 <Select value={minorHead} onValueChange={(val) => setMinorHead(val as typeof minorHead)}>
-                  <SelectTrigger className="text-xs">
+                  <SelectTrigger aria-label="Minor Head" className="text-xs">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1255,7 +1255,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
                 <Label className="text-xs font-medium">Bank Name</Label>
-                <Input
+                <Input aria-label="Bank Name"
                   placeholder="State Bank of India"
                   value={bankName}
                   onChange={(e) => setBankName(e.target.value)}
@@ -1265,7 +1265,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
               <div className="space-y-2">
                 <Label className="text-xs font-medium">Section Code</Label>
                 <Select value={challanSection} onValueChange={setChallanSection}>
-                  <SelectTrigger className="text-xs">
+                  <SelectTrigger aria-label="Section Code" className="text-xs">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1282,18 +1282,18 @@ export function TdsClient({ initialData }: TdsClientProps) {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="space-y-2">
                 <Label className="text-xs font-medium">Tax Amount (INR) *</Label>
-                <Input
+                <Input aria-label="Tax Amount (INR)"
                   type="number"
                   step="any"
                   value={taxAmount}
                   onChange={(e) => setTaxAmount(e.target.value)}
                   required
-                  className="text-xs font-mono font-bold text-indigo-600"
+                  className="text-xs font-mono font-bold text-indigo-700 dark:text-indigo-400"
                 />
               </div>
               <div className="space-y-2">
                 <Label className="text-xs font-medium">Interest (INR)</Label>
-                <Input
+                <Input aria-label="Interest (INR)"
                   type="number"
                   step="any"
                   value={interest}
@@ -1303,7 +1303,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
               </div>
               <div className="space-y-2">
                 <Label className="text-xs font-medium">Fee / Penalty</Label>
-                <Input
+                <Input aria-label="Fee / Penalty"
                   type="number"
                   step="any"
                   value={penalty}
@@ -1315,7 +1315,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
 
             <div className="space-y-2">
               <Label className="text-xs font-medium">Cheque / Reference / UTR #</Label>
-              <Input
+              <Input aria-label="Cheque / Reference / UTR #"
                 placeholder="UTR / Cheque No"
                 value={chequeRefNo}
                 onChange={(e) => setChequeRefNo(e.target.value)}
@@ -1353,7 +1353,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
           <DialogContent className="sm:max-w-[500px]">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                <FileText className="h-5 w-5 text-indigo-600" />
+                <FileText className="h-5 w-5 text-indigo-700 dark:text-indigo-400" />
                 Form 16A Certificate Summary
               </DialogTitle>
               <DialogDescription className="text-xs">
@@ -1394,7 +1394,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
                   <span className="text-muted-foreground">TDS Rate:</span>
                   <span className="font-mono font-semibold">{activeCertDeduction.tdsRate}%</span>
                 </div>
-                <div className="flex justify-between border-t pt-2 font-bold text-indigo-600 dark:text-indigo-400">
+                <div className="flex justify-between border-t pt-2 font-bold text-indigo-700 dark:text-indigo-400">
                   <span>Tax Deducted & Deposited:</span>
                   <span className="font-mono text-sm">{formatCurrency(activeCertDeduction.tdsAmount)}</span>
                 </div>

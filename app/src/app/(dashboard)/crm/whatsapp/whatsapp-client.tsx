@@ -279,7 +279,7 @@ export default function WhatsAppClient({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2.5">
-                        <div className="h-9 w-9 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/30">
+                        <div className="h-9 w-9 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/30">
                             <MessageSquare className="h-5 w-5" />
                         </div>
                         WhatsApp Business Hub
@@ -317,7 +317,7 @@ export default function WhatsAppClient({
                             </div>
                             <div className="text-2xl font-bold mt-1 text-foreground">{totalSent}</div>
                         </div>
-                        <div className="h-10 w-10 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
+                        <div className="h-10 w-10 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
                             <Send className="h-5 w-5" />
                         </div>
                     </CardContent>
@@ -331,7 +331,7 @@ export default function WhatsAppClient({
                             </div>
                             <div className="text-2xl font-bold mt-1 text-foreground">{deliveryRate}%</div>
                         </div>
-                        <div className="h-10 w-10 rounded-lg bg-blue-500/10 text-blue-600 flex items-center justify-center">
+                        <div className="h-10 w-10 rounded-lg bg-blue-500/10 text-blue-700 dark:text-blue-400 flex items-center justify-center">
                             <CheckCheck className="h-5 w-5" />
                         </div>
                     </CardContent>
@@ -345,7 +345,7 @@ export default function WhatsAppClient({
                             </div>
                             <div className="text-2xl font-bold mt-1 text-foreground">{readRate}%</div>
                         </div>
-                        <div className="h-10 w-10 rounded-lg bg-indigo-500/10 text-indigo-600 flex items-center justify-center">
+                        <div className="h-10 w-10 rounded-lg bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 flex items-center justify-center">
                             <Check className="h-5 w-5" />
                         </div>
                     </CardContent>
@@ -359,7 +359,7 @@ export default function WhatsAppClient({
                             </div>
                             <div className="text-2xl font-bold mt-1 text-foreground">{contacts.length}</div>
                         </div>
-                        <div className="h-10 w-10 rounded-lg bg-purple-500/10 text-purple-600 flex items-center justify-center">
+                        <div className="h-10 w-10 rounded-lg bg-purple-500/10 text-purple-700 dark:text-purple-400 flex items-center justify-center">
                             <User className="h-5 w-5" />
                         </div>
                     </CardContent>
@@ -372,7 +372,7 @@ export default function WhatsAppClient({
                     onClick={() => setActiveTab("chat")}
                     className={`pb-3 px-4 text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 ${
                         activeTab === "chat"
-                            ? "border-emerald-500 text-emerald-600 dark:text-emerald-400"
+                            ? "border-emerald-500 text-emerald-700 dark:text-emerald-400"
                             : "border-transparent text-muted-foreground hover:text-foreground"
                     }`}
                 >
@@ -383,7 +383,7 @@ export default function WhatsAppClient({
                     onClick={() => setActiveTab("dispatcher")}
                     className={`pb-3 px-4 text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 ${
                         activeTab === "dispatcher"
-                            ? "border-emerald-500 text-emerald-600 dark:text-emerald-400"
+                            ? "border-emerald-500 text-emerald-700 dark:text-emerald-400"
                             : "border-transparent text-muted-foreground hover:text-foreground"
                     }`}
                 >
@@ -394,7 +394,7 @@ export default function WhatsAppClient({
                     onClick={() => setActiveTab("templates")}
                     className={`pb-3 px-4 text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 ${
                         activeTab === "templates"
-                            ? "border-emerald-500 text-emerald-600 dark:text-emerald-400"
+                            ? "border-emerald-500 text-emerald-700 dark:text-emerald-400"
                             : "border-transparent text-muted-foreground hover:text-foreground"
                     }`}
                 >
@@ -405,7 +405,7 @@ export default function WhatsAppClient({
                     onClick={() => setActiveTab("config")}
                     className={`pb-3 px-4 text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 ${
                         activeTab === "config"
-                            ? "border-emerald-500 text-emerald-600 dark:text-emerald-400"
+                            ? "border-emerald-500 text-emerald-700 dark:text-emerald-400"
                             : "border-transparent text-muted-foreground hover:text-foreground"
                     }`}
                 >
@@ -500,7 +500,7 @@ export default function WhatsAppClient({
                                             <div className="text-xs text-muted-foreground font-mono flex items-center gap-2">
                                                 <span>+{normalizeE164Phone(selectedContact.phone || "", config.defaultCountryCode || "91")}</span>
                                                 <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                                                <span className="text-xs text-emerald-600">WhatsApp Verified</span>
+                                                <span className="text-xs text-emerald-700 dark:text-emerald-400">WhatsApp Verified</span>
                                             </div>
                                         </div>
                                     </div>
@@ -552,7 +552,7 @@ export default function WhatsAppClient({
                                                             </span>
                                                             {isOutbound && (
                                                                 msg.status === "READ" ? (
-                                                                    <CheckCheck className="h-3.5 w-3.5 text-blue-500 font-bold" />
+                                                                    <CheckCheck className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400 font-bold" />
                                                                 ) : msg.status === "DELIVERED" ? (
                                                                     <CheckCheck className="h-3.5 w-3.5" />
                                                                 ) : msg.status === "SENT" ? (
@@ -568,7 +568,7 @@ export default function WhatsAppClient({
                                         })
                                     ) : (
                                         <div className="h-full flex flex-col items-center justify-center text-muted-foreground text-center p-8 space-y-2">
-                                            <MessageSquare className="h-10 w-10 opacity-30 text-emerald-500" />
+                                            <MessageSquare className="h-10 w-10 opacity-30 text-emerald-700 dark:text-emerald-400" />
                                             <p className="text-sm font-semibold text-foreground">
                                                 No WhatsApp chat history yet
                                             </p>
@@ -690,7 +690,7 @@ export default function WhatsAppClient({
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div>
                                 <CardTitle className="text-base flex items-center gap-2">
-                                    <Receipt className="h-4 w-4 text-emerald-600" />
+                                    <Receipt className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                                     One-Click Invoice & Payment Reminder Dispatcher
                                 </CardTitle>
                                 <CardDescription>
@@ -739,10 +739,10 @@ export default function WhatsAppClient({
                                                         variant="outline"
                                                         className={`text-xs font-bold uppercase ${
                                                             inv.status === "PAID"
-                                                                ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30"
+                                                                ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
                                                                 : isOverdue
-                                                                ? "bg-rose-500/10 text-rose-600 border-rose-500/30"
-                                                                : "bg-amber-500/10 text-amber-600 border-amber-500/30"
+                                                                ? "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/30"
+                                                                : "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30"
                                                         }`}
                                                     >
                                                         {isOverdue ? "OVERDUE" : inv.status}
@@ -814,7 +814,7 @@ export default function WhatsAppClient({
                                         <p className="whitespace-pre-wrap">{sampleRendered}</p>
                                         <div className="flex items-center justify-end gap-1 text-xs opacity-60">
                                             <span>10:42 AM</span>
-                                            <CheckCheck className="h-3 w-3 text-blue-500" />
+                                            <CheckCheck className="h-3 w-3 text-blue-700 dark:text-blue-400" />
                                         </div>
                                     </div>
 
@@ -847,7 +847,7 @@ export default function WhatsAppClient({
                     <Card className="border-primary/10 shadow-sm">
                         <CardHeader className="bg-muted/20 border-b pb-3">
                             <CardTitle className="text-base flex items-center gap-2">
-                                <Settings2 className="h-4 w-4 text-emerald-600" />
+                                <Settings2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                                 Meta Cloud API Credentials
                             </CardTitle>
                             <CardDescription>
@@ -858,7 +858,7 @@ export default function WhatsAppClient({
                             <form onSubmit={handleSaveConfig} className="space-y-4 text-xs">
                                 <div className="space-y-1.5">
                                     <Label className="text-xs font-semibold">Gateway Mode</Label>
-                                    <select
+                                    <select aria-label="Gateway Mode"
                                         value={config.mode}
                                         onChange={(e) => setConfig({ ...config, mode: e.target.value as typeof config.mode })}
                                         className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-xs shadow-sm"
@@ -872,7 +872,7 @@ export default function WhatsAppClient({
                                 <div className="grid grid-cols-2 gap-3">
                                     <div className="space-y-1.5">
                                         <Label className="text-xs font-semibold">Phone Number ID (Meta Graph API)</Label>
-                                        <Input
+                                        <Input aria-label="Phone Number ID (Meta Graph API)"
                                             value={config.phoneNumberId || ""}
                                             onChange={(e) => setConfig({ ...config, phoneNumberId: e.target.value })}
                                             placeholder="Enter Meta phone number ID"
@@ -881,7 +881,7 @@ export default function WhatsAppClient({
                                     </div>
                                     <div className="space-y-1.5">
                                         <Label className="text-xs font-semibold">WhatsApp Business Account (WABA ID)</Label>
-                                        <Input
+                                        <Input aria-label="WhatsApp Business Account (WABA ID)"
                                             value={config.wabaId || ""}
                                             onChange={(e) => setConfig({ ...config, wabaId: e.target.value })}
                                             placeholder="Enter WhatsApp Business account ID"
@@ -893,7 +893,7 @@ export default function WhatsAppClient({
                                 <div className="grid grid-cols-2 gap-3">
                                     <div className="space-y-1.5">
                                         <Label className="text-xs font-semibold">Meta App ID (Client ID)</Label>
-                                        <Input
+                                        <Input aria-label="Meta App ID (Client ID)"
                                             value={config.appId || ""}
                                             onChange={(e) => setConfig({ ...config, appId: e.target.value })}
                                             placeholder="Enter Meta app ID"
@@ -926,7 +926,7 @@ export default function WhatsAppClient({
 
                                 <div className="space-y-1.5">
                                     <Label className="text-xs font-semibold">Webhook Verify Token</Label>
-                                    <Input
+                                    <Input aria-label="Webhook Verify Token"
                                         value={config.verifyToken || ""}
                                         onChange={(e) => setConfig({ ...config, verifyToken: e.target.value })}
                                         placeholder="Generated automatically when you save"
@@ -937,7 +937,7 @@ export default function WhatsAppClient({
                                 <div className="grid grid-cols-2 gap-3">
                                     <div className="space-y-1.5">
                                         <Label className="text-xs font-semibold">Default Country Code</Label>
-                                        <Input
+                                        <Input aria-label="Default Country Code"
                                             value={config.defaultCountryCode || "91"}
                                             onChange={(e) => setConfig({ ...config, defaultCountryCode: e.target.value })}
                                             placeholder="Enter default country code"
@@ -946,7 +946,7 @@ export default function WhatsAppClient({
                                     </div>
                                     <div className="space-y-1.5">
                                         <Label className="text-xs font-semibold">Sender Display Name</Label>
-                                        <Input
+                                        <Input aria-label="Sender Display Name"
                                             value={config.senderDisplayName || ""}
                                             onChange={(e) => setConfig({ ...config, senderDisplayName: e.target.value })}
                                             placeholder="Enter sender display name"
@@ -957,7 +957,7 @@ export default function WhatsAppClient({
 
                                 {config.mode === "CLOUD_API" && (
                                     <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-800 dark:text-emerald-300 flex items-start gap-2">
-                                        <Info className="h-4 w-4 shrink-0 mt-0.5 text-emerald-600" />
+                                        <Info className="h-4 w-4 shrink-0 mt-0.5 text-emerald-700 dark:text-emerald-400" />
                                         <span>
                                             In <strong>Meta Cloud API</strong> mode, messages are dispatched directly via Meta Graph API v20.0. Ensure your Meta System User has permissions: <code className="font-mono font-bold">whatsapp_business_messaging</code> and <code className="font-mono font-bold">whatsapp_business_management</code>.
                                         </span>
@@ -983,7 +983,7 @@ export default function WhatsAppClient({
                         <Card className="border-primary/10 shadow-sm">
                             <CardHeader className="bg-muted/20 border-b pb-3">
                                 <CardTitle className="text-base flex items-center gap-2">
-                                    <Shield className="h-4 w-4 text-emerald-600" />
+                                    <Shield className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                                     Meta Webhook Configuration
                                 </CardTitle>
                                 <CardDescription>
@@ -1038,8 +1038,8 @@ export default function WhatsAppClient({
 
                                 <div className="p-3 bg-muted/40 rounded-lg text-muted-foreground text-xs space-y-1">
                                     <p className="font-semibold text-foreground">Webhook Subscriptions Needed:</p>
-                                    <p>• <span className="font-mono text-emerald-600">messages</span> — Ingests inbound customer replies</p>
-                                    <p>• <span className="font-mono text-emerald-600">message_deliveries</span> — Delivery receipts (sent, delivered, read)</p>
+                                    <p>• <span className="font-mono text-emerald-700 dark:text-emerald-400">messages</span> — Ingests inbound customer replies</p>
+                                    <p>• <span className="font-mono text-emerald-700 dark:text-emerald-400">message_deliveries</span> — Delivery receipts (sent, delivered, read)</p>
                                 </div>
                             </CardContent>
                         </Card>
@@ -1078,9 +1078,9 @@ export default function WhatsAppClient({
                                     >
                                         <div className="font-bold flex items-center gap-1.5">
                                             {testResult.success ? (
-                                                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                                                <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                                             ) : (
-                                                <AlertCircle className="h-4 w-4 text-rose-600" />
+                                                <AlertCircle className="h-4 w-4 text-rose-700 dark:text-rose-400" />
                                             )}
                                             {testResult.success ? "Connection Verified" : "Connection Failed"}
                                         </div>
@@ -1101,7 +1101,7 @@ export default function WhatsAppClient({
                     <DialogContent showCloseButton={false} className="block bg-card border border-border/80 rounded-xl sm:max-w-lg p-6 shadow-2xl space-y-4">
                         <div className="flex items-center justify-between border-b pb-3">
                             <DialogTitle className="text-base font-bold flex items-center gap-2">
-                                <MessageSquare className="h-5 w-5 text-emerald-600" />
+                                <MessageSquare className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
                                 Share Invoice via WhatsApp
                             </DialogTitle>
                             <Button
@@ -1117,7 +1117,7 @@ export default function WhatsAppClient({
                         <div className="space-y-3 text-xs">
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">Recipient WhatsApp Number</Label>
-                                <Input
+                                <Input aria-label="Recipient WhatsApp Number"
                                     value={dispatchPhone}
                                     onChange={(e) => setDispatchPhone(e.target.value)}
                                     placeholder="Enter phone number with country code"
@@ -1127,7 +1127,7 @@ export default function WhatsAppClient({
 
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">Message Template</Label>
-                                <select
+                                <select aria-label="Message Template"
                                     value={dispatchType}
                                     onChange={(e) => setDispatchType(e.target.value as typeof dispatchType)}
                                     className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-xs shadow-sm"

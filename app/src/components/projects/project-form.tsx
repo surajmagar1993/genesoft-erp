@@ -107,7 +107,7 @@ export function ProjectForm({
                             <div className="space-y-1.5">
                                 <Label>Client</Label>
                                 <Select value={form.clientId || "internal"} onValueChange={(v) => set({ clientId: v === "internal" ? "" : v })}>
-                                    <SelectTrigger><SelectValue /></SelectTrigger>
+                                    <SelectTrigger aria-label="Client"><SelectValue /></SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="internal">Internal (no client)</SelectItem>
                                         {clients.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
@@ -117,7 +117,7 @@ export function ProjectForm({
                             <div className="space-y-1.5">
                                 <Label>Project manager</Label>
                                 <Select value={form.managerId || "unassigned"} onValueChange={(v) => set({ managerId: v === "unassigned" ? "" : v })}>
-                                    <SelectTrigger><SelectValue /></SelectTrigger>
+                                    <SelectTrigger aria-label="Project manager"><SelectValue /></SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="unassigned">Not assigned yet</SelectItem>
                                         {employees.map((e) => <SelectItem key={e.id} value={e.id}>{e.name}{e.designationTitle ? ` (${e.designationTitle})` : ""}</SelectItem>)}
@@ -136,7 +136,7 @@ export function ProjectForm({
                         <div className="space-y-1.5">
                             <Label>Priority</Label>
                             <Select value={form.priority} onValueChange={(v) => set({ priority: v as ProjectPriority })}>
-                                <SelectTrigger><SelectValue /></SelectTrigger>
+                                <SelectTrigger aria-label="Priority"><SelectValue /></SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="LOW">Low</SelectItem>
                                     <SelectItem value="MEDIUM">Medium</SelectItem>
@@ -148,7 +148,7 @@ export function ProjectForm({
                         <div className="space-y-1.5">
                             <Label>Billing</Label>
                             <Select value={form.billingType} onValueChange={(v) => set({ billingType: v as ProjectBillingType })}>
-                                <SelectTrigger><SelectValue /></SelectTrigger>
+                                <SelectTrigger aria-label="Billing"><SelectValue /></SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="FIXED_FEE">Fixed fee</SelectItem>
                                     <SelectItem value="TIME_AND_MATERIALS">Time and materials</SelectItem>

@@ -172,28 +172,28 @@ export function ProductsClient({ initialProducts }: ProductsClientProps) {
                 <Card>
                     <CardContent className="pt-4 pb-3">
                         <div className="flex items-center gap-2">
-                            <Wrench className="h-4 w-4 text-blue-500" />
+                            <Wrench className="h-4 w-4 text-blue-700 dark:text-blue-400" />
                             <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Services</p>
                         </div>
-                        <p className="text-2xl font-bold mt-1 text-blue-500">{serviceCount}</p>
+                        <p className="text-2xl font-bold mt-1 text-blue-700 dark:text-blue-400">{serviceCount}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardContent className="pt-4 pb-3">
                         <div className="flex items-center gap-2">
-                            <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                            <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                             <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Active</p>
                         </div>
-                        <p className="text-2xl font-bold mt-1 text-emerald-500">{activeProducts}</p>
+                        <p className="text-2xl font-bold mt-1 text-emerald-700 dark:text-emerald-400">{activeProducts}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardContent className="pt-4 pb-3">
                         <div className="flex items-center gap-2">
-                            <AlertCircle className="h-4 w-4 text-red-500" />
+                            <AlertCircle className="h-4 w-4 text-red-700 dark:text-red-400" />
                             <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Low Stock</p>
                         </div>
-                        <p className="text-2xl font-bold mt-1 text-red-500">{lowStockCount}</p>
+                        <p className="text-2xl font-bold mt-1 text-red-700 dark:text-red-400">{lowStockCount}</p>
                     </CardContent>
                 </Card>
             </div>
@@ -289,7 +289,7 @@ export function ProductsClient({ initialProducts }: ProductsClientProps) {
                                                 </div>
                                             </TableCell>
                                             <TableCell className="text-center font-mono">
-                                                <span className={item.type === 'PRODUCT' && item.stock_qty < 5 ? "text-red-500 font-bold" : ""}>
+                                                <span className={item.type === 'PRODUCT' && item.stock_qty < 5 ? "text-red-700 dark:text-red-400 font-bold" : ""}>
                                                     {item.type === "PRODUCT" ? item.stock_qty : "—"}
                                                 </span>
                                             </TableCell>

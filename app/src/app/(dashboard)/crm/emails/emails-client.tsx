@@ -744,7 +744,7 @@ export function EmailsClient({ initialData }: EmailsClientProps) {
                                 <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                                     Unread Inbound
                                 </p>
-                                <h3 className="mt-1 text-2xl font-bold text-amber-600 dark:text-amber-400">
+                                <h3 className="mt-1 text-2xl font-bold text-amber-700 dark:text-amber-400">
                                     {kpis.unreadInbound}
                                 </h3>
                                 <p className="mt-1 text-xs text-muted-foreground">Requires team response</p>
@@ -780,7 +780,7 @@ export function EmailsClient({ initialData }: EmailsClientProps) {
                                 <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                                     Email Open Rate
                                 </p>
-                                <h3 className="mt-1 text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+                                <h3 className="mt-1 text-2xl font-bold text-emerald-700 dark:text-emerald-400">
                                     {kpis.openRate}%
                                 </h3>
                                 <p className="mt-1 text-xs text-muted-foreground">Engagement pixel analytics</p>
@@ -922,7 +922,7 @@ export function EmailsClient({ initialData }: EmailsClientProps) {
                                     }`}
                                 >
                                     <span className="flex items-center gap-2">
-                                        <User className="h-3.5 w-3.5 text-blue-500" />
+                                        <User className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
                                         Linked to Contacts
                                     </span>
                                     <span className="text-xs">
@@ -938,7 +938,7 @@ export function EmailsClient({ initialData }: EmailsClientProps) {
                                     }`}
                                 >
                                     <span className="flex items-center gap-2">
-                                        <Target className="h-3.5 w-3.5 text-amber-500" />
+                                        <Target className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" />
                                         Linked to Leads
                                     </span>
                                     <span className="text-xs">
@@ -954,7 +954,7 @@ export function EmailsClient({ initialData }: EmailsClientProps) {
                                     }`}
                                 >
                                     <span className="flex items-center gap-2">
-                                        <Handshake className="h-3.5 w-3.5 text-emerald-500" />
+                                        <Handshake className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                                         Linked to Deals
                                     </span>
                                     <span className="text-xs">
@@ -1019,7 +1019,7 @@ export function EmailsClient({ initialData }: EmailsClientProps) {
 
                     <div className="pt-4 border-t text-xs text-muted-foreground flex items-center justify-between">
                         <span className="flex items-center gap-1.5">
-                            <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+                            <ShieldCheck className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                             TLS Encrypted
                         </span>
                         <span className="text-xs">IMAP/SMTP</span>
@@ -1102,7 +1102,7 @@ export function EmailsClient({ initialData }: EmailsClientProps) {
                                                     <Star
                                                         className={`h-3.5 w-3.5 ${
                                                             threadMsg.isStarred
-                                                                ? "fill-amber-400 text-amber-500"
+                                                                ? "fill-amber-400 text-amber-700 dark:text-amber-400"
                                                                 : "text-muted-foreground/50"
                                                         }`}
                                                     />
@@ -1120,19 +1120,19 @@ export function EmailsClient({ initialData }: EmailsClientProps) {
 
                                         <div className="flex flex-wrap items-center gap-1.5 pt-1">
                                             {threadMsg.direction === EmailDirection.OUTBOUND ? (
-                                                <Badge variant="outline" className="text-xs px-1.5 py-0 h-4 gap-1 text-purple-600 border-purple-200 dark:border-purple-800">
+                                                <Badge variant="outline" className="text-xs px-1.5 py-0 h-4 gap-1 text-purple-700 dark:text-purple-400 border-purple-200 dark:border-purple-800">
                                                     <ArrowUpRight className="h-2.5 w-2.5" />
                                                     Sent
                                                 </Badge>
                                             ) : (
-                                                <Badge variant="outline" className="text-xs px-1.5 py-0 h-4 gap-1 text-blue-600 border-blue-200 dark:border-blue-800">
+                                                <Badge variant="outline" className="text-xs px-1.5 py-0 h-4 gap-1 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800">
                                                     <ArrowDownLeft className="h-2.5 w-2.5" />
                                                     Inbound
                                                 </Badge>
                                             )}
 
                                             {threadMsg.status === EmailStatus.OPENED && (
-                                                <Badge variant="outline" className="text-xs px-1.5 py-0 h-4 gap-1 text-emerald-600 border-emerald-200 dark:border-emerald-800">
+                                                <Badge variant="outline" className="text-xs px-1.5 py-0 h-4 gap-1 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800">
                                                     <Eye className="h-2.5 w-2.5" />
                                                     Opened
                                                 </Badge>
@@ -1204,7 +1204,7 @@ export function EmailsClient({ initialData }: EmailsClientProps) {
                                         <Star
                                             className={`h-4 w-4 ${
                                                 activeThreadLeadMessage?.isStarred
-                                                    ? "fill-amber-400 text-amber-500"
+                                                    ? "fill-amber-400 text-amber-700 dark:text-amber-400"
                                                     : "text-muted-foreground"
                                             }`}
                                         />
@@ -1329,7 +1329,7 @@ export function EmailsClient({ initialData }: EmailsClientProps) {
                                                             })}
                                                     </span>
                                                     {msg.status === EmailStatus.OPENED && msg.openedAt && (
-                                                        <span className="text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1 mt-0.5">
+                                                        <span className="text-emerald-700 dark:text-emerald-400 font-medium flex items-center gap-1 mt-0.5">
                                                             <Eye className="h-3 w-3" />
                                                             Opened at {isClient && new Date(msg.openedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                                         </span>
@@ -1437,7 +1437,7 @@ export function EmailsClient({ initialData }: EmailsClientProps) {
                         <div className="grid grid-cols-4 items-center gap-4">
                             <label className="text-right text-xs font-semibold">Send From:</label>
                             <div className="col-span-3">
-                                <select
+                                <select aria-label="Send From"
                                     value={composeFromAccount}
                                     onChange={(e) => setComposeFromAccount(e.target.value)}
                                     className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs"
@@ -1489,7 +1489,7 @@ export function EmailsClient({ initialData }: EmailsClientProps) {
                             <div className="grid grid-cols-4 items-center gap-4">
                                 <label className="text-right text-xs font-semibold">Select Contact:</label>
                                 <div className="col-span-3">
-                                    <select
+                                    <select aria-label="Select Contact"
                                         value={composeContactId}
                                         onChange={(e) => handleContactSelect(e.target.value)}
                                         className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs"
@@ -1509,7 +1509,7 @@ export function EmailsClient({ initialData }: EmailsClientProps) {
                             <div className="grid grid-cols-4 items-center gap-4">
                                 <label className="text-right text-xs font-semibold">Select Lead:</label>
                                 <div className="col-span-3">
-                                    <select
+                                    <select aria-label="Select Lead"
                                         value={composeLeadId}
                                         onChange={(e) => handleLeadSelect(e.target.value)}
                                         className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs"
@@ -1548,7 +1548,7 @@ export function EmailsClient({ initialData }: EmailsClientProps) {
                         <div className="grid grid-cols-4 items-center gap-4">
                             <label className="text-right text-xs font-semibold">Link to Deal:</label>
                             <div className="col-span-3">
-                                <select
+                                <select aria-label="Link to Deal"
                                     value={composeDealId}
                                     onChange={(e) => setComposeDealId(e.target.value)}
                                     className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs"
@@ -1570,7 +1570,7 @@ export function EmailsClient({ initialData }: EmailsClientProps) {
                                     Load Template:
                                 </label>
                                 <div className="col-span-3">
-                                    <select
+                                    <select aria-label="Load Template"
                                         onChange={(e) => handleInsertTemplate(e.target.value)}
                                         defaultValue=""
                                         className="w-full h-9 rounded-md border border-primary/30 bg-primary/5 px-3 py-1 text-sm font-medium text-primary shadow-xs"
@@ -1618,7 +1618,7 @@ export function EmailsClient({ initialData }: EmailsClientProps) {
 
                     <DialogFooter className="flex items-center justify-between sm:justify-between">
                         <span className="text-xs text-muted-foreground flex items-center gap-1">
-                            <ShieldCheck className="h-4 w-4 text-emerald-500" />
+                            <ShieldCheck className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                             Synchronizes automatically with CRM Activity timeline
                         </span>
                         <div className="flex gap-2">
@@ -1732,7 +1732,7 @@ export function EmailsClient({ initialData }: EmailsClientProps) {
                             {/* Service Provider Selection */}
                             <div>
                                 <label className="text-xs font-medium">Provider Service</label>
-                                <select
+                                <select aria-label="Provider Service"
                                     value={newAccountProvider}
                                     onChange={(e) => handleProviderChange(e.target.value as EmailProvider)}
                                     className="w-full h-9 rounded-md border border-input bg-background px-3 text-xs mt-1"
@@ -1870,7 +1870,7 @@ export function EmailsClient({ initialData }: EmailsClientProps) {
                                         }`}
                                     >
                                         {smtpTestResult.success ? (
-                                            <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-emerald-600" />
+                                            <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-emerald-700 dark:text-emerald-400" />
                                         ) : (
                                             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-destructive" />
                                         )}
@@ -2060,7 +2060,7 @@ export function EmailsClient({ initialData }: EmailsClientProps) {
                                 </div>
                                 <div>
                                     <label className="text-xs font-medium">Category</label>
-                                    <select
+                                    <select aria-label="Category"
                                         value={newTemplateCategory}
                                         onChange={(e) => setNewTemplateCategory(e.target.value as EmailTemplateCategory)}
                                         className="w-full h-8 rounded-md border border-input bg-background px-2 text-xs mt-1"

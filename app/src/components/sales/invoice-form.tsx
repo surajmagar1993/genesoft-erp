@@ -318,8 +318,8 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
             variant="outline"
             className={
               supplyType === "intra"
-                ? "ml-auto border-blue-500 text-blue-600"
-                : "ml-auto border-orange-500 text-orange-600"
+                ? "ml-auto border-blue-500 text-blue-700 dark:text-blue-400"
+                : "ml-auto border-orange-500 text-orange-700 dark:text-orange-400"
             }
           >
             {supplyType === "intra" ? "Intra-State · CGST + SGST" : "Inter-State · IGST"}
@@ -463,7 +463,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                       onChange={(e) => update("customerName", e.target.value)}
                       placeholder="Enter customer name"
                     />
-                    <p className="text-xs text-amber-600 dark:text-amber-400">
+                    <p className="text-xs text-amber-700 dark:text-amber-400">
                       You have no customers yet. <Link href="/crm/contacts/new" className="underline">Add a customer</Link> first, then come back to create the invoice.
                     </p>
                   </div>
@@ -484,14 +484,14 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
 
             {/* Tax Exemption Alert Banner */}
             {form.isTaxExempt && (
-              <div className="p-3 bg-emerald-50/80 border border-emerald-300/80 rounded-lg flex items-start gap-2.5 text-xs text-emerald-900 animate-in fade-in-50">
-                <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+              <div className="p-3 bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-300/80 rounded-lg flex items-start gap-2.5 text-xs text-emerald-900 dark:text-emerald-300 animate-in fade-in-50">
+                <ShieldCheck className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
                 <div className="space-y-0.5 flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-emerald-800">Statutory Tax Exemption Applied</span>
-                    <Badge variant="outline" className="bg-emerald-100 text-emerald-800 border-emerald-300 text-xs py-0">0.00% Tax</Badge>
+                    <span className="font-semibold text-emerald-800 dark:text-emerald-300">Statutory Tax Exemption Applied</span>
+                    <Badge variant="outline" className="bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-300 text-xs py-0">0.00% Tax</Badge>
                   </div>
-                  <p className="text-emerald-700">
+                  <p className="text-emerald-700 dark:text-emerald-300">
                     Customer is tax exempt ({TAX_EXEMPTION_REASONS.find(r => r.id === form.taxExemptionReason)?.label || form.taxExemptionReason || "Statutory Exemption"})
                     {form.taxExemptionCertificate && <span className="font-mono ml-1 font-medium">[{form.taxExemptionCertificate}]</span>}.
                     {taxLabel} is automatically zeroed.
@@ -557,11 +557,11 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                       }
                     />
                     {form.supplierGstin && !supplierGstinValid && (
-                      <AlertCircle className="absolute right-2.5 top-2.5 h-4 w-4 text-red-500" />
+                      <AlertCircle className="absolute right-2.5 top-2.5 h-4 w-4 text-red-700 dark:text-red-400" />
                     )}
                   </div>
                   {form.supplierGstin && !supplierGstinValid && (
-                    <p className="text-xs text-red-500">Invalid {regime.taxIdLabel} format</p>
+                    <p className="text-xs text-red-700 dark:text-red-400">Invalid {regime.taxIdLabel} format</p>
                   )}
                 </div>
                 <div className="space-y-2">
@@ -581,11 +581,11 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                       }
                     />
                     {form.customerGstin && !customerGstinValid && (
-                      <AlertCircle className="absolute right-2.5 top-2.5 h-4 w-4 text-red-500" />
+                      <AlertCircle className="absolute right-2.5 top-2.5 h-4 w-4 text-red-700 dark:text-red-400" />
                     )}
                   </div>
                   {form.customerGstin && !customerGstinValid && (
-                    <p className="text-xs text-red-500">Invalid {regime.taxIdLabel} format</p>
+                    <p className="text-xs text-red-700 dark:text-red-400">Invalid {regime.taxIdLabel} format</p>
                   )}
                 </div>
               </div>
@@ -959,7 +959,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
             <div className="flex justify-between"><dt className="text-muted-foreground">Items</dt><dd>{form.lineItems.length}</dd></div>
             <div className="flex justify-between"><dt className="text-muted-foreground">Subtotal</dt><dd>{formatCurrency(gstSummary.subtotal)}</dd></div>
             {gstSummary.discountAmount > 0 && (
-              <div className="flex justify-between text-green-600 dark:text-green-400"><dt>Discount</dt><dd>-{formatCurrency(gstSummary.discountAmount)}</dd></div>
+              <div className="flex justify-between text-green-700 dark:text-green-400"><dt>Discount</dt><dd>-{formatCurrency(gstSummary.discountAmount)}</dd></div>
             )}
             {supplyType === "single" ? (
               <div className="flex justify-between"><dt className="text-muted-foreground">{taxLabel}</dt><dd>{formatCurrency(gstSummary.vatTotal)}</dd></div>

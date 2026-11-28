@@ -155,7 +155,7 @@ export function PurchaseOrderForm({ data, vendorId = "" }: { data: PurchaseOverv
                                     <div className="space-y-1 sm:col-span-3">
                                         <Label className="text-xs">Product</Label>
                                         <Select value={l.productId || "manual"} onValueChange={(v) => pickProduct(i, v === "manual" ? "" : v)}>
-                                            <SelectTrigger className="[&>span]:truncate"><SelectValue /></SelectTrigger>
+                                            <SelectTrigger aria-label="Product" className="[&>span]:truncate"><SelectValue /></SelectTrigger>
                                             <SelectContent>
                                                 <SelectItem value="manual">Type a description instead</SelectItem>
                                                 {data.products.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}{p.sku ? ` (${p.sku})` : ""}</SelectItem>)}
@@ -164,20 +164,20 @@ export function PurchaseOrderForm({ data, vendorId = "" }: { data: PurchaseOverv
                                     </div>
                                     <div className="space-y-1 sm:col-span-3">
                                         <Label className="text-xs">Description *</Label>
-                                        <Input required placeholder="Describe the item" value={l.description} onChange={(e) => setLine(i, { description: e.target.value })} />
+                                        <Input aria-label="Description" required placeholder="Describe the item" value={l.description} onChange={(e) => setLine(i, { description: e.target.value })} />
                                     </div>
                                     <div className="space-y-1 sm:col-span-1">
                                         <Label className="text-xs">Qty</Label>
-                                        <Input type="number" step="any" min="0.01" required value={l.quantity} onChange={(e) => setLine(i, { quantity: e.target.value })} />
+                                        <Input aria-label="Qty" type="number" step="any" min="0.01" required value={l.quantity} onChange={(e) => setLine(i, { quantity: e.target.value })} />
                                     </div>
                                     <div className="space-y-1 sm:col-span-2">
                                         <Label className="text-xs">Unit price</Label>
-                                        <Input type="number" step="0.01" min="0" required value={l.unitPrice} onChange={(e) => setLine(i, { unitPrice: e.target.value })} />
+                                        <Input aria-label="Unit price" type="number" step="0.01" min="0" required value={l.unitPrice} onChange={(e) => setLine(i, { unitPrice: e.target.value })} />
                                     </div>
                                     <div className="space-y-1 sm:col-span-1">
                                         <Label className="text-xs">{taxLabel}</Label>
                                         <Select value={l.taxPercent || String(defaultRate)} onValueChange={(v) => setLine(i, { taxPercent: v })}>
-                                            <SelectTrigger><SelectValue /></SelectTrigger>
+                                            <SelectTrigger aria-label={`${taxLabel} rate`}><SelectValue /></SelectTrigger>
                                             <SelectContent>
                                                 {rateOptions.map((r) => <SelectItem key={r} value={String(r)}>{r}%</SelectItem>)}
                                             </SelectContent>

@@ -32,10 +32,10 @@ const typeConfig: Record<CommunicationType, {
   dotColor: string
 }> = {
   NOTE:    { label: "Note",    icon: StickyNote,    color: "bg-slate-100 text-slate-700 border-slate-200",    dotColor: "bg-slate-500"    },
-  CALL:    { label: "Call",    icon: Phone,         color: "bg-blue-50 text-blue-700 border-blue-200",       dotColor: "bg-blue-500"     },
-  EMAIL:   { label: "Email",   icon: Mail,          color: "bg-purple-50 text-purple-700 border-purple-200", dotColor: "bg-purple-500"   },
-  MEETING: { label: "Meeting", icon: Users,         color: "bg-amber-50 text-amber-700 border-amber-200",   dotColor: "bg-amber-500"    },
-  TASK:    { label: "Task",    icon: CheckSquare,   color: "bg-emerald-50 text-emerald-700 border-emerald-200", dotColor: "bg-emerald-500" },
+  CALL:    { label: "Call",    icon: Phone,         color: "bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200",       dotColor: "bg-blue-500"     },
+  EMAIL:   { label: "Email",   icon: Mail,          color: "bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border-purple-200", dotColor: "bg-purple-500"   },
+  MEETING: { label: "Meeting", icon: Users,         color: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200",   dotColor: "bg-amber-500"    },
+  TASK:    { label: "Task",    icon: CheckSquare,   color: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200", dotColor: "bg-emerald-500" },
 }
 
 interface Props {
@@ -121,7 +121,7 @@ export default function EntityCommunications({ entityId, entityType, initialLogs
                     value={formData.type}
                     onValueChange={(v) => setFormData({ ...formData, type: v as CommunicationType })}
                   >
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label="Type"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="NOTE">📝 Note</SelectItem>
                       <SelectItem value="CALL">📞 Call</SelectItem>

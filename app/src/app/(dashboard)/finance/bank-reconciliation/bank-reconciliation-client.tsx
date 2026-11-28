@@ -1465,7 +1465,7 @@ export default function BankReconciliationClient({ initialData }: BankReconcilia
                             </div>
                             <div className="space-y-1.5">
                                 <label className="font-semibold text-foreground">Account Type</label>
-                                <select
+                                <select aria-label="Account Type"
                                     value={accountForm.accountType}
                                     onChange={(e) => setAccountForm({ ...accountForm, accountType: e.target.value as typeof accountForm.accountType })}
                                     className="w-full h-9 rounded-md border border-input bg-background px-3 text-xs"
@@ -1516,7 +1516,7 @@ export default function BankReconciliationClient({ initialData }: BankReconcilia
                             </div>
                             <div className="space-y-1.5">
                                 <label className="font-semibold text-foreground">Chart of Accounts Mapping</label>
-                                <select
+                                <select aria-label="Chart of Accounts Mapping"
                                     value={accountForm.chartOfAccountId}
                                     onChange={(e) => setAccountForm({ ...accountForm, chartOfAccountId: e.target.value })}
                                     className="w-full h-9 rounded-md border border-input bg-background px-3 text-xs"
@@ -1819,7 +1819,7 @@ export default function BankReconciliationClient({ initialData }: BankReconcilia
                         <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1.5">
                                 <label className="font-semibold text-foreground">Category *</label>
-                                <select
+                                <select aria-label="Category"
                                     value={quickExpenseForm.category}
                                     onChange={(e) =>
                                         setQuickExpenseForm({ ...quickExpenseForm, category: e.target.value })
@@ -1837,7 +1837,7 @@ export default function BankReconciliationClient({ initialData }: BankReconcilia
 
                             <div className="space-y-1.5">
                                 <label className="font-semibold text-foreground">Expense Account *</label>
-                                <select
+                                <select aria-label="Expense Account"
                                     required
                                     value={quickExpenseForm.accountId}
                                     onChange={(e) =>

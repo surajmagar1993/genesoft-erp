@@ -10,7 +10,6 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Badge } from "@/components/ui/badge"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Switch } from "@/components/ui/switch"
 import { BarcodeDisplay } from "@/components/inventory/barcode-display"
 import { Barcode as BarcodeIcon, Sparkles } from "lucide-react"
@@ -113,7 +112,7 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
     }
 
     return (
-        <div className="flex-1 space-y-6 p-8 pt-6">
+        <div className="flex-1 space-y-6 p-4 sm:p-8 pt-6">
             {/* Header */}
             <div className="flex items-center gap-4">
                 <Button variant="ghost" size="icon" onClick={() => router.push("/sales/products")} aria-label="Back">
@@ -131,26 +130,12 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
                 </div>
             </div>
 
-            {/* Form Card */}
-            <div className="rounded-lg border bg-card p-6">
-                <Tabs defaultValue="basic" className="w-full">
-                    <TabsList className="w-full h-auto p-1 mb-6">
-                        <TabsTrigger value="basic" className="flex-1 py-2 px-3 text-xs sm:text-sm">
-                            Basic Info
-                        </TabsTrigger>
-                        <TabsTrigger value="specs" className="flex-1 py-2 px-3 text-xs sm:text-sm">
-                            Specifications
-                        </TabsTrigger>
-                        <TabsTrigger value="pricing" className="flex-1 py-2 px-3 text-xs sm:text-sm">
-                            Pricing & Inventory
-                        </TabsTrigger>
-                        <TabsTrigger value="meta" className="flex-1 py-2 px-3 text-xs sm:text-sm">
-                            Status & Meta
-                        </TabsTrigger>
-                    </TabsList>
+            {/* One page: every section in order */}
+            <div className="space-y-6">
 
                     {/* ── Basic Info ── */}
-                    <TabsContent value="basic" className="space-y-4">
+                    <section aria-labelledby="sec-basic" className="rounded-lg border bg-card p-4 sm:p-6 space-y-4">
+<h3 id="sec-basic" className="text-base font-semibold">1. Basic Info</h3>
                         <div className="space-y-2">
                             <Label>Item Type</Label>
                             <div className="flex gap-2">
@@ -234,7 +219,7 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                 <div>
                                     <Label htmlFor="barcode" className="font-bold flex items-center gap-1.5 text-slate-900 dark:text-slate-100">
-                                        <BarcodeIcon className="h-4 w-4 text-indigo-500" />
+                                        <BarcodeIcon className="h-4 w-4 text-indigo-700 dark:text-indigo-400" />
                                         Barcode / EAN / UPC
                                     </Label>
                                     <p className="text-xs text-muted-foreground mt-0.5">
@@ -246,7 +231,7 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
                                         type="button"
                                         variant="outline"
                                         size="sm"
-                                        className="h-7 text-xs gap-1 text-indigo-600 dark:text-indigo-400 border-indigo-200 dark:border-indigo-800"
+                                        className="h-7 text-xs gap-1 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800"
                                         onClick={generateBarcode}
                                     >
                                         <Sparkles className="h-3 w-3" />
@@ -318,10 +303,11 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
                                 rows={3}
                             />
                         </div>
-                    </TabsContent>
+                    </section>
 
                     {/* ── Specifications ── */}
-                    <TabsContent value="specs" className="space-y-4">
+                    <section aria-labelledby="sec-specs" className="rounded-lg border bg-card p-4 sm:p-6 space-y-4">
+<h3 id="sec-specs" className="text-base font-semibold">2. Specifications</h3>
                         <div className="space-y-2">
                             <Label>Custom Attributes</Label>
                             <p className="text-sm text-muted-foreground pb-2">
@@ -375,10 +361,11 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
                                 + Add Attribute
                             </Button>
                         </div>
-                    </TabsContent>
+                    </section>
 
                     {/* ── Pricing & Inventory ── */}
-                    <TabsContent value="pricing" className="space-y-4">
+                    <section aria-labelledby="sec-pricing" className="rounded-lg border bg-card p-4 sm:p-6 space-y-4">
+<h3 id="sec-pricing" className="text-base font-semibold">3. Pricing &amp; Inventory</h3>
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label htmlFor="unitPrice">Unit Price</Label>
@@ -428,10 +415,11 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
                                 </div>
                             )}
                         </div>
-                    </TabsContent>
+                    </section>
 
                     {/* ── Status & Meta ── */}
-                    <TabsContent value="meta" className="space-y-4">
+                    <section aria-labelledby="sec-meta" className="rounded-lg border bg-card p-4 sm:p-6 space-y-4">
+<h3 id="sec-meta" className="text-base font-semibold">4. Status &amp; Meta</h3>
                         <div className="flex items-center justify-between rounded-lg border p-4">
                             <div className="space-y-0.5">
                                 <Label className="text-base">Active Status</Label>
@@ -439,17 +427,16 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
                                     Determines if this item can be selected in new Quotes or Invoices.
                                 </p>
                             </div>
-                            <Switch
+                            <Switch aria-label="Active Status"
                                 checked={form.isActive}
                                 onCheckedChange={(v) => update("isActive", v)}
                             />
                         </div>
-                    </TabsContent>
-                </Tabs>
+                    </section>
             </div>
 
-            {/* Footer Actions */}
-            <div className="flex justify-end gap-3">
+            {/* Save stays at the bottom of the screen while scrolling */}
+            <div className="sticky bottom-0 -mx-4 sm:-mx-8 border-t bg-background/95 backdrop-blur px-4 sm:px-8 py-3 flex justify-end gap-3">
                 <Button variant="outline" onClick={() => router.push("/sales/products")}>
                     Cancel
                 </Button>

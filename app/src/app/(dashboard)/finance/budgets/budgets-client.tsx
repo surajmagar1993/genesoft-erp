@@ -319,7 +319,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
-                        <Target className="h-7 w-7 text-indigo-600 dark:text-indigo-400" />
+                        <Target className="h-7 w-7 text-indigo-700 dark:text-indigo-400" />
                         Budgets &amp; Variance Analysis
                     </h1>
                     <p className="text-sm text-muted-foreground mt-1">
@@ -354,7 +354,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
                 <Card className="border-l-4 border-l-blue-500 shadow-sm bg-gradient-to-br from-card to-blue-50/20 dark:to-blue-950/20">
                     <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
                         <CardTitle className="text-sm font-medium text-muted-foreground">Total Budget Cap</CardTitle>
-                        <Target className="h-4 w-4 text-blue-500" />
+                        <Target className="h-4 w-4 text-blue-700 dark:text-blue-400" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold text-foreground">
@@ -370,7 +370,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
                 <Card className="border-l-4 border-l-purple-500 shadow-sm bg-gradient-to-br from-card to-purple-50/20 dark:to-purple-950/20">
                     <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
                         <CardTitle className="text-sm font-medium text-muted-foreground">Actual Spend (YTD)</CardTitle>
-                        <ReceiptText className="h-4 w-4 text-purple-500" />
+                        <ReceiptText className="h-4 w-4 text-purple-700 dark:text-purple-400" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold text-foreground">
@@ -390,13 +390,13 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
                 }`}>
                     <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
                         <CardTitle className="text-sm font-medium text-muted-foreground">Remaining Net Runway</CardTitle>
-                        <Wallet className={`h-4 w-4 ${initialData.telemetry.netBudgetRunway >= 0 ? "text-emerald-500" : "text-rose-500"}`} />
+                        <Wallet className={`h-4 w-4 ${initialData.telemetry.netBudgetRunway >= 0 ? "text-emerald-700 dark:text-emerald-400" : "text-rose-700 dark:text-rose-400"}`} />
                     </CardHeader>
                     <CardContent>
                         <div className={`text-2xl font-bold ${
                             initialData.telemetry.netBudgetRunway >= 0
-                                ? "text-emerald-600 dark:text-emerald-400"
-                                : "text-rose-600 dark:text-rose-400"
+                                ? "text-emerald-700 dark:text-emerald-400"
+                                : "text-rose-700 dark:text-rose-400"
                         }`}>
                             {formatCurrency(initialData.telemetry.netBudgetRunway)}
                         </div>
@@ -410,13 +410,13 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
                 <Card className="border-l-4 border-l-amber-500 shadow-sm bg-gradient-to-br from-card to-amber-50/20 dark:to-amber-950/20">
                     <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
                         <CardTitle className="text-sm font-medium text-muted-foreground">Threshold Watchdog</CardTitle>
-                        <AlertTriangle className="h-4 w-4 text-amber-500" />
+                        <AlertTriangle className="h-4 w-4 text-amber-700 dark:text-amber-400" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold text-foreground flex items-center gap-2">
-                            <span className="text-rose-600 dark:text-rose-400">{initialData.telemetry.criticalBudgetsCount} Critical</span>
+                            <span className="text-rose-700 dark:text-rose-400">{initialData.telemetry.criticalBudgetsCount} Critical</span>
                             <span className="text-xs text-muted-foreground font-normal">&bull;</span>
-                            <span className="text-amber-600 dark:text-amber-400 text-lg">{initialData.telemetry.warningBudgetsCount} Warning</span>
+                            <span className="text-amber-700 dark:text-amber-400 text-lg">{initialData.telemetry.warningBudgetsCount} Warning</span>
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
                             Plans breaching alert thresholds
@@ -436,15 +436,15 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
                         </Badge>
                     </TabsTrigger>
                     <TabsTrigger value="variance" className="gap-2 text-xs sm:text-sm">
-                        <Calculator className="h-4 w-4 text-indigo-500" />
+                        <Calculator className="h-4 w-4 text-indigo-700 dark:text-indigo-400" />
                         Variance Desk
                     </TabsTrigger>
                     <TabsTrigger value="departments" className="gap-2 text-xs sm:text-sm">
-                        <Building2 className="h-4 w-4 text-purple-500" />
+                        <Building2 className="h-4 w-4 text-purple-700 dark:text-purple-400" />
                         Cost Centers
                     </TabsTrigger>
                     <TabsTrigger value="watchdog" className="gap-2 text-xs sm:text-sm">
-                        <ShieldAlert className="h-4 w-4 text-amber-500" />
+                        <ShieldAlert className="h-4 w-4 text-amber-700 dark:text-amber-400" />
                         Burn Watchdog
                         {(initialData.telemetry.criticalBudgetsCount > 0 || initialData.telemetry.warningBudgetsCount > 0) && (
                             <Badge variant="destructive" className="ml-1 text-xs px-1 py-0">
@@ -472,7 +472,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
                             </div>
 
                             <Select value={fiscalYearFilter} onValueChange={setFiscalYearFilter}>
-                                <SelectTrigger className="w-full sm:w-40 h-9 text-xs">
+                                <SelectTrigger aria-label="Filter by fiscal year" className="w-full sm:w-40 h-9 text-xs">
                                     <SelectValue placeholder="All Fiscal Years" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -486,7 +486,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
                             </Select>
 
                             <Select value={departmentFilter} onValueChange={setDepartmentFilter}>
-                                <SelectTrigger className="w-full sm:w-44 h-9 text-xs">
+                                <SelectTrigger aria-label="Filter by department" className="w-full sm:w-44 h-9 text-xs">
                                     <SelectValue placeholder="All Departments" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -500,7 +500,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
                             </Select>
 
                             <Select value={statusFilter} onValueChange={setStatusFilter}>
-                                <SelectTrigger className="w-full sm:w-36 h-9 text-xs">
+                                <SelectTrigger aria-label="Filter by status" className="w-full sm:w-36 h-9 text-xs">
                                     <SelectValue placeholder="All Statuses" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -584,7 +584,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
                                                         <div className="space-y-1">
                                                             <div className="flex items-center justify-between text-xs">
                                                                 <span className="font-medium">{b.utilizationPercent}%</span>
-                                                                <span className={b.varianceAmount >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400 font-semibold"}>
+                                                                <span className={b.varianceAmount >= 0 ? "text-emerald-700 dark:text-emerald-400" : "text-rose-700 dark:text-rose-400 font-semibold"}>
                                                                     {b.varianceAmount >= 0 ? "+" : ""}{formatCurrency(b.varianceAmount)}
                                                                 </span>
                                                             </div>
@@ -623,7 +623,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
                                                             <Button
                                                                 size="sm"
                                                                 variant="ghost"
-                                                                className="h-8 px-2 text-xs text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-950"
+                                                                className="h-8 px-2 text-xs text-indigo-700 dark:text-indigo-400 hover:text-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-950"
                                                                 onClick={() => {
                                                                     loadBudgetDetails(b.id)
                                                                     setActiveTab("variance")
@@ -651,7 +651,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
                                                                 <RequireRole min="MANAGER"><Button
                                                                     size="sm"
                                                                     variant="ghost"
-                                                                    className="h-8 px-2 text-xs text-rose-600 hover:text-rose-700"
+                                                                    className="h-8 px-2 text-xs text-rose-700 dark:text-rose-400 hover:text-rose-700"
                                                                     onClick={() => handleDeleteBudget(b.id, b.name)}
                                                                     title="Delete Budget"
                                                                 >
@@ -684,7 +684,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
                                 value={selectedBudgetId}
                                 onValueChange={(val) => loadBudgetDetails(val)}
                             >
-                                <SelectTrigger className="w-full sm:w-80 h-9 text-xs font-semibold">
+                                <SelectTrigger aria-label="Active Budget Plan" className="w-full sm:w-80 h-9 text-xs font-semibold">
                                     <SelectValue placeholder="Select Budget Plan" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -709,7 +709,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
                     {/* Detailed Variance Table */}
                     {isLoadingDetail ? (
                         <Card className="p-12 text-center text-muted-foreground">
-                            <RefreshCw className="h-8 w-8 animate-spin mx-auto mb-2 text-indigo-500" />
+                            <RefreshCw className="h-8 w-8 animate-spin mx-auto mb-2 text-indigo-700 dark:text-indigo-400" />
                             Calculating General Ledger actuals...
                         </Card>
                     ) : !detailedBudgetData ? (
@@ -783,7 +783,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
                                                             {formatCurrency(item.actualAmount)}
                                                         </TableCell>
 
-                                                        <TableCell className={`text-right font-semibold ${isUnfavorable ? "text-rose-600 dark:text-rose-400" : "text-emerald-600 dark:text-emerald-400"}`}>
+                                                        <TableCell className={`text-right font-semibold ${isUnfavorable ? "text-rose-700 dark:text-rose-400" : "text-emerald-700 dark:text-emerald-400"}`}>
                                                             {isUnfavorable ? "" : "+"}{formatCurrency(item.varianceAmount)}
                                                         </TableCell>
 
@@ -834,7 +834,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
                             <Card className="shadow-sm">
                                 <CardHeader className="pb-3 border-b">
                                     <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                                        <ReceiptText className="h-4 w-4 text-blue-500" />
+                                        <ReceiptText className="h-4 w-4 text-blue-700 dark:text-blue-400" />
                                         Recent Booked Expenses in Budget Window ({detailedBudgetData.recentExpenses.length})
                                     </CardTitle>
                                     <CardDescription className="text-xs">
@@ -885,7 +885,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
                     <Card className="shadow-sm">
                         <CardHeader>
                             <CardTitle className="text-base font-semibold flex items-center gap-2">
-                                <Building2 className="h-5 w-5 text-purple-500" />
+                                <Building2 className="h-5 w-5 text-purple-700 dark:text-purple-400" />
                                 Departmental Opex &amp; Cost Center Allocations
                             </CardTitle>
                             <CardDescription className="text-xs">
@@ -920,7 +920,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
                                                 </div>
                                                 <div className="flex justify-between text-xs">
                                                     <span className="text-muted-foreground">Net Runway:</span>
-                                                    <span className={`font-semibold ${remaining >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
+                                                    <span className={`font-semibold ${remaining >= 0 ? "text-emerald-700 dark:text-emerald-400" : "text-rose-700 dark:text-rose-400"}`}>
                                                         {remaining >= 0 ? "+" : ""}{formatCurrency(remaining)}
                                                     </span>
                                                 </div>
@@ -959,7 +959,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
                         <Card className="border-t-4 border-t-rose-500 shadow-sm">
                             <CardHeader className="pb-3">
                                 <div className="flex items-center justify-between">
-                                    <CardTitle className="text-sm font-semibold flex items-center gap-1.5 text-rose-600 dark:text-rose-400">
+                                    <CardTitle className="text-sm font-semibold flex items-center gap-1.5 text-rose-700 dark:text-rose-400">
                                         <ShieldAlert className="h-4 w-4" />
                                         Over-Budget Plans (&gt;100% Cap)
                                     </CardTitle>
@@ -974,7 +974,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
                             <CardContent className="space-y-3">
                                 {initialData.budgets.filter((b) => b.burnStatus === "CRITICAL").length === 0 ? (
                                     <div className="text-center py-6 text-xs text-muted-foreground">
-                                        <CheckCircle2 className="h-6 w-6 text-emerald-500 mx-auto mb-1 opacity-70" />
+                                        <CheckCircle2 className="h-6 w-6 text-emerald-700 dark:text-emerald-400 mx-auto mb-1 opacity-70" />
                                         Zero budget breaches detected.
                                     </div>
                                 ) : (
@@ -1005,7 +1005,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
                         <Card className="border-t-4 border-t-amber-500 shadow-sm">
                             <CardHeader className="pb-3">
                                 <div className="flex items-center justify-between">
-                                    <CardTitle className="text-sm font-semibold flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
+                                    <CardTitle className="text-sm font-semibold flex items-center gap-1.5 text-amber-700 dark:text-amber-400">
                                         <AlertTriangle className="h-4 w-4" />
                                         Approaching Cap Watchlist (80% &ndash; 100%)
                                     </CardTitle>
@@ -1020,7 +1020,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
                             <CardContent className="space-y-3">
                                 {initialData.budgets.filter((b) => b.burnStatus === "WARNING").length === 0 ? (
                                     <div className="text-center py-6 text-xs text-muted-foreground">
-                                        <CheckCircle2 className="h-6 w-6 text-emerald-500 mx-auto mb-1 opacity-70" />
+                                        <CheckCircle2 className="h-6 w-6 text-emerald-700 dark:text-emerald-400 mx-auto mb-1 opacity-70" />
                                         No budgets in warning zone.
                                     </div>
                                 ) : (
@@ -1030,7 +1030,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
                                             <div key={b.id} className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-lg text-xs space-y-1.5">
                                                 <div className="flex justify-between items-center">
                                                     <span className="font-bold text-amber-900 dark:text-amber-200">{b.name}</span>
-                                                    <span className="font-bold text-amber-600 dark:text-amber-400">{b.utilizationPercent}%</span>
+                                                    <span className="font-bold text-amber-700 dark:text-amber-400">{b.utilizationPercent}%</span>
                                                 </div>
                                                 <div className="text-amber-800 dark:text-amber-300 text-xs flex justify-between">
                                                     <span>Cap: {formatCurrency(b.totalBudgetedAmount)}</span>
@@ -1052,7 +1052,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
                 <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <Target className="h-5 w-5 text-indigo-600" />
+                            <Target className="h-5 w-5 text-indigo-700 dark:text-indigo-400" />
                             Create New Budget Plan
                         </DialogTitle>
                         <DialogDescription>
@@ -1064,7 +1064,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div className="sm:col-span-2 space-y-1">
                                 <Label className="text-xs font-semibold">Plan Name *</Label>
-                                <Input
+                                <Input aria-label="Plan Name"
                                     placeholder="Enter plan name"
                                     value={newPlan.name}
                                     onChange={(e) => setNewPlan({ ...newPlan, name: e.target.value })}
@@ -1075,7 +1075,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
 
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">Fiscal Year *</Label>
-                                <Input
+                                <Input aria-label="Fiscal Year"
                                     placeholder="Enter fiscal year"
                                     value={newPlan.fiscalYear}
                                     onChange={(e) => setNewPlan({ ...newPlan, fiscalYear: e.target.value })}
@@ -1092,7 +1092,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
                                     value={newPlan.departmentId}
                                     onValueChange={(val) => setNewPlan({ ...newPlan, departmentId: val })}
                                 >
-                                    <SelectTrigger className="text-xs">
+                                    <SelectTrigger aria-label="Department / Scope" className="text-xs">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -1112,7 +1112,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
                                     value={newPlan.periodType}
                                     onValueChange={(val: BudgetPeriodType) => setNewPlan({ ...newPlan, periodType: val })}
                                 >
-                                    <SelectTrigger className="text-xs">
+                                    <SelectTrigger aria-label="Period Type" className="text-xs">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -1125,7 +1125,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
 
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">Warning Threshold (%)</Label>
-                                <Input
+                                <Input aria-label="Warning Threshold (%)"
                                     type="number"
                                     min="1"
                                     max="100"
@@ -1139,7 +1139,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">Start Date *</Label>
-                                <Input
+                                <Input aria-label="Start Date"
                                     type="date"
                                     value={newPlan.startDate}
                                     onChange={(e) => setNewPlan({ ...newPlan, startDate: e.target.value })}
@@ -1150,7 +1150,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
 
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">End Date *</Label>
-                                <Input
+                                <Input aria-label="End Date"
                                     type="date"
                                     value={newPlan.endDate}
                                     onChange={(e) => setNewPlan({ ...newPlan, endDate: e.target.value })}
@@ -1189,7 +1189,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
                                                 value={item.accountId}
                                                 onValueChange={(val) => handleItemChange(idx, "accountId", val)}
                                             >
-                                                <SelectTrigger className="text-xs h-8">
+                                                <SelectTrigger aria-label="Select Expense Account" className="text-xs h-8">
                                                     <SelectValue placeholder="Select Expense Account" />
                                                 </SelectTrigger>
                                                 <SelectContent>
@@ -1250,7 +1250,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
                             {/* Total Summary */}
                             <div className="flex justify-between items-center p-3 bg-muted/60 rounded-lg text-xs font-semibold">
                                 <span>Calculated Total Budget Cap:</span>
-                                <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
+                                <span className="text-sm font-bold text-indigo-700 dark:text-indigo-400">
                                     {formatCurrency(calculatedTotalBudget)}
                                 </span>
                             </div>
@@ -1258,7 +1258,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
 
                         <div className="space-y-1">
                             <Label className="text-xs font-semibold">Notes / Objectives</Label>
-                            <Textarea
+                            <Textarea aria-label="Notes / Objectives"
                                 placeholder="Strategic objectives, assumptions, or financial review stipulations..."
                                 value={newPlan.notes}
                                 onChange={(e) => setNewPlan({ ...newPlan, notes: e.target.value })}
@@ -1292,7 +1292,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
                 <DialogContent className="sm:max-w-[420px]">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <SlidersHorizontal className="h-5 w-5 text-indigo-600" />
+                            <SlidersHorizontal className="h-5 w-5 text-indigo-700 dark:text-indigo-400" />
                             Update Budget Lifecycle Status
                         </DialogTitle>
                         <DialogDescription>
@@ -1308,7 +1308,7 @@ export function BudgetsClient({ initialData }: BudgetsClientProps) {
                                     value={newStatus}
                                     onValueChange={(val: BudgetStatus) => setNewStatus(val)}
                                 >
-                                    <SelectTrigger className="text-xs">
+                                    <SelectTrigger aria-label="Select New Status" className="text-xs">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>

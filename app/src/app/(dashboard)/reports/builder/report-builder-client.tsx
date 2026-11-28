@@ -329,7 +329,7 @@ export function ReportBuilderClient({
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b pb-4 print:hidden">
                 <div>
                     <div className="flex items-center gap-2">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600/10 text-indigo-600 dark:text-indigo-400">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600/10 text-indigo-700 dark:text-indigo-400">
                             <FileSpreadsheet className="h-5 w-5" />
                         </div>
                         <div>
@@ -420,7 +420,7 @@ export function ReportBuilderClient({
                             {!isConfigCollapsed && (
                                 <div>
                                     <CardTitle className="text-sm font-semibold flex items-center gap-1.5">
-                                        <SlidersHorizontal className="h-4 w-4 text-indigo-600" />
+                                        <SlidersHorizontal className="h-4 w-4 text-indigo-700 dark:text-indigo-400" />
                                         Report Design Studio
                                     </CardTitle>
                                     <CardDescription className="text-xs">
@@ -474,7 +474,7 @@ export function ReportBuilderClient({
                                         <button
                                             type="button"
                                             onClick={() => setConfig({ ...config, selectedFields: activeDatasetDef.fields.map(f => f.key) })}
-                                            className="text-xs text-indigo-600 hover:underline"
+                                            className="text-xs text-indigo-700 dark:text-indigo-400 hover:underline"
                                         >
                                             Select All
                                         </button>
@@ -586,7 +586,7 @@ export function ReportBuilderClient({
                                                 value={config.groupBy || "none"}
                                                 onValueChange={(val) => setConfig({ ...config, groupBy: val === "none" ? null : val })}
                                             >
-                                                <SelectTrigger className="h-7 text-xs">
+                                                <SelectTrigger aria-label="4. Grouping & Summaries" className="h-7 text-xs">
                                                     <SelectValue placeholder="None" />
                                                 </SelectTrigger>
                                                 <SelectContent>
@@ -608,7 +608,7 @@ export function ReportBuilderClient({
                                                 value={config.aggregateFn || "none"}
                                                 onValueChange={(val) => setConfig({ ...config, aggregateFn: val === "none" ? null : (val as ReportConfig["aggregateFn"]) })}
                                             >
-                                                <SelectTrigger className="h-7 text-xs">
+                                                <SelectTrigger aria-label="None" className="h-7 text-xs">
                                                     <SelectValue placeholder="None" />
                                                 </SelectTrigger>
                                                 <SelectContent>
@@ -630,7 +630,7 @@ export function ReportBuilderClient({
                                                 value={config.aggregateField || ""}
                                                 onValueChange={(val) => setConfig({ ...config, aggregateField: val })}
                                             >
-                                                <SelectTrigger className="h-7 text-xs">
+                                                <SelectTrigger aria-label="Select field" className="h-7 text-xs">
                                                     <SelectValue placeholder="Select field" />
                                                 </SelectTrigger>
                                                 <SelectContent>
@@ -708,7 +708,7 @@ export function ReportBuilderClient({
                                 <div className="text-xs font-medium text-muted-foreground truncate">
                                     {reportResult.summary.aggregateLabel || "Aggregate"}
                                 </div>
-                                <div className="text-xl font-bold text-indigo-600 mt-0.5">
+                                <div className="text-xl font-bold text-indigo-700 dark:text-indigo-400 mt-0.5">
                                     {reportResult.summary.aggregateResult.toLocaleString()}
                                 </div>
                                 <div className="text-xs text-muted-foreground mt-0.5">Computed total</div>
@@ -857,7 +857,7 @@ export function ReportBuilderClient({
                                                         {idx === 0 ? (
                                                             <span>TOTAL</span>
                                                         ) : col.type === "number" && reportResult.summary.numericTotals[col.key] !== undefined ? (
-                                                            <span className="font-mono text-indigo-600">
+                                                            <span className="font-mono text-indigo-700 dark:text-indigo-400">
                                                                 {reportResult.summary.numericTotals[col.key].toLocaleString()}
                                                             </span>
                                                         ) : null}
@@ -921,7 +921,7 @@ export function ReportBuilderClient({
                                     className="flex items-center justify-between p-3 rounded-lg border hover:bg-muted/40 cursor-pointer transition-colors group"
                                 >
                                     <div className="flex items-start gap-3">
-                                        <div className="h-8 w-8 rounded-lg bg-indigo-500/10 text-indigo-600 flex items-center justify-center shrink-0 mt-0.5">
+                                        <div className="h-8 w-8 rounded-lg bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 flex items-center justify-center shrink-0 mt-0.5">
                                             <Icon className="h-4 w-4" />
                                         </div>
                                         <div>
@@ -979,7 +979,7 @@ export function ReportBuilderClient({
                     <form onSubmit={handleSaveReport} className="space-y-4 py-2">
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">Report Name</Label>
-                            <Input
+                            <Input aria-label="Report Name"
                                 placeholder="Enter report name"
                                 value={saveForm.name}
                                 onChange={(e) => setSaveForm({ ...saveForm, name: e.target.value })}
@@ -989,7 +989,7 @@ export function ReportBuilderClient({
                         </div>
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">Description (Optional)</Label>
-                            <Textarea
+                            <Textarea aria-label="Description (Optional)"
                                 placeholder="Summary of what this report highlights..."
                                 value={saveForm.description}
                                 onChange={(e) => setSaveForm({ ...saveForm, description: e.target.value })}

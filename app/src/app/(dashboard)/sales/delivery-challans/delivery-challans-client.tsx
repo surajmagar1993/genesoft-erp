@@ -397,7 +397,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                         <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                             Total Challans
                         </CardTitle>
-                        <FileText className="h-4 w-4 text-blue-600" />
+                        <FileText className="h-4 w-4 text-blue-700 dark:text-blue-400" />
                     </CardHeader>
                     <CardContent className="p-4 pt-0">
                         <div className="text-2xl font-bold text-foreground">
@@ -414,10 +414,10 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                         <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                             In Transit
                         </CardTitle>
-                        <Navigation className="h-4 w-4 text-amber-600" />
+                        <Navigation className="h-4 w-4 text-amber-700 dark:text-amber-400" />
                     </CardHeader>
                     <CardContent className="p-4 pt-0">
-                        <div className="text-2xl font-bold text-amber-600">
+                        <div className="text-2xl font-bold text-amber-700 dark:text-amber-400">
                             {initialData.stats.inTransitCount}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -431,10 +431,10 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                         <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                             Delivered
                         </CardTitle>
-                        <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                        <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                     </CardHeader>
                     <CardContent className="p-4 pt-0">
-                        <div className="text-2xl font-bold text-emerald-600">
+                        <div className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">
                             {initialData.stats.deliveredCount}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -448,14 +448,14 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                         <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                             Total Dispatched
                         </CardTitle>
-                        <DollarSign className="h-4 w-4 text-purple-600" />
+                        <DollarSign className="h-4 w-4 text-purple-700 dark:text-purple-400" />
                     </CardHeader>
                     <CardContent className="p-4 pt-0">
                         <div className="text-2xl font-bold text-foreground">
                             {formatCurrency(initialData.stats.totalDispatchedValue)}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
-                            <span className="font-semibold text-purple-600">{initialData.stats.convertedCount}</span> invoiced
+                            <span className="font-semibold text-purple-700 dark:text-purple-400">{initialData.stats.convertedCount}</span> invoiced
                         </p>
                     </CardContent>
                 </Card>
@@ -475,7 +475,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
 
                 <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap">
                     <Select value={reasonFilter} onValueChange={setReasonFilter}>
-                        <SelectTrigger className="h-9 text-xs w-[170px] bg-background">
+                        <SelectTrigger aria-label="Filter by reason" className="h-9 text-xs w-[170px] bg-background">
                             <SelectValue placeholder="All Reasons" />
                         </SelectTrigger>
                         <SelectContent>
@@ -490,7 +490,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                     </Select>
 
                     <Select value={statusFilter} onValueChange={setStatusFilter}>
-                        <SelectTrigger className="h-9 text-xs w-[140px] bg-background">
+                        <SelectTrigger aria-label="Filter by status" className="h-9 text-xs w-[140px] bg-background">
                             <SelectValue placeholder="All Statuses" />
                         </SelectTrigger>
                         <SelectContent>
@@ -537,7 +537,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                                                 {challan.challanNumber}
                                             </div>
                                             {challan.convertedInvoiceNumber && (
-                                                <div className="text-xs text-purple-600 font-mono mt-0.5">
+                                                <div className="text-xs text-purple-700 dark:text-purple-400 font-mono mt-0.5">
                                                     ➔ {challan.convertedInvoiceNumber}
                                                 </div>
                                             )}
@@ -628,7 +628,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                                                         {challan.status !== "CONVERTED_TO_INVOICE" && challan.contactId && (
                                                             <DropdownMenuItem
                                                                 onClick={() => openConvertModal(challan)}
-                                                                className="text-purple-600 font-semibold"
+                                                                className="text-purple-700 dark:text-purple-400 font-semibold"
                                                             >
                                                                 Convert to Tax Invoice
                                                             </DropdownMenuItem>
@@ -636,7 +636,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                                                         {challan.status !== "CANCELLED" && challan.status !== "CONVERTED_TO_INVOICE" && (
                                                             <DropdownMenuItem
                                                                 onClick={() => openStatusModal(challan, ChallanStatus.CANCELLED)}
-                                                                className="text-rose-600"
+                                                                className="text-rose-700 dark:text-rose-400"
                                                             >
                                                                 Cancel Challan
                                                             </DropdownMenuItem>
@@ -672,7 +672,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">Consignee Contact (Optional)</Label>
                                 <Select value={contactId} onValueChange={handleSelectContact}>
-                                    <SelectTrigger className="h-9 text-xs">
+                                    <SelectTrigger aria-label="Consignee Contact (Optional)" className="h-9 text-xs">
                                         <SelectValue placeholder="Pick saved contact" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -687,7 +687,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
 
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">Recipient / Consignee Name *</Label>
-                                <Input
+                                <Input aria-label="Recipient / Consignee Name"
                                     placeholder="Recipient company or individual"
                                     value={recipientName}
                                     onChange={(e) => setRecipientName(e.target.value)}
@@ -708,7 +708,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">Transportation Purpose (Rule 55) *</Label>
                                 <Select value={reason} onValueChange={(v) => setReason(v as ChallanReason)}>
-                                    <SelectTrigger className="h-9 text-xs">
+                                    <SelectTrigger aria-label="Transportation Purpose (Rule 55)" className="h-9 text-xs">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -725,7 +725,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">Source Warehouse</Label>
                                 <Select value={sourceWarehouseId} onValueChange={setSourceWarehouseId}>
-                                    <SelectTrigger className="h-9 text-xs">
+                                    <SelectTrigger aria-label="Source Warehouse" className="h-9 text-xs">
                                         <SelectValue placeholder="Default Depot" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -741,7 +741,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">Copy from Confirmed Sales Order</Label>
                                 <Select value={selectedSalesOrderId} onValueChange={handleSelectSalesOrder}>
-                                    <SelectTrigger className="h-9 text-xs">
+                                    <SelectTrigger aria-label="Copy from Confirmed Sales Order" className="h-9 text-xs">
                                         <SelectValue placeholder="Select Sales Order" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -760,7 +760,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">Transport Mode</Label>
                                 <Select value={transportMode} onValueChange={(v) => setTransportMode(v as TransportMode)}>
-                                    <SelectTrigger className="h-9 text-xs">
+                                    <SelectTrigger aria-label="Transport Mode" className="h-9 text-xs">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -774,7 +774,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
 
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">Vehicle Number</Label>
-                                <Input
+                                <Input aria-label="Vehicle Number"
                                     placeholder="MH-12-AB-1234"
                                     value={vehicleNumber}
                                     onChange={(e) => setVehicleNumber(e.target.value.toUpperCase())}
@@ -784,7 +784,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
 
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">Transporter Name</Label>
-                                <Input
+                                <Input aria-label="Transporter Name"
                                     placeholder="Enter transporter name"
                                     value={transporterName}
                                     onChange={(e) => setTransporterName(e.target.value)}
@@ -794,7 +794,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
 
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">LR / Consignment No</Label>
-                                <Input
+                                <Input aria-label="LR / Consignment No"
                                     placeholder="Enter LR number"
                                     value={lrNumber}
                                     onChange={(e) => setLrNumber(e.target.value)}
@@ -804,7 +804,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
 
                             <div className="sm:col-span-2 space-y-1">
                                 <Label className="text-xs font-semibold">Dispatch Address (Ship-From)</Label>
-                                <Input
+                                <Input aria-label="Dispatch Address (Ship-From)"
                                     value={dispatchAddressText}
                                     onChange={(e) => setDispatchAddressText(e.target.value)}
                                     className="h-9 text-xs"
@@ -813,7 +813,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
 
                             <div className="sm:col-span-2 space-y-1">
                                 <Label className="text-xs font-semibold">Delivery Address (Ship-To) *</Label>
-                                <Input
+                                <Input aria-label="Delivery Address (Ship-To)"
                                     placeholder="Complete consignee delivery destination"
                                     value={deliveryAddressText}
                                     onChange={(e) => setDeliveryAddressText(e.target.value)}
@@ -862,7 +862,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                                                     <TableCell>
                                                         <div className="space-y-1">
                                                             <Select onValueChange={(pId) => handleSelectProduct(index, pId)}>
-                                                                <SelectTrigger className="h-7 text-xs">
+                                                                <SelectTrigger aria-label="Pick from catalog" className="h-7 text-xs">
                                                                     <SelectValue placeholder="Pick from catalog..." />
                                                                 </SelectTrigger>
                                                                 <SelectContent>
@@ -1003,7 +1003,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                         <div className="space-y-1">
                             <Label className="text-xs font-semibold">Select New Status</Label>
                             <Select value={targetStatus} onValueChange={(v) => setTargetStatus(v as ChallanStatus)}>
-                                <SelectTrigger className="h-9 text-xs">
+                                <SelectTrigger aria-label="Select New Status" className="h-9 text-xs">
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1087,7 +1087,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                             </DialogTitle>
                             <div className="flex items-center gap-2">
                                 <Select value={printCopyType} onValueChange={(v) => setPrintCopyType(v as typeof printCopyType)}>
-                                    <SelectTrigger className="h-8 text-xs w-48">
+                                    <SelectTrigger aria-label="Original for Consignee" className="h-8 text-xs w-48">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>

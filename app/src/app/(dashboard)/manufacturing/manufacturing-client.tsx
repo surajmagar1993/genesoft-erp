@@ -273,7 +273,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-                        <Factory className="h-6 w-6 text-orange-600" />
+                        <Factory className="h-6 w-6 text-orange-700 dark:text-orange-400" />
                         Manufacturing & MRP Suite
                     </h2>
                     <p className="text-sm text-muted-foreground">
@@ -310,14 +310,14 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                         <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                             Active Work Orders
                         </CardTitle>
-                        <Clock className="h-4 w-4 text-orange-600" />
+                        <Clock className="h-4 w-4 text-orange-700 dark:text-orange-400" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold font-mono text-foreground">
                             {initialData.telemetry.activeWorkOrders}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
-                            <span className="text-orange-600 font-medium">In Queue / On Floor</span>
+                            <span className="text-orange-700 dark:text-orange-400 font-medium">In Queue / On Floor</span>
                         </p>
                     </CardContent>
                 </Card>
@@ -327,10 +327,10 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                         <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                             Production Yield Rate
                         </CardTitle>
-                        <Percent className="h-4 w-4 text-emerald-600" />
+                        <Percent className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold font-mono text-emerald-600">
+                        <div className="text-2xl font-bold font-mono text-emerald-700 dark:text-emerald-400">
                             {initialData.telemetry.productionYieldRate}%
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -344,7 +344,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                         <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                             Completed Output (MTD)
                         </CardTitle>
-                        <Boxes className="h-4 w-4 text-blue-600" />
+                        <Boxes className="h-4 w-4 text-blue-700 dark:text-blue-400" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold font-mono text-foreground">
@@ -361,7 +361,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                         <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                             Active BOM Recipes
                         </CardTitle>
-                        <Layers className="h-4 w-4 text-indigo-600" />
+                        <Layers className="h-4 w-4 text-indigo-700 dark:text-indigo-400" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold font-mono text-foreground">
@@ -415,7 +415,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                                     </div>
 
                                     <Select value={orderStatusFilter} onValueChange={setOrderStatusFilter}>
-                                        <SelectTrigger className="h-8 text-xs w-[130px]">
+                                        <SelectTrigger aria-label="Status" className="h-8 text-xs w-[130px]">
                                             <SelectValue placeholder="Status" />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -474,7 +474,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                                                             {wo.producedQuantity} / {wo.plannedQuantity}
                                                         </div>
                                                         {wo.scrapQuantity > 0 && (
-                                                            <span className="text-xs text-red-500 font-mono block">
+                                                            <span className="text-xs text-red-700 dark:text-red-400 font-mono block">
                                                                 ({wo.scrapQuantity} scrap)
                                                             </span>
                                                         )}
@@ -494,7 +494,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                                                             variant="outline"
                                                             className={`text-xs ${
                                                                 wo.priority === "URGENT" || wo.priority === "HIGH"
-                                                                    ? "border-red-400 text-red-600 bg-red-50 dark:bg-red-950/20"
+                                                                    ? "border-red-400 text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/20"
                                                                     : "border-slate-300 text-slate-600"
                                                             }`}
                                                         >
@@ -508,27 +508,27 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                                                             </Badge>
                                                         )}
                                                         {wo.status === "CONFIRMED" && (
-                                                            <Badge variant="outline" className="border-blue-400 text-blue-600 bg-blue-50 dark:bg-blue-950/20 text-xs">
+                                                            <Badge variant="outline" className="border-blue-400 text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/20 text-xs">
                                                                 CONFIRMED
                                                             </Badge>
                                                         )}
                                                         {wo.status === "IN_PROGRESS" && (
-                                                            <Badge variant="outline" className="border-amber-400 text-amber-600 bg-amber-50 dark:bg-amber-950/20 text-xs">
+                                                            <Badge variant="outline" className="border-amber-400 text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/20 text-xs">
                                                                 IN PROGRESS
                                                             </Badge>
                                                         )}
                                                         {wo.status === "QUALITY_CHECK" && (
-                                                            <Badge variant="outline" className="border-indigo-400 text-indigo-600 bg-indigo-50 dark:bg-indigo-950/20 text-xs">
+                                                            <Badge variant="outline" className="border-indigo-400 text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/20 text-xs">
                                                                 QUALITY CHECK
                                                             </Badge>
                                                         )}
                                                         {wo.status === "COMPLETED" && (
-                                                            <Badge variant="outline" className="border-emerald-400 text-emerald-600 bg-emerald-50 dark:bg-emerald-950/20 text-xs">
+                                                            <Badge variant="outline" className="border-emerald-400 text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/20 text-xs">
                                                                 COMPLETED
                                                             </Badge>
                                                         )}
                                                         {wo.status === "CANCELLED" && (
-                                                            <Badge variant="outline" className="border-red-400 text-red-600 bg-red-50 dark:bg-red-950/20 text-xs">
+                                                            <Badge variant="outline" className="border-red-400 text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/20 text-xs">
                                                                 CANCELLED
                                                             </Badge>
                                                         )}
@@ -640,7 +640,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                                                         {formatCurrency(bom.estimatedTotalCost)}
                                                     </TableCell>
                                                     <TableCell className="text-center">
-                                                        <Badge variant="outline" className="border-emerald-400 text-emerald-600 bg-emerald-50 dark:bg-emerald-950/20 text-xs">
+                                                        <Badge variant="outline" className="border-emerald-400 text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/20 text-xs">
                                                             {bom.status}
                                                         </Badge>
                                                     </TableCell>
@@ -730,10 +730,10 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                                                     <TableCell className="text-center font-mono font-semibold">
                                                         {qc.inspectedQuantity}
                                                     </TableCell>
-                                                    <TableCell className="text-center font-mono text-emerald-600">
+                                                    <TableCell className="text-center font-mono text-emerald-700 dark:text-emerald-400">
                                                         {qc.passedQuantity}
                                                     </TableCell>
-                                                    <TableCell className="text-center font-mono text-red-600">
+                                                    <TableCell className="text-center font-mono text-red-700 dark:text-red-400">
                                                         {qc.failedQuantity}
                                                     </TableCell>
                                                     <TableCell className="text-center">
@@ -741,10 +741,10 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                                                             variant="outline"
                                                             className={`text-xs ${
                                                                 qc.status === "PASSED"
-                                                                    ? "border-emerald-400 text-emerald-600 bg-emerald-50 dark:bg-emerald-950/20"
+                                                                    ? "border-emerald-400 text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/20"
                                                                     : qc.status === "FAILED"
-                                                                    ? "border-red-400 text-red-600 bg-red-50 dark:bg-red-950/20"
-                                                                    : "border-amber-400 text-amber-600 bg-amber-50 dark:bg-amber-950/20"
+                                                                    ? "border-red-400 text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/20"
+                                                                    : "border-amber-400 text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/20"
                                                             }`}
                                                         >
                                                             {qc.status}
@@ -772,7 +772,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                 <DialogContent className="sm:max-w-[540px]">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <Factory className="h-5 w-5 text-orange-600" />
+                            <Factory className="h-5 w-5 text-orange-700 dark:text-orange-400" />
                             Schedule New Work Order
                         </DialogTitle>
                         <DialogDescription className="text-xs">
@@ -784,7 +784,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                         <div className="space-y-1.5">
                             <Label className="text-xs font-medium">Select Bill of Materials (BOM) *</Label>
                             <Select value={woBOMId} onValueChange={setWoBOMId} required>
-                                <SelectTrigger className="text-xs">
+                                <SelectTrigger aria-label="Select Bill of Materials (BOM)" className="text-xs">
                                     <SelectValue placeholder="Select assembly formula..." />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -800,7 +800,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div className="space-y-1.5">
                                 <Label className="text-xs font-medium">Planned Quantity *</Label>
-                                <Input
+                                <Input aria-label="Planned Quantity"
                                     type="number"
                                     min="1"
                                     value={woPlannedQty}
@@ -812,7 +812,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                             <div className="space-y-1.5">
                                 <Label className="text-xs font-medium">Priority *</Label>
                                 <Select value={woPriority} onValueChange={(v) => setWoPriority(v as typeof woPriority)}>
-                                    <SelectTrigger className="text-xs">
+                                    <SelectTrigger aria-label="Priority" className="text-xs">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -829,7 +829,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                             <div className="space-y-1.5">
                                 <Label className="text-xs font-medium">Source Warehouse (Raw Materials) *</Label>
                                 <Select value={woSourceWh} onValueChange={setWoSourceWh} required>
-                                    <SelectTrigger className="text-xs">
+                                    <SelectTrigger aria-label="Source Warehouse (Raw Materials)" className="text-xs">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -845,7 +845,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                             <div className="space-y-1.5">
                                 <Label className="text-xs font-medium">Target Warehouse (Finished Stock) *</Label>
                                 <Select value={woTargetWh} onValueChange={setWoTargetWh} required>
-                                    <SelectTrigger className="text-xs">
+                                    <SelectTrigger aria-label="Target Warehouse (Finished Stock)" className="text-xs">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -862,7 +862,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div className="space-y-1.5">
                                 <Label className="text-xs font-medium">Due Date *</Label>
-                                <Input
+                                <Input aria-label="Due Date"
                                     type="date"
                                     value={woDueDate}
                                     onChange={(e) => setWoDueDate(e.target.value)}
@@ -872,7 +872,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                             </div>
                             <div className="space-y-1.5">
                                 <Label className="text-xs font-medium">Assigned Floor Supervisor</Label>
-                                <Input
+                                <Input aria-label="Assigned Floor Supervisor"
                                     placeholder="Enter assigned floor supervisor"
                                     value={woAssignedTo}
                                     onChange={(e) => setWoAssignedTo(e.target.value)}
@@ -883,7 +883,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
 
                         <div className="space-y-1.5">
                             <Label className="text-xs font-medium">Production Notes (Optional)</Label>
-                            <Textarea
+                            <Textarea aria-label="Production Notes (Optional)"
                                 placeholder="Special tooling, batch stamping instructions, or packaging notes..."
                                 value={woNotes}
                                 onChange={(e) => setWoNotes(e.target.value)}
@@ -917,7 +917,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                 <DialogContent className="sm:max-w-[480px]">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <Sliders className="h-5 w-5 text-orange-600" />
+                            <Sliders className="h-5 w-5 text-orange-700 dark:text-orange-400" />
                             Advance Work Order: {selectedOrder?.orderNumber}
                         </DialogTitle>
                         <DialogDescription className="text-xs">
@@ -944,7 +944,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                         <div className="space-y-1.5">
                             <Label className="text-xs font-medium">Next Stage *</Label>
                             <Select value={nextStatus} onValueChange={(v) => setNextStatus(v as typeof nextStatus)}>
-                                <SelectTrigger className="text-xs">
+                                <SelectTrigger aria-label="Next Stage" className="text-xs">
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -960,27 +960,27 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                         {nextStatus === "COMPLETED" && (
                             <div className="p-3 bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-300 dark:border-emerald-800 rounded-lg space-y-3">
                                 <h4 className="text-xs font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
-                                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                                    <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                                     Final Yield & Scrap Reporting
                                 </h4>
                                 <div className="grid grid-cols-2 gap-3">
                                     <div className="space-y-1">
                                         <Label className="text-xs font-medium">Produced Units (Good) *</Label>
-                                        <Input
+                                        <Input aria-label="Produced Units (Good)"
                                             type="number"
                                             value={producedQty}
                                             onChange={(e) => setProducedQty(e.target.value)}
                                             required
-                                            className="text-xs font-mono font-bold text-emerald-600"
+                                            className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400"
                                         />
                                     </div>
                                     <div className="space-y-1">
                                         <Label className="text-xs font-medium">Scrap / Defective Units</Label>
-                                        <Input
+                                        <Input aria-label="Scrap / Defective Units"
                                             type="number"
                                             value={scrapQty}
                                             onChange={(e) => setScrapQty(e.target.value)}
-                                            className="text-xs font-mono text-red-600"
+                                            className="text-xs font-mono text-red-700 dark:text-red-400"
                                         />
                                     </div>
                                 </div>
@@ -992,7 +992,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
 
                         <div className="space-y-1.5">
                             <Label className="text-xs font-medium">Status Remarks / Shift Notes</Label>
-                            <Textarea
+                            <Textarea aria-label="Status Remarks / Shift Notes"
                                 placeholder="Log machine telemetry, shift handovers, or testing comments..."
                                 value={statusNotes}
                                 onChange={(e) => setStatusNotes(e.target.value)}
@@ -1026,7 +1026,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                 <DialogContent className="sm:max-w-[650px] max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <Layers className="h-5 w-5 text-orange-600" />
+                            <Layers className="h-5 w-5 text-orange-700 dark:text-orange-400" />
                             Create Bill of Materials (BOM) Formula
                         </DialogTitle>
                         <DialogDescription className="text-xs">
@@ -1038,7 +1038,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div className="space-y-1.5">
                                 <Label className="text-xs font-medium">Formula / BOM Name *</Label>
-                                <Input
+                                <Input aria-label="Formula / BOM Name"
                                     placeholder="Enter BOM name"
                                     value={bomName}
                                     onChange={(e) => setBomName(e.target.value)}
@@ -1049,7 +1049,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                             <div className="space-y-1.5">
                                 <Label className="text-xs font-medium">Finished Good Product *</Label>
                                 <Select value={bomProductId} onValueChange={setBomProductId} required>
-                                    <SelectTrigger className="text-xs">
+                                    <SelectTrigger aria-label="Finished Good Product" className="text-xs">
                                         <SelectValue placeholder="Select catalog product..." />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -1066,7 +1066,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                         <div className="grid grid-cols-3 gap-3">
                             <div className="space-y-1.5">
                                 <Label className="text-xs font-medium">Batch Yield Qty *</Label>
-                                <Input
+                                <Input aria-label="Batch Yield Qty"
                                     type="number"
                                     min="1"
                                     value={bomBatchQty}
@@ -1077,7 +1077,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                             </div>
                             <div className="space-y-1.5">
                                 <Label className="text-xs font-medium">Unit</Label>
-                                <Input
+                                <Input aria-label="Unit"
                                     value={bomUnit}
                                     onChange={(e) => setBomUnit(e.target.value)}
                                     className="text-xs"
@@ -1085,7 +1085,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                             </div>
                             <div className="space-y-1.5">
                                 <Label className="text-xs font-medium">Version</Label>
-                                <Input
+                                <Input aria-label="Version"
                                     value={bomVersion}
                                     onChange={(e) => setBomVersion(e.target.value)}
                                     className="text-xs font-mono"
@@ -1129,7 +1129,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                                                     setBomComponents(updated)
                                                 }}
                                             >
-                                                <SelectTrigger className="h-8 text-xs">
+                                                <SelectTrigger aria-label="Raw Material" className="h-8 text-xs">
                                                     <SelectValue />
                                                 </SelectTrigger>
                                                 <SelectContent>
@@ -1144,7 +1144,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
 
                                         <div className="col-span-2">
                                             <Label className="text-xs text-muted-foreground">Qty</Label>
-                                            <Input
+                                            <Input aria-label="Qty"
                                                 type="number"
                                                 step="any"
                                                 value={comp.quantity}
@@ -1159,7 +1159,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
 
                                         <div className="col-span-2">
                                             <Label className="text-xs text-muted-foreground">Unit Cost</Label>
-                                            <Input
+                                            <Input aria-label="Unit Cost"
                                                 type="number"
                                                 step="any"
                                                 value={comp.unitCost}
@@ -1174,7 +1174,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
 
                                         <div className="col-span-2">
                                             <Label className="text-xs text-muted-foreground">Scrap %</Label>
-                                            <Input
+                                            <Input aria-label="Scrap %"
                                                 type="number"
                                                 step="any"
                                                 value={comp.scrapPercentage}
@@ -1196,7 +1196,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                                                     onClick={() => {
                                                         setBomComponents(bomComponents.filter((_, i) => i !== idx))
                                                     }}
-                                                    className="h-8 w-8 p-0 text-red-500 hover:text-red-700"
+                                                    className="h-8 w-8 p-0 text-red-700 dark:text-red-400 hover:text-red-700"
                                                  aria-label="Delete">
                                                     <Trash2 className="h-3.5 w-3.5" />
                                                 </Button>
@@ -1215,7 +1215,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                             <div className="grid grid-cols-2 gap-3">
                                 <div className="space-y-1.5">
                                     <Label className="text-xs font-medium">Labor Cost</Label>
-                                    <Input
+                                    <Input aria-label="Labor Cost"
                                         type="number"
                                         value={bomLaborCost}
                                         onChange={(e) => setBomLaborCost(e.target.value)}
@@ -1224,7 +1224,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                                 </div>
                                 <div className="space-y-1.5">
                                     <Label className="text-xs font-medium">Overhead / Machine Run Cost</Label>
-                                    <Input
+                                    <Input aria-label="Overhead / Machine Run Cost"
                                         type="number"
                                         value={bomOverheadCost}
                                         onChange={(e) => setBomOverheadCost(e.target.value)}
@@ -1260,7 +1260,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                 <DialogContent className="sm:max-w-[480px]">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <ShieldCheck className="h-5 w-5 text-emerald-600" />
+                            <ShieldCheck className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
                             Record Quality Control Inspection
                         </DialogTitle>
                         <DialogDescription className="text-xs">
@@ -1272,7 +1272,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                         <div className="space-y-1.5">
                             <Label className="text-xs font-medium">Work Order *</Label>
                             <Select value={qcWorkOrderId} onValueChange={setQcWorkOrderId} required>
-                                <SelectTrigger className="text-xs">
+                                <SelectTrigger aria-label="Work Order" className="text-xs">
                                     <SelectValue placeholder="Select work order..." />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1288,7 +1288,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                         <div className="grid grid-cols-3 gap-3">
                             <div className="space-y-1.5">
                                 <Label className="text-xs font-medium">Inspected Qty *</Label>
-                                <Input
+                                <Input aria-label="Inspected Qty"
                                     type="number"
                                     min="1"
                                     value={qcInspectedQty}
@@ -1299,30 +1299,30 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                             </div>
                             <div className="space-y-1.5">
                                 <Label className="text-xs font-medium">Passed Qty *</Label>
-                                <Input
+                                <Input aria-label="Passed Qty"
                                     type="number"
                                     min="0"
                                     value={qcPassedQty}
                                     onChange={(e) => setQcPassedQty(e.target.value)}
                                     required
-                                    className="text-xs font-mono text-emerald-600 font-bold"
+                                    className="text-xs font-mono text-emerald-700 dark:text-emerald-400 font-bold"
                                 />
                             </div>
                             <div className="space-y-1.5">
                                 <Label className="text-xs font-medium">Failed Qty</Label>
-                                <Input
+                                <Input aria-label="Failed Qty"
                                     type="number"
                                     min="0"
                                     value={qcFailedQty}
                                     onChange={(e) => setQcFailedQty(e.target.value)}
-                                    className="text-xs font-mono text-red-600 font-bold"
+                                    className="text-xs font-mono text-red-700 dark:text-red-400 font-bold"
                                 />
                             </div>
                         </div>
 
                         <div className="space-y-1.5">
                             <Label className="text-xs font-medium">Defect Classification (If any)</Label>
-                            <Input
+                            <Input aria-label="Defect Classification (If any)"
                                 placeholder="Enter defect classification"
                                 value={qcDefectReason}
                                 onChange={(e) => setQcDefectReason(e.target.value)}
@@ -1332,7 +1332,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
 
                         <div className="space-y-1.5">
                             <Label className="text-xs font-medium">Inspector Name *</Label>
-                            <Input
+                            <Input aria-label="Inspector Name"
                                 value={qcInspector}
                                 onChange={(e) => setQcInspector(e.target.value)}
                                 required
@@ -1342,7 +1342,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
 
                         <div className="space-y-1.5">
                             <Label className="text-xs font-medium">Inspection Notes</Label>
-                            <Textarea
+                            <Textarea aria-label="Inspection Notes"
                                 placeholder="Inspection laboratory observations, calibrated instruments used..."
                                 value={qcNotes}
                                 onChange={(e) => setQcNotes(e.target.value)}
@@ -1376,7 +1376,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                 <DialogContent className="sm:max-w-[600px]">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <Layers className="h-5 w-5 text-orange-600" />
+                            <Layers className="h-5 w-5 text-orange-700 dark:text-orange-400" />
                             {selectedBOM?.bomNumber}: {selectedBOM?.name}
                         </DialogTitle>
                         <DialogDescription className="text-xs">
@@ -1436,7 +1436,7 @@ export function ManufacturingClient({ initialData }: { initialData: Manufacturin
                             </div>
                             <div className="flex justify-between font-bold text-foreground border-t pt-1.5 text-sm">
                                 <span>Estimated Total Batch Cost:</span>
-                                <span className="text-orange-600">{formatCurrency(selectedBOM?.estimatedTotalCost || 0)}</span>
+                                <span className="text-orange-700 dark:text-orange-400">{formatCurrency(selectedBOM?.estimatedTotalCost || 0)}</span>
                             </div>
                         </div>
 

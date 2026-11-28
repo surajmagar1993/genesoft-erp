@@ -71,10 +71,10 @@ export function LedgerTable({ entries }: LedgerTableProps) {
                   <TableCell className="font-mono text-xs uppercase opacity-70">
                     {entry.referenceId || "—"}
                   </TableCell>
-                  <TableCell className="text-right text-red-600 font-medium">
+                  <TableCell className="text-right text-red-700 dark:text-red-400 font-medium">
                     {isDebit ? `+${Math.abs(amount).toLocaleString()}` : ""}
                   </TableCell>
-                  <TableCell className="text-right text-green-600 font-medium">
+                  <TableCell className="text-right text-green-700 dark:text-green-400 font-medium">
                     {isCredit ? `-${Math.abs(amount).toLocaleString()}` : ""}
                   </TableCell>
                   <TableCell className="text-right font-bold">
@@ -92,20 +92,20 @@ export function LedgerTable({ entries }: LedgerTableProps) {
 
 function getTypeIcon(type: string) {
   switch (type) {
-    case "INVOICE": return <Receipt className="h-4 w-4 text-orange-500" />
-    case "PAYMENT": return <CreditCard className="h-4 w-4 text-green-500" />
-    case "REFUND": return <ArrowUpRight className="h-4 w-4 text-blue-500" />
-    case "CREDIT_NOTE": return <ArrowDownLeft className="h-4 w-4 text-purple-500" />
+    case "INVOICE": return <Receipt className="h-4 w-4 text-orange-700 dark:text-orange-400" />
+    case "PAYMENT": return <CreditCard className="h-4 w-4 text-green-700 dark:text-green-400" />
+    case "REFUND": return <ArrowUpRight className="h-4 w-4 text-blue-700 dark:text-blue-400" />
+    case "CREDIT_NOTE": return <ArrowDownLeft className="h-4 w-4 text-purple-700 dark:text-purple-400" />
     default: return <History className="h-4 w-4 text-gray-500" />
   }
 }
 
 function getTypeColor(type: string) {
   switch (type) {
-    case "INVOICE": return "bg-orange-50 text-orange-700 border-orange-200"
-    case "PAYMENT": return "bg-green-50 text-green-700 border-green-200"
-    case "REFUND": return "bg-blue-50 text-blue-700 border-blue-200"
-    case "CREDIT_NOTE": return "bg-purple-50 text-purple-700 border-purple-200"
+    case "INVOICE": return "bg-orange-50 dark:bg-orange-950/40 text-orange-700 dark:text-orange-300 border-orange-200"
+    case "PAYMENT": return "bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-300 border-green-200"
+    case "REFUND": return "bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200"
+    case "CREDIT_NOTE": return "bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border-purple-200"
     default: return "bg-gray-50 text-gray-700 border-gray-200"
   }
 }

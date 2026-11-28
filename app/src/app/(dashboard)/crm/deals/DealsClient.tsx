@@ -1,4 +1,5 @@
 "use client"
+import { ListPager } from "@/components/list-pager"
 
 import { confirmAction } from "@/components/confirm-dialog"
 import { useTaxRegime } from "@/hooks/use-tax-regime"
@@ -41,9 +42,11 @@ const stageProbability: Record<DealStage, number> = {
 interface Props {
     initialDeals: Deal[]
     total: number
+    page: number
+    pageSize: number
 }
 
-export default function DealsClient({ initialDeals, total }: Props) {
+export default function DealsClient({ initialDeals, total, page, pageSize }: Props) {
     const { formatMoney: formatCurrency } = useTaxRegime()
     const router = useRouter()
     const pathname = usePathname()
@@ -141,7 +144,7 @@ export default function DealsClient({ initialDeals, total }: Props) {
                     </DropdownMenuSubContent>
                 </DropdownMenuSub>
                 <DropdownMenuSeparator />
-                <RequireRole min="MANAGER"><DropdownMenuItem className="text-red-500" onClick={() => handleDelete(deal.id)}>
+                <RequireRole min="MANAGER"><DropdownMenuItem className="text-red-700 dark:text-red-400" onClick={() => handleDelete(deal.id)}>
                     <Trash2 className="mr-2 h-4 w-4" />Delete
                 </DropdownMenuItem></RequireRole>
             </DropdownMenuContent>
@@ -175,7 +178,7 @@ export default function DealsClient({ initialDeals, total }: Props) {
                 <Card>
                     <CardContent className="pt-4 pb-3">
                         <div className="flex items-center gap-2"><DollarSign className="h-4 w-4 text-muted-foreground" /><p className="text-xs text-muted-foreground font-medium uppercase">Active Pipeline</p></div>
-                        <p className="text-2xl font-bold mt-1 text-emerald-500">{formatCurrency(activePipelineVal)}</p>
+                        <p className="text-2xl font-bold mt-1 text-emerald-700 dark:text-emerald-400">{formatCurrency(activePipelineVal)}</p>
                     </CardContent>
                 </Card>
                 <Card>
@@ -325,6 +328,8 @@ export default function DealsClient({ initialDeals, total }: Props) {
                     })}
                 </div>
             )}
+            {/* Older deals are on the next pages */}
+            <ListPager total={total} page={page} pageSize={pageSize} label="Deal" />
         </div>
     )
 }

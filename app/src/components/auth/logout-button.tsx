@@ -11,7 +11,7 @@ function LogoutButton() {
   return (
     <button type="submit" className="w-full" disabled={pending}>
       <DropdownMenuItem
-        className="text-red-500 focus:text-red-500 cursor-pointer"
+        className="text-red-700 dark:text-red-400 focus:text-red-500 cursor-pointer"
         onSelect={(e) => e.preventDefault()}
         disabled={pending}
       >

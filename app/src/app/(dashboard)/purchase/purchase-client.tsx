@@ -423,7 +423,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Procurement Spend
                         </CardTitle>
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
                             <DollarSign className="h-4 w-4" />
                         </div>
                     </CardHeader>
@@ -442,7 +442,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Open Purchase Orders
                         </CardTitle>
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-500/10 text-blue-700 dark:text-blue-400">
                             <ShoppingCart className="h-4 w-4" />
                         </div>
                     </CardHeader>
@@ -461,7 +461,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Pending Receipts
                         </CardTitle>
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400">
                             <Boxes className="h-4 w-4" />
                         </div>
                     </CardHeader>
@@ -480,7 +480,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Active Suppliers
                         </CardTitle>
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-purple-500/10 text-purple-700 dark:text-purple-400">
                             <Building2 className="h-4 w-4" />
                         </div>
                     </CardHeader>
@@ -559,7 +559,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                         />
                                     </div>
                                     <Select value={statusFilter} onValueChange={setStatusFilter}>
-                                        <SelectTrigger className="w-full sm:w-44">
+                                        <SelectTrigger aria-label="Filter by status" className="w-full sm:w-44">
                                             <SelectValue placeholder="Filter by status" />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -706,7 +706,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                                                                     handleStatusTransition(order.id, "SENT")
                                                                                 }
                                                                             >
-                                                                                <Send className="mr-2 h-4 w-4 text-blue-500" />
+                                                                                <Send className="mr-2 h-4 w-4 text-blue-700 dark:text-blue-400" />
                                                                                 <span>Mark as Sent</span>
                                                                             </DropdownMenuItem></RequireRole>
                                                                         )}
@@ -717,7 +717,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                                                                     handleStatusTransition(order.id, "APPROVED")
                                                                                 }
                                                                             >
-                                                                                <Check className="mr-2 h-4 w-4 text-emerald-500" />
+                                                                                <Check className="mr-2 h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                                                                                 <span>Approve Order</span>
                                                                             </DropdownMenuItem></RequireRole>
                                                                         )}
@@ -727,7 +727,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                                                             <DropdownMenuItem
                                                                                 onClick={() => handleOpenReceiveDialog(order)}
                                                                             >
-                                                                                <Boxes className="mr-2 h-4 w-4 text-amber-500" />
+                                                                                <Boxes className="mr-2 h-4 w-4 text-amber-700 dark:text-amber-400" />
                                                                                 <span>Intake Goods</span>
                                                                             </DropdownMenuItem>
                                                                         )}
@@ -740,7 +740,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                                                                         handleOpenConvertBillDialog(order)
                                                                                     }
                                                                                 >
-                                                                                    <Receipt className="mr-2 h-4 w-4 text-purple-500" />
+                                                                                    <Receipt className="mr-2 h-4 w-4 text-purple-700 dark:text-purple-400" />
                                                                                     <span>Convert to Vendor Bill</span>
                                                                                 </DropdownMenuItem>
                                                                             )}
@@ -752,7 +752,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                                                                     onClick={() =>
                                                                                         handleStatusTransition(order.id, "CANCELLED")
                                                                                     }
-                                                                                    className="text-red-600 dark:text-red-400"
+                                                                                    className="text-red-700 dark:text-red-400"
                                                                                 >
                                                                                     <Ban className="mr-2 h-4 w-4" />
                                                                                     <span>Cancel Order</span>
@@ -793,7 +793,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                         <CardContent>
                             {pendingReceiptOrders.length === 0 ? (
                                 <div className="flex flex-col items-center justify-center py-12 text-center">
-                                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 mb-4">
+                                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 mb-4">
                                         <CheckCircle2 className="h-6 w-6" />
                                     </div>
                                     <h3 className="text-lg font-medium">All orders received</h3>
@@ -890,8 +890,8 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                                                 <span
                                                                     className={
                                                                         remaining === 0
-                                                                            ? "text-emerald-600 font-medium"
-                                                                            : "text-amber-600 font-medium"
+                                                                            ? "text-emerald-700 dark:text-emerald-400 font-medium"
+                                                                            : "text-amber-700 dark:text-amber-400 font-medium"
                                                                     }
                                                                 >
                                                                     {item.receivedQty} / {item.quantity} rcvd
@@ -1023,7 +1023,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                                         <span
                                                             className={
                                                                 vendor.balance > 0
-                                                                    ? "text-red-600 dark:text-red-400"
+                                                                    ? "text-red-700 dark:text-red-400"
                                                                     : "text-muted-foreground"
                                                             }
                                                         >
@@ -1055,7 +1055,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                 <DialogContent className="sm:max-w-2xl">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <Boxes className="h-5 w-5 text-amber-500" />
+                            <Boxes className="h-5 w-5 text-amber-700 dark:text-amber-400" />
                             Warehouse Goods Intake
                         </DialogTitle>
                         <DialogDescription>
@@ -1080,7 +1080,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                         value={receiveWarehouseId}
                                         onValueChange={setReceiveWarehouseId}
                                     >
-                                        <SelectTrigger className="h-8 mt-1 text-xs">
+                                        <SelectTrigger aria-label="Select warehouse" className="h-8 mt-1 text-xs">
                                             <SelectValue placeholder="Select warehouse" />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -1182,7 +1182,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                 <DialogContent className="max-w-lg">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <Receipt className="h-5 w-5 text-purple-500" />
+                            <Receipt className="h-5 w-5 text-purple-700 dark:text-purple-400" />
                             Convert to Accounts Payable Bill
                         </DialogTitle>
                         <DialogDescription>
@@ -1380,9 +1380,9 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                                         <span
                                                             className={
                                                                 item.receivedQty >= item.quantity
-                                                                    ? "text-emerald-600 font-semibold"
+                                                                    ? "text-emerald-700 dark:text-emerald-400 font-semibold"
                                                                     : item.receivedQty > 0
-                                                                    ? "text-amber-600 font-semibold"
+                                                                    ? "text-amber-700 dark:text-amber-400 font-semibold"
                                                                     : "text-muted-foreground"
                                                             }
                                                         >

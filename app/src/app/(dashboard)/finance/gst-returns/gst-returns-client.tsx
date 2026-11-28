@@ -190,7 +190,7 @@ export default function GstReturnsClient({ initialData }: Props) {
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center bg-card border rounded-lg p-1 shadow-sm gap-2">
             <Select value={year} onValueChange={val => handlePeriodChange(val, month)}>
-              <SelectTrigger className="w-[110px] h-8 text-xs font-semibold">
+              <SelectTrigger aria-label="Year" className="w-[110px] h-8 text-xs font-semibold">
                 <SelectValue placeholder="Year" />
               </SelectTrigger>
               <SelectContent>
@@ -201,7 +201,7 @@ export default function GstReturnsClient({ initialData }: Props) {
             </Select>
 
             <Select value={month} onValueChange={val => handlePeriodChange(year, val)}>
-              <SelectTrigger className="w-[130px] h-8 text-xs font-semibold">
+              <SelectTrigger aria-label="Month" className="w-[130px] h-8 text-xs font-semibold">
                 <SelectValue placeholder="Month" />
               </SelectTrigger>
               <SelectContent>
@@ -245,7 +245,7 @@ export default function GstReturnsClient({ initialData }: Props) {
               <span className="font-semibold text-blue-950 text-sm">
                 Filing Period: {gstr1.period.monthLabel} (FY {gstr1.period.financialYear} • {gstr1.period.quarter})
               </span>
-              <Badge variant="secondary" className="text-xs bg-white text-blue-900 border">
+              <Badge variant="secondary" className="text-xs bg-white text-blue-900 dark:text-blue-300 border">
                 GSTIN: {gstr1.supplierGstin}
               </Badge>
             </div>
@@ -258,12 +258,12 @@ export default function GstReturnsClient({ initialData }: Props) {
         </div>
 
         <div className="flex items-center gap-3 text-xs font-medium">
-          <div className="bg-white/90 border border-blue-200 px-3 py-1.5 rounded-lg shadow-xs flex items-center gap-1.5 text-blue-900">
-            <Clock className="h-3.5 w-3.5 text-blue-600" />
+          <div className="bg-white/90 border border-blue-200 px-3 py-1.5 rounded-lg shadow-xs flex items-center gap-1.5 text-blue-900 dark:text-blue-300">
+            <Clock className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
             <span>GSTR-1 Due: <strong>{gstr1.period.gstr1DueDate}</strong> ({telemetry.gstr1DueInDays >= 0 ? `${telemetry.gstr1DueInDays}d left` : `${Math.abs(telemetry.gstr1DueInDays)}d overdue`})</span>
           </div>
-          <div className="bg-white/90 border border-indigo-200 px-3 py-1.5 rounded-lg shadow-xs flex items-center gap-1.5 text-indigo-900">
-            <Clock className="h-3.5 w-3.5 text-indigo-600" />
+          <div className="bg-white/90 border border-indigo-200 px-3 py-1.5 rounded-lg shadow-xs flex items-center gap-1.5 text-indigo-900 dark:text-indigo-300">
+            <Clock className="h-3.5 w-3.5 text-indigo-700 dark:text-indigo-400" />
             <span>GSTR-3B Due: <strong>{gstr1.period.gstr3bDueDate}</strong> ({telemetry.gstr3bDueInDays >= 0 ? `${telemetry.gstr3bDueInDays}d left` : `${Math.abs(telemetry.gstr3bDueInDays)}d overdue`})</span>
           </div>
         </div>
@@ -275,8 +275,8 @@ export default function GstReturnsClient({ initialData }: Props) {
         <Card className="bg-gradient-to-br from-red-50/80 to-rose-50/40 border-red-200/80 shadow-xs">
           <CardHeader className="p-4 pb-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-red-700">Total Output Tax Liability</span>
-              <Receipt className="h-4 w-4 text-red-600" />
+              <span className="text-xs font-medium text-red-700 dark:text-red-300">Total Output Tax Liability</span>
+              <Receipt className="h-4 w-4 text-red-700 dark:text-red-400" />
             </div>
             <div className="text-2xl font-bold text-red-950 mt-1">
               {fmtInr(telemetry.totalOutputTax)}
@@ -291,8 +291,8 @@ export default function GstReturnsClient({ initialData }: Props) {
         <Card className="bg-gradient-to-br from-emerald-50/80 to-teal-50/40 border-emerald-200/80 shadow-xs">
           <CardHeader className="p-4 pb-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-emerald-700">Eligible Input Tax Credit (ITC)</span>
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+              <span className="text-xs font-medium text-emerald-700 dark:text-emerald-300">Eligible Input Tax Credit (ITC)</span>
+              <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
             </div>
             <div className="text-2xl font-bold text-emerald-950 mt-1">
               {fmtInr(telemetry.totalEligibleItc)}
@@ -307,8 +307,8 @@ export default function GstReturnsClient({ initialData }: Props) {
         <Card className="bg-gradient-to-br from-blue-50/80 to-indigo-50/40 border-blue-200/80 shadow-xs">
           <CardHeader className="p-4 pb-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-blue-700">Net Tax Payable in Cash</span>
-              <Scale className="h-4 w-4 text-blue-600" />
+              <span className="text-xs font-medium text-blue-700 dark:text-blue-300">Net Tax Payable in Cash</span>
+              <Scale className="h-4 w-4 text-blue-700 dark:text-blue-400" />
             </div>
             <div className="text-2xl font-bold text-blue-950 mt-1">
               {fmtInr(telemetry.netCashPayable)}
@@ -323,26 +323,26 @@ export default function GstReturnsClient({ initialData }: Props) {
         <Card className="bg-gradient-to-br from-purple-50/80 to-violet-50/40 border-purple-200/80 shadow-xs">
           <CardHeader className="p-4 pb-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-purple-700">Compliance Health</span>
-              <Building2 className="h-4 w-4 text-purple-600" />
+              <span className="text-xs font-medium text-purple-700 dark:text-purple-300">Compliance Health</span>
+              <Building2 className="h-4 w-4 text-purple-700 dark:text-purple-400" />
             </div>
             <div className="text-xl font-bold text-purple-950 mt-1 flex items-center gap-1.5">
               {telemetry.complianceStatus === "ON_TRACK" && (
                 <>
-                  <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-                  <span className="text-emerald-700">On Track</span>
+                  <CheckCircle2 className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
+                  <span className="text-emerald-700 dark:text-emerald-300">On Track</span>
                 </>
               )}
               {telemetry.complianceStatus === "DUE_SOON" && (
                 <>
-                  <AlertTriangle className="h-5 w-5 text-amber-600" />
-                  <span className="text-amber-700">Due Shortly</span>
+                  <AlertTriangle className="h-5 w-5 text-amber-700 dark:text-amber-400" />
+                  <span className="text-amber-700 dark:text-amber-300">Due Shortly</span>
                 </>
               )}
               {telemetry.complianceStatus === "OVERDUE" && (
                 <>
-                  <AlertTriangle className="h-5 w-5 text-rose-600" />
-                  <span className="text-rose-700">Past Due Date</span>
+                  <AlertTriangle className="h-5 w-5 text-rose-700 dark:text-rose-400" />
+                  <span className="text-rose-700 dark:text-rose-300">Past Due Date</span>
                 </>
               )}
             </div>
@@ -357,19 +357,19 @@ export default function GstReturnsClient({ initialData }: Props) {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
         <TabsList className="bg-muted/70 p-1">
           <TabsTrigger value="gstr1" className="gap-2">
-            <FileSpreadsheet className="h-4 w-4 text-emerald-600" />
+            <FileSpreadsheet className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
             GSTR-1 (Outward Supplies)
           </TabsTrigger>
           <TabsTrigger value="gstr3b" className="gap-2">
-            <Scale className="h-4 w-4 text-blue-600" />
+            <Scale className="h-4 w-4 text-blue-700 dark:text-blue-400" />
             GSTR-3B (Monthly Summary & Set-off)
           </TabsTrigger>
           <TabsTrigger value="itc" className="gap-2">
-            <Layers className="h-4 w-4 text-purple-600" />
+            <Layers className="h-4 w-4 text-purple-700 dark:text-purple-400" />
             ITC Reconciliation
           </TabsTrigger>
           <TabsTrigger value="rates" className="gap-2">
-            <Percent className="h-4 w-4 text-amber-600" />
+            <Percent className="h-4 w-4 text-amber-700 dark:text-amber-400" />
             GST Rate Card & Rules
           </TabsTrigger>
         </TabsList>
@@ -599,7 +599,7 @@ export default function GstReturnsClient({ initialData }: Props) {
                           <TableCell className="text-xs">{inv.pos} - {inv.posName}</TableCell>
                           <TableCell className="text-xs text-right">{inv.rate}%</TableCell>
                           <TableCell className="text-xs text-right font-mono">{fmtInr(inv.taxableValue)}</TableCell>
-                          <TableCell className="text-xs text-right font-mono text-red-600">{fmtInr(inv.igstAmount)}</TableCell>
+                          <TableCell className="text-xs text-right font-mono text-red-700 dark:text-red-400">{fmtInr(inv.igstAmount)}</TableCell>
                           <TableCell className="text-xs text-right font-mono font-bold">{fmtInr(inv.val)}</TableCell>
                         </TableRow>
                       ))
@@ -664,7 +664,7 @@ export default function GstReturnsClient({ initialData }: Props) {
                           <TableCell className="text-xs text-right font-mono text-muted-foreground">
                             {group.igstAmount > 0 ? fmtInr(group.igstAmount) : "-"}
                           </TableCell>
-                          <TableCell className="text-xs text-right font-mono font-bold text-red-700">
+                          <TableCell className="text-xs text-right font-mono font-bold text-red-700 dark:text-red-300">
                             {fmtInr(group.cgstAmount + group.sgstAmount + group.igstAmount)}
                           </TableCell>
                         </TableRow>
@@ -766,8 +766,8 @@ export default function GstReturnsClient({ initialData }: Props) {
                         <TableCell className="text-xs font-mono text-muted-foreground">{doc.from_serial}</TableCell>
                         <TableCell className="text-xs font-mono text-muted-foreground">{doc.to_serial}</TableCell>
                         <TableCell className="text-xs text-right font-mono">{doc.tot_cnt}</TableCell>
-                        <TableCell className="text-xs text-right font-mono text-rose-600">{doc.canc_cnt}</TableCell>
-                        <TableCell className="text-xs text-right font-mono font-bold text-emerald-700">{doc.net_cnt}</TableCell>
+                        <TableCell className="text-xs text-right font-mono text-rose-700 dark:text-rose-400">{doc.canc_cnt}</TableCell>
+                        <TableCell className="text-xs text-right font-mono font-bold text-emerald-700 dark:text-emerald-300">{doc.net_cnt}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -923,11 +923,11 @@ export default function GstReturnsClient({ initialData }: Props) {
                     <TableCell className="text-xs text-right font-mono">₹0.00</TableCell>
                   </TableRow>
                   <TableRow className="bg-emerald-50/50 font-bold">
-                    <TableCell className="text-xs text-emerald-900">(C) Net ITC Available = (A) - (B)</TableCell>
-                    <TableCell className="text-xs text-right font-mono text-emerald-800">{fmtInr(gstr3b.table4Itc.netAvailable.iamt)}</TableCell>
-                    <TableCell className="text-xs text-right font-mono text-emerald-800">{fmtInr(gstr3b.table4Itc.netAvailable.camt)}</TableCell>
-                    <TableCell className="text-xs text-right font-mono text-emerald-800">{fmtInr(gstr3b.table4Itc.netAvailable.samt)}</TableCell>
-                    <TableCell className="text-xs text-right font-mono text-emerald-800">₹0.00</TableCell>
+                    <TableCell className="text-xs text-emerald-900 dark:text-emerald-300">(C) Net ITC Available = (A) - (B)</TableCell>
+                    <TableCell className="text-xs text-right font-mono text-emerald-800 dark:text-emerald-300">{fmtInr(gstr3b.table4Itc.netAvailable.iamt)}</TableCell>
+                    <TableCell className="text-xs text-right font-mono text-emerald-800 dark:text-emerald-300">{fmtInr(gstr3b.table4Itc.netAvailable.camt)}</TableCell>
+                    <TableCell className="text-xs text-right font-mono text-emerald-800 dark:text-emerald-300">{fmtInr(gstr3b.table4Itc.netAvailable.samt)}</TableCell>
+                    <TableCell className="text-xs text-right font-mono text-emerald-800 dark:text-emerald-300">₹0.00</TableCell>
                   </TableRow>
                 </TableBody>
               </Table>
@@ -940,14 +940,14 @@ export default function GstReturnsClient({ initialData }: Props) {
               <div className="flex items-center justify-between">
                 <div>
                   <CardTitle className="text-sm font-bold text-indigo-950 flex items-center gap-2">
-                    <Scale className="h-4 w-4 text-indigo-600" />
+                    <Scale className="h-4 w-4 text-indigo-700 dark:text-indigo-400" />
                     6.1 Payment of Tax (Statutory Rule 88A Set-off Matrix)
                   </CardTitle>
                   <CardDescription className="text-xs text-indigo-900/80">
                     Mandatory utilization hierarchy: IGST ITC first offsets IGST, then CGST & SGST. CGST cannot offset SGST; SGST cannot offset CGST.
                   </CardDescription>
                 </div>
-                <Badge variant="outline" className="bg-white text-indigo-700 border-indigo-200 font-semibold">
+                <Badge variant="outline" className="bg-white text-indigo-700 dark:text-indigo-300 border-indigo-200 font-semibold">
                   Rule 88A Enforced
                 </Badge>
               </div>
@@ -961,47 +961,47 @@ export default function GstReturnsClient({ initialData }: Props) {
                     <TableHead className="text-xs text-right">Paid via IGST ITC</TableHead>
                     <TableHead className="text-xs text-right">Paid via CGST ITC</TableHead>
                     <TableHead className="text-xs text-right">Paid via SGST ITC</TableHead>
-                    <TableHead className="text-xs text-right font-bold text-blue-900">Tax Paid in Cash</TableHead>
+                    <TableHead className="text-xs text-right font-bold text-blue-900 dark:text-blue-300">Tax Paid in Cash</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   <TableRow>
                     <TableCell className="text-xs font-bold text-foreground">Integrated Tax (IGST)</TableCell>
                     <TableCell className="text-xs text-right font-mono font-medium">{fmtInr(gstr3b.table61Payment.liability.igst)}</TableCell>
-                    <TableCell className="text-xs text-right font-mono text-emerald-700">{fmtInr(gstr3b.table61Payment.paidViaItc.igstUsingIgst)}</TableCell>
+                    <TableCell className="text-xs text-right font-mono text-emerald-700 dark:text-emerald-300">{fmtInr(gstr3b.table61Payment.paidViaItc.igstUsingIgst)}</TableCell>
                     <TableCell className="text-xs text-right font-mono text-muted-foreground">-</TableCell>
                     <TableCell className="text-xs text-right font-mono text-muted-foreground">-</TableCell>
-                    <TableCell className="text-xs text-right font-mono font-bold text-blue-700">
+                    <TableCell className="text-xs text-right font-mono font-bold text-blue-700 dark:text-blue-300">
                       {fmtInr(gstr3b.table61Payment.taxPaidInCash.igst)}
                     </TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell className="text-xs font-bold text-foreground">Central Tax (CGST)</TableCell>
                     <TableCell className="text-xs text-right font-mono font-medium">{fmtInr(gstr3b.table61Payment.liability.cgst)}</TableCell>
-                    <TableCell className="text-xs text-right font-mono text-emerald-700">{fmtInr(gstr3b.table61Payment.paidViaItc.cgstUsingIgst)}</TableCell>
-                    <TableCell className="text-xs text-right font-mono text-emerald-700">{fmtInr(gstr3b.table61Payment.paidViaItc.cgstUsingCgst)}</TableCell>
+                    <TableCell className="text-xs text-right font-mono text-emerald-700 dark:text-emerald-300">{fmtInr(gstr3b.table61Payment.paidViaItc.cgstUsingIgst)}</TableCell>
+                    <TableCell className="text-xs text-right font-mono text-emerald-700 dark:text-emerald-300">{fmtInr(gstr3b.table61Payment.paidViaItc.cgstUsingCgst)}</TableCell>
                     <TableCell className="text-xs text-right font-mono text-muted-foreground">-</TableCell>
-                    <TableCell className="text-xs text-right font-mono font-bold text-blue-700">
+                    <TableCell className="text-xs text-right font-mono font-bold text-blue-700 dark:text-blue-300">
                       {fmtInr(gstr3b.table61Payment.taxPaidInCash.cgst)}
                     </TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell className="text-xs font-bold text-foreground">State Tax (SGST)</TableCell>
                     <TableCell className="text-xs text-right font-mono font-medium">{fmtInr(gstr3b.table61Payment.liability.sgst)}</TableCell>
-                    <TableCell className="text-xs text-right font-mono text-emerald-700">{fmtInr(gstr3b.table61Payment.paidViaItc.sgstUsingIgst)}</TableCell>
+                    <TableCell className="text-xs text-right font-mono text-emerald-700 dark:text-emerald-300">{fmtInr(gstr3b.table61Payment.paidViaItc.sgstUsingIgst)}</TableCell>
                     <TableCell className="text-xs text-right font-mono text-muted-foreground">-</TableCell>
-                    <TableCell className="text-xs text-right font-mono text-emerald-700">{fmtInr(gstr3b.table61Payment.paidViaItc.sgstUsingSgst)}</TableCell>
-                    <TableCell className="text-xs text-right font-mono font-bold text-blue-700">
+                    <TableCell className="text-xs text-right font-mono text-emerald-700 dark:text-emerald-300">{fmtInr(gstr3b.table61Payment.paidViaItc.sgstUsingSgst)}</TableCell>
+                    <TableCell className="text-xs text-right font-mono font-bold text-blue-700 dark:text-blue-300">
                       {fmtInr(gstr3b.table61Payment.taxPaidInCash.sgst)}
                     </TableCell>
                   </TableRow>
                   <TableRow className="bg-blue-50/70 font-bold border-t-2 border-blue-200">
                     <TableCell className="text-xs text-blue-950 font-extrabold">TOTAL TAX LIABILITY</TableCell>
                     <TableCell className="text-xs text-right font-mono text-blue-950">{fmtInr(gstr3b.table61Payment.liability.total)}</TableCell>
-                    <TableCell colSpan={3} className="text-xs text-center font-mono text-emerald-800">
+                    <TableCell colSpan={3} className="text-xs text-center font-mono text-emerald-800 dark:text-emerald-300">
                       Total ITC Set-off: {fmtInr(gstr3b.table61Payment.paidViaItc.totalItcUsed)}
                     </TableCell>
-                    <TableCell className="text-xs text-right font-mono font-extrabold text-blue-900 text-sm">
+                    <TableCell className="text-xs text-right font-mono font-extrabold text-blue-900 dark:text-blue-300 text-sm">
                       {fmtInr(gstr3b.table61Payment.taxPaidInCash.totalCashPayable)}
                     </TableCell>
                   </TableRow>
@@ -1031,20 +1031,20 @@ export default function GstReturnsClient({ initialData }: Props) {
                 </div>
                 <div className="border rounded-lg p-4 bg-muted/20">
                   <span className="text-xs font-semibold text-muted-foreground block">Gross Input Tax Recorded</span>
-                  <span className="text-2xl font-bold text-emerald-700 mt-1 block">{fmtInr(telemetry.totalEligibleItc)}</span>
+                  <span className="text-2xl font-bold text-emerald-700 dark:text-emerald-300 mt-1 block">{fmtInr(telemetry.totalEligibleItc)}</span>
                   <span className="text-xs text-muted-foreground mt-1 block">CGST + SGST + IGST on purchases</span>
                 </div>
                 <div className="border rounded-lg p-4 bg-muted/20">
                   <span className="text-xs font-semibold text-muted-foreground block">ITC Set-Off Utilization</span>
-                  <span className="text-2xl font-bold text-indigo-700 mt-1 block">
+                  <span className="text-2xl font-bold text-indigo-700 dark:text-indigo-300 mt-1 block">
                     {fmtInr(gstr3b.table61Payment.paidViaItc.totalItcUsed)}
                   </span>
                   <span className="text-xs text-muted-foreground mt-1 block">Credit absorbed against current output liability</span>
                 </div>
               </div>
 
-              <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-900 flex items-start gap-2">
-                <AlertTriangle className="h-4 w-4 text-amber-600 mt-0.5 shrink-0" />
+              <div className="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 rounded-lg p-3 text-xs text-amber-900 dark:text-amber-300 flex items-start gap-2">
+                <AlertTriangle className="h-4 w-4 text-amber-700 dark:text-amber-400 mt-0.5 shrink-0" />
                 <div>
                   <strong>Statutory Section 16(2)(aa) Matching Condition:</strong> Taxpayers are legally entitled to claim ITC only if the supplier has furnished the invoice in their GSTR-1 and it appears in your auto-populated Form GSTR-2B. Invoices from unregistered suppliers or composite dealers are ineligble for ITC.
                 </div>

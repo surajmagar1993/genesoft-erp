@@ -145,7 +145,7 @@ export default function UaeVatClient({ initialData }: Props) {
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center bg-card border rounded-lg p-1 shadow-sm gap-2">
             <Select value={year} onValueChange={val => handlePeriodChange(val, quarter)}>
-              <SelectTrigger className="w-[100px] h-8 text-xs font-semibold">
+              <SelectTrigger aria-label="Year" className="w-[100px] h-8 text-xs font-semibold">
                 <SelectValue placeholder="Year" />
               </SelectTrigger>
               <SelectContent>
@@ -156,7 +156,7 @@ export default function UaeVatClient({ initialData }: Props) {
             </Select>
 
             <Select value={quarter} onValueChange={(val) => handlePeriodChange(year, val as typeof quarter)}>
-              <SelectTrigger className="w-[110px] h-8 text-xs font-semibold">
+              <SelectTrigger aria-label="Quarter" className="w-[110px] h-8 text-xs font-semibold">
                 <SelectValue placeholder="Quarter" />
               </SelectTrigger>
               <SelectContent>
@@ -212,7 +212,7 @@ export default function UaeVatClient({ initialData }: Props) {
               <span className="font-semibold text-emerald-950 text-sm">
                 Tax Period: {report.period.quarterLabel}
               </span>
-              <Badge variant="secondary" className="text-xs bg-white text-emerald-900 border">
+              <Badge variant="secondary" className="text-xs bg-white text-emerald-900 dark:text-emerald-300 border">
                 TRN: {report.taxpayerTrn}
               </Badge>
             </div>
@@ -224,8 +224,8 @@ export default function UaeVatClient({ initialData }: Props) {
           </div>
         </div>
 
-        <div className="bg-white/90 border border-emerald-200 px-3.5 py-1.5 rounded-lg shadow-xs flex items-center gap-2 text-xs font-medium text-emerald-900">
-          <Clock className="h-4 w-4 text-emerald-600" />
+        <div className="bg-white/90 border border-emerald-200 px-3.5 py-1.5 rounded-lg shadow-xs flex items-center gap-2 text-xs font-medium text-emerald-900 dark:text-emerald-300">
+          <Clock className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
           <span>FTA Filing Due Date: <strong>{report.period.dueDate}</strong> ({telemetry.daysRemaining >= 0 ? `${telemetry.daysRemaining} days left` : `${Math.abs(telemetry.daysRemaining)} days overdue`})</span>
         </div>
       </div>
@@ -236,8 +236,8 @@ export default function UaeVatClient({ initialData }: Props) {
         <Card className="bg-gradient-to-br from-red-50/80 to-rose-50/40 border-red-200/80 shadow-xs">
           <CardHeader className="p-4 pb-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-red-700">Total Output Tax Due (Box 6)</span>
-              <Receipt className="h-4 w-4 text-red-600" />
+              <span className="text-xs font-medium text-red-700 dark:text-red-300">Total Output Tax Due (Box 6)</span>
+              <Receipt className="h-4 w-4 text-red-700 dark:text-red-400" />
             </div>
             <div className="text-2xl font-bold text-red-950 mt-1">
               {fmtAed(telemetry.totalOutputTax)}
@@ -252,8 +252,8 @@ export default function UaeVatClient({ initialData }: Props) {
         <Card className="bg-gradient-to-br from-emerald-50/80 to-teal-50/40 border-emerald-200/80 shadow-xs">
           <CardHeader className="p-4 pb-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-emerald-700">Total Recoverable Tax (Box 12)</span>
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+              <span className="text-xs font-medium text-emerald-700 dark:text-emerald-300">Total Recoverable Tax (Box 12)</span>
+              <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
             </div>
             <div className="text-2xl font-bold text-emerald-950 mt-1">
               {fmtAed(telemetry.totalRecoverableTax)}
@@ -268,10 +268,10 @@ export default function UaeVatClient({ initialData }: Props) {
         <Card className={`bg-gradient-to-br shadow-xs ${telemetry.isPayable ? "from-blue-50/80 to-indigo-50/40 border-blue-200/80" : "from-teal-50/80 to-emerald-50/40 border-teal-200/80"}`}>
           <CardHeader className="p-4 pb-2">
             <div className="flex items-center justify-between">
-              <span className={`text-xs font-medium ${telemetry.isPayable ? "text-blue-700" : "text-teal-700"}`}>
+              <span className={`text-xs font-medium ${telemetry.isPayable ? "text-blue-700 dark:text-blue-300" : "text-teal-700 dark:text-teal-300"}`}>
                 Net VAT {telemetry.isPayable ? "Payable" : "Reclaimable"} (Box 13)
               </span>
-              <Scale className={`h-4 w-4 ${telemetry.isPayable ? "text-blue-600" : "text-teal-600"}`} />
+              <Scale className={`h-4 w-4 ${telemetry.isPayable ? "text-blue-700 dark:text-blue-400" : "text-teal-600"}`} />
             </div>
             <div className={`text-2xl font-bold mt-1 ${telemetry.isPayable ? "text-blue-950" : "text-teal-950"}`}>
               {fmtAed(telemetry.netVatPayable)}
@@ -286,8 +286,8 @@ export default function UaeVatClient({ initialData }: Props) {
         <Card className="bg-gradient-to-br from-purple-50/80 to-violet-50/40 border-purple-200/80 shadow-xs">
           <CardHeader className="p-4 pb-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-purple-700">TRN Compliance Rate</span>
-              <ShieldCheck className="h-4 w-4 text-purple-600" />
+              <span className="text-xs font-medium text-purple-700 dark:text-purple-300">TRN Compliance Rate</span>
+              <ShieldCheck className="h-4 w-4 text-purple-700 dark:text-purple-400" />
             </div>
             <div className="text-2xl font-bold text-purple-950 mt-1">
               {telemetry.trnComplianceRate}%
@@ -303,19 +303,19 @@ export default function UaeVatClient({ initialData }: Props) {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
         <TabsList className="bg-muted/70 p-1">
           <TabsTrigger value="vat201" className="gap-2">
-            <FileText className="h-4 w-4 text-emerald-600" />
+            <FileText className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
             Form VAT 201 Return
           </TabsTrigger>
           <TabsTrigger value="emirates" className="gap-2">
-            <Building2 className="h-4 w-4 text-blue-600" />
+            <Building2 className="h-4 w-4 text-blue-700 dark:text-blue-400" />
             Emirate Sales Matrix
           </TabsTrigger>
           <TabsTrigger value="rcm" className="gap-2">
-            <Layers className="h-4 w-4 text-purple-600" />
+            <Layers className="h-4 w-4 text-purple-700 dark:text-purple-400" />
             Reverse Charge (Article 48)
           </TabsTrigger>
           <TabsTrigger value="trn" className="gap-2">
-            <Percent className="h-4 w-4 text-amber-600" />
+            <Percent className="h-4 w-4 text-amber-700 dark:text-amber-400" />
             TRN Validator & FTA Rules
           </TabsTrigger>
         </TabsList>
@@ -348,7 +348,7 @@ export default function UaeVatClient({ initialData }: Props) {
                 <TableBody>
                   {report.box1Emirates.map((em, idx) => (
                     <TableRow key={idx} className="hover:bg-muted/40">
-                      <TableCell className="font-mono text-xs font-semibold text-emerald-700">
+                      <TableCell className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                         {em.boxCode}
                       </TableCell>
                       <TableCell className="text-xs font-medium">
@@ -357,7 +357,7 @@ export default function UaeVatClient({ initialData }: Props) {
                       <TableCell className="text-xs text-right font-mono font-medium">
                         {fmtAed(em.taxableAmount)}
                       </TableCell>
-                      <TableCell className="text-xs text-right font-mono text-red-600 font-semibold">
+                      <TableCell className="text-xs text-right font-mono text-red-700 dark:text-red-400 font-semibold">
                         {fmtAed(em.vatAmount)}
                       </TableCell>
                       <TableCell className="text-xs text-right font-mono text-muted-foreground">
@@ -370,12 +370,12 @@ export default function UaeVatClient({ initialData }: Props) {
                     <TableCell className="text-xs font-bold">Total 1</TableCell>
                     <TableCell className="text-xs font-bold">Total Standard Rated Supplies (7 Emirates)</TableCell>
                     <TableCell className="text-xs text-right font-mono font-bold">{fmtAed(report.box1TotalTaxable)}</TableCell>
-                    <TableCell className="text-xs text-right font-mono font-bold text-red-700">{fmtAed(report.box1TotalVat)}</TableCell>
+                    <TableCell className="text-xs text-right font-mono font-bold text-red-700 dark:text-red-300">{fmtAed(report.box1TotalVat)}</TableCell>
                     <TableCell className="text-xs text-right font-mono">0.00</TableCell>
                   </TableRow>
 
                   <TableRow>
-                    <TableCell className="font-mono text-xs font-semibold text-emerald-700">2</TableCell>
+                    <TableCell className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-300">2</TableCell>
                     <TableCell className="text-xs">Tax Invoices and Supplies to Designated Zones</TableCell>
                     <TableCell className="text-xs text-right font-mono">{fmtAed(report.box2DesignatedZones.taxableAmount)}</TableCell>
                     <TableCell className="text-xs text-right font-mono">{fmtAed(report.box2DesignatedZones.vatAmount)}</TableCell>
@@ -383,15 +383,15 @@ export default function UaeVatClient({ initialData }: Props) {
                   </TableRow>
 
                   <TableRow>
-                    <TableCell className="font-mono text-xs font-semibold text-emerald-700">3</TableCell>
+                    <TableCell className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-300">3</TableCell>
                     <TableCell className="text-xs">Supplies subject to the Reverse Charge provisions</TableCell>
                     <TableCell className="text-xs text-right font-mono">{fmtAed(report.box3ReverseChargeOutput.taxableAmount)}</TableCell>
-                    <TableCell className="text-xs text-right font-mono text-red-600 font-semibold">{fmtAed(report.box3ReverseChargeOutput.vatAmount)}</TableCell>
+                    <TableCell className="text-xs text-right font-mono text-red-700 dark:text-red-400 font-semibold">{fmtAed(report.box3ReverseChargeOutput.vatAmount)}</TableCell>
                     <TableCell className="text-xs text-right font-mono">0.00</TableCell>
                   </TableRow>
 
                   <TableRow>
-                    <TableCell className="font-mono text-xs font-semibold text-emerald-700">4</TableCell>
+                    <TableCell className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-300">4</TableCell>
                     <TableCell className="text-xs">Zero Rated Supplies (Exports & Transport)</TableCell>
                     <TableCell className="text-xs text-right font-mono">{fmtAed(report.box4ZeroRated.taxableAmount)}</TableCell>
                     <TableCell className="text-xs text-right font-mono text-muted-foreground">-</TableCell>
@@ -399,7 +399,7 @@ export default function UaeVatClient({ initialData }: Props) {
                   </TableRow>
 
                   <TableRow>
-                    <TableCell className="font-mono text-xs font-semibold text-emerald-700">5</TableCell>
+                    <TableCell className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-300">5</TableCell>
                     <TableCell className="text-xs">Exempt Supplies</TableCell>
                     <TableCell className="text-xs text-right font-mono">{fmtAed(report.box5Exempt.taxableAmount)}</TableCell>
                     <TableCell className="text-xs text-right font-mono text-muted-foreground">-</TableCell>
@@ -410,7 +410,7 @@ export default function UaeVatClient({ initialData }: Props) {
                     <TableCell className="font-mono text-xs font-bold text-red-950">6</TableCell>
                     <TableCell className="text-xs text-red-950 font-bold">TOTAL OUTPUT TAX DUE</TableCell>
                     <TableCell className="text-xs text-right font-mono text-muted-foreground">-</TableCell>
-                    <TableCell className="text-xs text-right font-mono font-extrabold text-red-700 text-sm">
+                    <TableCell className="text-xs text-right font-mono font-extrabold text-red-700 dark:text-red-300 text-sm">
                       {fmtAed(report.box6TotalOutputTaxDue)}
                     </TableCell>
                     <TableCell className="text-xs text-right font-mono">0.00</TableCell>
@@ -443,24 +443,24 @@ export default function UaeVatClient({ initialData }: Props) {
                 </TableHeader>
                 <TableBody>
                   <TableRow>
-                    <TableCell className="font-mono text-xs font-semibold text-emerald-700">9</TableCell>
+                    <TableCell className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-300">9</TableCell>
                     <TableCell className="text-xs font-medium">Standard Rated Expenses</TableCell>
                     <TableCell className="text-xs text-right font-mono">{fmtAed(report.box9StandardRatedPurchases.taxableAmount)}</TableCell>
-                    <TableCell className="text-xs text-right font-mono text-emerald-700 font-semibold">{fmtAed(report.box9StandardRatedPurchases.recoverableVat)}</TableCell>
+                    <TableCell className="text-xs text-right font-mono text-emerald-700 dark:text-emerald-300 font-semibold">{fmtAed(report.box9StandardRatedPurchases.recoverableVat)}</TableCell>
                     <TableCell className="text-xs text-right font-mono">0.00</TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell className="font-mono text-xs font-semibold text-emerald-700">10</TableCell>
+                    <TableCell className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-300">10</TableCell>
                     <TableCell className="text-xs font-medium">Supplies subject to the Reverse Charge provisions</TableCell>
                     <TableCell className="text-xs text-right font-mono">{fmtAed(report.box10ReverseChargeInput.taxableAmount)}</TableCell>
-                    <TableCell className="text-xs text-right font-mono text-emerald-700 font-semibold">{fmtAed(report.box10ReverseChargeInput.recoverableVat)}</TableCell>
+                    <TableCell className="text-xs text-right font-mono text-emerald-700 dark:text-emerald-300 font-semibold">{fmtAed(report.box10ReverseChargeInput.recoverableVat)}</TableCell>
                     <TableCell className="text-xs text-right font-mono">0.00</TableCell>
                   </TableRow>
                   <TableRow className="bg-emerald-50/70 font-bold border-t-2 border-emerald-200">
                     <TableCell className="font-mono text-xs font-bold text-emerald-950">12</TableCell>
                     <TableCell className="text-xs text-emerald-950 font-bold">TOTAL RECOVERABLE TAX</TableCell>
                     <TableCell className="text-xs text-right font-mono text-muted-foreground">-</TableCell>
-                    <TableCell className="text-xs text-right font-mono font-extrabold text-emerald-700 text-sm">
+                    <TableCell className="text-xs text-right font-mono font-extrabold text-emerald-700 dark:text-emerald-300 text-sm">
                       {fmtAed(report.box12TotalRecoverableTax)}
                     </TableCell>
                     <TableCell className="text-xs text-right font-mono">0.00</TableCell>
@@ -484,10 +484,10 @@ export default function UaeVatClient({ initialData }: Props) {
                   <span className="text-xs text-muted-foreground">Calculated as Box 6 (Total Output Tax) minus Box 12 (Total Recoverable Tax)</span>
                 </div>
                 <div className="text-right">
-                  <span className={`text-2xl font-extrabold ${report.box13NetVatPayable >= 0 ? "text-blue-700" : "text-teal-700"}`}>
+                  <span className={`text-2xl font-extrabold ${report.box13NetVatPayable >= 0 ? "text-blue-700 dark:text-blue-300" : "text-teal-700 dark:text-teal-300"}`}>
                     {fmtAed(Math.abs(report.box13NetVatPayable))}
                   </span>
-                  <Badge variant="outline" className={`ml-2 text-xs font-bold ${report.box13NetVatPayable >= 0 ? "bg-blue-100 text-blue-800" : "bg-teal-100 text-teal-800"}`}>
+                  <Badge variant="outline" className={`ml-2 text-xs font-bold ${report.box13NetVatPayable >= 0 ? "bg-blue-100 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300" : "bg-teal-100 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300"}`}>
                     {report.box13NetVatPayable >= 0 ? "PAYABLE TO FTA" : "RECLAIMABLE FROM FTA"}
                   </Badge>
                 </div>
@@ -526,7 +526,7 @@ export default function UaeVatClient({ initialData }: Props) {
                         </div>
                         <div className="flex justify-between text-xs">
                           <span className="text-muted-foreground">VAT (5%):</span>
-                          <span className="font-mono font-semibold text-red-600">{fmtAed(em.vatAmount)}</span>
+                          <span className="font-mono font-semibold text-red-700 dark:text-red-400">{fmtAed(em.vatAmount)}</span>
                         </div>
                       </div>
                       <div className="w-full bg-muted rounded-full h-1.5 mt-2">
@@ -561,17 +561,17 @@ export default function UaeVatClient({ initialData }: Props) {
                 </div>
                 <div className="border rounded-xl p-4 bg-muted/20">
                   <span className="text-xs text-muted-foreground block">Box 3: Output VAT Accounted</span>
-                  <span className="text-2xl font-bold text-red-700 mt-1 block">{fmtAed(report.box3ReverseChargeOutput.vatAmount)}</span>
+                  <span className="text-2xl font-bold text-red-700 dark:text-red-300 mt-1 block">{fmtAed(report.box3ReverseChargeOutput.vatAmount)}</span>
                   <span className="text-xs text-muted-foreground mt-1 block">Self-assessed output tax due to FTA</span>
                 </div>
                 <div className="border rounded-xl p-4 bg-muted/20">
                   <span className="text-xs text-muted-foreground block">Box 10: Input VAT Recovered</span>
-                  <span className="text-2xl font-bold text-emerald-700 mt-1 block">{fmtAed(report.box10ReverseChargeInput.recoverableVat)}</span>
+                  <span className="text-2xl font-bold text-emerald-700 dark:text-emerald-300 mt-1 block">{fmtAed(report.box10ReverseChargeInput.recoverableVat)}</span>
                   <span className="text-xs text-muted-foreground mt-1 block">Matching input tax claimed (net cash neutral)</span>
                 </div>
               </div>
 
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs text-blue-900">
+              <div className="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 rounded-lg p-3 text-xs text-blue-900 dark:text-blue-300">
                 <strong>Statutory Mechanism:</strong> Under Article 48 of UAE Federal Decree-Law No. (8) of 2017, the recipient declares output VAT in Box 3 and recovers it simultaneously in Box 10, resulting in a zero net cash impact for fully taxable businesses while maintaining comprehensive audit visibility for the FTA.
               </div>
             </CardContent>
@@ -601,15 +601,15 @@ export default function UaeVatClient({ initialData }: Props) {
                   />
                 </div>
 
-                <div className={`p-3 rounded-lg border text-xs flex items-center gap-2 ${trnValidation.isValid ? "bg-emerald-50 text-emerald-900 border-emerald-200" : "bg-red-50 text-red-900 border-red-200"}`}>
+                <div className={`p-3 rounded-lg border text-xs flex items-center gap-2 ${trnValidation.isValid ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-300 border-emerald-200" : "bg-red-50 dark:bg-red-950/40 text-red-900 dark:text-red-300 border-red-200"}`}>
                   {trnValidation.isValid ? (
                     <>
-                      <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                      <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                       <span>Valid UAE Tax Registration Number (TRN): <strong>{trnValidation.formattedTrn}</strong></span>
                     </>
                   ) : (
                     <>
-                      <AlertTriangle className="h-4 w-4 text-red-600 shrink-0" />
+                      <AlertTriangle className="h-4 w-4 text-red-700 dark:text-red-400 shrink-0" />
                       <span>{trnValidation.error}</span>
                     </>
                   )}
@@ -667,7 +667,7 @@ export default function UaeVatClient({ initialData }: Props) {
               </div>
               <div>
                 <span className="text-slate-500 block">Due Date</span>
-                <span className="font-bold text-red-600">{report.period.dueDate}</span>
+                <span className="font-bold text-red-700 dark:text-red-400">{report.period.dueDate}</span>
               </div>
             </div>
 

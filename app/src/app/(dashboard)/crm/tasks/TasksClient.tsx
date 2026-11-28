@@ -38,16 +38,16 @@ import { createTask, updateTask, deleteTask, type Task, type TaskStatus, type Ta
 
 const statusConfig: Record<TaskStatus, { label: string; color: string; icon: React.ElementType }> = {
     TODO: { label: "To Do", color: "bg-slate-500/10 text-slate-500 border-slate-500/20", icon: ListTodo },
-    IN_PROGRESS: { label: "In Progress", color: "bg-blue-500/10 text-blue-500 border-blue-500/20", icon: Activity },
-    COMPLETED: { label: "Completed", color: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20", icon: CheckCircle2 },
-    CANCELLED: { label: "Cancelled", color: "bg-red-500/10 text-red-500 border-red-500/20", icon: History },
+    IN_PROGRESS: { label: "In Progress", color: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20", icon: Activity },
+    COMPLETED: { label: "Completed", color: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20", icon: CheckCircle2 },
+    CANCELLED: { label: "Cancelled", color: "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20", icon: History },
 }
 
 const priorityConfig: Record<TaskPriority, { label: string; color: string }> = {
     LOW: { label: "Low", color: "text-slate-400 bg-slate-400/10" },
     MEDIUM: { label: "Medium", color: "text-amber-400 bg-amber-400/10" },
-    HIGH: { label: "High", color: "text-orange-500 bg-orange-500/10" },
-    URGENT: { label: "Urgent", color: "text-red-500 bg-red-500/10 border-red-500" },
+    HIGH: { label: "High", color: "text-orange-700 dark:text-orange-400 bg-orange-500/10" },
+    URGENT: { label: "Urgent", color: "text-red-700 dark:text-red-400 bg-red-500/10 border-red-500" },
 }
 
 interface Props {
@@ -209,7 +209,7 @@ export default function TasksClient({ initialTasks, total }: Props) {
                                         value={formData.priority} 
                                         onValueChange={(v) => setFormData({ ...formData, priority: v as TaskPriority })}
                                     >
-                                        <SelectTrigger>
+                                        <SelectTrigger id="priority">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -324,7 +324,7 @@ export default function TasksClient({ initialTasks, total }: Props) {
                                             <Button 
                                                 variant="ghost" 
                                                 size="icon" 
-                                                className={`h-8 w-8 rounded-full transition-colors ${task.status === "COMPLETED" ? "text-emerald-500 bg-emerald-500/10 hover:bg-emerald-500/20" : "text-muted-foreground hover:text-emerald-500"}`}
+                                                className={`h-8 w-8 rounded-full transition-colors ${task.status === "COMPLETED" ? "text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20" : "text-muted-foreground hover:text-emerald-500"}`}
                                                 onClick={() => handleStatusUpdate(task.id, task.status === "COMPLETED" ? "TODO" : "COMPLETED")}
                                                 disabled={pendingId === task.id} aria-label="Mark done">
                                                 {pendingId === task.id 
@@ -368,7 +368,7 @@ export default function TasksClient({ initialTasks, total }: Props) {
                                                         <Pencil className="mr-2 h-4 w-4" /> Edit Details
                                                     </DropdownMenuItem>
                                                     <DropdownMenuSeparator />
-                                                    <DropdownMenuItem className="text-red-500" onClick={() => handleDelete(task.id)}>
+                                                    <DropdownMenuItem className="text-red-700 dark:text-red-400" onClick={() => handleDelete(task.id)}>
                                                         <Trash2 className="mr-2 h-4 w-4" /> Delete Task
                                                     </DropdownMenuItem>
                                                 </DropdownMenuContent>

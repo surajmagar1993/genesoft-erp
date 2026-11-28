@@ -368,11 +368,11 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
     const getStatusBadge = (status: CreditNoteStatus) => {
         switch (status) {
             case CreditNoteStatus.ISSUED:
-                return <Badge className="bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-800">Issued</Badge>
+                return <Badge className="bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800">Issued</Badge>
             case CreditNoteStatus.APPLIED:
-                return <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800">Applied</Badge>
+                return <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800">Applied</Badge>
             case CreditNoteStatus.REFUNDED:
-                return <Badge className="bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-200 dark:border-purple-800">Refunded</Badge>
+                return <Badge className="bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-200 dark:border-purple-800">Refunded</Badge>
             case CreditNoteStatus.VOID:
                 return <Badge variant="destructive">Void</Badge>
             default:
@@ -383,15 +383,15 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
     const getReasonBadge = (reason: CreditNoteReason) => {
         switch (reason) {
             case CreditNoteReason.GOODS_RETURN:
-                return <Badge variant="outline" className="text-emerald-600 border-emerald-300">Goods Return</Badge>
+                return <Badge variant="outline" className="text-emerald-700 dark:text-emerald-400 border-emerald-300">Goods Return</Badge>
             case CreditNoteReason.OVERBILLING:
-                return <Badge variant="outline" className="text-amber-600 border-amber-300">Overbilling</Badge>
+                return <Badge variant="outline" className="text-amber-700 dark:text-amber-400 border-amber-300">Overbilling</Badge>
             case CreditNoteReason.DEFECTIVE_PRODUCT:
                 return <Badge variant="outline" className="text-destructive border-destructive/30">Defective</Badge>
             case CreditNoteReason.ORDER_CANCELLATION:
-                return <Badge variant="outline" className="text-blue-600 border-blue-300">Cancelled</Badge>
+                return <Badge variant="outline" className="text-blue-700 dark:text-blue-400 border-blue-300">Cancelled</Badge>
             case CreditNoteReason.GOODWILL_DISCOUNT:
-                return <Badge variant="outline" className="text-purple-600 border-purple-300">Discount</Badge>
+                return <Badge variant="outline" className="text-purple-700 dark:text-purple-400 border-purple-300">Discount</Badge>
             default:
                 return <Badge variant="outline">{reason}</Badge>
         }
@@ -421,14 +421,14 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                 <Card className="shadow-xs hover:border-primary/50 transition-colors">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Total Credit Notes</CardTitle>
-                        <FileMinus className="h-4 w-4 text-blue-500" />
+                        <FileMinus className="h-4 w-4 text-blue-700 dark:text-blue-400" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{data.stats.totalCreditNotes} Memos</div>
                         <div className="flex items-center justify-between text-xs text-muted-foreground mt-2">
-                            <span className="text-blue-600 font-medium">{data.stats.issuedCount} Open</span>
-                            <span className="text-emerald-600 font-medium">{data.stats.appliedCount} Applied</span>
-                            <span className="text-purple-600 font-medium">{data.stats.refundedCount} Refunded</span>
+                            <span className="text-blue-700 dark:text-blue-400 font-medium">{data.stats.issuedCount} Open</span>
+                            <span className="text-emerald-700 dark:text-emerald-400 font-medium">{data.stats.appliedCount} Applied</span>
+                            <span className="text-purple-700 dark:text-purple-400 font-medium">{data.stats.refundedCount} Refunded</span>
                         </div>
                     </CardContent>
                 </Card>
@@ -449,10 +449,10 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                 <Card className="shadow-xs hover:border-primary/50 transition-colors">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Available Open Credit</CardTitle>
-                        <Coins className="h-4 w-4 text-emerald-500" />
+                        <Coins className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-emerald-600">
+                        <div className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">
                             {formatMoney(Number(data.stats.openBalance))}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -464,7 +464,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                 <Card className="shadow-xs hover:border-primary/50 transition-colors">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Refunds Disbursed</CardTitle>
-                        <RotateCcw className="h-4 w-4 text-purple-500" />
+                        <RotateCcw className="h-4 w-4 text-purple-700 dark:text-purple-400" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{formatMoney(Number(data.stats.totalRefunded))}</div>
@@ -506,7 +506,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                                 />
                             </div>
                             <Select value={statusFilter} onValueChange={setStatusFilter}>
-                                <SelectTrigger className="w-[150px]">
+                                <SelectTrigger aria-label="Filter by status" className="w-[150px]">
                                     <SelectValue placeholder="All Statuses" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -518,7 +518,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                                 </SelectContent>
                             </Select>
                             <Select value={reasonFilter} onValueChange={setReasonFilter}>
-                                <SelectTrigger className="w-[170px]">
+                                <SelectTrigger aria-label="Filter by reason" className="w-[170px]">
                                     <SelectValue placeholder="All Reasons" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -576,7 +576,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                                                 <TableCell>
                                                     {cn.invoiceNumber ? (
                                                         <Badge variant="outline" className="font-mono text-xs gap-1">
-                                                            <Receipt className="h-3 w-3 text-blue-500" />
+                                                            <Receipt className="h-3 w-3 text-blue-700 dark:text-blue-400" />
                                                             {cn.invoiceNumber}
                                                         </Badge>
                                                     ) : (
@@ -589,7 +589,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                                                 <TableCell className="font-semibold">
                                                     {formatMoney(Number(cn.total))}
                                                 </TableCell>
-                                                <TableCell className="font-semibold text-emerald-600">
+                                                <TableCell className="font-semibold text-emerald-700 dark:text-emerald-400">
                                                     {formatMoney(Number(cn.remainingBalance))}
                                                 </TableCell>
                                                 <TableCell>
@@ -602,7 +602,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                                                                 <Button
                                                                     size="sm"
                                                                     variant="outline"
-                                                                    className="h-7 text-xs gap-1 text-blue-600 hover:text-blue-700"
+                                                                    className="h-7 text-xs gap-1 text-blue-700 dark:text-blue-400 hover:text-blue-700"
                                                                     onClick={() => handleOpenApplyModal(cn)}
                                                                 >
                                                                     <Receipt className="h-3 w-3" />
@@ -611,7 +611,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                                                                 <Button
                                                                     size="sm"
                                                                     variant="outline"
-                                                                    className="h-7 text-xs gap-1 text-purple-600 hover:text-purple-700"
+                                                                    className="h-7 text-xs gap-1 text-purple-700 dark:text-purple-400 hover:text-purple-700"
                                                                     onClick={() => handleOpenRefundModal(cn)}
                                                                 >
                                                                     <RotateCcw className="h-3 w-3" />
@@ -646,7 +646,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                     <Card>
                         <CardHeader>
                             <CardTitle className="text-base flex items-center gap-2">
-                                <Coins className="h-4 w-4 text-emerald-500" />
+                                <Coins className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                                 Available Customer Credits
                             </CardTitle>
                             <CardDescription>
@@ -691,7 +691,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                                                 <TableCell className="text-xs text-muted-foreground">
                                                     {formatMoney(Number(cn.total))}
                                                 </TableCell>
-                                                <TableCell className="font-bold text-emerald-600">
+                                                <TableCell className="font-bold text-emerald-700 dark:text-emerald-400">
                                                     {formatMoney(Number(cn.remainingBalance))}
                                                 </TableCell>
                                                 <TableCell className="text-right">
@@ -699,7 +699,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                                                         <Button
                                                             size="sm"
                                                             variant="outline"
-                                                            className="h-7 text-xs gap-1 text-blue-600 hover:text-blue-700"
+                                                            className="h-7 text-xs gap-1 text-blue-700 dark:text-blue-400 hover:text-blue-700"
                                                             onClick={() => handleOpenApplyModal(cn)}
                                                         >
                                                             <Receipt className="h-3 w-3" />
@@ -708,7 +708,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                                                         <Button
                                                             size="sm"
                                                             variant="outline"
-                                                            className="h-7 text-xs gap-1 text-purple-600 hover:text-purple-700"
+                                                            className="h-7 text-xs gap-1 text-purple-700 dark:text-purple-400 hover:text-purple-700"
                                                             onClick={() => handleOpenRefundModal(cn)}
                                                         >
                                                             <RotateCcw className="h-3 w-3" />
@@ -730,7 +730,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                     <Card>
                         <CardHeader>
                             <CardTitle className="text-base flex items-center gap-2">
-                                <RotateCcw className="h-4 w-4 text-purple-500" />
+                                <RotateCcw className="h-4 w-4 text-purple-700 dark:text-purple-400" />
                                 Refund Payouts & Disbursements Ledger
                             </CardTitle>
                             <CardDescription>
@@ -776,7 +776,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                                                 <TableCell className="text-xs text-muted-foreground max-w-[240px] truncate">
                                                     {r.notes || "—"}
                                                 </TableCell>
-                                                <TableCell className="text-right font-semibold text-purple-600">
+                                                <TableCell className="text-right font-semibold text-purple-700 dark:text-purple-400">
                                                     {formatMoney(Number(r.amount))}
                                                 </TableCell>
                                             </TableRow>
@@ -811,7 +811,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                                     value={newCreditNote.contactId}
                                     onValueChange={val => setNewCreditNote(prev => ({ ...prev, contactId: val, invoiceId: "" }))}
                                 >
-                                    <SelectTrigger>
+                                    <SelectTrigger aria-label="Customer Account">
                                         <SelectValue placeholder="Select customer..." />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -831,7 +831,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                                     onValueChange={val => setNewCreditNote(prev => ({ ...prev, invoiceId: val }))}
                                     disabled={!newCreditNote.contactId}
                                 >
-                                    <SelectTrigger>
+                                    <SelectTrigger aria-label="Original Invoice (Optional)">
                                         <SelectValue placeholder={newCreditNote.contactId ? "Select linked invoice..." : "Select customer first"} />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -849,7 +849,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div className="space-y-1.5">
                                 <Label>Issue Date</Label>
-                                <Input
+                                <Input aria-label="Issue Date"
                                     type="date"
                                     value={newCreditNote.issueDate}
                                     onChange={e => setNewCreditNote(prev => ({ ...prev, issueDate: e.target.value }))}
@@ -861,7 +861,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                                     value={newCreditNote.reason}
                                     onValueChange={val => setNewCreditNote(prev => ({ ...prev, reason: val as CreditNoteReason }))}
                                 >
-                                    <SelectTrigger>
+                                    <SelectTrigger aria-label="Credit Reason">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -912,7 +912,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                                                     value={item.productId || "custom"}
                                                     onValueChange={val => handleItemChange(idx, "productId", val === "custom" ? undefined : val)}
                                                 >
-                                                    <SelectTrigger className="h-8 text-xs">
+                                                    <SelectTrigger aria-label="Product Catalog (Optional)" className="h-8 text-xs">
                                                         <SelectValue placeholder="Pick from catalog or enter custom..." />
                                                     </SelectTrigger>
                                                     <SelectContent>
@@ -939,7 +939,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
 
                                         <div className="space-y-1">
                                             <Label className="text-xs">Description *</Label>
-                                            <Input
+                                            <Input aria-label="Description"
                                                 className="h-8 text-xs"
                                                 placeholder="Item description or reason details..."
                                                 value={item.description}
@@ -950,7 +950,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                                         <div className="grid grid-cols-3 gap-2">
                                             <div className="space-y-1">
                                                 <Label className="text-xs">Quantity</Label>
-                                                <Input
+                                                <Input aria-label="Quantity"
                                                     type="number"
                                                     className="h-8 text-xs"
                                                     value={item.quantity || ""}
@@ -959,7 +959,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                                             </div>
                                             <div className="space-y-1">
                                                 <Label className="text-xs">Unit Rate</Label>
-                                                <Input
+                                                <Input aria-label="Unit Rate"
                                                     type="number"
                                                     className="h-8 text-xs"
                                                     value={item.unitPrice || ""}
@@ -972,7 +972,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                                                     value={String(item.taxRate)}
                                                     onValueChange={val => handleItemChange(idx, "taxRate", Number(val))}
                                                 >
-                                                    <SelectTrigger className="h-8 text-xs">
+                                                    <SelectTrigger aria-label="Tax Rate (%)" className="h-8 text-xs">
                                                         <SelectValue />
                                                     </SelectTrigger>
                                                     <SelectContent>
@@ -1004,7 +1004,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                                                         value={item.warehouseId || ""}
                                                         onValueChange={val => handleItemChange(idx, "warehouseId", val)}
                                                     >
-                                                        <SelectTrigger className="h-7 text-xs">
+                                                        <SelectTrigger aria-label="Select target depot" className="h-7 text-xs">
                                                             <SelectValue placeholder="Select target depot..." />
                                                         </SelectTrigger>
                                                         <SelectContent>
@@ -1038,7 +1038,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                         {/* Notes */}
                         <div className="space-y-1.5">
                             <Label>Reason Notes & Justification</Label>
-                            <Textarea
+                            <Textarea aria-label="Reason Notes & Justification"
                                 rows={2}
                                 placeholder="Explain rationale for this credit note..."
                                 value={newCreditNote.notes}
@@ -1065,7 +1065,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                     <DialogContent className="sm:max-w-[500px]">
                         <DialogHeader>
                             <DialogTitle className="flex items-center gap-2">
-                                <Receipt className="h-5 w-5 text-blue-500" />
+                                <Receipt className="h-5 w-5 text-blue-700 dark:text-blue-400" />
                                 Apply Credit to Invoice
                             </DialogTitle>
                             <DialogDescription>
@@ -1079,7 +1079,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                                     Customer: {selectedCreditNote.contactName}
                                 </div>
                                 <div className="text-muted-foreground">
-                                    Available Credit Balance: <span className="font-bold text-emerald-600">{formatMoney(Number(selectedCreditNote.remainingBalance))}</span>
+                                    Available Credit Balance: <span className="font-bold text-emerald-700 dark:text-emerald-400">{formatMoney(Number(selectedCreditNote.remainingBalance))}</span>
                                 </div>
                             </div>
 
@@ -1093,7 +1093,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                                         setApplyForm(prev => ({ ...prev, invoiceId: val, amount: maxAmount }))
                                     }}
                                 >
-                                    <SelectTrigger>
+                                    <SelectTrigger aria-label="Select Unpaid Invoice">
                                         <SelectValue placeholder="Choose open invoice..." />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -1105,7 +1105,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                                     </SelectContent>
                                 </Select>
                                 {customerOpenInvoices.length === 0 && (
-                                    <p className="text-xs text-amber-600">
+                                    <p className="text-xs text-amber-700 dark:text-amber-400">
                                         No unpaid invoices found for this customer.
                                     </p>
                                 )}
@@ -1113,7 +1113,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
 
                             <div className="space-y-1.5">
                                 <Label>Amount to Apply *</Label>
-                                <Input
+                                <Input aria-label="Amount to Apply"
                                     type="number"
                                     value={applyForm.amount || ""}
                                     onChange={e => setApplyForm(prev => ({ ...prev, amount: Number(e.target.value) }))}
@@ -1140,7 +1140,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                     <DialogContent className="sm:max-w-[500px]">
                         <DialogHeader>
                             <DialogTitle className="flex items-center gap-2">
-                                <RotateCcw className="h-5 w-5 text-purple-500" />
+                                <RotateCcw className="h-5 w-5 text-purple-700 dark:text-purple-400" />
                                 Record Refund Payout
                             </DialogTitle>
                             <DialogDescription>
@@ -1154,14 +1154,14 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                                     Customer: {selectedCreditNote.contactName}
                                 </div>
                                 <div className="text-muted-foreground">
-                                    Available Credit Balance: <span className="font-bold text-emerald-600">{formatMoney(Number(selectedCreditNote.remainingBalance))}</span>
+                                    Available Credit Balance: <span className="font-bold text-emerald-700 dark:text-emerald-400">{formatMoney(Number(selectedCreditNote.remainingBalance))}</span>
                                 </div>
                             </div>
 
                             <div className="grid grid-cols-2 gap-3">
                                 <div className="space-y-1.5">
                                     <Label>Refund Amount *</Label>
-                                    <Input
+                                    <Input aria-label="Refund Amount"
                                         type="number"
                                         value={refundForm.amount || ""}
                                         onChange={e => setRefundForm(prev => ({ ...prev, amount: Number(e.target.value) }))}
@@ -1173,7 +1173,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                                         value={refundForm.paymentMethod}
                                         onValueChange={val => setRefundForm(prev => ({ ...prev, paymentMethod: val }))}
                                     >
-                                        <SelectTrigger>
+                                        <SelectTrigger aria-label="Payment Method">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -1189,7 +1189,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                             <div className="grid grid-cols-2 gap-3">
                                 <div className="space-y-1.5">
                                     <Label>Disbursement Date</Label>
-                                    <Input
+                                    <Input aria-label="Disbursement Date"
                                         type="date"
                                         value={refundForm.refundDate}
                                         onChange={e => setRefundForm(prev => ({ ...prev, refundDate: e.target.value }))}
@@ -1197,7 +1197,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
                                 </div>
                                 <div className="space-y-1.5">
                                     <Label>UTR / Reference #</Label>
-                                    <Input
+                                    <Input aria-label="UTR / Reference #"
                                         placeholder="Enter UTR or reference number"
                                         value={refundForm.reference}
                                         onChange={e => setRefundForm(prev => ({ ...prev, reference: e.target.value }))}
@@ -1207,7 +1207,7 @@ export function CreditNotesClient({ initialData }: CreditNotesClientProps) {
 
                             <div className="space-y-1.5">
                                 <Label>Notes / Bank Account Details</Label>
-                                <Input
+                                <Input aria-label="Notes / Bank Account Details"
                                     placeholder="Account #, IFSC, receiver details..."
                                     value={refundForm.notes}
                                     onChange={e => setRefundForm(prev => ({ ...prev, notes: e.target.value }))}

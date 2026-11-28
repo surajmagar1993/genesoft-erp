@@ -22,11 +22,11 @@ import type { CommunicationLog } from "@/app/actions/crm/communications"
 import { errorMessage } from "@/lib/utils";
 
 const statusConfig: Record<LeadStatus, { label: string; color: string; icon: React.ElementType }> = {
-    NEW: { label: "New", color: "bg-blue-500/10 text-blue-500 border-blue-500/20", icon: Sparkles },
-    CONTACTED: { label: "Contacted", color: "bg-amber-500/10 text-amber-500 border-amber-500/20", icon: PhoneCall },
-    QUALIFIED: { label: "Qualified", color: "bg-purple-500/10 text-purple-500 border-purple-500/20", icon: Target },
-    CONVERTED: { label: "Converted", color: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20", icon: CheckCircle2 },
-    LOST: { label: "Lost", color: "bg-red-500/10 text-red-500 border-red-500/20", icon: XCircle },
+    NEW: { label: "New", color: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20", icon: Sparkles },
+    CONTACTED: { label: "Contacted", color: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20", icon: PhoneCall },
+    QUALIFIED: { label: "Qualified", color: "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20", icon: Target },
+    CONVERTED: { label: "Converted", color: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20", icon: CheckCircle2 },
+    LOST: { label: "Lost", color: "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20", icon: XCircle },
 }
 
 interface Props {
@@ -252,7 +252,7 @@ export default function LeadDetailClient({ lead, initialTasks, initialLogs }: Pr
              </CardHeader>
              <CardContent>
                 <div className="flex flex-col items-center justify-center py-4 bg-background rounded-xl border border-primary/10 shadow-sm">
-                   <span className={`text-5xl font-black ${currentScore >= 70 ? 'text-emerald-500' : 'text-amber-500'}`}>
+                   <span className={`text-5xl font-black ${currentScore >= 70 ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}`}>
                      {currentScore}<span className="text-2xl">%</span>
                    </span>
                    <p className="text-xs text-muted-foreground uppercase tracking-widest font-bold mt-2">Conversion Probability</p>

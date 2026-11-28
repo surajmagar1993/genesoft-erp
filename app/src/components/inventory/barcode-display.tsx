@@ -139,7 +139,7 @@ export function BarcodeDisplay({
             onClick={handleCopy}
             title="Copy barcode value"
           >
-            {copied ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
+            {copied ? <Check className="h-3 w-3 text-emerald-700 dark:text-emerald-400" /> : <Copy className="h-3 w-3" />}
           </Button>
           <Button
             type="button"
@@ -169,7 +169,7 @@ export function BarcodeDisplay({
         <DialogContent className="max-w-md bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-slate-900 dark:text-slate-100">
-              {type === "QR" ? <QrIcon className="h-5 w-5 text-indigo-500" /> : <BarcodeIcon className="h-5 w-5 text-indigo-500" />}
+              {type === "QR" ? <QrIcon className="h-5 w-5 text-indigo-700 dark:text-indigo-400" /> : <BarcodeIcon className="h-5 w-5 text-indigo-700 dark:text-indigo-400" />}
               <span>{type === "QR" ? "QR Code" : "Code-128 Barcode"}</span>
             </DialogTitle>
           </DialogHeader>
@@ -200,7 +200,7 @@ export function BarcodeDisplay({
 
           <div className="flex items-center justify-between pt-2">
             <Button variant="outline" size="sm" onClick={handleCopy} className="gap-1.5">
-              {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? <Check className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
               {copied ? "Copied" : "Copy Code"}
             </Button>
             <Button variant="default" size="sm" onClick={handleDownloadSvg} className="gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white">

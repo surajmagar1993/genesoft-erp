@@ -169,8 +169,8 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
     return (
         <div className="space-y-6">
             {statusMsg && (
-                <Alert variant={statusMsg.type === "error" ? "destructive" : "default"} className={statusMsg.type === "success" ? "border-emerald-500 bg-emerald-50 text-emerald-900" : ""}>
-                    {statusMsg.type === "error" ? <AlertCircle className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4 text-emerald-600" />}
+                <Alert variant={statusMsg.type === "error" ? "destructive" : "default"} className={statusMsg.type === "success" ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-300" : ""}>
+                    {statusMsg.type === "error" ? <AlertCircle className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />}
                     <AlertDescription className="font-medium">{statusMsg.text}</AlertDescription>
                 </Alert>
             )}

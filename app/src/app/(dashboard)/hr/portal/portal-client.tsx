@@ -232,7 +232,7 @@ export function PortalClient({ initialData }: PortalClientProps) {
                                 onValueChange={handleSwitchEmployee}
                                 disabled={isPending}
                             >
-                                <SelectTrigger className="h-8 bg-white/10 border-white/20 text-white text-xs">
+                                <SelectTrigger aria-label="Manager View: Switch Employee" className="h-8 bg-white/10 border-white/20 text-white text-xs">
                                     <SelectValue placeholder="Select employee..." />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -253,7 +253,7 @@ export function PortalClient({ initialData }: PortalClientProps) {
                 <Card>
                     <CardHeader className="p-4 pb-2">
                         <CardDescription className="text-xs flex items-center gap-1">
-                            <Clock className="h-3.5 w-3.5 text-blue-500" /> Logged Hours (MTD)
+                            <Clock className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" /> Logged Hours (MTD)
                         </CardDescription>
                         <CardTitle className="text-2xl font-bold font-mono text-foreground">
                             {monthlyStats.totalHours} hrs
@@ -267,9 +267,9 @@ export function PortalClient({ initialData }: PortalClientProps) {
                 <Card>
                     <CardHeader className="p-4 pb-2">
                         <CardDescription className="text-xs flex items-center gap-1">
-                            <CalendarDays className="h-3.5 w-3.5 text-emerald-500" /> Available Leaves
+                            <CalendarDays className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" /> Available Leaves
                         </CardDescription>
-                        <CardTitle className="text-2xl font-bold font-mono text-emerald-600">
+                        <CardTitle className="text-2xl font-bold font-mono text-emerald-700 dark:text-emerald-400">
                             {leaveBalances.casual.available + leaveBalances.sick.available + leaveBalances.earned.available} days
                         </CardTitle>
                     </CardHeader>
@@ -281,7 +281,7 @@ export function PortalClient({ initialData }: PortalClientProps) {
                 <Card>
                     <CardHeader className="p-4 pb-2">
                         <CardDescription className="text-xs flex items-center gap-1">
-                            <CheckSquare className="h-3.5 w-3.5 text-purple-500" /> Active Tasks
+                            <CheckSquare className="h-3.5 w-3.5 text-purple-700 dark:text-purple-400" /> Active Tasks
                         </CardDescription>
                         <CardTitle className="text-2xl font-bold font-mono text-foreground">
                             {tasks.filter(t => t.status !== "DONE").length}
@@ -295,7 +295,7 @@ export function PortalClient({ initialData }: PortalClientProps) {
                 <Card>
                     <CardHeader className="p-4 pb-2">
                         <CardDescription className="text-xs flex items-center gap-1">
-                            <DollarSign className="h-3.5 w-3.5 text-amber-500" /> Last Take-Home
+                            <DollarSign className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" /> Last Take-Home
                         </CardDescription>
                         <CardTitle className="text-2xl font-bold font-mono text-foreground">
                             {payslips[0] ? `${formatMoney(Number(payslips[0].netSalary))}` : "—"}
@@ -387,7 +387,7 @@ export function PortalClient({ initialData }: PortalClientProps) {
                                         <Button
                                             onClick={handleClockIn}
                                             disabled={isPending}
-                                            className="w-full h-11 text-sm bg-emerald-600 hover:bg-emerald-700 text-white font-semibold gap-2 shadow-xs"
+                                            className="w-full h-11 text-sm bg-emerald-700 hover:bg-emerald-800 text-white font-semibold gap-2 shadow-xs"
                                         >
                                             {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogIn className="h-4 w-4" />}
                                             Clock In for Work
@@ -687,7 +687,7 @@ export function PortalClient({ initialData }: PortalClientProps) {
                                                     <td className="py-2.5 px-4 text-right font-mono">
                                                         {formatMoney(Number(slip.totalGross))}
                                                     </td>
-                                                    <td className="py-2.5 px-4 text-right font-mono text-rose-600">
+                                                    <td className="py-2.5 px-4 text-right font-mono text-rose-700 dark:text-rose-400">
                                                         - {formatMoney(Number(slip.totalDeductions))}
                                                     </td>
                                                     <td className="py-2.5 px-4 text-right font-mono font-bold text-foreground">
@@ -777,7 +777,7 @@ export function PortalClient({ initialData }: PortalClientProps) {
                                                             variant="outline"
                                                             className={`text-xs ${
                                                                 task.priority === "HIGH" || task.priority === "URGENT"
-                                                                    ? "border-rose-500 text-rose-600"
+                                                                    ? "border-rose-500 text-rose-700 dark:text-rose-400"
                                                                     : ""
                                                             }`}
                                                         >
@@ -790,7 +790,7 @@ export function PortalClient({ initialData }: PortalClientProps) {
                                                             onValueChange={(val: ProjectTaskStatus) => handleTaskStatusChange(task.id, val)}
                                                             disabled={isPending}
                                                         >
-                                                            <SelectTrigger className="h-7 w-28 text-xs ml-auto">
+                                                            <SelectTrigger aria-label="Backlog" className="h-7 w-28 text-xs ml-auto">
                                                                 <SelectValue />
                                                             </SelectTrigger>
                                                             <SelectContent>
@@ -832,7 +832,7 @@ export function PortalClient({ initialData }: PortalClientProps) {
                                 value={leaveForm.type}
                                 onValueChange={(val: LeaveType) => setLeaveForm({ ...leaveForm, type: val })}
                             >
-                                <SelectTrigger className="text-xs h-9">
+                                <SelectTrigger aria-label="Leave Type" className="text-xs h-9">
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -847,7 +847,7 @@ export function PortalClient({ initialData }: PortalClientProps) {
                         <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1.5">
                                 <Label className="text-xs font-semibold">Start Date</Label>
-                                <Input
+                                <Input aria-label="Start Date"
                                     type="date"
                                     value={leaveForm.startDate}
                                     onChange={(e) => setLeaveForm({ ...leaveForm, startDate: e.target.value })}
@@ -857,7 +857,7 @@ export function PortalClient({ initialData }: PortalClientProps) {
                             </div>
                             <div className="space-y-1.5">
                                 <Label className="text-xs font-semibold">End Date</Label>
-                                <Input
+                                <Input aria-label="End Date"
                                     type="date"
                                     value={leaveForm.endDate}
                                     onChange={(e) => setLeaveForm({ ...leaveForm, endDate: e.target.value })}
@@ -874,7 +874,7 @@ export function PortalClient({ initialData }: PortalClientProps) {
 
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">Reason for Leave</Label>
-                            <Textarea
+                            <Textarea aria-label="Reason for Leave"
                                 placeholder="State the reason for taking time off..."
                                 value={leaveForm.reason}
                                 onChange={(e) => setLeaveForm({ ...leaveForm, reason: e.target.value })}

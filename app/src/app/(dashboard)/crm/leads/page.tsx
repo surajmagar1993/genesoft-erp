@@ -15,5 +15,5 @@ export default async function LeadsPage({
     const limit = params.limit ? parseInt(params.limit as string) : 10
 
     const { data: leads, total } = await getLeads(page, limit, { status, search })
-    return <LeadsClient initialLeads={leads} total={total} />
+    return <LeadsClient initialLeads={leads} total={total} page={page} pageSize={limit} />
 }

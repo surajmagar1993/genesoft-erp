@@ -192,7 +192,7 @@ export default function BillDetailsClient({ bill }: Props) {
                                 <p className="text-xs text-amber-700 dark:text-amber-400 font-medium uppercase tracking-wider">
                                     TDS Withheld ({tdsInfo.sectionCode})
                                 </p>
-                                <Badge variant="outline" className="text-xs bg-amber-100 text-amber-800 border-amber-300">
+                                <Badge variant="outline" className="text-xs bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-300">
                                     {tdsInfo.tdsRate}%
                                 </Badge>
                             </div>
@@ -204,7 +204,7 @@ export default function BillDetailsClient({ bill }: Props) {
                 ) : (
                     <Card className="bg-emerald-500/10 border-emerald-500/20">
                         <CardContent className="pt-4 pb-3">
-                            <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium uppercase tracking-wider mb-1">Paid</p>
+                            <p className="text-xs text-emerald-700 dark:text-emerald-400 font-medium uppercase tracking-wider mb-1">Paid</p>
                             <p className="text-xl font-bold text-emerald-700 dark:text-emerald-400">
                               {formatCurrency(totalPaid, bill.currency_code)}
                             </p>
@@ -215,7 +215,7 @@ export default function BillDetailsClient({ bill }: Props) {
                 {tdsInfo ? (
                     <Card className="bg-emerald-500/10 border-emerald-500/20">
                         <CardContent className="pt-4 pb-3">
-                            <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium uppercase tracking-wider mb-1">Paid</p>
+                            <p className="text-xs text-emerald-700 dark:text-emerald-400 font-medium uppercase tracking-wider mb-1">Paid</p>
                             <p className="text-xl font-bold text-emerald-700 dark:text-emerald-400">
                               {formatCurrency(totalPaid, bill.currency_code)}
                             </p>
@@ -224,7 +224,7 @@ export default function BillDetailsClient({ bill }: Props) {
                 ) : (
                     <Card className="bg-orange-500/10 border-orange-500/20 shadow-sm border-2">
                         <CardContent className="pt-4 pb-3">
-                            <p className="text-xs text-orange-600 dark:text-orange-400 font-medium uppercase tracking-wider mb-1">Balance Due</p>
+                            <p className="text-xs text-orange-700 dark:text-orange-400 font-medium uppercase tracking-wider mb-1">Balance Due</p>
                             <p className="text-xl font-bold text-orange-700 dark:text-orange-400">
                               {formatCurrency(balanceDue, bill.currency_code)}
                             </p>
@@ -235,7 +235,7 @@ export default function BillDetailsClient({ bill }: Props) {
                 {tdsInfo ? (
                     <Card className="bg-orange-500/10 border-orange-500/20 shadow-sm border-2">
                         <CardContent className="pt-4 pb-3">
-                            <p className="text-xs text-orange-600 dark:text-orange-400 font-medium uppercase tracking-wider mb-1">Net Balance Due</p>
+                            <p className="text-xs text-orange-700 dark:text-orange-400 font-medium uppercase tracking-wider mb-1">Net Balance Due</p>
                             <p className="text-xl font-bold text-orange-700 dark:text-orange-400">
                               {formatCurrency(balanceDue, bill.currency_code)}
                             </p>
@@ -282,7 +282,7 @@ export default function BillDetailsClient({ bill }: Props) {
                                         className="w-full text-xs text-amber-700 dark:text-amber-400 border-amber-300 dark:border-amber-700 hover:bg-amber-50 dark:hover:bg-amber-950/40" 
                                         onClick={() => router.push("/finance/tds")}
                                     >
-                                        <Percent className="mr-1.5 h-3.5 w-3.5 text-amber-600" />
+                                        <Percent className="mr-1.5 h-3.5 w-3.5 text-amber-700 dark:text-amber-400" />
                                         Open TDS Studio
                                     </Button>
                                 </div>
@@ -359,7 +359,7 @@ export default function BillDetailsClient({ bill }: Props) {
                                         </div>
                                         <div className="flex justify-between w-full max-w-[260px] text-lg font-bold border-t pt-2">
                                             <span>Net Payable:</span>
-                                            <span className="text-emerald-600 dark:text-emerald-400">{formatCurrency(netPayable, bill.currency_code)}</span>
+                                            <span className="text-emerald-700 dark:text-emerald-400">{formatCurrency(netPayable, bill.currency_code)}</span>
                                         </div>
                                     </>
                                 )}
@@ -403,7 +403,7 @@ export default function BillDetailsClient({ bill }: Props) {
                                                         <Badge variant="outline">{p.payment_method.replace('_', ' ')}</Badge>
                                                     </TableCell>
                                                     <TableCell className="text-muted-foreground">{p.reference || "—"}</TableCell>
-                                                    <TableCell className="text-right font-bold text-emerald-600">{formatCurrency(p.amount, bill.currency_code)}</TableCell>
+                                                    <TableCell className="text-right font-bold text-emerald-700 dark:text-emerald-400">{formatCurrency(p.amount, bill.currency_code)}</TableCell>
                                                     <TableCell className="text-right">
                                                         <RequireRole min="MANAGER"><Button
                                                             variant="ghost"
@@ -436,7 +436,7 @@ export default function BillDetailsClient({ bill }: Props) {
                             <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg text-xs space-y-1 text-amber-800 dark:text-amber-300">
                                 <div className="font-semibold flex items-center justify-between">
                                     <span className="flex items-center gap-1.5">
-                                        <Percent className="h-3.5 w-3.5 text-amber-600" />
+                                        <Percent className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" />
                                         TDS Deducted at Source (Sec {tdsInfo.sectionCode} @ {tdsInfo.tdsRate}%)
                                     </span>
                                     <span>- {formatCurrency(tdsAmount, bill.currency_code)}</span>
@@ -479,7 +479,7 @@ export default function BillDetailsClient({ bill }: Props) {
                                 onValueChange={(v) => setPaymentFormsState((s) => ({ ...s, payment_method: v as PaymentMethod }))}
                                 disabled={isPending}
                             >
-                                <SelectTrigger>
+                                <SelectTrigger id="method">
                                     <SelectValue placeholder="Select method" />
                                 </SelectTrigger>
                                 <SelectContent>

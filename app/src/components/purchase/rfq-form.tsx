@@ -120,7 +120,7 @@ export function RfqForm({ data }: { data: RfqOverviewData }) {
                                     <div className="space-y-1 sm:col-span-5">
                                         <Label className="text-xs">Product</Label>
                                         <Select value={l.productId || "manual"} onValueChange={(v) => pickProduct(i, v === "manual" ? "" : v)}>
-                                            <SelectTrigger className="[&>span]:truncate"><SelectValue /></SelectTrigger>
+                                            <SelectTrigger aria-label="Product" className="[&>span]:truncate"><SelectValue /></SelectTrigger>
                                             <SelectContent>
                                                 <SelectItem value="manual">Type a description instead</SelectItem>
                                                 {data.products.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}{p.sku ? ` (${p.sku})` : ""}</SelectItem>)}
@@ -129,23 +129,23 @@ export function RfqForm({ data }: { data: RfqOverviewData }) {
                                     </div>
                                     <div className="space-y-1 sm:col-span-7">
                                         <Label className="text-xs">Description and specification *</Label>
-                                        <Input required placeholder="Describe what you need" value={l.description} onChange={(e) => setLine(i, { description: e.target.value })} />
+                                        <Input aria-label="Description and specification" required placeholder="Describe what you need" value={l.description} onChange={(e) => setLine(i, { description: e.target.value })} />
                                     </div>
                                     <div className="space-y-1 sm:col-span-3">
                                         <Label className="text-xs">Quantity *</Label>
-                                        <Input type="number" min="0.01" step="any" required value={l.quantity} onChange={(e) => setLine(i, { quantity: e.target.value })} />
+                                        <Input aria-label="Quantity" type="number" min="0.01" step="any" required value={l.quantity} onChange={(e) => setLine(i, { quantity: e.target.value })} />
                                     </div>
                                     <div className="space-y-1 sm:col-span-3">
                                         <Label className="text-xs">Unit</Label>
-                                        <Input placeholder="Unit of measure" value={l.unit} onChange={(e) => setLine(i, { unit: e.target.value })} />
+                                        <Input aria-label="Unit" placeholder="Unit of measure" value={l.unit} onChange={(e) => setLine(i, { unit: e.target.value })} />
                                     </div>
                                     <div className="space-y-1 sm:col-span-3">
                                         <Label className="text-xs">Target unit price</Label>
-                                        <Input type="number" min="0" step="any" placeholder="Optional" value={l.targetUnitPrice} onChange={(e) => setLine(i, { targetUnitPrice: e.target.value })} />
+                                        <Input aria-label="Target unit price" type="number" min="0" step="any" placeholder="Optional" value={l.targetUnitPrice} onChange={(e) => setLine(i, { targetUnitPrice: e.target.value })} />
                                     </div>
                                     <div className="space-y-1 sm:col-span-3">
                                         <Label className="text-xs">HSN / SAC</Label>
-                                        <Input placeholder="Code (optional)" value={l.hsnSacCode} onChange={(e) => setLine(i, { hsnSacCode: e.target.value })} />
+                                        <Input aria-label="HSN / SAC" placeholder="Code (optional)" value={l.hsnSacCode} onChange={(e) => setLine(i, { hsnSacCode: e.target.value })} />
                                     </div>
                                 </div>
                             </div>

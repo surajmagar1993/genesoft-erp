@@ -181,7 +181,7 @@ export function UkVatClient({ initialData }: Props) {
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Box 3: Total Output VAT Due
             </span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10 text-blue-700 dark:text-blue-400">
               <Building2 className="h-4 w-4" />
             </div>
           </div>
@@ -201,7 +201,7 @@ export function UkVatClient({ initialData }: Props) {
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Box 4: VAT Reclaimed
             </span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
               <Download className="h-4 w-4" />
             </div>
           </div>
@@ -224,8 +224,8 @@ export function UkVatClient({ initialData }: Props) {
             <div
               className={`flex h-8 w-8 items-center justify-center rounded-lg ${
                 telemetry.isPayable
-                  ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                  : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                  ? "bg-amber-500/10 text-amber-700 dark:text-amber-400"
+                  : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
               }`}
             >
               <CreditCard className="h-4 w-4" />
@@ -234,7 +234,7 @@ export function UkVatClient({ initialData }: Props) {
           <div className="mt-3 flex items-baseline gap-2">
             <span
               className={`text-2xl font-bold tracking-tight ${
-                telemetry.isPayable ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400"
+                telemetry.isPayable ? "text-amber-700 dark:text-amber-400" : "text-emerald-700 dark:text-emerald-400"
               }`}
             >
               £{telemetry.box5NetVatDue.toLocaleString(undefined, { minimumFractionDigits: 2 })}
@@ -256,7 +256,7 @@ export function UkVatClient({ initialData }: Props) {
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               VRN Compliance Rate
             </span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-700 dark:text-indigo-400">
               <ShieldCheck className="h-4 w-4" />
             </div>
           </div>
@@ -344,7 +344,7 @@ export function UkVatClient({ initialData }: Props) {
                 onClick={handleExportJson}
                 className="flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-accent"
               >
-                <Download className="h-3.5 w-3.5 text-blue-600" />
+                <Download className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
                 Export MTD API JSON
               </button>
               <button
@@ -383,16 +383,16 @@ export function UkVatClient({ initialData }: Props) {
 
                 {/* Box 3 */}
                 <tr className="bg-blue-500/10 font-semibold">
-                  <td className="px-4 py-3 font-bold text-blue-600 dark:text-blue-400">Box 3</td>
+                  <td className="px-4 py-3 font-bold text-blue-700 dark:text-blue-400">Box 3</td>
                   <td className="px-4 py-3 font-sans font-bold text-foreground">TOTAL VAT DUE (Box 1 + Box 2)</td>
-                  <td className="px-4 py-3 text-right font-bold text-blue-600 dark:text-blue-400 text-sm">£{report.box3TotalVatDue.toFixed(2)}</td>
+                  <td className="px-4 py-3 text-right font-bold text-blue-700 dark:text-blue-400 text-sm">£{report.box3TotalVatDue.toFixed(2)}</td>
                 </tr>
 
                 {/* Box 4 */}
                 <tr className="hover:bg-muted/30">
                   <td className="px-4 py-3 font-bold text-foreground">Box 4</td>
                   <td className="px-4 py-3 font-sans">VAT reclaimed in the period on purchases and other inputs (including acquisitions from the EU)</td>
-                  <td className="px-4 py-3 text-right font-bold text-emerald-600 dark:text-emerald-400">£{report.box4VatReclaimedPurchases.toFixed(2)}</td>
+                  <td className="px-4 py-3 text-right font-bold text-emerald-700 dark:text-emerald-400">£{report.box4VatReclaimedPurchases.toFixed(2)}</td>
                 </tr>
 
                 {/* Box 5 */}
@@ -444,7 +444,7 @@ export function UkVatClient({ initialData }: Props) {
         <div className="max-w-2xl mx-auto space-y-4 rounded-xl border border-border bg-card p-6 shadow-sm">
           <div className="border-b border-border pb-3">
             <h3 className="text-base font-bold text-foreground flex items-center gap-2">
-              <Search className="h-5 w-5 text-blue-600" />
+              <Search className="h-5 w-5 text-blue-700 dark:text-blue-400" />
               HMRC Modulus 97 VRN Validation Desk
             </h3>
             <p className="text-xs text-muted-foreground">
@@ -474,9 +474,9 @@ export function UkVatClient({ initialData }: Props) {
               }`}
             >
               {vrnValidation.isValid ? (
-                <CheckCircle2 className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
+                <CheckCircle2 className="h-5 w-5 text-blue-700 dark:text-blue-400 shrink-0 mt-0.5" />
               ) : (
-                <AlertCircle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
+                <AlertCircle className="h-5 w-5 text-red-700 dark:text-red-400 shrink-0 mt-0.5" />
               )}
               <div className="space-y-1 text-xs">
                 <div className="font-bold text-sm">
@@ -526,7 +526,7 @@ export function UkVatClient({ initialData }: Props) {
           <div className="rounded-xl border border-border bg-card p-5 space-y-2 shadow-sm">
             <div className="flex items-center justify-between border-b border-border pb-2">
               <span className="text-xs font-bold uppercase text-muted-foreground">Standard Rate (20%)</span>
-              <span className="text-xs px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 font-bold">20.00%</span>
+              <span className="text-xs px-2 py-0.5 rounded bg-blue-500/10 text-blue-700 dark:text-blue-400 font-bold">20.00%</span>
             </div>
             <div className="text-2xl font-bold font-mono text-foreground mt-2">
               £{report.summary.standardRateVat.toFixed(2)}
@@ -539,7 +539,7 @@ export function UkVatClient({ initialData }: Props) {
           <div className="rounded-xl border border-border bg-card p-5 space-y-2 shadow-sm">
             <div className="flex items-center justify-between border-b border-border pb-2">
               <span className="text-xs font-bold uppercase text-muted-foreground">Reduced Rate (5%)</span>
-              <span className="text-xs px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 font-bold">5.00%</span>
+              <span className="text-xs px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 font-bold">5.00%</span>
             </div>
             <div className="text-2xl font-bold font-mono text-foreground mt-2">
               £{report.summary.reducedRateVat.toFixed(2)}
@@ -552,7 +552,7 @@ export function UkVatClient({ initialData }: Props) {
           <div className="rounded-xl border border-border bg-card p-5 space-y-2 shadow-sm">
             <div className="flex items-center justify-between border-b border-border pb-2">
               <span className="text-xs font-bold uppercase text-muted-foreground">Zero Rate & Exports (0%)</span>
-              <span className="text-xs px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 font-bold">0.00%</span>
+              <span className="text-xs px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold">0.00%</span>
             </div>
             <div className="text-2xl font-bold font-mono text-foreground mt-2">
               £{report.summary.zeroRateSalesExVat.toFixed(2)}
@@ -571,7 +571,7 @@ export function UkVatClient({ initialData }: Props) {
             <div className="flex justify-between items-center border-b border-border pb-3">
               <div>
                 <h3 className="text-base font-bold text-foreground flex items-center gap-2">
-                  <FileCheck className="h-5 w-5 text-blue-600" />
+                  <FileCheck className="h-5 w-5 text-blue-700 dark:text-blue-400" />
                   Official HMRC MTD VAT Return Declaration
                 </h3>
                 <p className="text-xs text-muted-foreground">
@@ -625,7 +625,7 @@ export function UkVatClient({ initialData }: Props) {
                 <div>
                   <DialogTitle className="text-xl font-bold">{report.taxpayerLegalName}</DialogTitle>
                   <div className="text-xs text-slate-600">{report.taxpayerAddress}</div>
-                  <div className="text-xs font-mono font-bold text-blue-900 mt-1">
+                  <div className="text-xs font-mono font-bold text-blue-900 dark:text-blue-300 mt-1">
                     VAT Registration Number: {report.taxpayerVrn}
                   </div>
                 </div>
@@ -645,7 +645,7 @@ export function UkVatClient({ initialData }: Props) {
                   <div>Box 2 (VAT on acquisitions): <strong>£{report.box2VatDueAcquisitions.toFixed(2)}</strong></div>
                   <div>Box 3 (Total VAT due): <strong>£{report.box3TotalVatDue.toFixed(2)}</strong></div>
                   <div>Box 4 (VAT reclaimed): <strong>£{report.box4VatReclaimedPurchases.toFixed(2)}</strong></div>
-                  <div className="col-span-2 pt-1 border-t text-sm font-bold text-blue-900">
+                  <div className="col-span-2 pt-1 border-t text-sm font-bold text-blue-900 dark:text-blue-300">
                     Box 5 (Net VAT {report.box5NetVatDue >= 0 ? "to Pay" : "to Reclaim"}): £{Math.abs(report.box5NetVatDue).toFixed(2)}
                   </div>
                   <div className="pt-1">Box 6 (Net Sales): £{report.box6TotalValueSalesExVat.toLocaleString()}</div>

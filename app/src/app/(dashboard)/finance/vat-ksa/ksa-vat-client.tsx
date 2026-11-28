@@ -272,7 +272,7 @@ export function KsaVatClient({ initialData }: Props) {
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Total Output VAT (15%)
             </span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
               <Building2 className="h-4 w-4" />
             </div>
           </div>
@@ -292,7 +292,7 @@ export function KsaVatClient({ initialData }: Props) {
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Recoverable Input VAT
             </span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10 text-blue-700 dark:text-blue-400">
               <Download className="h-4 w-4" />
             </div>
           </div>
@@ -315,8 +315,8 @@ export function KsaVatClient({ initialData }: Props) {
             <div
               className={`flex h-8 w-8 items-center justify-center rounded-lg ${
                 telemetry.isPayable
-                  ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                  : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                  ? "bg-amber-500/10 text-amber-700 dark:text-amber-400"
+                  : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
               }`}
             >
               <FileText className="h-4 w-4" />
@@ -325,7 +325,7 @@ export function KsaVatClient({ initialData }: Props) {
           <div className="mt-3 flex items-baseline gap-2">
             <span
               className={`text-2xl font-bold tracking-tight ${
-                telemetry.isPayable ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400"
+                telemetry.isPayable ? "text-amber-700 dark:text-amber-400" : "text-emerald-700 dark:text-emerald-400"
               }`}
             >
               SAR {telemetry.netVatDue.toLocaleString(undefined, { minimumFractionDigits: 2 })}
@@ -347,7 +347,7 @@ export function KsaVatClient({ initialData }: Props) {
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               ZATCA Compliance Rate
             </span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
               <CheckCircle2 className="h-4 w-4" />
             </div>
           </div>
@@ -355,7 +355,7 @@ export function KsaVatClient({ initialData }: Props) {
             <span className="text-2xl font-bold tracking-tight text-foreground">
               {telemetry.complianceRate}%
             </span>
-            <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+            <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
               {telemetry.standardInvoicesCount} B2B / {telemetry.simplifiedInvoicesCount} B2C
             </span>
           </div>
@@ -431,7 +431,7 @@ export function KsaVatClient({ initialData }: Props) {
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 Phase 1 & 2 Ready
               </span>
@@ -467,7 +467,7 @@ export function KsaVatClient({ initialData }: Props) {
                       <td className="px-4 py-3">
                         <div className="font-medium text-foreground">{inv.customerName}</div>
                         {inv.customerVatNumber ? (
-                          <div className="text-xs font-mono text-emerald-600 dark:text-emerald-400">
+                          <div className="text-xs font-mono text-emerald-700 dark:text-emerald-400">
                             VAT: {inv.customerVatNumber}
                           </div>
                         ) : (
@@ -476,11 +476,11 @@ export function KsaVatClient({ initialData }: Props) {
                       </td>
                       <td className="px-4 py-3">
                         {inv.invoiceType === "STANDARD" ? (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/20">
                             Standard (B2B)
                           </span>
                         ) : (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-purple-500/10 text-purple-700 dark:text-purple-400 border border-purple-500/20">
                             Simplified (B2C)
                           </span>
                         )}
@@ -488,7 +488,7 @@ export function KsaVatClient({ initialData }: Props) {
                       <td className="px-4 py-3 text-right font-mono">
                         {inv.subtotal.toFixed(2)}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono font-medium text-emerald-600 dark:text-emerald-400">
+                      <td className="px-4 py-3 text-right font-mono font-medium text-emerald-700 dark:text-emerald-400">
                         {inv.vatAmount.toFixed(2)}
                       </td>
                       <td className="px-4 py-3 text-right font-mono font-bold">
@@ -506,7 +506,7 @@ export function KsaVatClient({ initialData }: Props) {
                           <button
                             onClick={() => handleInspectInvoice(inv.id, "xml")}
                             title="Inspect UBL 2.1 XML"
-                            className="p-1.5 rounded-lg border border-border bg-card hover:bg-accent text-emerald-600 dark:text-emerald-400 transition-all"
+                            className="p-1.5 rounded-lg border border-border bg-card hover:bg-accent text-emerald-700 dark:text-emerald-400 transition-all"
                           >
                             <FileCode className="h-4 w-4" />
                           </button>
@@ -536,7 +536,7 @@ export function KsaVatClient({ initialData }: Props) {
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
                 <h3 className="text-base font-bold text-foreground flex items-center gap-2">
-                  <QrCode className="h-5 w-5 text-emerald-500" />
+                  <QrCode className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
                   ZATCA TLV Generator (Tags 1–5)
                 </h3>
                 <p className="text-xs text-muted-foreground">
@@ -614,7 +614,7 @@ export function KsaVatClient({ initialData }: Props) {
                   </span>
                   <button
                     onClick={() => handleCopy(generatedTlv, "Base64 TLV")}
-                    className="text-xs text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1"
+                    className="text-xs text-emerald-700 dark:text-emerald-400 hover:underline flex items-center gap-1"
                   >
                     <Copy className="h-3 w-3" /> Copy
                   </button>
@@ -631,7 +631,7 @@ export function KsaVatClient({ initialData }: Props) {
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
                 <h3 className="text-base font-bold text-foreground flex items-center gap-2">
-                  <Search className="h-5 w-5 text-blue-500" />
+                  <Search className="h-5 w-5 text-blue-700 dark:text-blue-400" />
                   ZATCA QR Decoder & Validator
                 </h3>
                 <p className="text-xs text-muted-foreground">
@@ -684,17 +684,17 @@ export function KsaVatClient({ initialData }: Props) {
                   <div className="flex items-center gap-2 font-bold text-sm">
                     {decodedResult.isValid ? (
                       <>
-                        <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                        <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                         Valid ZATCA TLV Payload (Statutory Pass)
                       </>
                     ) : (
                       <>
-                        <AlertCircle className="h-4 w-4 text-red-600" />
+                        <AlertCircle className="h-4 w-4 text-red-700 dark:text-red-400" />
                         Invalid ZATCA TLV Payload
                       </>
                     )}
                   </div>
-                  {decodedResult.error && <div className="text-red-600 dark:text-red-400 font-semibold">{decodedResult.error}</div>}
+                  {decodedResult.error && <div className="text-red-700 dark:text-red-400 font-semibold">{decodedResult.error}</div>}
 
                   <div className="mt-2 space-y-1 divide-y divide-border/40 font-mono">
                     {decodedResult.tags.map((t) => (
@@ -728,7 +728,7 @@ export function KsaVatClient({ initialData }: Props) {
                 onClick={handleExportJson}
                 className="flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-accent"
               >
-                <FileCode className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                <FileCode className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                 Export JSON (ZATCA Portal)
               </button>
               <button
@@ -745,7 +745,7 @@ export function KsaVatClient({ initialData }: Props) {
             {/* Sales Section */}
             <div className="rounded-xl border border-border bg-card p-5 shadow-sm space-y-3">
               <h3 className="text-sm font-bold text-foreground uppercase tracking-wider flex items-center gap-2 border-b border-border pb-2">
-                <Building2 className="h-4 w-4 text-emerald-500" />
+                <Building2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                 VAT On Sales (Outputs)
               </h3>
 
@@ -754,7 +754,7 @@ export function KsaVatClient({ initialData }: Props) {
                   <span className="text-muted-foreground">Standard Rated Sales (15%)</span>
                   <div className="text-right">
                     <span className="font-mono">SAR {report.salesStandardRated.taxableAmount.toFixed(2)}</span>
-                    <span className="block text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                    <span className="block text-xs font-bold text-emerald-700 dark:text-emerald-400">
                       VAT: SAR {report.salesStandardRated.vatAmount.toFixed(2)}
                     </span>
                   </div>
@@ -772,7 +772,7 @@ export function KsaVatClient({ initialData }: Props) {
 
                 <div className="flex justify-between py-2 pt-3 font-bold bg-muted/30 px-3 rounded-lg">
                   <span>Total Output Tax Due</span>
-                  <span className="font-mono text-emerald-600 dark:text-emerald-400">
+                  <span className="font-mono text-emerald-700 dark:text-emerald-400">
                     SAR {report.totalOutputVat.toFixed(2)}
                   </span>
                 </div>
@@ -782,7 +782,7 @@ export function KsaVatClient({ initialData }: Props) {
             {/* Purchases Section */}
             <div className="rounded-xl border border-border bg-card p-5 shadow-sm space-y-3">
               <h3 className="text-sm font-bold text-foreground uppercase tracking-wider flex items-center gap-2 border-b border-border pb-2">
-                <Download className="h-4 w-4 text-blue-500" />
+                <Download className="h-4 w-4 text-blue-700 dark:text-blue-400" />
                 VAT On Purchases (Inputs)
               </h3>
 
@@ -791,7 +791,7 @@ export function KsaVatClient({ initialData }: Props) {
                   <span className="text-muted-foreground">Standard Rated Domestic Purchases (15%)</span>
                   <div className="text-right">
                     <span className="font-mono">SAR {report.purchasesStandardRated.taxableAmount.toFixed(2)}</span>
-                    <span className="block text-xs font-bold text-blue-600 dark:text-blue-400">
+                    <span className="block text-xs font-bold text-blue-700 dark:text-blue-400">
                       VAT: SAR {report.purchasesStandardRated.recoverableVat.toFixed(2)}
                     </span>
                   </div>
@@ -801,7 +801,7 @@ export function KsaVatClient({ initialData }: Props) {
                   <span className="text-muted-foreground">Imports Paid at Customs / RCM</span>
                   <div className="text-right">
                     <span className="font-mono">SAR {report.purchasesImports.taxableAmount.toFixed(2)}</span>
-                    <span className="block text-xs font-bold text-blue-600 dark:text-blue-400">
+                    <span className="block text-xs font-bold text-blue-700 dark:text-blue-400">
                       VAT: SAR {report.purchasesImports.recoverableVat.toFixed(2)}
                     </span>
                   </div>
@@ -809,7 +809,7 @@ export function KsaVatClient({ initialData }: Props) {
 
                 <div className="flex justify-between py-2 pt-3 font-bold bg-muted/30 px-3 rounded-lg">
                   <span>Total Recoverable Input Tax</span>
-                  <span className="font-mono text-blue-600 dark:text-blue-400">
+                  <span className="font-mono text-blue-700 dark:text-blue-400">
                     SAR {report.totalRecoverableInputVat.toFixed(2)}
                   </span>
                 </div>
@@ -825,14 +825,14 @@ export function KsaVatClient({ initialData }: Props) {
               </div>
               <div className="text-2xl sm:text-3xl font-black tracking-tight text-foreground mt-1">
                 SAR {Math.abs(report.netVatDue).toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                <span className="ml-2 text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+                <span className="ml-2 text-sm font-semibold text-emerald-700 dark:text-emerald-400">
                   {report.netVatDue >= 0 ? "Payable" : "Refundable"}
                 </span>
               </div>
             </div>
             <div className="text-right text-xs text-muted-foreground">
               <div>Statutory Deadline: <span className="font-bold text-foreground">{report.period.dueDate}</span></div>
-              <div>ZATCA Portal Status: <span className="font-semibold text-emerald-600">Ready for E-Filing</span></div>
+              <div>ZATCA Portal Status: <span className="font-semibold text-emerald-700 dark:text-emerald-400">Ready for E-Filing</span></div>
             </div>
           </div>
         </div>
@@ -847,7 +847,7 @@ export function KsaVatClient({ initialData }: Props) {
                 <h2 className="text-base font-bold text-foreground">
                   Statutory Zakat Calculation Engine (حساب وعاء الزكاة الشرعية)
                 </h2>
-                <span className="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-semibold">
+                <span className="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-semibold">
                   Ministerial Res. 2216
                 </span>
               </div>
@@ -885,7 +885,7 @@ export function KsaVatClient({ initialData }: Props) {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Column 1: Additions (مكونات الوعاء الموجبة) */}
             <div className="rounded-xl border border-border bg-card p-5 space-y-3 shadow-sm">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 border-b border-border pb-2">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5 border-b border-border pb-2">
                 <CheckCircle2 className="h-4 w-4" />
                 1. Additions (مكونات الوعاء الموجبة)
               </h3>
@@ -944,7 +944,7 @@ export function KsaVatClient({ initialData }: Props) {
 
             {/* Column 2: Deductions (حسومات الوعاء) */}
             <div className="rounded-xl border border-border bg-card p-5 space-y-3 shadow-sm">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 flex items-center gap-1.5 border-b border-border pb-2">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400 flex items-center gap-1.5 border-b border-border pb-2">
                 <Download className="h-4 w-4" />
                 2. Deductions (حسومات الوعاء)
               </h3>
@@ -995,7 +995,7 @@ export function KsaVatClient({ initialData }: Props) {
             {/* Column 3: Zakat Base & Amount Due */}
             <div className="rounded-xl border border-emerald-500/30 bg-gradient-to-b from-emerald-500/10 via-card to-card p-5 space-y-4 shadow-sm flex flex-col justify-between">
               <div className="space-y-3">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 border-b border-border pb-2">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5 border-b border-border pb-2">
                   <Calculator className="h-4 w-4" />
                   3. Zakat Assessment (الربط الزكوي)
                 </h3>
@@ -1010,7 +1010,7 @@ export function KsaVatClient({ initialData }: Props) {
 
                   <div className="flex justify-between py-1 border-b border-border/50">
                     <span className="text-muted-foreground">Effective Rate:</span>
-                    <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                    <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400">
                       {zakatResult.effectiveRateLabel}
                     </span>
                   </div>
@@ -1027,7 +1027,7 @@ export function KsaVatClient({ initialData }: Props) {
                 <span className="text-xs uppercase font-bold text-muted-foreground tracking-wider">
                   Total Zakat Liability (الزكاة المستحقة)
                 </span>
-                <div className="text-3xl font-black text-emerald-600 dark:text-emerald-400 mt-1">
+                <div className="text-3xl font-black text-emerald-700 dark:text-emerald-400 mt-1">
                   SAR {zakatResult.calculatedZakat.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                 </div>
                 <p className="text-xs text-muted-foreground mt-1">
@@ -1046,7 +1046,7 @@ export function KsaVatClient({ initialData }: Props) {
             <div className="flex items-center justify-between border-b border-border p-4">
               <div>
                 <DialogTitle className="font-bold text-foreground flex items-center gap-2">
-                  <FileCode className="h-5 w-5 text-emerald-500" />
+                  <FileCode className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
                   ZATCA UBL 2.1 E-Invoice XML ({inspectingPayload.invoiceNumber})
                 </DialogTitle>
                 <span className="text-xs text-muted-foreground font-mono">
@@ -1084,7 +1084,7 @@ export function KsaVatClient({ initialData }: Props) {
           <DialogContent showCloseButton={false} className="block sm:max-w-3xl rounded-2xl border border-border bg-card shadow-2xl p-6">
             <div className="flex items-center justify-between border-b border-border pb-4 no-print">
               <div className="flex items-center gap-2">
-                <Printer className="h-5 w-5 text-emerald-600" />
+                <Printer className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
                 <span className="font-bold">Official Bilingual Tax Invoice (فاتورة ضريبية)</span>
               </div>
               <div className="flex items-center gap-2">
@@ -1110,7 +1110,7 @@ export function KsaVatClient({ initialData }: Props) {
                 <div>
                   <DialogTitle className="text-xl font-bold">{inspectingPayload.sellerName}</DialogTitle>
                   <div className="text-xs text-slate-600">Riyadh, Kingdom of Saudi Arabia</div>
-                  <div className="text-xs font-mono font-bold text-emerald-800 mt-1">
+                  <div className="text-xs font-mono font-bold text-emerald-800 dark:text-emerald-300 mt-1">
                     VAT Registration #: {inspectingPayload.sellerVatNumber}
                   </div>
                 </div>
@@ -1141,7 +1141,7 @@ export function KsaVatClient({ initialData }: Props) {
                 <div className="p-3 rounded border border-slate-200 flex items-center justify-between">
                   <div>
                     <span className="font-bold text-slate-700 uppercase">ZATCA E-Invoicing:</span>
-                    <div className="text-xs text-emerald-800 font-semibold mt-0.5">
+                    <div className="text-xs text-emerald-800 dark:text-emerald-300 font-semibold mt-0.5">
                       ✓ Phase 1 & 2 Compliant
                     </div>
                     <div className="text-xs text-slate-500 font-mono">
@@ -1173,7 +1173,7 @@ export function KsaVatClient({ initialData }: Props) {
                     <td className="p-2 font-medium">Supply of Goods / Professional Services</td>
                     <td className="p-2 text-right font-mono">{inspectingPayload.subtotal.toFixed(2)}</td>
                     <td className="p-2 text-right font-mono">15.00%</td>
-                    <td className="p-2 text-right font-mono text-emerald-800 font-semibold">{inspectingPayload.vatAmount.toFixed(2)}</td>
+                    <td className="p-2 text-right font-mono text-emerald-800 dark:text-emerald-300 font-semibold">{inspectingPayload.vatAmount.toFixed(2)}</td>
                     <td className="p-2 text-right font-mono font-bold">{inspectingPayload.total.toFixed(2)}</td>
                   </tr>
                 </tbody>

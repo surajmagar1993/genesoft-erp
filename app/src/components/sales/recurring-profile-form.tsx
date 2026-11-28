@@ -166,7 +166,7 @@ export function RecurringProfileForm({
                         </label>
                         <label className="space-y-1.5 text-sm">
                             <span className="font-medium">How often *</span>
-                            <select className={selectClass} value={form.frequency} onChange={(e) => setForm({ ...form, frequency: e.target.value as typeof form.frequency })}>
+                            <select aria-label="Weekly" className={selectClass} value={form.frequency} onChange={(e) => setForm({ ...form, frequency: e.target.value as typeof form.frequency })}>
                                 <option value="WEEKLY">Weekly</option>
                                 <option value="BIWEEKLY">Every 2 weeks</option>
                                 <option value="MONTHLY">Monthly</option>
@@ -177,7 +177,7 @@ export function RecurringProfileForm({
                         </label>
                         <label className="space-y-1.5 text-sm">
                             <span className="font-medium">Payment terms</span>
-                            <select className={selectClass} value={form.paymentTerms} onChange={(e) => setForm({ ...form, paymentTerms: e.target.value })}>
+                            <select aria-label="Due on receipt" className={selectClass} value={form.paymentTerms} onChange={(e) => setForm({ ...form, paymentTerms: e.target.value })}>
                                 <option value="DUE_ON_RECEIPT">Due on receipt</option>
                                 <option value="NET_15">15 days</option>
                                 <option value="NET_30">30 days</option>
@@ -226,7 +226,7 @@ export function RecurringProfileForm({
                             <div key={index} className="grid gap-3 rounded-lg border p-3 sm:grid-cols-12">
                                 <label className="space-y-1 text-xs sm:col-span-5">
                                     <span className="text-muted-foreground">Product or service</span>
-                                    <select className={selectClass} value={line.productId} onChange={(e) => setLine(index, { productId: e.target.value })}>
+                                    <select aria-label="Type a description instead" className={selectClass} value={line.productId} onChange={(e) => setLine(index, { productId: e.target.value })}>
                                         <option value="">Type a description instead</option>
                                         {products.map((p) => (
                                             <option key={p.id} value={p.id}>{p.name}</option>

@@ -1,16 +1,17 @@
 "use client"
+import { ListPager } from "@/components/list-pager"
 
 import { confirmAction } from "@/components/confirm-dialog"
 import Link from "next/link"
 import { localeForCurrency } from "@/lib/utils"
 import { useState, useTransition, useEffect } from "react"
 import { useRouter, useSearchParams, usePathname } from "next/navigation"
-import { Search, Plus, Pencil, Trash2, FileText, Send, CheckCircle2, XCircle, Clock, MoreHorizontal, Download, Eye, Loader2, Receipt, Palette } from "lucide-react"
+import { Search, Plus, Pencil, Trash2, Send, CheckCircle2, XCircle, Clock, MoreHorizontal, Download, Eye, Loader2, Receipt, Palette } from "lucide-react"
 import { toast } from "sonner"
 
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
 import {
     Table,
     TableBody,
@@ -56,9 +57,11 @@ const formatDate = (dateStr: string) => {
 interface Props {
     initialInvoices: InvoiceDB[]
     total: number
+    page: number
+    pageSize: number
 }
 
-export default function InvoicesClient({ initialInvoices, total }: Props) {
+export default function InvoicesClient({ initialInvoices, total, page, pageSize }: Props) {
     const router = useRouter()
     const pathname = usePathname()
     const searchParams = useSearchParams()
@@ -136,19 +139,6 @@ export default function InvoicesClient({ initialInvoices, total }: Props) {
                     onClick: () => router.push("/sales/invoices/new")
                 }}
             />
-
-            {/* Stats */}
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                <Card className="shadow-sm">
-                    <CardContent className="pt-4 pb-3">
-                        <div className="flex items-center gap-2 text-primary">
-                            <FileText className="h-4 w-4" />
-                            <p className="text-xs font-bold uppercase tracking-wider">Total Invoices</p>
-                        </div>
-                        <p className="text-2xl font-bold mt-2 text-foreground">{total}</p>
-                    </CardContent>
-                </Card>
-            </div>
 
             {/* Search & Filters */}
             <Card className="border-none shadow-sm overflow-hidden ring-1 ring-border">
@@ -338,6 +328,8 @@ export default function InvoicesClient({ initialInvoices, total }: Props) {
                             </TableBody>
                         </Table>
                     </div>
+                    {/* Older invoices are on the next pages */}
+                    <ListPager total={total} page={page} pageSize={pageSize} label="Invoice" />
                 </div>
             </Card>
         </div>

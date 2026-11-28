@@ -86,7 +86,7 @@ export default function ContactDetailClient({ contact, ledger, initialTasks, ini
                 <p className="text-2xl font-bold mt-1">{formatCurrency(summary.totalInvoiced, summary.currency)}</p>
               </div>
               <div className="h-10 w-10 rounded-lg bg-blue-500/10 flex items-center justify-center">
-                <FileText className="h-5 w-5 text-blue-500" />
+                <FileText className="h-5 w-5 text-blue-700 dark:text-blue-400" />
               </div>
             </div>
           </CardContent>
@@ -97,10 +97,10 @@ export default function ContactDetailClient({ contact, ledger, initialTasks, ini
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Total Paid</p>
-                <p className="text-2xl font-bold mt-1 text-emerald-600">{formatCurrency(summary.totalPaid, summary.currency)}</p>
+                <p className="text-2xl font-bold mt-1 text-emerald-700 dark:text-emerald-400">{formatCurrency(summary.totalPaid, summary.currency)}</p>
               </div>
               <div className="h-10 w-10 rounded-lg bg-emerald-500/10 flex items-center justify-center">
-                <TrendingUp className="h-5 w-5 text-emerald-500" />
+                <TrendingUp className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
               </div>
             </div>
           </CardContent>
@@ -111,12 +111,12 @@ export default function ContactDetailClient({ contact, ledger, initialTasks, ini
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Outstanding</p>
-                <p className={`text-2xl font-bold mt-1 ${summary.outstandingBalance > 0 ? "text-amber-600" : "text-emerald-600"}`}>
+                <p className={`text-2xl font-bold mt-1 ${summary.outstandingBalance > 0 ? "text-amber-700 dark:text-amber-400" : "text-emerald-700 dark:text-emerald-400"}`}>
                   {formatCurrency(summary.outstandingBalance, summary.currency)}
                 </p>
               </div>
               <div className="h-10 w-10 rounded-lg bg-amber-500/10 flex items-center justify-center">
-                <Banknote className="h-5 w-5 text-amber-500" />
+                <Banknote className="h-5 w-5 text-amber-700 dark:text-amber-400" />
               </div>
             </div>
           </CardContent>
@@ -127,12 +127,12 @@ export default function ContactDetailClient({ contact, ledger, initialTasks, ini
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Overdue</p>
-                <p className={`text-2xl font-bold mt-1 ${summary.overdueAmount > 0 ? "text-red-600" : "text-muted-foreground"}`}>
+                <p className={`text-2xl font-bold mt-1 ${summary.overdueAmount > 0 ? "text-red-700 dark:text-red-400" : "text-muted-foreground"}`}>
                   {formatCurrency(summary.overdueAmount, summary.currency)}
                 </p>
               </div>
               <div className={`h-10 w-10 rounded-lg flex items-center justify-center ${summary.overdueAmount > 0 ? "bg-red-500/10" : "bg-muted"}`}>
-                <AlertTriangle className={`h-5 w-5 ${summary.overdueAmount > 0 ? "text-red-500" : "text-muted-foreground"}`} />
+                <AlertTriangle className={`h-5 w-5 ${summary.overdueAmount > 0 ? "text-red-700 dark:text-red-400" : "text-muted-foreground"}`} />
               </div>
             </div>
           </CardContent>
@@ -190,8 +190,8 @@ export default function ContactDetailClient({ contact, ledger, initialTasks, ini
                                   variant="outline"
                                   className={`text-xs h-5 uppercase px-1.5 ${
                                     entry.type === "INVOICE"
-                                      ? "bg-blue-50 text-blue-700 border-blue-200"
-                                      : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                      ? "bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200"
+                                      : "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200"
                                   }`}
                                 >
                                   {entry.type === "INVOICE" ? (
@@ -209,20 +209,20 @@ export default function ContactDetailClient({ contact, ledger, initialTasks, ini
                               </TableCell>
                               <TableCell className="text-right font-mono text-sm">
                                 {entry.debit > 0 ? (
-                                  <span className="text-red-600">{formatCurrency(entry.debit, entry.currency_code)}</span>
+                                  <span className="text-red-700 dark:text-red-400">{formatCurrency(entry.debit, entry.currency_code)}</span>
                                 ) : (
                                   <span className="text-muted-foreground/40">—</span>
                                 )}
                               </TableCell>
                               <TableCell className="text-right font-mono text-sm">
                                 {entry.credit > 0 ? (
-                                  <span className="text-emerald-600">{formatCurrency(entry.credit, entry.currency_code)}</span>
+                                  <span className="text-emerald-700 dark:text-emerald-400">{formatCurrency(entry.credit, entry.currency_code)}</span>
                                 ) : (
                                   <span className="text-muted-foreground/40">—</span>
                                 )}
                               </TableCell>
                               <TableCell className="text-right font-mono text-sm font-semibold">
-                                <span className={entry.balance > 0 ? "text-amber-600" : entry.balance < 0 ? "text-emerald-600" : ""}>
+                                <span className={entry.balance > 0 ? "text-amber-700 dark:text-amber-400" : entry.balance < 0 ? "text-emerald-700 dark:text-emerald-400" : ""}>
                                   {formatCurrency(entry.balance, entry.currency_code)}
                                 </span>
                               </TableCell>
@@ -233,14 +233,14 @@ export default function ContactDetailClient({ contact, ledger, initialTasks, ini
                             <TableCell colSpan={3} className="text-right text-sm">
                               Closing Balance
                             </TableCell>
-                            <TableCell className="text-right font-mono text-sm text-red-600">
+                            <TableCell className="text-right font-mono text-sm text-red-700 dark:text-red-400">
                               {formatCurrency(summary.totalInvoiced, summary.currency)}
                             </TableCell>
-                            <TableCell className="text-right font-mono text-sm text-emerald-600">
+                            <TableCell className="text-right font-mono text-sm text-emerald-700 dark:text-emerald-400">
                               {formatCurrency(summary.totalPaid, summary.currency)}
                             </TableCell>
                             <TableCell className="text-right font-mono text-sm">
-                              <span className={summary.outstandingBalance > 0 ? "text-amber-600" : "text-emerald-600"}>
+                              <span className={summary.outstandingBalance > 0 ? "text-amber-700 dark:text-amber-400" : "text-emerald-700 dark:text-emerald-400"}>
                                 {formatCurrency(summary.outstandingBalance, summary.currency)}
                               </span>
                             </TableCell>
@@ -380,21 +380,21 @@ export default function ContactDetailClient({ contact, ledger, initialTasks, ini
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-muted-foreground">Paid</span>
-                <span className="text-sm font-medium text-emerald-600">{formatCurrency(summary.totalPaid, summary.currency)}</span>
+                <span className="text-sm font-medium text-emerald-700 dark:text-emerald-400">{formatCurrency(summary.totalPaid, summary.currency)}</span>
               </div>
               <hr className="border-border/50" />
               <div className="flex justify-between items-center">
                 <span className="text-sm font-medium">Balance Due</span>
-                <span className={`text-sm font-bold ${summary.outstandingBalance > 0 ? "text-amber-600" : "text-emerald-600"}`}>
+                <span className={`text-sm font-bold ${summary.outstandingBalance > 0 ? "text-amber-700 dark:text-amber-400" : "text-emerald-700 dark:text-emerald-400"}`}>
                   {formatCurrency(summary.outstandingBalance, summary.currency)}
                 </span>
               </div>
               {summary.overdueAmount > 0 && (
                 <div className="flex justify-between items-center pt-1">
-                  <span className="text-sm text-red-600 flex items-center gap-1">
+                  <span className="text-sm text-red-700 dark:text-red-400 flex items-center gap-1">
                     <AlertTriangle className="h-3.5 w-3.5" /> Overdue
                   </span>
-                  <span className="text-sm font-bold text-red-600">
+                  <span className="text-sm font-bold text-red-700 dark:text-red-400">
                     {formatCurrency(summary.overdueAmount, summary.currency)}
                   </span>
                 </div>

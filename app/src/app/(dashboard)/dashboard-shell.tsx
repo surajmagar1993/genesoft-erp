@@ -580,7 +580,7 @@ export function DashboardShell({
                     {bannerMessage && (
                         <div role="status" className="mb-4 p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-900 dark:text-amber-300 text-sm font-medium flex items-start justify-between gap-3 shadow-sm animate-in fade-in">
                             <div className="flex items-start gap-2 min-w-0">
-                                <Megaphone className="h-4 w-4 mt-0.5 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
+                                <Megaphone className="h-4 w-4 mt-0.5 text-amber-700 dark:text-amber-400 shrink-0" aria-hidden="true" />
                                 <span className="whitespace-pre-line break-words">{bannerMessage}</span>
                             </div>
                             <button

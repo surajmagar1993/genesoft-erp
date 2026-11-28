@@ -75,7 +75,7 @@ export default function PayableClient({ summary, creditors }: PayableClientProps
         <Card className="hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Payable</CardTitle>
-            <Wallet className="h-4 w-4 text-indigo-500" />
+            <Wallet className="h-4 w-4 text-indigo-700 dark:text-indigo-400" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{formatCurrency(summary.totalOutstanding, summary.currency)}</div>
@@ -88,11 +88,11 @@ export default function PayableClient({ summary, creditors }: PayableClientProps
         <Card className="hover:shadow-md transition-shadow border-amber-100 bg-amber-50/10">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Overdue</CardTitle>
-            <AlertCircle className="h-4 w-4 text-amber-500" />
+            <AlertCircle className="h-4 w-4 text-amber-700 dark:text-amber-400" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-amber-600">{formatCurrency(summary.totalOverdue, summary.currency)}</div>
-            <p className="text-xs text-amber-500/80 mt-1">
+            <div className="text-2xl font-bold text-amber-700 dark:text-amber-400">{formatCurrency(summary.totalOverdue, summary.currency)}</div>
+            <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">
               {summary.totalOutstanding > 0 
                 ? `${((summary.totalOverdue / summary.totalOutstanding) * 100).toFixed(1)}% of total payables`
                 : "No outstanding payables"}
@@ -103,7 +103,7 @@ export default function PayableClient({ summary, creditors }: PayableClientProps
         <Card className="hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Coming Due (Next 7d)</CardTitle>
-            <Calendar className="h-4 w-4 text-blue-500" />
+            <Calendar className="h-4 w-4 text-blue-700 dark:text-blue-400" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{formatCurrency(summary.agingBuckets.current / 2, summary.currency)}</div>
@@ -116,7 +116,7 @@ export default function PayableClient({ summary, creditors }: PayableClientProps
         <Card className="hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Aging Bucket (90+)</CardTitle>
-            <Clock className="h-4 w-4 text-red-500" />
+            <Clock className="h-4 w-4 text-red-700 dark:text-red-400" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{formatCurrency(summary.agingBuckets.ninetyPlus, summary.currency)}</div>

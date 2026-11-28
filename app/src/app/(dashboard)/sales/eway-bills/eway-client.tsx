@@ -366,7 +366,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="text-3xl font-bold tracking-tight">E-Way Bills Studio</h1>
-            <Badge variant="outline" className="border-emerald-500/50 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-xs">
+            <Badge variant="outline" className="border-emerald-500/50 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold text-xs">
               🇮🇳 Rule 138 CGST
             </Badge>
           </div>
@@ -404,9 +404,9 @@ export function EwayClient({ initialData }: EwayClientProps) {
           <CardHeader className="pb-2">
             <CardDescription className="text-xs uppercase font-medium flex items-center justify-between">
               <span>Active in Transit</span>
-              <Truck className="h-4 w-4 text-emerald-600" />
+              <Truck className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
             </CardDescription>
-            <CardTitle className="text-2xl font-bold text-emerald-600">
+            <CardTitle className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">
               {initialData.telemetry.activeInTransitCount}
             </CardTitle>
           </CardHeader>
@@ -419,9 +419,9 @@ export function EwayClient({ initialData }: EwayClientProps) {
           <CardHeader className="pb-2">
             <CardDescription className="text-xs uppercase font-medium flex items-center justify-between">
               <span>Cargo Value in Transit</span>
-              <ShieldCheck className="h-4 w-4 text-blue-600" />
+              <ShieldCheck className="h-4 w-4 text-blue-700 dark:text-blue-400" />
             </CardDescription>
-            <CardTitle className="text-2xl font-bold text-blue-600">
+            <CardTitle className="text-2xl font-bold text-blue-700 dark:text-blue-400">
               {formatCurrency(initialData.telemetry.totalValueInTransit)}
             </CardTitle>
           </CardHeader>
@@ -434,9 +434,9 @@ export function EwayClient({ initialData }: EwayClientProps) {
           <CardHeader className="pb-2">
             <CardDescription className="text-xs uppercase font-medium flex items-center justify-between">
               <span>Expiring Soon (&lt;24h)</span>
-              <Clock className="h-4 w-4 text-amber-600" />
+              <Clock className="h-4 w-4 text-amber-700 dark:text-amber-400" />
             </CardDescription>
-            <CardTitle className="text-2xl font-bold text-amber-600">
+            <CardTitle className="text-2xl font-bold text-amber-700 dark:text-amber-400">
               {initialData.telemetry.expiringSoonCount}
             </CardTitle>
           </CardHeader>
@@ -492,7 +492,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
             </div>
             <div className="flex items-center gap-2 w-full sm:w-auto">
               <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as typeof statusFilter)}>
-                <SelectTrigger className="w-36 text-xs">
+                <SelectTrigger aria-label="Status" className="w-36 text-xs">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -580,7 +580,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
                               <p className="text-xs text-muted-foreground">{formatDateTime(b.validUntil)}</p>
                             </div>
                           ) : b.status === "EXPIRED" ? (
-                            <Badge variant="outline" className="border-amber-500 text-amber-600 text-xs">
+                            <Badge variant="outline" className="border-amber-500 text-amber-700 dark:text-amber-400 text-xs">
                               Expired
                             </Badge>
                           ) : (
@@ -615,7 +615,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
                                 <Button
                                   variant="ghost"
                                   size="sm"
-                                  className="h-7 text-xs px-2 text-blue-600 hover:text-blue-700"
+                                  className="h-7 text-xs px-2 text-blue-700 dark:text-blue-400 hover:text-blue-700"
                                   onClick={() => {
                                     setTargetBillForVehicleUpdate(b)
                                     setNewVehicleNo(b.vehicleNo || "")
@@ -656,7 +656,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
             <Card className="bg-indigo-50/50 dark:bg-indigo-950/20 border-indigo-200 dark:border-indigo-800">
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-bold text-indigo-900 dark:text-indigo-200 flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 text-indigo-600" />
+                  <ShieldCheck className="h-4 w-4 text-indigo-700 dark:text-indigo-400" />
                   Tax Invoices Requiring Statutory E-Way Bill (&gt; ₹50,000)
                 </CardTitle>
                 <CardDescription className="text-xs text-indigo-700 dark:text-indigo-300">
@@ -676,12 +676,12 @@ export function EwayClient({ initialData }: EwayClientProps) {
                       >
                         <div className="flex justify-between font-bold">
                           <span>{cand.invoiceNumber}</span>
-                          <span className="text-indigo-600">{formatCurrency(cand.total)}</span>
+                          <span className="text-indigo-700 dark:text-indigo-400">{formatCurrency(cand.total)}</span>
                         </div>
                         <p className="text-muted-foreground text-xs truncate">{cand.customerName}</p>
                         <div className="flex justify-between text-xs text-muted-foreground pt-1 border-t">
                           <span>{cand.supplyType}</span>
-                          <span className="text-indigo-600 font-semibold flex items-center gap-0.5">
+                          <span className="text-indigo-700 dark:text-indigo-400 font-semibold flex items-center gap-0.5">
                             Auto-Fill <ArrowRight className="h-3 w-3" />
                           </span>
                         </div>
@@ -711,7 +711,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
                           value={genForm.subSupplyType}
                           onValueChange={(v) => setGenForm({ ...genForm, subSupplyType: v })}
                         >
-                          <SelectTrigger className="h-8 text-xs">
+                          <SelectTrigger aria-label="Sub-Supply Type" className="h-8 text-xs">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -730,7 +730,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
                           value={genForm.docType}
                           onValueChange={(v) => setGenForm({ ...genForm, docType: v })}
                         >
-                          <SelectTrigger className="h-8 text-xs">
+                          <SelectTrigger aria-label="Document Type" className="h-8 text-xs">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -745,7 +745,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
 
                       <div className="space-y-1.5">
                         <Label className="text-xs">Document No. *</Label>
-                        <Input
+                        <Input aria-label="Document No."
                           className="h-8 text-xs"
                           value={genForm.docNo}
                           onChange={(e) => setGenForm({ ...genForm, docNo: e.target.value })}
@@ -763,7 +763,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
                         </h4>
                         <div className="space-y-1.5">
                           <Label className="text-xs text-muted-foreground">Trade / Legal Name</Label>
-                          <Input
+                          <Input aria-label="Trade / Legal Name"
                             className="h-7 text-xs"
                             value={genForm.fromTrdName}
                             onChange={(e) => setGenForm({ ...genForm, fromTrdName: e.target.value })}
@@ -772,7 +772,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
                         </div>
                         <div className="space-y-1.5">
                           <Label className="text-xs text-muted-foreground">Supplier GSTIN</Label>
-                          <Input
+                          <Input aria-label="Supplier GSTIN"
                             className="h-7 text-xs font-mono uppercase"
                             value={genForm.fromGstin}
                             onChange={(e) => setGenForm({ ...genForm, fromGstin: e.target.value })}
@@ -799,7 +799,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
                           </div>
                           <div className="space-y-1.5">
                             <Label className="text-xs text-muted-foreground">PIN Code *</Label>
-                            <Input
+                            <Input aria-label="PIN Code"
                               type="number"
                               className="h-7 text-xs font-mono"
                               value={genForm.fromPincode}
@@ -818,7 +818,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
                         </h4>
                         <div className="space-y-1.5">
                           <Label className="text-xs text-muted-foreground">Recipient Name</Label>
-                          <Input
+                          <Input aria-label="Recipient Name"
                             className="h-7 text-xs"
                             value={genForm.toTrdName}
                             onChange={(e) => setGenForm({ ...genForm, toTrdName: e.target.value })}
@@ -827,7 +827,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
                         </div>
                         <div className="space-y-1.5">
                           <Label className="text-xs text-muted-foreground">Recipient GSTIN / URP</Label>
-                          <Input
+                          <Input aria-label="Recipient GSTIN / URP"
                             className="h-7 text-xs font-mono uppercase"
                             value={genForm.toGstin}
                             onChange={(e) => setGenForm({ ...genForm, toGstin: e.target.value })}
@@ -854,7 +854,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
                           </div>
                           <div className="space-y-1.5">
                             <Label className="text-xs text-muted-foreground">PIN Code *</Label>
-                            <Input
+                            <Input aria-label="PIN Code"
                               type="number"
                               className="h-7 text-xs font-mono"
                               value={genForm.toPincode}
@@ -872,7 +872,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         <div className="space-y-1.5">
                           <Label className="text-xs text-muted-foreground">Main HSN Code *</Label>
-                          <Input
+                          <Input aria-label="Main HSN Code"
                             className="h-7 text-xs font-mono"
                             value={genForm.mainHsn}
                             onChange={(e) => setGenForm({ ...genForm, mainHsn: e.target.value })}
@@ -881,7 +881,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
                         </div>
                         <div className="space-y-1.5">
                           <Label className="text-xs text-muted-foreground">Taxable Value (₹) *</Label>
-                          <Input
+                          <Input aria-label="Taxable Value (₹)"
                             type="number"
                             className="h-7 text-xs font-mono"
                             value={genForm.totalValue}
@@ -891,7 +891,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
                         </div>
                         <div className="space-y-1.5">
                           <Label className="text-xs text-muted-foreground">CGST (₹)</Label>
-                          <Input
+                          <Input aria-label="CGST (₹)"
                             type="number"
                             className="h-7 text-xs font-mono"
                             value={genForm.cgstValue}
@@ -900,7 +900,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
                         </div>
                         <div className="space-y-1.5">
                           <Label className="text-xs text-muted-foreground">SGST / IGST (₹)</Label>
-                          <Input
+                          <Input aria-label="SGST / IGST (₹)"
                             type="number"
                             className="h-7 text-xs font-mono"
                             value={genForm.sgstValue || genForm.igstValue}
@@ -936,7 +936,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
                         value={genForm.transMode}
                         onValueChange={(v) => setGenForm({ ...genForm, transMode: v })}
                       >
-                        <SelectTrigger className="h-8 text-xs">
+                        <SelectTrigger aria-label="Transport Mode" className="h-8 text-xs">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -954,7 +954,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
                         <Label className="text-xs">Vehicle Number *</Label>
                         <span className="text-xs text-muted-foreground">e.g. MH12AB1234</span>
                       </div>
-                      <Input
+                      <Input aria-label="Vehicle Number"
                         className="h-8 text-xs font-mono uppercase font-bold"
                         value={genForm.vehicleNo}
                         onChange={(e) => setGenForm({ ...genForm, vehicleNo: e.target.value })}
@@ -974,7 +974,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
                         value={genForm.vehicleType}
                         onValueChange={(v) => setGenForm({ ...genForm, vehicleType: v })}
                       >
-                        <SelectTrigger className="h-8 text-xs">
+                        <SelectTrigger aria-label="Vehicle Type" className="h-8 text-xs">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -990,7 +990,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
                         <Label className="text-xs">Approx Distance (KM) *</Label>
-                        <span className="text-xs text-emerald-600 font-semibold">
+                        <span className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">
                           {liveValidity.validityDays} Day(s) Validity
                         </span>
                       </div>
@@ -1020,7 +1020,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
                           })
                         }}
                       >
-                        <SelectTrigger className="h-8 text-xs">
+                        <SelectTrigger aria-label="Transporter (Optional)" className="h-8 text-xs">
                           <SelectValue placeholder="Select Transporter" />
                         </SelectTrigger>
                         <SelectContent>
@@ -1083,7 +1083,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
                       >
                         <div className="flex items-center justify-between font-bold">
                           <span>{b.ewayBillNo}</span>
-                          <Badge className="bg-emerald-100 text-emerald-700 text-xs">ACTIVE</Badge>
+                          <Badge className="bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-xs">ACTIVE</Badge>
                         </div>
                         <p className="text-muted-foreground">{b.docNo} • {b.toTrdName}</p>
                         <div className="flex justify-between items-center bg-muted/30 p-2 rounded text-xs font-mono">
@@ -1105,7 +1105,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
                             setUpdateVehicleModalOpen(true)
                           }}
                         >
-                          <Truck className="mr-1.5 h-3.5 w-3.5 text-blue-600" />
+                          <Truck className="mr-1.5 h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
                           Update Vehicle in Transit
                         </Button>
                       </div>
@@ -1354,7 +1354,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
           <form onSubmit={handleUpdateVehicleSubmit} className="space-y-4 py-2">
             <div className="space-y-1.5">
               <Label className="text-xs">New Vehicle Number *</Label>
-              <Input
+              <Input aria-label="New Vehicle Number"
                 className="font-mono uppercase font-bold text-xs"
                 placeholder="MH12AB1234"
                 value={newVehicleNo}
@@ -1378,7 +1378,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
             <div className="space-y-1.5">
               <Label className="text-xs">Reason for Change *</Label>
               <Select value={updateReason} onValueChange={setUpdateReason}>
-                <SelectTrigger className="text-xs">
+                <SelectTrigger aria-label="Reason for Change" className="text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -1417,7 +1417,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
             <div className="space-y-1.5">
               <Label className="text-xs">Reason for Cancellation *</Label>
               <Select value={cancelReason} onValueChange={setCancelReason}>
-                <SelectTrigger className="text-xs">
+                <SelectTrigger aria-label="Reason for Cancellation" className="text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -1430,7 +1430,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs">Remark / Note</Label>
-              <Textarea
+              <Textarea aria-label="Remark / Note"
                 className="text-xs"
                 placeholder="Optional remark..."
                 value={cancelRemark}
@@ -1461,7 +1461,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
           <form onSubmit={handleAddTransporterSubmit} className="space-y-4 py-2 text-xs">
             <div className="space-y-1.5">
               <Label className="text-xs">Transporter Name *</Label>
-              <Input
+              <Input aria-label="Transporter Name"
                 className="text-xs"
                 placeholder="Enter transporter name"
                 value={newTransporter.name}
@@ -1471,7 +1471,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs">Transporter ID (GSTIN / TRANSIN) *</Label>
-              <Input
+              <Input aria-label="Transporter ID (GSTIN / TRANSIN)"
                 className="text-xs font-mono uppercase"
                 placeholder="27AAACS1234F1Z9"
                 value={newTransporter.gstin}
@@ -1481,7 +1481,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs">Contact Phone</Label>
-              <Input
+              <Input aria-label="Contact Phone"
                 className="text-xs"
                 placeholder="Enter phone number with country code"
                 value={newTransporter.phone}
