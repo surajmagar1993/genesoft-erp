@@ -1,8 +1,13 @@
 import React from "react"
 import type { InvoiceDB } from "@/app/actions/sales/invoices"
 import type { InvoiceDesign } from "@/lib/invoice-design"
+import { amountInWords } from "@/lib/amount-words"
+import { getInvoiceSummary } from "./template-common"
 
-/** Notes, terms (for layouts without their own terms box) and the business's footer line, shared by every layout */
+/** Saved in Settings → bank details (the only settings an invoice carries) */
+type BankDetails = { bank_name?: string; account_name?: string; account_number?: string; ifsc_code?: string; branch_name?: string }
+
+/** Amount in words, bank details, notes, terms (for layouts without their own terms box) and the footer line, shared by every layout */
 export function TemplateExtras({ invoice, show, footer, includeTerms = true }: {
     invoice: InvoiceDB
     show: InvoiceDesign["show"]
@@ -11,9 +16,36 @@ export function TemplateExtras({ invoice, show, footer, includeTerms = true }: {
 }) {
     const notes = show.notes ? invoice.notes?.trim() : ""
     const terms = includeTerms && show.terms ? invoice.terms_and_conditions?.trim() : ""
-    if (!notes && !terms && !footer) return null
+    const words = show.amountInWords ? amountInWords(getInvoiceSummary(invoice).gstSummary.grandTotal, invoice.currency_code) : ""
+    const bank = (invoice.tenants?.settings?.bank_details ?? null) as BankDetails | null
+    const bankRows: [string, string | undefined][] = show.bankDetails && bank?.bank_name && bank.account_number
+        ? [
+            ["Bank", bank.bank_name],
+            ["Account name", bank.account_name],
+            ["Account no.", bank.account_number],
+            [invoice.tax_mode === "IN_GST" ? "IFSC" : "Bank code", bank.ifsc_code],
+            ["Branch", bank.branch_name],
+        ]
+        : []
+    if (!words && !bankRows.length && !notes && !terms && !footer) return null
     return (
         <div className="mt-6 space-y-3 text-[11px] text-slate-600">
+            {words && (
+                <p><span className="font-semibold text-slate-800">Amount in words: </span>{words}</p>
+            )}
+            {bankRows.length > 0 && (
+                <div>
+                    <p className="font-semibold text-[var(--inv-accent)] uppercase text-[10px] tracking-wider">Bank details for payment</p>
+                    <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
+                        {bankRows.filter(([, v]) => v).map(([k, v]) => (
+                            <React.Fragment key={k}>
+                                <dt className="text-slate-500">{k}</dt>
+                                <dd className="font-mono text-slate-800">{v}</dd>
+                            </React.Fragment>
+                        ))}
+                    </dl>
+                </div>
+            )}
             {notes && (
                 <div>
                     <p className="font-semibold text-[var(--inv-accent)] uppercase text-[10px] tracking-wider">Notes</p>

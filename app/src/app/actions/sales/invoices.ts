@@ -855,15 +855,17 @@ export async function updateInvoiceTemplate(
 }
 
 /**
- * Updates the organization-wide default invoice template in tenant settings.
+ * Sets the layout every invoice uses unless one was chosen for that invoice alone.
  */
 export async function updateTenantDefaultTemplate(
   templateId: InvoiceTemplateId
 ): Promise<{ success: boolean; error?: string }> {
   try {
     if (!TEMPLATE_IDS.includes(templateId)) return { success: false, error: "Unknown template" }
-    const tenantId = await getTenantAdminId()
+    // Anyone who makes invoices picks the layout new invoices use (the look itself stays admin-only)
+    const tenantId = await getTenantWriterId(MODULE)
     await patchTenantSettings(tenantId, (settings) => ({ ...settings, invoice_template: templateId }))
+    await logTenantAudit(tenantId, "INVOICE_TEMPLATE_DEFAULT_CHANGED", { metadata: { templateId } })
 
     revalidatePath("/sales/invoices")
     revalidatePath("/sales/invoices/templates")

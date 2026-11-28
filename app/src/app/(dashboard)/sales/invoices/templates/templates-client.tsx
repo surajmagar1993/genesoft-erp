@@ -5,7 +5,6 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
     InvoiceTemplateId,
-    InvoiceDB,
     updateTenantDefaultTemplate
 } from "@/app/actions/sales/invoices"
 import { INVOICE_TEMPLATES } from "@/components/invoices/templates/invoice-templates"
@@ -27,15 +26,17 @@ import {
 import { toast } from "sonner"
 import type { InvoiceDesign } from "@/lib/invoice-design"
 import { InvoiceDesignPanel } from "./invoice-design-panel"
+import { buildSampleInvoice, type PreviewBusiness, type PreviewRegime } from "./sample-invoice"
 
 interface TemplatesClientProps {
     defaultTemplate: InvoiceTemplateId
-    tenantName: string
+    business: PreviewBusiness
+    regime: PreviewRegime
     initialDesign: InvoiceDesign
     canEdit: boolean
 }
 
-export function TemplatesClient({ defaultTemplate: initialDefault, initialDesign, canEdit }: TemplatesClientProps) {
+export function TemplatesClient({ defaultTemplate: initialDefault, initialDesign, canEdit, business, regime }: TemplatesClientProps) {
     const router = useRouter()
     const [currentDefault, setCurrentDefault] = useState<InvoiceTemplateId>(initialDefault)
     const [previewTemplate, setPreviewTemplate] = useState<InvoiceTemplateId>(initialDefault)
@@ -44,77 +45,7 @@ export function TemplatesClient({ defaultTemplate: initialDefault, initialDesign
 
     const templateKeys = Object.keys(INVOICE_TEMPLATES) as InvoiceTemplateId[]
 
-    // Sample mock invoice for live template demonstration
-    const sampleInvoice: InvoiceDB = {
-        id: "sample-preview-inv",
-        invoice_number: "INV-2026-0891",
-        type: "TAX_INVOICE",
-        customer_name: "Apex Global Technologies Ltd",
-        customer_email: "accounts@apextech.com",
-        customer_gstin: "27AAACA9999P1Z1",
-        invoice_date: new Date().toISOString(),
-        valid_until: new Date(new Date().getTime() + 15 * 24 * 60 * 60 * 1000).toISOString(),
-        reference: "PO-AG-88219",
-        status: "SENT",
-        discount: 2500,
-        discount_type: "FIXED",
-        notes: design.defaultNotes || "Sample notes: your default notes appear here.",
-        terms_and_conditions: design.defaultTerms || "Sample terms: your default terms appear here.",
-        declaration: "We declare that this invoice shows the actual price of the goods or services described and that all particulars are true and correct.",
-        signatory_name: "Vikram Malhotra",
-        signatory_designation: "Chief Financial Officer",
-        signature_url: null,
-        supplier_gstin: "27AAAAA0000A1Z5",
-        supplier_state: "Maharashtra",
-        place_of_supply: "Maharashtra",
-        supply_type: "intra",
-        pdf_url: null,
-        tenant_id: "tenant-demo",
-        contact_id: "contact-demo",
-        currency_code: "INR",
-        is_tax_exempt: false,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-        template_id: previewTemplate,
-        design,
-        ...(design.title ? { invoice_title: design.title } : {}),
-        invoice_line_items: [
-            {
-                id: "item-1",
-                invoice_id: "sample-preview-inv",
-                product_name: "Cloud Infrastructure & Database Architecture",
-                description: "Dedicated high-availability PostgreSQL cluster configuration with multi-region replication.",
-                qty: 1,
-                unit_price: 65000,
-                tax_percent: 18,
-                hsn_sac: "998313",
-                cgst_percent: 9,
-                sgst_percent: 9,
-                igst_percent: 0,
-                cgst_amount: 5850,
-                sgst_amount: 5850,
-                igst_amount: 0,
-                tenant_id: "tenant-demo"
-            },
-            {
-                id: "item-2",
-                invoice_id: "sample-preview-inv",
-                product_name: "Enterprise ERP Implementation & User Training",
-                description: "Onsite technical orientation, ledger data migration, and workflow automation setup.",
-                qty: 3,
-                unit_price: 15000,
-                tax_percent: 18,
-                hsn_sac: "998311",
-                cgst_percent: 9,
-                sgst_percent: 9,
-                igst_percent: 0,
-                cgst_amount: 4050,
-                sgst_amount: 4050,
-                igst_amount: 0,
-                tenant_id: "tenant-demo"
-            }
-        ]
-    }
+    const sampleInvoice = buildSampleInvoice(business, regime, design, previewTemplate)
 
     const handleSetDefault = (templateId: InvoiceTemplateId) => {
         startTransition(async () => {
@@ -232,7 +163,7 @@ export function TemplatesClient({ defaultTemplate: initialDefault, initialDesign
                                     <p><strong>Recommended:</strong> {meta.recommendedFor}</p>
                                 </div>
 
-                                <div className="flex items-center gap-1.5 pt-1">
+                                <div className="grid gap-1.5 pt-1">
                                     <Button
                                         variant={isSelected ? "default" : "outline"}
                                         size="sm"
@@ -250,12 +181,12 @@ export function TemplatesClient({ defaultTemplate: initialDefault, initialDesign
                                             variant="ghost"
                                             size="sm"
                                             disabled={isPending}
-                                            className="h-7 px-2 text-xs shrink-0 hover:bg-primary/10 hover:text-primary"
+                                            className="w-full h-7 px-2 text-xs hover:bg-primary/10 hover:text-primary"
                                             onClick={(e) => {
                                                 e.stopPropagation()
                                                 handleSetDefault(key)
                                             }}
-                                            title="Set as organization default"
+                                            title="Use this layout for every invoice that has no layout of its own"
                                         >
                                             Set Default
                                         </Button>
@@ -289,7 +220,7 @@ export function TemplatesClient({ defaultTemplate: initialDefault, initialDesign
                             )}
                         </div>
                         <CardDescription className="text-xs">
-                            Rendering full statutory GST invoice layout with sample client data and line items.
+                            Sample invoice with your business details, tax setup and currency. Unsaved changes show here first.
                         </CardDescription>
                     </div>
 

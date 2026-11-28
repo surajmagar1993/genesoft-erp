@@ -17,6 +17,7 @@ import { computeInvoiceGstSummary, computeHsnSummary, invoiceDiscountFraction } 
 import { COMPANY } from "@/lib/constants/company"
 import { getCurrencySymbol } from "@/lib/utils"
 import { accentShades, DEFAULT_INVOICE_DESIGN } from "@/lib/invoice-design"
+import { amountInWords } from "@/lib/amount-words"
 
 // ─── Styles ──────────────────────────────────────────────────────────────────
 const colors = {
@@ -362,44 +363,6 @@ function fmtDate(d: string | null | undefined, locale = "en-IN"): string {
   })
 }
 
-const ONES = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine",
-  "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen",
-  "Seventeen", "Eighteen", "Nineteen"]
-const TENS = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"]
-
-function numToWords(n: number, currencyCode: string = "INR"): string {
-  const amount = Math.floor(n)
-  const paise = Math.round((n - amount) * 100)
-  
-  const currencyName = currencyCode === "INR" ? "Rupees" : (currencyCode === "USD" ? "Dollars" : currencyCode)
-  const subCurrencyName = currencyCode === "INR" ? "Paise" : (currencyCode === "USD" ? "Cents" : "Sub-units")
-
-  function chunk(num: number): string {
-    if (num === 0) return ""
-    if (num < 20) return ONES[num] + " "
-    if (num < 100) return TENS[Math.floor(num / 10)] + " " + ONES[num % 10] + " "
-    return ONES[Math.floor(num / 100)] + " Hundred " + chunk(num % 100)
-  }
-
-  function convert(num: number): string {
-    if (num === 0) return "Zero"
-    let result = ""
-    const cr = Math.floor(num / 10000000); num %= 10000000
-    const lk = Math.floor(num / 100000); num %= 100000
-    const th = Math.floor(num / 1000); num %= 1000
-    const hu = Math.floor(num / 100); num %= 100
-    if (cr) result += chunk(cr) + "Crore "
-    if (lk) result += chunk(lk) + "Lakh "
-    if (th) result += chunk(th) + "Thousand "
-    if (hu) result += ONES[hu] + " Hundred "
-    if (num) result += chunk(num)
-    return result.trim()
-  }
-
-  let words = convert(amount) + " " + currencyName
-  if (paise > 0) words += " and " + convert(paise) + " " + subCurrencyName
-  return words + " Only"
-}
 
 export const TEMPLATE_PALETTES: Record<string, { primary: string; light: string; border: string }> = {
   MODERN: { primary: "#4f46e5", light: "#eef2ff", border: "#c7d2fe" },
@@ -723,7 +686,7 @@ export function TaxInvoice({ invoice, templateId, zatcaQrDataUrl }: TaxInvoicePr
         {/* ── Amount in Words ── */}
         {show.amountInWords && (
           <Text style={s.amountWords}>
-            Amount in Words: {numToWords(summary.grandTotal, invoice.currency_code)}
+            Amount in Words: {amountInWords(summary.grandTotal, invoice.currency_code)}
           </Text>
         )}
 
@@ -790,10 +753,12 @@ export function TaxInvoice({ invoice, templateId, zatcaQrDataUrl }: TaxInvoicePr
                   <Text style={s.bankLabel}>Account No:</Text>
                   <Text style={s.bankValue}>{bank.account_number}</Text>
                 </View>
-                <View style={s.bankRow}>
-                  <Text style={s.bankLabel}>IFSC Code:</Text>
-                  <Text style={s.bankValue}>{bank.ifsc_code}</Text>
-                </View>
+                {bank.ifsc_code ? (
+                  <View style={s.bankRow}>
+                    <Text style={s.bankLabel}>{isIndia ? "IFSC Code:" : "Bank code:"}</Text>
+                    <Text style={s.bankValue}>{bank.ifsc_code}</Text>
+                  </View>
+                ) : null}
                 {bank.branch_name && (
                   <View style={s.bankRow}>
                     <Text style={s.bankLabel}>Branch:</Text>

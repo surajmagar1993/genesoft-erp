@@ -69,14 +69,18 @@ export function InvoiceTemplateDialog({
         })
     }
 
-    const handleSaveOrgDefault = () => {
+    // The usual choice: this invoice and every invoice after it use the layout, so nobody picks it again
+    const handleUseForAll = () => {
         startTransition(async () => {
             const res = await updateTenantDefaultTemplate(selectedTemplate)
-            if (res.success) {
-                toast.success(`${INVOICE_TEMPLATES[selectedTemplate].name} set as organization default`)
+            const pinned = res.success ? await updateInvoiceTemplate(invoice.id, selectedTemplate) : res
+            if (res.success && pinned.success) {
+                toast.success(`${INVOICE_TEMPLATES[selectedTemplate].name} is now used for this and all new invoices`)
+                if (onTemplateChanged) onTemplateChanged(selectedTemplate)
                 router.refresh()
+                onOpenChange(false)
             } else {
-                toast.error(res.error || "Failed to set default template")
+                toast.error(res.error || pinned.error || "Failed to save template")
             }
         })
     }
@@ -195,19 +199,20 @@ export function InvoiceTemplateDialog({
                             variant="outline"
                             size="sm"
                             disabled={isPending}
-                            onClick={handleSaveOrgDefault}
+                            onClick={handleSaveInvoiceDefault}
                             className="text-xs h-8"
-                            title="Set this template as the default for all future invoices"
+                            title="Use this layout for this invoice only; new invoices keep the default"
                         >
-                            Set as Org Default
+                            This Invoice Only
                         </Button>
                         <Button
                             size="sm"
                             disabled={isPending}
-                            onClick={handleSaveInvoiceDefault}
+                            onClick={handleUseForAll}
                             className="text-xs h-8 gap-1.5"
+                            title="Use this layout for this invoice and every new invoice"
                         >
-                            <Check className="h-3.5 w-3.5" /> Apply to This Invoice
+                            <Check className="h-3.5 w-3.5" /> Use for All Invoices
                         </Button>
                     </div>
                 </DialogFooter>
