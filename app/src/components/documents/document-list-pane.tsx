@@ -99,7 +99,8 @@ export function DocumentListPane(props: Props) {
         if (!value || value === "all") params.delete(key)
         else params.set(key, value)
         // A saved view replaces the old ?status= filter (it would otherwise win over the view)
-        if (key === "view") params.delete("status")
+        // A saved view replaces the older ?status= / ?type= filters
+        if (key === "view") { params.delete("status"); params.delete("type") }
         params.delete("page")
         router.push(`${pathname}?${params.toString()}`)
     }

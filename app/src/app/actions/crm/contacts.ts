@@ -63,7 +63,7 @@ export async function getContacts(
   type?: "COMPANY" | "INDIVIDUAL",
   /** Customers who owe you (balance above 0) or whom you owe (in credit, below 0) */
   balance?: "owing" | "credit"
-): Promise<{ data: Contact[]; total: number }> {
+): Promise<{ data: Contact[]; total: number; /** The business's currency: balances are kept in it */ currency?: string }> {
   const tenantId = await getTenantId(CONTACT_LOOKUP)
   const offset = (page - 1) * limit
 
@@ -81,7 +81,7 @@ export async function getContacts(
       ]
     }
 
-    const [items, total] = await Promise.all([
+    const [items, total, tenant] = await Promise.all([
       prisma.contact.findMany({
         where: whereClause,
         skip: offset,
@@ -89,6 +89,7 @@ export async function getContacts(
         orderBy: { createdAt: "desc" },
       }),
       prisma.contact.count({ where: whereClause }),
+      prisma.tenant.findUnique({ where: { id: tenantId }, select: { currencyCode: true } }),
     ])
 
     const formatted: Contact[] = items.map((c) => ({
@@ -129,7 +130,7 @@ export async function getContacts(
       created_at: c.createdAt.toISOString(),
     }))
 
-    return { data: formatted, total }
+    return { data: formatted, total, currency: tenant?.currencyCode }
   } catch (err) {
     console.error("Error in getContacts with Prisma:", err)
     return { data: [], total: 0 }

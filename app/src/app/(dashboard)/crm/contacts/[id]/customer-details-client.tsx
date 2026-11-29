@@ -1,11 +1,14 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useMemo, useState, useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import Papa from "papaparse"
-import { ArrowLeft, ChevronDown, Download, FileText, Pencil, Receipt, ShoppingCart } from "lucide-react"
-import type { Contact } from "@/app/actions/crm/contacts"
+import { ArrowLeft, ChevronDown, Download, FileText, Pencil, Receipt, ShoppingCart, Trash2 } from "lucide-react"
+import { toast } from "sonner"
+import { deleteContact, type Contact } from "@/app/actions/crm/contacts"
+import { RequireRole } from "@/components/auth/role-context"
+import { confirmAction } from "@/components/confirm-dialog"
 import type { CustomerLedgerData, CustomerTransactionRow, CustomerTransactions, LedgerEntry } from "@/app/actions/crm/ledger"
 import type { Task } from "@/app/actions/crm/tasks"
 import type { CommunicationLog } from "@/app/actions/crm/communications"
@@ -55,6 +58,20 @@ export default function CustomerDetailsClient({ contact, ledger, transactions, i
     const money = (n: number) => formatCurrency(n, currency)
     const back = `/crm/contacts${listQuery ? `?${listQuery}` : ""}`
     const isCompany = contact.type === "COMPANY"
+    const [pending, start] = useTransition()
+
+    // Ask first, outside the transition: a dialog opened inside one would wait for it to finish
+    const remove = async () => {
+        if (!(await confirmAction({ title: "Delete customer", description: `${contact.display_name} is deleted for good. A customer with invoices or other documents can't be deleted; mark them inactive instead.`, confirmLabel: "Delete", destructive: true }))) return
+        start(async () => {
+            const { error } = await deleteContact(contact.id)
+            if (error) toast.error(error)
+            else {
+                toast.success("Customer deleted")
+                router.push(back)
+            }
+        })
+    }
 
     return (
         <div className="space-y-4 pb-12">
@@ -79,6 +96,11 @@ export default function CustomerDetailsClient({ contact, ledger, transactions, i
                         <Button size="sm" variant="outline" onClick={() => router.push(`/crm/contacts/${contact.id}/edit`)}>
                             <Pencil className="mr-1.5 h-4 w-4" aria-hidden="true" /> Edit
                         </Button>
+                        <RequireRole min="MANAGER">
+                            <Button size="sm" variant="outline" disabled={pending} onClick={remove} className="text-destructive hover:bg-destructive/10">
+                                <Trash2 className="mr-1.5 h-4 w-4" aria-hidden="true" /> Delete
+                            </Button>
+                        </RequireRole>
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                                 <Button size="sm">New transaction <ChevronDown className="ml-1.5 h-4 w-4" aria-hidden="true" /></Button>
@@ -103,7 +125,7 @@ export default function CustomerDetailsClient({ contact, ledger, transactions, i
                     </div>
                     <div>
                         <dt className="text-xs text-muted-foreground">Unused credits</dt>
-                        <dd className="text-base font-semibold tabular-nums">{money(transactions.unusedCredits)}</dd>
+                        <dd className="text-base font-semibold tabular-nums">{transactions.unusedCredits === null ? "—" : money(transactions.unusedCredits)}</dd>
                     </div>
                     <div>
                         <dt className="text-xs text-muted-foreground">Total invoiced</dt>
@@ -124,11 +146,13 @@ export default function CustomerDetailsClient({ contact, ledger, transactions, i
                     <Overview contact={contact} ledger={ledger.entries} currency={currency} portal={portal} />
                 </TabsContent>
                 <TabsContent value="transactions" className="mt-4 space-y-4">
-                    <TransactionSection title="Invoices" rows={transactions.invoices} href={(r) => `/sales/invoices/${r.id}`} dueLabel="Due" currency={currency} newHref={`/sales/invoices/new?customerId=${contact.id}`} />
-                    <TransactionSection title="Payments received" rows={transactions.payments} href={(r) => `/sales/invoices/${r.id}`} currency={currency} statusLabel="Method" />
-                    <TransactionSection title="Quotes" rows={transactions.quotes} href={(r) => `/sales/quotes/${r.id}`} dueLabel="Valid until" currency={currency} newHref={`/sales/quotes/new?customerId=${contact.id}`} />
-                    <TransactionSection title="Sales orders" rows={transactions.orders} href={(r) => `/sales/orders/${r.id}`} dueLabel="Expected" currency={currency} newHref={`/sales/orders/new?customerId=${contact.id}`} />
-                    <TransactionSection title="Credit notes" rows={transactions.creditNotes} href={() => "/sales/credit-notes"} currency={currency} openLabel="Unused" />
+                    {/* Each kind shows only with access to its module (null from the server) */}
+                    {transactions.invoices ? <TransactionSection title="Invoices" rows={transactions.invoices} dueLabel="Due" newHref={`/sales/invoices/new?customerId=${contact.id}`} /> : null}
+                    {transactions.payments ? <TransactionSection title="Payments received" rows={transactions.payments} statusLabel="Method" /> : null}
+                    {transactions.quotes ? <TransactionSection title="Quotes" rows={transactions.quotes} dueLabel="Valid until" newHref={`/sales/quotes/new?customerId=${contact.id}`} /> : null}
+                    {transactions.orders ? <TransactionSection title="Sales orders" rows={transactions.orders} dueLabel="Expected" newHref={`/sales/orders/new?customerId=${contact.id}`} /> : null}
+                    {transactions.creditNotes ? <TransactionSection title="Credit notes" rows={transactions.creditNotes} openLabel="Unused" /> : null}
+                    {Object.values(transactions).every((v) => v === null) ? <p className="text-sm text-muted-foreground">Your access doesn&apos;t include this customer&apos;s sales documents.</p> : null}
                 </TabsContent>
                 <TabsContent value="statement" className="mt-4">
                     <Statement entries={ledger.entries} currency={currency} customerName={contact.display_name} />
@@ -241,11 +265,9 @@ function IncomeChart({ entries, currency }: { entries: LedgerEntry[]; currency: 
 }
 
 /* ── Transactions ── */
-function TransactionSection({ title, rows, href, currency, dueLabel, statusLabel = "Status", openLabel, newHref }: {
+function TransactionSection({ title, rows, dueLabel, statusLabel = "Status", openLabel, newHref }: {
     title: string
     rows: CustomerTransactionRow[]
-    href: (r: CustomerTransactionRow) => string
-    currency: string
     dueLabel?: string
     statusLabel?: string
     openLabel?: string
@@ -276,14 +298,14 @@ function TransactionSection({ title, rows, href, currency, dueLabel, statusLabel
                         {rows.map((r, i) => (
                             <TableRow key={`${r.id}-${i}`}>
                                 <TableCell>
-                                    <Link href={href(r)} className="font-medium text-primary underline-offset-4 hover:underline">{r.number}</Link>
+                                    {r.href ? <Link href={r.href} className="font-medium text-primary underline-offset-4 hover:underline">{r.number}</Link> : <span className="font-medium">{r.number}</span>}
                                     {r.detail ? <span className="block text-xs text-muted-foreground">{r.detail}</span> : null}
                                 </TableCell>
                                 <TableCell>{formatDocDate(r.date)}</TableCell>
                                 {dueLabel ? <TableCell>{formatDocDate(r.due)}</TableCell> : null}
                                 <TableCell className="capitalize">{r.status.toLowerCase().replace(/_/g, " ")}</TableCell>
-                                <TableCell className="text-right tabular-nums">{formatCurrency(r.total, currency)}</TableCell>
-                                {openLabel ? <TableCell className="text-right tabular-nums">{formatCurrency(r.open ?? 0, currency)}</TableCell> : null}
+                                <TableCell className="text-right tabular-nums">{formatCurrency(r.total, r.currency)}</TableCell>
+                                {openLabel ? <TableCell className="text-right tabular-nums">{formatCurrency(r.open ?? 0, r.currency)}</TableCell> : null}
                             </TableRow>
                         ))}
                     </TableBody>

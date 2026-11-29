@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { InvoiceForm, InvoiceFormData, type InvoiceTaxRegime } from "@/components/sales/invoice-form"
 import { getInvoiceTaxRegime } from "@/app/actions/sales/tax"
 import { createInvoice, getNextInvoiceNumber } from "@/app/actions/sales/invoices"
-import { getContacts, type Contact } from "@/app/actions/crm/contacts"
+import { getContactById, getContacts, type Contact } from "@/app/actions/crm/contacts"
 import { getProductsForDocuments, type DocumentProduct } from "@/app/actions/sales/products"
 import { toast } from "sonner"
 import { computeLineItemGst, getSupplyTypeForRegime } from "@/lib/gst-engine"
@@ -27,8 +27,14 @@ function NewInvoiceFormWrapper() {
 
     useEffect(() => {
         getNextInvoiceNumber().then(setNextInvoiceNum)
-        getContacts(1, 500).then((res) => setContacts(res.data)).catch(() => setContacts([]))
-    }, [])
+        getContacts(1, 500)
+            .then(async (res) => {
+                // The customer from "New transaction" may be beyond the first 500: add them
+                const missing = presetContactId && !res.data.some((c) => c.id === presetContactId) ? await getContactById(presetContactId) : null
+                setContacts(missing ? [missing, ...res.data] : res.data)
+            })
+            .catch(() => setContacts([]))
+    }, [presetContactId])
 
     const handleSave = async (data: InvoiceFormData) => {
         if (!data.contactId) {

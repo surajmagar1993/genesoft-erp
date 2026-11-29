@@ -12,17 +12,19 @@ interface Props {
     page: number
     pageSize: number
     selectedId?: string
+    /** The business's currency, which balances are kept in */
+    currency?: string
 }
 
 /** The customer list down the left side: what each customer owes, at a glance */
-export function CustomerListPane({ customers, total, page, pageSize, selectedId }: Props) {
+export function CustomerListPane({ customers, total, page, pageSize, selectedId, currency }: Props) {
     const rows: DocRow[] = customers.map((c) => {
         const balance = Number(c.balance || 0)
         const isCompany = c.type === "COMPANY"
         return {
             id: c.id,
             title: c.display_name,
-            amount: formatMoney(Math.abs(balance), c.currency_code),
+            amount: formatMoney(Math.abs(balance), currency || c.currency_code),
             subtitle: [c.company_name && c.company_name !== c.display_name ? c.company_name : "", c.email || c.phone || ""].filter(Boolean).join(" · ") || (isCompany ? "Business" : "Individual"),
             status: balance > 0 ? { label: "Owes you", tone: "warning" } : balance < 0 ? { label: "In credit", tone: "success" } : { label: isCompany ? "Business" : "Individual", tone: "muted" },
             csv: {
@@ -32,8 +34,8 @@ export function CustomerListPane({ customers, total, page, pageSize, selectedId 
                 Email: c.email || "",
                 Phone: c.phone || "",
                 "Tax ID": c.gstin || c.vat_number_ksa || c.trn || c.tax_number || "",
-                Currency: c.currency_code,
-                Balance: balance,
+                "Customer currency": c.currency_code,
+                [`Balance (${currency || c.currency_code})`]: balance,
             },
         }
     })
