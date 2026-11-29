@@ -45,7 +45,8 @@ Every sales and purchase document works the way invoices do now: the list on the
 - **Bills:** list + detail, Balance due, Overdue by N days, Record payment.
 - **Credit notes:** list + detail (the 1,232-line client becomes list + view); Apply to invoice; Refund.
 
-### Step 6: Items (products)
+### Step 6: Items (products) ✅ done 2026-11-29
+> Built: list + detail (views All / Goods / Services / Low on stock / Inactive, search by name, SKU, code or category, Import/Export), item page with selling price, last purchase price (from the newest supplier bill; there's no stored purchase price), stock on hand and units sold, details with the tax rate, stock by warehouse, and the latest 20 lines sold on invoices and bought on bills. Menu renamed Products → Items. Left for later: a stored purchase price and account fields (needs a migration).
 - List + detail: sales and purchase price, description and account side by side, stock on hand per warehouse, HSN/unit, and transactions (where the item was sold or bought).
 
 ### Step 7: Invoices list polish

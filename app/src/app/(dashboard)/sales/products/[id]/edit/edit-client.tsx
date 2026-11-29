@@ -62,7 +62,7 @@ export function EditProductClient({ initialProduct }: EditProductClientProps) {
         if (error) {
             toast.error("Error updating product: " + error)
         } else {
-            router.push("/sales/products")
+            router.push(`/sales/products/${payload.id}`)
         }
     }
 

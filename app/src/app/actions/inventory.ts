@@ -3,6 +3,7 @@
 import { toActionResult } from "@/lib/action-result"
 import { assertWithinLimit } from "@/lib/plan-limits"
 import { prisma } from "@/lib/prisma"
+import { reorderPointOf } from "@/lib/low-stock"
 import { getTenantId, getTenantManagerId, getTenantWriterId } from "@/lib/get-tenant-id"
 import { fireStockAlert } from "@/lib/workflow-engine"
 import { createClient } from "@/lib/supabase/server"
@@ -207,9 +208,7 @@ export async function getInventoryOverview(): Promise<InventoryOverviewData> {
         totalUnits += stockQtyNum
 
         // Calculate minimum reorder point across warehouses (or default to 10)
-        const reorderPoint = p.warehouseStocks.length > 0 
-            ? Math.min(...p.warehouseStocks.map((s) => Number(s.reorderPoint)))
-            : 10
+        const reorderPoint = reorderPointOf(p.warehouseStocks.map((s) => Number(s.reorderPoint)))
 
         let status: "IN_STOCK" | "LOW_STOCK" | "OUT_OF_STOCK" = "IN_STOCK"
         if (stockQtyNum <= 0) {

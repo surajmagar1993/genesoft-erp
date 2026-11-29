@@ -10,6 +10,7 @@ import type { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import { getTenantDefaults } from "@/lib/tenant-defaults"
 import { getTenantTaxContext, productTaxRate } from "@/lib/tenant-tax"
+import { DEFAULT_REORDER_POINT, reorderPointOf } from "@/lib/low-stock"
 
 /** Module access checked by the tenant helpers (src/lib/access.ts) */
 const MODULE = "sales" as const
@@ -37,6 +38,8 @@ export interface ProductDB {
   stock_qty: number
   image_url: string | null
   is_active: boolean
+  /** Lowest reorder point across its warehouses (list only; Inventory's rule) */
+  reorder_point?: number
   created_at: string
   updated_at: string
 }
@@ -81,21 +84,112 @@ async function productData(tenantId: string, input: Record<string, unknown>): Pr
 }
 
 /* ── Read All ── */
+/** Filters for the items list: goods or services, stock running out, inactive, name/SKU/code search */
+export type ProductListFilters = { type?: ProductType; stock?: "low"; active?: boolean; search?: string }
+
 export async function getProducts(
-  page: number = 1, 
-  limit: number = 10
+  page: number = 1,
+  limit: number = 10,
+  filters: ProductListFilters = {}
 ): Promise<{ data: ProductDB[]; total: number }> {
   try {
     const tenantId = await getTenantId(MODULE)
+    const search = filters.search?.trim()
+    // Low = stock at or below the item's reorder point (lowest across warehouses, else the default): compares columns, so SQL
+    const lowIds = filters.stock === "low"
+      ? (await prisma.$queryRaw<{ id: string }[]>`
+          select p.id from products p left join warehouse_stocks ws on ws.product_id = p.id
+          where p.tenant_id = ${tenantId}::uuid and p.type = 'PRODUCT' and p.is_active
+          group by p.id having p.stock_qty <= coalesce(min(ws.reorder_point), ${DEFAULT_REORDER_POINT})`).map((r) => r.id)
+      : null
+    const where: Prisma.ProductWhereInput = {
+      tenantId,
+      ...(filters.type ? { type: filters.type } : {}),
+      ...(lowIds ? { id: { in: lowIds } } : {}),
+      ...(filters.active !== undefined ? { isActive: filters.active } : {}),
+      ...(search ? { OR: [{ name: { contains: search, mode: "insensitive" } }, { sku: { contains: search, mode: "insensitive" } }, { hsnSacCode: { contains: search, mode: "insensitive" } }, { category: { contains: search, mode: "insensitive" } }] } : {}),
+    }
     const [rows, total] = await Promise.all([
-      prisma.product.findMany({ where: { tenantId }, orderBy: { name: "asc" }, skip: (page - 1) * limit, take: limit }),
-      prisma.product.count({ where: { tenantId } }),
+      prisma.product.findMany({ where, include: { warehouseStocks: { select: { reorderPoint: true } } }, orderBy: { name: "asc" }, skip: (page - 1) * limit, take: limit }),
+      prisma.product.count({ where }),
     ])
-    return { data: rows.map((r) => fromDbRow(toRow("Product", r))), total }
+    return {
+      data: rows.map(({ warehouseStocks, ...r }) => ({ ...fromDbRow(toRow("Product", r)), reorder_point: reorderPointOf(warehouseStocks.map((s) => Number(s.reorderPoint))) })),
+      total,
+    }
   } catch (err) {
     // Shown to the user as an empty list: make sure the fault reaches System Logs
     await reportCaught(err, "getProducts")
     return { data: [], total: 0 }
+  }
+}
+
+/** One line where the item was sold (invoice) or bought (bill) */
+export interface ProductMovementLine {
+  documentId: string
+  number: string
+  date: string
+  party: string
+  quantity: number
+  unitPrice: number
+  currency: string
+}
+
+/** An item with its stock in each warehouse, tax rate, and where it was recently sold and bought */
+export interface ProductDetail {
+  product: ProductDB
+  taxRate: number
+  stock: { warehouseId: string; name: string; code: string; quantity: number }[]
+  /** Lowest reorder point across its warehouses (Inventory's rule) */
+  reorderPoint: number
+  sales: ProductMovementLine[]
+  /** Null without Finance or Purchase access */
+  purchases: ProductMovementLine[] | null
+  /** Price on the newest supplier bill (there's no stored purchase price) */
+  lastPurchasePrice: { amount: number; currency: string } | null
+  /** Units on invoices that aren't drafts or cancelled */
+  unitsSold: number
+}
+
+export async function getProductDetail(id: string): Promise<ProductDetail | null> {
+  if (!isUuid(id)) return null
+  const tenantId = await getTenantId(MODULE)
+  const row = await prisma.product.findFirst({
+    where: { id, tenantId },
+    include: { taxGroup: { select: { taxRates: { select: { name: true, rate: true, isActive: true } } } } },
+  })
+  if (!row) return null
+  // Sales = issued tax invoices (not proformas, credit/debit notes, drafts or cancelled)
+  const sold = { productId: id, invoice: { tenantId, type: "TAX_INVOICE", status: { notIn: ["DRAFT", "CANCELLED"] } } } satisfies Prisma.InvoiceItemWhereInput
+  // Supplier bills and costs are Finance/Purchase information
+  const seesPurchases = await getTenantId(["finance", "purchase"]).then(() => true, () => false)
+  const [ctx, stock, sales, purchases, units] = await Promise.all([
+    getTenantTaxContext(tenantId),
+    prisma.warehouseStock.findMany({ where: { productId: id, warehouse: { tenantId } }, include: { warehouse: { select: { name: true, code: true } } }, orderBy: { warehouse: { name: "asc" } } }),
+    prisma.invoiceItem.findMany({
+      where: sold,
+      select: { quantity: true, unitPrice: true, invoice: { select: { id: true, invoiceNumber: true, invoiceDate: true, currencyCode: true, contact: { select: { displayName: true } } } } },
+      orderBy: { invoice: { invoiceDate: "desc" } },
+      take: 20,
+    }),
+    !seesPurchases ? Promise.resolve(null) : prisma.billItem.findMany({
+      where: { productId: id, bill: { tenantId, status: { notIn: ["DRAFT", "VOID"] } } },
+      select: { quantity: true, unitPrice: true, bill: { select: { id: true, billNumber: true, billDate: true, currencyCode: true, contact: { select: { displayName: true } } } } },
+      orderBy: { bill: { billDate: "desc" } },
+      take: 20,
+    }),
+    prisma.invoiceItem.aggregate({ where: sold, _sum: { quantity: true } }),
+  ])
+  const { taxGroup, ...plain } = row
+  return {
+    product: fromDbRow(toRow("Product", plain)),
+    taxRate: productTaxRate(taxGroup as never, ctx.regime.defaultRate),
+    stock: stock.map((s) => ({ warehouseId: s.warehouseId, name: s.warehouse.name, code: s.warehouse.code, quantity: Number(s.quantity) })),
+    reorderPoint: reorderPointOf(stock.map((s) => Number(s.reorderPoint))),
+    sales: sales.map((s) => ({ documentId: s.invoice.id, number: s.invoice.invoiceNumber, date: s.invoice.invoiceDate.toISOString(), party: s.invoice.contact?.displayName ?? "—", quantity: Number(s.quantity), unitPrice: Number(s.unitPrice), currency: s.invoice.currencyCode })),
+    purchases: purchases && purchases.map((b) => ({ documentId: b.bill.id, number: b.bill.billNumber, date: b.bill.billDate.toISOString(), party: b.bill.contact?.displayName ?? "—", quantity: Number(b.quantity), unitPrice: Number(b.unitPrice), currency: b.bill.currencyCode })),
+    lastPurchasePrice: purchases?.[0] ? { amount: Number(purchases[0].unitPrice), currency: purchases[0].bill.currencyCode } : null,
+    unitsSold: Number(units._sum.quantity ?? 0),
   }
 }
 
@@ -164,7 +258,7 @@ export async function updateProduct(
   }
 
   revalidatePath("/sales/products")
-  revalidatePath(`/sales/products/${id}/edit`)
+  revalidatePath(`/sales/products/${id}`)
   return { error: null }
 }
 
@@ -187,7 +281,7 @@ export async function deleteProduct(id: string): Promise<{ error: string | null 
 /* ── Import / Export ── */
 export async function exportProducts(limit: number = 1000): Promise<ProductDB[]> {
   const tenantId = await getTenantId(MODULE)
-  const rows = await prisma.product.findMany({ where: { tenantId }, orderBy: { name: "asc" }, take: limit })
+  const rows = await prisma.product.findMany({ where: { tenantId }, orderBy: { name: "asc" }, take: Math.min(Math.max(1, limit), 10_000) })
   return rows.map((r) => fromDbRow(toRow("Product", r)))
 }
 
@@ -210,6 +304,8 @@ export async function importProducts(
         return {
           ...toDbRow({
             ...p,
+            // A text cell (a CSV) isn't attribute JSON: keep the default rather than save "[object Object]"
+            custom_attributes: typeof p.custom_attributes === "object" ? p.custom_attributes : undefined,
             name: p.name,
             type: String(p.type || "PRODUCT").toUpperCase(),
             unit_price: p.unit_price ?? p.unitPrice ?? 0,

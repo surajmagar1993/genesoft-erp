@@ -14,17 +14,19 @@ interface Props {
     selectedId?: string
     /** The business's currency, which balances are kept in */
     currency?: string
+    /** False for a member without Sales or Finance access: no balances */
+    showBalance?: boolean
 }
 
 /** The customer list down the left side: what each customer owes, at a glance */
-export function CustomerListPane({ customers, total, page, pageSize, selectedId, currency }: Props) {
+export function CustomerListPane({ customers, total, page, pageSize, selectedId, currency, showBalance = true }: Props) {
     const rows: DocRow[] = customers.map((c) => {
-        const balance = Number(c.balance || 0)
+        const balance = showBalance ? Number(c.balance || 0) : 0
         const isCompany = c.type === "COMPANY"
         return {
             id: c.id,
             title: c.display_name,
-            amount: formatMoney(Math.abs(balance), currency || c.currency_code),
+            amount: showBalance ? formatMoney(Math.abs(balance), currency || c.currency_code) : "",
             subtitle: [c.company_name && c.company_name !== c.display_name ? c.company_name : "", c.email || c.phone || ""].filter(Boolean).join(" · ") || (isCompany ? "Business" : "Individual"),
             status: balance > 0 ? { label: "Owes you", tone: "warning" } : balance < 0 ? { label: "In credit", tone: "success" } : { label: isCompany ? "Business" : "Individual", tone: "muted" },
             csv: {
@@ -35,7 +37,7 @@ export function CustomerListPane({ customers, total, page, pageSize, selectedId,
                 Phone: c.phone || "",
                 "Tax ID": c.gstin || c.vat_number_ksa || c.trn || c.tax_number || "",
                 "Customer currency": c.currency_code,
-                [`Balance (${currency || c.currency_code})`]: balance,
+                ...(showBalance ? { [`Balance (${currency || c.currency_code})`]: balance } : {}),
             },
         }
     })
@@ -50,7 +52,7 @@ export function CustomerListPane({ customers, total, page, pageSize, selectedId,
             page={page}
             pageSize={pageSize}
             selectedId={selectedId}
-            views={[...CUSTOMER_VIEWS]}
+            views={showBalance ? [...CUSTOMER_VIEWS] : CUSTOMER_VIEWS.filter((v) => v.key !== "owing" && v.key !== "credit")}
             searchLabel="Search customers"
             searchPlaceholder="Search name, email, phone or company"
             newHref="/crm/contacts/new"

@@ -29,12 +29,13 @@ export default function NewProductPage() {
             tax_group_id: data.taxGroupId || null
         }
 
-        const { error } = await createProduct(payload)
-        
+        const { id, error } = await createProduct(payload)
+
         if (error) {
             toast.error("Error creating product: " + error)
         } else {
-            router.push("/sales/products")
+            // Open the new item beside the list
+            router.push(id ? `/sales/products/${id}` : "/sales/products")
         }
     }
 

@@ -121,7 +121,7 @@ export default function CustomerDetailsClient({ contact, ledger, transactions, i
                     </div>
                     <div>
                         <dt className="text-xs text-muted-foreground">Overdue</dt>
-                        <dd className={cn("text-base font-semibold tabular-nums", summary.overdueAmount > 0 && "text-red-700 dark:text-red-400")}>{ledger.restricted ? "—" : money(summary.overdueAmount)}</dd>
+                        <dd className={cn("text-base font-semibold tabular-nums", (summary.overdueAmount ?? 0) > 0 && "text-red-700 dark:text-red-400")}>{ledger.restricted || summary.overdueAmount === null ? "—" : money(summary.overdueAmount)}</dd>
                     </div>
                     <div>
                         <dt className="text-xs text-muted-foreground">Unused credits</dt>

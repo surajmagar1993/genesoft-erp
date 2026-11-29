@@ -28,7 +28,8 @@ export interface LedgerSummary {
   totalInvoiced: number
   totalPaid: number
   outstandingBalance: number
-  overdueAmount: number
+  /** Null when a foreign invoice's rate couldn't be found (the total would be wrong) */
+  overdueAmount: number | null
   currency: string
 }
 
@@ -41,15 +42,15 @@ export interface CustomerLedgerData {
 
 const allowed = (modules: Parameters<typeof getTenantId>[0]) => getTenantId(modules).then((id) => id, () => null)
 
-/** Rate from a document's currency to the business's: the one locked when it was posted, else today's */
-async function toBaseRate(currency: string, base: string, stored: unknown): Promise<number> {
+/** Rate from a document's currency to the business's: the one locked when it was posted, else today's; null if neither is known */
+async function toBaseRate(currency: string, base: string, stored: unknown): Promise<number | null> {
   if (currency === base) return 1
   if (stored != null) return Number(stored)
   try {
     return await getExchangeRate(currency, base)
   } catch (error) {
     await reportCaught(error, "customer page: exchange rate", { currency, base })
-    return 1
+    return null
   }
 }
 
@@ -123,10 +124,12 @@ export async function getCustomerLedger(contactId: string): Promise<CustomerLedg
   // Calculate summary
   const latestBalance = entries.length > 0 ? entries[0].balance : 0
   // In the business's currency: a foreign invoice at the rate locked when it was posted
-  let overdue = 0
+  let overdue: number | null = 0
   for (const inv of lateInvoices) {
     const due = Math.max(0, Number(inv.total) - inv.payments.reduce((s, p) => s + Number(p.amount), 0))
-    overdue += due * (await toBaseRate(inv.currencyCode, tenant.currencyCode, inv.exchangeRate))
+    const rate = await toBaseRate(inv.currencyCode, tenant.currencyCode, inv.exchangeRate)
+    if (rate === null) { overdue = null; break }
+    overdue += due * rate
   }
 
   return {
@@ -136,7 +139,7 @@ export async function getCustomerLedger(contactId: string): Promise<CustomerLedg
       totalPaid: entries.reduce((acc, e) => acc + e.credit, 0),
       outstandingBalance: latestBalance,
       // It used to be always 0
-      overdueAmount: roundMoney(overdue),
+      overdueAmount: overdue === null ? null : roundMoney(overdue),
       currency: tenant.currencyCode, // Base Currency
     }
   }
@@ -196,8 +199,12 @@ export async function getCustomerTransactions(contactId: string): Promise<Custom
       prisma.tenant.findUnique({ where: { id: tenantId }, select: { currencyCode: true } }),
     ])
     const base = tenant?.currencyCode ?? ""
-    let unused = 0
-    for (const c of credits ?? []) unused += Number(c.remainingBalance) * (await toBaseRate(c.currencyCode, base, c.exchangeRate))
+    let unused: number | null = 0
+    for (const c of credits ?? []) {
+      const rate = await toBaseRate(c.currencyCode, base, c.exchangeRate)
+      if (rate === null) { unused = null; break }
+      unused += Number(c.remainingBalance) * rate
+    }
     return {
       invoices: invoices?.map((i) => ({ id: i.id, href: `/sales/invoices/${i.id}`, number: i.invoiceNumber + (i.type === "PROFORMA" ? " (proforma)" : ""), date: iso(i.invoiceDate)!, due: iso(i.dueDate), status: i.status, total: Number(i.total), currency: i.currencyCode })) ?? null,
       quotes: quotes?.map((q) => ({ id: q.id, href: `/sales/quotes/${q.id}`, number: q.quoteNumber, date: iso(q.quoteDate)!, due: iso(q.validUntil), status: q.status, total: Number(q.total), currency: q.currencyCode })) ?? null,
@@ -205,7 +212,8 @@ export async function getCustomerTransactions(contactId: string): Promise<Custom
       payments: payments?.map((p) => ({ id: p.id, href: p.invoice ? `/sales/invoices/${p.invoice.id}` : null, number: p.reference || p.invoice?.invoiceNumber || "Payment", date: iso(p.paymentDate)!, status: p.paymentMethod, total: Number(p.amount), currency: p.currencyCode, detail: p.invoice ? `For ${p.invoice.invoiceNumber}` : "Not linked to an invoice" })) ?? null,
       creditNotes: creditNotes?.map((c) => ({ id: c.id, href: `/sales/credit-notes/${c.id}`, number: c.creditNoteNumber, date: iso(c.issueDate)!, status: c.status, total: Number(c.total), currency: c.currencyCode, open: Number(c.remainingBalance), detail: c.invoice ? `Against ${c.invoice.invoiceNumber}` : undefined })) ?? null,
       // In the business's currency: a foreign credit note at the rate locked when it was posted
-      unusedCredits: credits ? roundMoney(unused) : null,
+      // null: no access, or a rate couldn't be found (both show "—")
+      unusedCredits: credits && unused !== null ? roundMoney(unused) : null,
     }
   } catch (error) {
     // Shown as empty lists: make sure the fault reaches System Logs

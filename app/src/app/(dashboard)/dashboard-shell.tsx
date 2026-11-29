@@ -118,7 +118,7 @@ const navigation = [
     {
         label: "Sales",
         items: [
-            { name: "Products", href: "/sales/products", icon: Package },
+            { name: "Items", href: "/sales/products", icon: Package },
             { name: "Price Lists", href: "/sales/price-lists", icon: Tag },
             { name: "Quotations", href: "/sales/quotes", icon: FileText },
             { name: "Orders", href: "/sales/orders", icon: ShoppingCart },
