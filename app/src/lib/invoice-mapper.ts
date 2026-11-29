@@ -5,7 +5,9 @@ import { resolveTaxRegime } from "@/lib/tax-jurisdiction"
 import { encodeZatcaTlv } from "@/lib/ksa-zatca-engine"
 import { parseInvoiceDesign } from "@/lib/invoice-design"
 import type {
+  InvoiceAddress,
   InvoiceDB,
+  InvoiceLegalIds,
   InvoiceStatus,
   InvoiceTemplateId,
   InvoiceTypeEnum,
@@ -15,9 +17,42 @@ import type {
 /* ── Helper: Map Prisma Model to InvoiceDB ── */
 /** An invoice row with whichever relations the caller loaded */
 export type InvoiceWithRelations = Invoice & {
-  items?: InvoiceItem[]
-  contact?: (Pick<Contact, "displayName" | "email" | "taxNumber"> & { phone?: string | null }) | null
+  items?: (InvoiceItem & { product?: { unit?: string | null } | null })[]
+  contact?: (Pick<Contact, "displayName" | "email" | "taxNumber"> & {
+    vatNumberKsa?: string | null
+    trn?: string | null
+    phone?: string | null
+    billingAddress?: unknown
+    shippingAddress?: unknown
+    crNumber?: string | null
+  }) | null
   tenant?: Tenant | null
+  payments?: { amount: unknown }[]
+}
+
+/** Registration details printed on invoices (only these three text keys) */
+function legalIdsOf(raw: unknown): InvoiceLegalIds | null {
+  if (!raw || typeof raw !== "object") return null
+  const r = raw as Record<string, unknown>
+  const pick = (k: string) => (typeof r[k] === "string" && (r[k] as string).trim() ? (r[k] as string).trim() : undefined)
+  const out: InvoiceLegalIds = { msme_udyam: pick("msme_udyam"), cr_number: pick("cr_number"), name_ar: pick("name_ar") }
+  return out.msme_udyam || out.cr_number || out.name_ar ? out : null
+}
+
+/** An address JSON as stored, with only its text parts kept */
+function addressOf(raw: unknown): InvoiceAddress | null {
+  if (!raw || typeof raw !== "object") return null
+  const out: Record<string, string> = {}
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) if (typeof v === "string" && v.trim()) out[k] = v.trim()
+  return Object.keys(out).length ? (out as InvoiceAddress) : null
+}
+
+/** Payment terms from the two dates, the way the business set them */
+export function paymentTermsLabel(invoiceDate: Date | null | undefined, dueDate: Date | null | undefined): string {
+  if (!invoiceDate || !dueDate) return "Due on Receipt"
+  const days = Math.round((new Date(dueDate).getTime() - new Date(invoiceDate).getTime()) / 86_400_000)
+  if (days <= 0) return "Due on Receipt"
+  return [15, 30, 45, 60, 90].includes(days) ? `Net ${days}` : "Custom"
 }
 
 /** The live (not cancelled) e-way bill draft saved for this invoice in the business's settings */
@@ -69,8 +104,14 @@ export function mapPrismaInvoiceToDB(inv: InvoiceWithRelations): InvoiceDB & { t
     type: (inv.type as InvoiceTypeEnum) || "TAX_INVOICE",
     customer_name: billTo.name || inv.contact?.displayName || "Customer",
     customer_email: billTo.email || inv.contact?.email || "",
-    customer_gstin: billTo.gstin || inv.contact?.taxNumber || "",
+    customer_gstin: billTo.gstin || inv.contact?.vatNumberKsa || inv.contact?.trn || inv.contact?.taxNumber || "",
     customer_phone: billTo.phone || inv.contact?.phone || "",
+    customer_billing_address: addressOf(inv.contact?.billingAddress),
+    customer_shipping_address: addressOf(inv.contact?.shippingAddress),
+    customer_cr_number: inv.contact?.crNumber || "",
+    quotation_number: billTo.quotationNumber || "",
+    payment_terms: paymentTermsLabel(inv.invoiceDate, inv.dueDate),
+    amount_paid: inv.payments ? Math.round(inv.payments.reduce((sum, p) => sum + Number(p.amount || 0), 0) * 100) / 100 : undefined,
     eway_bill_no: ewayBillNoFor(inv) || billTo.ewayBillNo || "",
     invoice_date: inv.invoiceDate ? new Date(inv.invoiceDate).toISOString() : new Date().toISOString(),
     valid_until: inv.dueDate ? new Date(inv.dueDate).toISOString() : null,
@@ -91,6 +132,7 @@ export function mapPrismaInvoiceToDB(inv: InvoiceWithRelations): InvoiceDB & { t
     supplier_state: supplierState,
     place_of_supply: placeOfSupply,
     supply_type: supplyType,
+    country_code: regime.countryCode,
     tax_mode: regime.mode,
     tax_label: regime.taxLabel,
     tax_id_label: regime.taxIdLabel,
@@ -102,7 +144,7 @@ export function mapPrismaInvoiceToDB(inv: InvoiceWithRelations): InvoiceDB & { t
     tenant_id: inv.tenantId,
     contact_id: inv.contactId,
     currency_code: inv.currencyCode || regime.currencyCode,
-    template_id: (billTo.templateId as InvoiceTemplateId) || (tenantSettings.invoice_template as InvoiceTemplateId) || "MODERN",
+    template_id: (billTo.templateId as InvoiceTemplateId) || (tenantSettings.invoice_template as InvoiceTemplateId) || "CLASSIC",
     is_tax_exempt: inv.isTaxExempt || false,
     tax_exemption_reason: inv.taxExemptionReason || null,
     tax_exemption_certificate: inv.taxExemptionCertificate || null,
@@ -134,6 +176,7 @@ export function mapPrismaInvoiceToDB(inv: InvoiceWithRelations): InvoiceDB & { t
       igst_amount: Number(li.igstAmount || 0),
       vat_percent: Number(li.vatRate || 0),
       vat_amount: Number(li.vatAmount || 0),
+      unit: li.product?.unit || undefined,
       tenant_id: inv.tenantId,
     }}),
     tenants: inv.tenant
@@ -149,7 +192,10 @@ export function mapPrismaInvoiceToDB(inv: InvoiceWithRelations): InvoiceDB & { t
           fiscal_year_start: inv.tenant.fiscalYearStart || 4,
           // Only what the invoice shows: settings also hold team access, invites and saved credentials,
           // and invoices reach the browser
-          settings: { bank_details: (inv.tenant.settings as Record<string, unknown> | null)?.bank_details ?? null },
+          settings: {
+            bank_details: (inv.tenant.settings as Record<string, unknown> | null)?.bank_details ?? null,
+            legal_ids: legalIdsOf((inv.tenant.settings as Record<string, unknown> | null)?.legal_ids),
+          },
         }
       : undefined,
   }

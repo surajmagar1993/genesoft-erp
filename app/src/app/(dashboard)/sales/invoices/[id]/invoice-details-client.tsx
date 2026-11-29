@@ -62,7 +62,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
     // Invoice presentation template state
     const [openTemplateModal, setOpenTemplateModal] = useState(false)
     const [currentTemplate, setCurrentTemplate] = useState<InvoiceTemplateId>(
-        invoice.template_id || "MODERN"
+        invoice.template_id || "CLASSIC"
     )
 
     // The saved total (discount before tax, worked out on the server), never a browser recount

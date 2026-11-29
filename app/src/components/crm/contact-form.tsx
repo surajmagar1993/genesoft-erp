@@ -54,6 +54,10 @@ export interface ContactFormData {
     billingState: string
     billingZip: string
     billingCountry: string
+    /** Saudi national address */
+    billingBuildingNo?: string
+    billingDistrict?: string
+    billingAdditionalNo?: string
     isTaxExempt: boolean
     taxExemptionReason: string
     taxExemptionCertificate: string
@@ -91,6 +95,9 @@ export const emptyContactForm: ContactFormData = {
     billingState: "",
     billingZip: "",
     billingCountry: "",
+    billingBuildingNo: "",
+    billingDistrict: "",
+    billingAdditionalNo: "",
     isTaxExempt: false,
     taxExemptionReason: "SEZ_DEVELOPER",
     taxExemptionCertificate: "",
@@ -128,6 +135,9 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
 
     const update = (key: keyof ContactFormData, value: string) =>
         setForm((prev) => ({ ...prev, [key]: value }))
+
+    // Saudi customers have a national address (building no., district, additional no.)
+    const isSaudiCustomer = form.countryCode === "SA" || /^saudi/i.test(form.billingCountry.trim())
 
     const handleSave = async () => {
         setIsSubmitting(true)
@@ -204,14 +214,16 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                 city: form.billingCity || "",
                 state: form.billingState || "",
                 zip: form.billingZip || "",
-                country: form.billingCountry || ""
+                country: form.billingCountry || "",
+                ...(isSaudiCustomer ? { buildingNo: form.billingBuildingNo?.trim() || "", district: form.billingDistrict?.trim() || "", additionalNo: form.billingAdditionalNo?.trim() || "" } : {}),
             },
             shipping_address: {
                 street: form.billingStreet || "",
                 city: form.billingCity || "",
                 state: form.billingState || "",
                 zip: form.billingZip || "",
-                country: form.billingCountry || ""
+                country: form.billingCountry || "",
+                ...(isSaudiCustomer ? { buildingNo: form.billingBuildingNo?.trim() || "", district: form.billingDistrict?.trim() || "", additionalNo: form.billingAdditionalNo?.trim() || "" } : {}),
             },
             notes: form.notes || null,
             is_active: true,
@@ -455,6 +467,19 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                                     </>
                                 )}
 
+                                {form.countryCode === "SA" && (
+                                    <>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="vatNumberKsa">VAT Number</Label>
+                                            <Input id="vatNumberKsa" value={form.vatNumberKsa} onChange={(e) => update("vatNumberKsa", e.target.value)} placeholder="Enter 15-digit VAT number" className="font-mono" />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="crNumber">CR Number</Label>
+                                            <Input id="crNumber" value={form.crNumber} onChange={(e) => update("crNumber", e.target.value)} placeholder="Enter commercial registration number" className="font-mono" />
+                                        </div>
+                                    </>
+                                )}
+
                                 {form.countryCode === "US" && (
                                     <>
                                         <div className="space-y-2">
@@ -464,7 +489,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                                     </>
                                 )}
 
-                                {form.countryCode !== "IN" && form.countryCode !== "AE" && form.countryCode !== "US" && (
+                                {form.countryCode !== "IN" && form.countryCode !== "AE" && form.countryCode !== "SA" && form.countryCode !== "US" && (
                                     <div className="col-span-2 text-sm text-muted-foreground p-4 bg-muted/50 rounded-lg text-center">
                                         Generic tax validation applies for this region. Please add notes for specific IDs.
                                     </div>
@@ -617,6 +642,22 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                                         placeholder="Enter ZIP or postal code"
                                     />
                                 </div>
+                                {isSaudiCustomer && (
+                                    <>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="billingBuildingNo">Building No.</Label>
+                                            <Input id="billingBuildingNo" value={form.billingBuildingNo ?? ""} onChange={(e) => update("billingBuildingNo", e.target.value)} placeholder="Enter building number" />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="billingDistrict">District</Label>
+                                            <Input id="billingDistrict" value={form.billingDistrict ?? ""} onChange={(e) => update("billingDistrict", e.target.value)} placeholder="Enter district" />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="billingAdditionalNo">Additional No.</Label>
+                                            <Input id="billingAdditionalNo" value={form.billingAdditionalNo ?? ""} onChange={(e) => update("billingAdditionalNo", e.target.value)} placeholder="Enter additional number" />
+                                        </div>
+                                    </>
+                                )}
                             </div>
                         </section>
 

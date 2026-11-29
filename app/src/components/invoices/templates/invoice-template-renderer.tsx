@@ -21,7 +21,7 @@ export function InvoiceTemplateRenderer({
     templateId,
     className = ""
 }: InvoiceTemplateRendererProps) {
-    const selectedTemplate: InvoiceTemplateId = templateId || invoice.template_id || "MODERN"
+    const selectedTemplate: InvoiceTemplateId = templateId || invoice.template_id || "CLASSIC"
 
     const renderTemplate = () => {
         switch (selectedTemplate) {
@@ -40,7 +40,7 @@ export function InvoiceTemplateRenderer({
     }
 
     // The templates colour their accents with these variables (the business's colour or the template's own)
-    const shades = accentShades(invoice.design?.accentColor || INVOICE_TEMPLATES[selectedTemplate]?.accentColor || INVOICE_TEMPLATES.MODERN.accentColor)
+    const shades = accentShades(invoice.design?.accentColor || INVOICE_TEMPLATES[selectedTemplate]?.accentColor || INVOICE_TEMPLATES.CLASSIC.accentColor)
     const style = {
         "--inv-accent": shades.accent,
         "--inv-accent-soft": shades.soft,

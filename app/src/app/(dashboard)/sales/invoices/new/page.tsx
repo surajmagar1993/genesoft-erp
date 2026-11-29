@@ -43,6 +43,7 @@ function NewInvoiceFormWrapper() {
             invoice_date: data.invoiceDate,
             valid_until: data.validUntil,
             reference: data.reference,
+            quotation_number: data.quotationNumber,
             status: data.status,
             discount: data.discount,
             discount_type: data.discountType,

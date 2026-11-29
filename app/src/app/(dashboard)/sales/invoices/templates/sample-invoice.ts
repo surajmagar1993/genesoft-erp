@@ -18,6 +18,7 @@ export interface PreviewRegime {
     locale: string
     invoiceTitle: string
     defaultRate: number
+    countryCode?: string
 }
 
 const LINES = [
@@ -82,6 +83,7 @@ export function buildSampleInvoice(business: PreviewBusiness, regime: PreviewReg
         supplier_state: business.state,
         place_of_supply: india ? business.state : "",
         supply_type: india ? "intra" : "single",
+        country_code: regime.countryCode,
         tax_mode: regime.mode,
         tax_label: regime.taxLabel,
         tax_id_label: regime.taxIdLabel,

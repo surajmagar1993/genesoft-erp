@@ -37,6 +37,9 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
                     state: parsed.state || "",
                     country: parsed.country || "",
                     postalCode: parsed.postalCode || parsed.postal_code || "",
+                    buildingNo: parsed.buildingNo || "",
+                    district: parsed.district || "",
+                    additionalNo: parsed.additionalNo || "",
                 }
             } catch {
                 return { street: addr, city: "", state: "", country: "", postalCode: "" }
@@ -48,6 +51,9 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
             state: addr.state || "",
             country: addr.country || "",
             postalCode: addr.postalCode || (addr as { postal_code?: string }).postal_code || "",
+            buildingNo: addr.buildingNo || "",
+            district: addr.district || "",
+            additionalNo: addr.additionalNo || "",
         }
     }
 
@@ -58,6 +64,11 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
     const [website, setWebsite] = useState(initialSettings?.website || "")
     const [logoUrl, setLogoUrl] = useState(initialSettings?.logo_url || "")
     const [address, setAddress] = useState<TenantAddress>(parseAddress(initialSettings?.address))
+    // Registration details printed on invoices
+    const savedIds = initialSettings?.settings?.legal_ids || {}
+    const [udyam, setUdyam] = useState(savedIds.msme_udyam || "")
+    const [crNumber, setCrNumber] = useState(savedIds.cr_number || "")
+    const [nameAr, setNameAr] = useState(savedIds.name_ar || "")
     const [countryCode, setCountryCode] = useState(initialSettings?.country_code || "IN")
 
     const { regime } = useTaxRegime()
@@ -145,7 +156,11 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
                     state: address.state || "",
                     country: address.country || "",
                     postalCode: address.postalCode || "",
+                    buildingNo: address.buildingNo || "",
+                    district: address.district || "",
+                    additionalNo: address.additionalNo || "",
                 },
+                legal_ids: { msme_udyam: udyam.trim(), cr_number: crNumber.trim(), name_ar: nameAr.trim() },
             }
 
             const res = await updateTenantSettings(payload)
@@ -216,6 +231,30 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
                                 <p className="text-xs text-muted-foreground">Printed on invoices and required for tax exports.</p>
                             </div>
                         </div>
+
+                        {countryCode === "IN" && (
+                            <div className="space-y-2 md:w-1/2 md:pr-2">
+                                <Label htmlFor="udyam">MSME / Udyam No.</Label>
+                                <Input id="udyam" value={udyam} onChange={(e) => setUdyam(e.target.value.toUpperCase())} placeholder="Enter Udyam registration number, if any" className="uppercase font-mono" />
+                                <p className="text-xs text-muted-foreground">Printed under your address on invoices.</p>
+                            </div>
+                        )}
+
+                        {countryCode === "SA" && (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 rounded-lg border border-dashed p-4">
+                                <div className="md:col-span-2 text-xs text-muted-foreground">
+                                    Saudi invoice details: shown in English and Arabic on your invoices. Fill in your national address below too.
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="nameAr">Business name in Arabic</Label>
+                                    <Input id="nameAr" dir="rtl" lang="ar" value={nameAr} onChange={(e) => setNameAr(e.target.value)} placeholder="Enter your business name in Arabic" />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="crNumber">CR Number</Label>
+                                    <Input id="crNumber" value={crNumber} onChange={(e) => setCrNumber(e.target.value)} placeholder="Enter commercial registration number" className="font-mono" />
+                                </div>
+                            </div>
+                        )}
 
                         {regime && regime.mode === "SINGLE" && (
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 rounded-lg border border-dashed p-4">
@@ -370,6 +409,22 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
                                         placeholder="Enter postal or PIN code"
                                     />
                                 </div>
+                                {countryCode === "SA" && (
+                                    <>
+                                        <div className="space-y-1.5">
+                                            <Label htmlFor="buildingNo" className="text-xs">Building No.</Label>
+                                            <Input id="buildingNo" value={address.buildingNo || ""} onChange={(e) => setAddress((prev) => ({ ...prev, buildingNo: e.target.value }))} placeholder="Enter building number" />
+                                        </div>
+                                        <div className="space-y-1.5">
+                                            <Label htmlFor="district" className="text-xs">District</Label>
+                                            <Input id="district" value={address.district || ""} onChange={(e) => setAddress((prev) => ({ ...prev, district: e.target.value }))} placeholder="Enter district" />
+                                        </div>
+                                        <div className="space-y-1.5">
+                                            <Label htmlFor="additionalNo" className="text-xs">Additional No.</Label>
+                                            <Input id="additionalNo" value={address.additionalNo || ""} onChange={(e) => setAddress((prev) => ({ ...prev, additionalNo: e.target.value }))} placeholder="Enter additional number" />
+                                        </div>
+                                    </>
+                                )}
                             </div>
                         </div>
 

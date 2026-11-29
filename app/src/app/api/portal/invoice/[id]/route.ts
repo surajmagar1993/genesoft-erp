@@ -49,9 +49,10 @@ export async function GET(
       contactId: contact.id,
     },
     include: {
-      items: true,
+      items: { include: { product: { select: { unit: true } } } },
       contact: true,
       tenant: true,
+      payments: { where: { tenantId: contact.tenantId }, select: { amount: true } },
     },
   })
 

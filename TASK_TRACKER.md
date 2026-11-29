@@ -248,4 +248,5 @@ Details in `git log`, `BUG_REPORT.md` and `REMAINING_TASKS.md`.
 - [x] Every country sees its own tax: invoice form, expenses (15% VAT for Saudi), bills, delivery challans (no fixed Maharashtra place of supply), credit notes, products, contacts, invoice templates and new tax groups no longer show GST/HSN/PAN or India defaults outside India; warehouses/vendors/contacts no longer fall back to India; guard test for server imports from `"use client"` files; `TEST_CASES.md` added **(2026-11-18)**
 - [x] Invoice templates and customisation, Customers (contacts + companies merged), one-page forms for invoices/quotes/orders/products/customers, list paging, accessibility across all modules, invoices split view and redesigned invoice view **(2026-11-28/29, live at f9de7c3)**
 - [x] Zoho Books + Zoho People comparison (modules, screens, design measured): `ZOHO_COMPARISON.md` **(2026-11-29)**
+- [x] Standard Tax Invoice as the default layout, matching the owner's India and Saudi samples (screen + PDF, Arabic font), with Udyam, Saudi national address, CR and quotation number fields **(2026-11-29)**
 - [ ] Open: see `REMAINING_TASKS.md` → "Open items"

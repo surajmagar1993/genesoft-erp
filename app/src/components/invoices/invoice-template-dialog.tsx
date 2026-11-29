@@ -33,7 +33,7 @@ export function InvoiceTemplateDialog({
 }: InvoiceTemplateDialogProps) {
     const router = useRouter()
     const [selectedTemplate, setSelectedTemplate] = useState<InvoiceTemplateId>(
-        invoice.template_id || "MODERN"
+        invoice.template_id || "CLASSIC"
     )
     const [isPending, startTransition] = useTransition()
 

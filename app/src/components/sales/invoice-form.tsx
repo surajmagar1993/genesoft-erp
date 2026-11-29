@@ -86,6 +86,7 @@ export interface InvoiceFormData {
   invoiceDate: string
   validUntil: string
   reference: string
+  quotationNumber?: string
   status: InvoiceStatus
   lineItems: InvoiceLineItem[]
   notes: string
@@ -115,6 +116,7 @@ export const defaultInvoiceForm: InvoiceFormData = {
   invoiceDate: new Date().toISOString().split("T")[0],
   validUntil: "",
   reference: "",
+  quotationNumber: "",
   status: "DRAFT",
   lineItems: [],
   notes: "",
@@ -435,7 +437,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                           contactId: val,
                           customerName: selected.display_name,
                           customerEmail: selected.email || "",
-                          customerGstin: selected.gstin || "",
+                          customerGstin: selected.gstin || selected.vat_number_ksa || selected.trn || selected.tax_number || "",
                           placeOfSupply: selected.billing_address?.state || "",
                           isTaxExempt: isExempt,
                           taxExemptionReason: exemptReason,
@@ -522,14 +524,25 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
               </div>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="reference">Reference / PO Number</Label>
-              <Input
-                id="reference"
-                value={form.reference}
-                onChange={(e) => update("reference", e.target.value)}
-                placeholder="Enter PO number"
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="reference">Reference / PO Number</Label>
+                <Input
+                  id="reference"
+                  value={form.reference}
+                  onChange={(e) => update("reference", e.target.value)}
+                  placeholder="Enter PO number"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="quotationNumber">Quotation Number</Label>
+                <Input
+                  id="quotationNumber"
+                  value={form.quotationNumber ?? ""}
+                  onChange={(e) => update("quotationNumber", e.target.value)}
+                  placeholder="Enter quotation number, if any"
+                />
+              </div>
             </div>
 
             {/* ── GST Section ────────────────────────────────────────────── */}

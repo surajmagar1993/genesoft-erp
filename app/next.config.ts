@@ -40,6 +40,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Invoice PDF fonts (Noto Sans + Noto Sans Arabic, read from disk by src/lib/pdf/fonts.ts):
+  // any server function may email an invoice PDF, so every function carries them (~470 KB)
+  outputFileTracingIncludes: { "/**": ["./src/lib/pdf/fonts/*.ttf"] },
   // The ERP product pages moved under /erp when the company website took over "/",
   // and the old static genesoftinfotech.com pages (*.html) point to their new homes
   async redirects() {

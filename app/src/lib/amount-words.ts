@@ -44,14 +44,15 @@ function wholeToWords(n: number, indian: boolean): string {
     return parts.join(" ")
 }
 
-export function amountInWords(amount: number, currencyCode = "INR"): string {
+/** `currencyFirst`: "Rupees Five Thousand Only" (the Standard layout), else "Five Thousand Rupees Only" */
+export function amountInWords(amount: number, currencyCode = "INR", currencyFirst = false): string {
     const code = (currencyCode || "").toUpperCase()
     const cents = Math.round(Math.abs(amount) * 100)
     const whole = Math.floor(cents / 100)
     const fraction = cents % 100
     const [major, minor] = CURRENCY_WORDS[code] ?? [code, "Cents"]
     const indian = code === "INR"
-    let words = `${wholeToWords(whole, indian)} ${major}`
+    let words = currencyFirst ? `${major} ${wholeToWords(whole, indian)}` : `${wholeToWords(whole, indian)} ${major}`
     if (fraction) words += ` and ${wholeToWords(fraction, indian)} ${minor}`
     return `${words} Only`
 }

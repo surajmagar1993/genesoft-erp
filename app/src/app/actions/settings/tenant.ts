@@ -18,7 +18,14 @@ export interface TenantAddress {
   state?: string
   country?: string
   postalCode?: string
+  /** Saudi national address: building number, district and additional number */
+  buildingNo?: string
+  district?: string
+  additionalNo?: string
 }
+
+/** Registration details printed on invoices */
+export type TenantLegalIds = { msme_udyam?: string; cr_number?: string; name_ar?: string }
 
 /** The parts of tenants.settings the settings screens read */
 export type TenantSettingsJson = {
@@ -26,6 +33,7 @@ export type TenantSettingsJson = {
   state?: string
   tax?: { label?: string; rates?: number[]; defaultRate?: number }
   enable_multijurisdiction?: boolean
+  legal_ids?: TenantLegalIds
   subscription?: {
     billingCycle?: string
     renewalDate?: string
@@ -54,6 +62,8 @@ export interface TenantSettings {
   settings: TenantSettingsJson | null
   /** Tax name and rates for countries without built-in rules (and US state rates) */
   tax_settings?: { label?: string; rates?: number[]; defaultRate?: number } | null
+  /** Udyam (India), CR number and Arabic name (Saudi Arabia), printed on invoices */
+  legal_ids?: TenantLegalIds | null
 }
 
 export async function getTenantSettings(): Promise<TenantSettings | null> {
@@ -102,13 +112,18 @@ export async function updateTenantSettings(data: Partial<TenantSettings>): Promi
     // and only these keys are written here: a free-form `settings` patch would let a workspace
     // admin rewrite their own subscription. The tax ID, state and tax overrides are mirrored
     // there because invoices, tax reports and the tax engine read them from settings.
-    const touchesSettings = data.gstin !== undefined || data.address !== undefined || data.tax_settings !== undefined
+    const touchesSettings = data.gstin !== undefined || data.address !== undefined || data.tax_settings !== undefined || data.legal_ids !== undefined
     // The settings keys to change, applied under the row lock when saving (see below)
     const settingsPatch: Record<string, unknown> = {}
     if (touchesSettings) {
       if (data.gstin !== undefined) settingsPatch.gstin = data.gstin?.trim() || null
       if (data.address !== undefined && data.address && typeof data.address === "object" && "state" in data.address) {
         settingsPatch.state = (data.address as TenantAddress).state || null
+      }
+      if (data.legal_ids !== undefined) {
+        const ids = data.legal_ids || {}
+        const clean = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "") || undefined
+        settingsPatch.legal_ids = { msme_udyam: clean(ids.msme_udyam, 40), cr_number: clean(ids.cr_number, 40), name_ar: clean(ids.name_ar, 120) }
       }
       if (data.tax_settings !== undefined) {
         const t = data.tax_settings || {}
@@ -135,6 +150,7 @@ export async function updateTenantSettings(data: Partial<TenantSettings>): Promi
     const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null)
     const changedFields = Object.keys(payload).filter((k) => !same(beforeValues[k], payload[k]))
     if ("tax" in settingsPatch && !same(beforeSettings.tax, settingsPatch.tax)) changedFields.push("tax_settings")
+    if ("legal_ids" in settingsPatch && !same(beforeSettings.legal_ids, settingsPatch.legal_ids)) changedFields.push("legal_ids")
 
     // Settings JSON under the row lock, so a payment or team change saved at the same time isn't undone
     await prisma.$transaction(async (tx) => {

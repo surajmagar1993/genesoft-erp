@@ -266,7 +266,7 @@ export async function convertOrderToInvoice(orderId: string): Promise<{ invoiceI
   try {
     const order = await prisma.salesOrder.findFirst({
       where: { id: orderId, tenantId },
-      include: { items: true, contact: { select: { displayName: true, email: true, gstin: true, billingAddress: true } } },
+      include: { items: true, contact: { select: { displayName: true, email: true, gstin: true, billingAddress: true } }, quote: { select: { quoteNumber: true } } },
     })
     if (!order) return { invoiceId: null, error: "Sales order not found" }
     if (order.status === "CANCELLED") return { invoiceId: null, error: "This order is cancelled" }
@@ -302,6 +302,7 @@ export async function convertOrderToInvoice(orderId: string): Promise<{ invoiceI
           gstin: order.contact?.gstin || null,
           address: order.contact?.billingAddress || null,
           reference: order.orderNumber,
+          quotationNumber: order.quote?.quoteNumber || "",
           salesOrderId: order.id,
         },
         placeOfSupply: contactPlaceOfSupply(order.contact),

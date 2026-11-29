@@ -64,7 +64,7 @@ describe("invoice design", () => {
         expect(accentShades("#4f46e5").tint).toMatch(/^#[0-9a-f]{6}$/)
     })
 
-    it("the invoice carries the design and only the bank details from settings", () => {
+    it("the invoice carries the design and only the bank details and printed IDs from settings", () => {
         const db = mapPrismaInvoiceToDB(invoice({
             invoice_design: { title: "Invoice", accentColor: "#b91c1c" },
             bank_details: { bank_name: "Bank", account_number: "123" },
@@ -73,7 +73,7 @@ describe("invoice design", () => {
         }))
         expect(db.invoice_title).toBe("Invoice")
         expect(db.design?.accentColor).toBe("#b91c1c")
-        expect(db.tenants?.settings).toEqual({ bank_details: { bank_name: "Bank", account_number: "123" } })
+        expect(db.tenants?.settings).toEqual({ bank_details: { bank_name: "Bank", account_number: "123" }, legal_ids: null })
     })
 
     it("the PDF leaves the logo out when the business hides it", async () => {

@@ -55,7 +55,32 @@ export interface InvoiceLineItemDB {
   vat_percent?: number
   vat_amount?: number
   is_exempt?: boolean
+  /** Unit of measure, from the product (e.g. Nos, Kg) */
+  unit?: string
   tenant_id: string
+}
+
+/** An address as stored on a customer or the business; the Saudi national-address parts are optional */
+export interface InvoiceAddress {
+  street?: string
+  city?: string
+  state?: string
+  zip?: string
+  postalCode?: string
+  country?: string
+  buildingNo?: string
+  district?: string
+  additionalNo?: string
+}
+
+/** The business's registration details printed on invoices (Settings → Company profile) */
+export interface InvoiceLegalIds {
+  /** India: MSME / Udyam registration number */
+  msme_udyam?: string
+  /** Saudi Arabia: commercial registration (CR) number */
+  cr_number?: string
+  /** Saudi Arabia: the business's name in Arabic */
+  name_ar?: string
 }
 
 export interface TenantDB {
@@ -80,6 +105,16 @@ export interface InvoiceDB {
   customer_email: string
   customer_gstin?: string
   customer_phone?: string
+  customer_billing_address?: InvoiceAddress | null
+  customer_shipping_address?: InvoiceAddress | null
+  /** Saudi Arabia: the customer's commercial registration number */
+  customer_cr_number?: string
+  /** The quotation this invoice follows, if any */
+  quotation_number?: string
+  /** Payment terms worked out from the invoice and due dates (Due on Receipt, Net 30, Custom) */
+  payment_terms?: string
+  /** Payments recorded against this invoice so far (when the caller loaded them) */
+  amount_paid?: number
   /** Draft e-way bill number for this invoice, if one was made */
   eway_bill_no?: string
   invoice_date: string
@@ -119,6 +154,8 @@ export interface InvoiceDB {
   invoice_line_items?: InvoiceLineItemDB[]
   tenants?: TenantDB
   // Country tax setup (from the business's country and Settings)
+  /** The business's country (ISO code), which picks the invoice layout */
+  country_code?: string
   tax_mode?: "IN_GST" | "SINGLE"
   tax_label?: string
   tax_id_label?: string
@@ -187,9 +224,10 @@ export async function getInvoiceById(id: string): Promise<(InvoiceDB & { tenants
     const invoice = await prisma.invoice.findFirst({
       where: { id, tenantId },
       include: {
-        items: true,
+        items: { include: { product: { select: { unit: true } } } },
         contact: true,
         tenant: true,
+        payments: { where: { tenantId }, select: { amount: true } },
       },
     })
 
@@ -217,6 +255,8 @@ export interface CreateInvoicePayload {
   invoice_date: string
   valid_until: string
   reference: string
+  /** The quotation this invoice follows, printed on the invoice */
+  quotation_number?: string
   status: InvoiceStatus
   discount: number
   discount_type: "PERCENT" | "FIXED"
@@ -368,6 +408,7 @@ export async function createInvoice(
       email: payload.customer_email,
       gstin: payload.customer_gstin,
       reference: payload.reference,
+      quotationNumber: payload.quotation_number?.trim().slice(0, 60) || "",
       declaration: payload.declaration || "We declare that this invoice shows the actual price of the goods or services described and that all particulars are true and correct.",
       signatoryName: payload.signatory_name || "",
       signatoryDesignation: payload.signatory_designation || "Authorized Signatory",
@@ -524,6 +565,7 @@ export async function updateInvoice(
       email: payload.customer_email,
       gstin: payload.customer_gstin,
       reference: payload.reference,
+      quotationNumber: payload.quotation_number?.trim().slice(0, 60) || "",
       declaration: payload.declaration || "We declare that this invoice shows the actual price of the goods or services described and that all particulars are true and correct.",
       signatoryName: payload.signatory_name || "",
       signatoryDesignation: payload.signatory_designation || "Authorized Signatory",
@@ -532,8 +574,10 @@ export async function updateInvoice(
     }
 
     // Credit limit: only the increase over what this invoice already added to the balance
-    const before = await prisma.invoice.findFirst({ where: { id: payload.id, tenantId }, select: { total: true, status: true, type: true, contactId: true } })
+    const before = await prisma.invoice.findFirst({ where: { id: payload.id, tenantId }, select: { total: true, status: true, type: true, contactId: true, billTo: true } })
     if (!before) return { error: "Invoice not found" }
+    // Keep what the form doesn't edit (this invoice's template, the sales order it came from, its e-way bill)
+    const keptBillTo = (before.billTo && typeof before.billTo === "object" ? before.billTo : {}) as Prisma.JsonObject
     const resolved = resolveInvoiceStatus({ requested: payload.status, isProforma, current: before.status })
     if ("error" in resolved) return { error: resolved.error }
     payload = { ...payload, status: resolved.status as InvoiceStatus }
@@ -559,7 +603,7 @@ export async function updateInvoice(
           status: (payload.status as DbInvoiceStatus) || "DRAFT",
           invoiceDate: new Date(payload.invoice_date || Date.now()),
           dueDate: payload.valid_until ? new Date(payload.valid_until) : null,
-          billTo: billToPayload,
+          billTo: { ...keptBillTo, ...billToPayload },
           placeOfSupply: payload.place_of_supply || null,
           subtotal: summary.subtotal,
           taxAmount: summary.totalTax,

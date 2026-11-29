@@ -23,7 +23,7 @@ export default async function InvoiceTemplatesPage() {
     ])
 
     const tenantSettings = (tenant?.settings as Record<string, unknown>) || {}
-    const defaultTemplate: InvoiceTemplateId = (tenantSettings.invoice_template as InvoiceTemplateId) || "MODERN"
+    const defaultTemplate: InvoiceTemplateId = (tenantSettings.invoice_template as InvoiceTemplateId) || "CLASSIC"
 
     // The preview shows the business's own details; settings reach the browser only as bank details
     const previewTenant: TenantDB = {
@@ -36,7 +36,7 @@ export default async function InvoiceTemplatesPage() {
         email: tenant?.email ?? null,
         website: tenant?.website ?? null,
         fiscal_year_start: tenant?.fiscalYearStart || 4,
-        settings: { bank_details: tenantSettings.bank_details ?? null },
+        settings: { bank_details: tenantSettings.bank_details ?? null, legal_ids: tenantSettings.legal_ids ?? null },
     }
 
     return (
@@ -50,6 +50,7 @@ export default async function InvoiceTemplatesPage() {
                 locale: tax.regime.locale,
                 invoiceTitle: tax.regime.invoiceTitle,
                 defaultRate: tax.regime.defaultRate,
+                countryCode: tax.regime.countryCode,
             }}
             defaultTemplate={defaultTemplate}
             initialDesign={parseInvoiceDesign(tenantSettings.invoice_design)}

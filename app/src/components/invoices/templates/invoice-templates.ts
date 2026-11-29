@@ -12,25 +12,25 @@ export interface InvoiceTemplateMeta {
 }
 
 export const INVOICE_TEMPLATES: Record<InvoiceTemplateId, InvoiceTemplateMeta> = {
+    CLASSIC: {
+        id: "CLASSIC",
+        name: "Standard Tax Invoice",
+        category: "Tax invoice · India & Saudi Arabia",
+        description: "Boxed tax invoice with Bill To / Ship To, tax columns per line, totals, balance due and HSN/SAC summary. Saudi businesses get the bilingual English/Arabic layout with the ZATCA QR code.",
+        accentColor: "#333333", // Charcoal, as the printed samples
+        badgeText: "India & Saudi",
+        recommendedFor: "Every business: GST invoices in India, VAT invoices in Saudi Arabia",
+        previewThumbnailClasses: "bg-slate-50 dark:bg-slate-900 border-slate-300 dark:border-slate-700"
+    },
     MODERN: {
         id: "MODERN",
         name: "Modern Executive",
         category: "Contemporary Tech & SaaS",
         description: "Vibrant indigo header accents, card-structured billing parties, pill badges, and clean tabular rows with soft zebra striping.",
         accentColor: "#4f46e5", // Indigo-600
-        badgeText: "Recommended",
+        badgeText: "Contemporary",
         recommendedFor: "SaaS, IT Services, Consulting, Modern Agencies",
         previewThumbnailClasses: "bg-indigo-50 dark:bg-indigo-950/40 border-indigo-200 dark:border-indigo-800"
-    },
-    CLASSIC: {
-        id: "CLASSIC",
-        name: "Classic Corporate",
-        category: "Formal & Accounting",
-        description: "Traditional corporate letterhead, formal boxed grids, double-underline accounting totals, and structured tabular boundaries.",
-        accentColor: "#1e293b", // Slate-800
-        badgeText: "Enterprise",
-        recommendedFor: "Manufacturing, Wholesale, Legal, Audit & Chartered Accountants",
-        previewThumbnailClasses: "bg-slate-50 dark:bg-slate-900 border-slate-300 dark:border-slate-700"
     },
     MINIMALIST: {
         id: "MINIMALIST",

@@ -3,7 +3,7 @@
  * history and more. Any signed-in member can call getTenantSettings, so only
  * these keys are sent to the browser.
  */
-const SETTINGS_FOR_SCREENS = ["gstin", "state", "tax", "enable_multijurisdiction"] as const
+const SETTINGS_FOR_SCREENS = ["gstin", "state", "tax", "enable_multijurisdiction", "legal_ids"] as const
 const SUBSCRIPTION_FOR_SCREENS = ["billingCycle", "renewalDate", "intendedPlan", "scheduledDowngrade", "invoices"] as const
 
 export function settingsForScreens(raw: unknown): Record<string, unknown> {

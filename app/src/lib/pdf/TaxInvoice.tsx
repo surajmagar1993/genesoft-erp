@@ -381,7 +381,7 @@ interface TaxInvoiceProps {
 }
 
 export function TaxInvoice({ invoice, templateId, zatcaQrDataUrl }: TaxInvoiceProps) {
-  const chosenTemplate = (templateId || invoice.template_id || "MODERN").toUpperCase()
+  const chosenTemplate = (templateId || invoice.template_id || "CLASSIC").toUpperCase()
   const design = invoice.design ?? DEFAULT_INVOICE_DESIGN
   const show = design.show
   const shades = design.accentColor ? accentShades(design.accentColor) : null
