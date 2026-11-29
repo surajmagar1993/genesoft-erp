@@ -3,6 +3,7 @@ import type { InvoiceDB } from "@/app/actions/sales/invoices"
 import type { InvoiceDesign } from "@/lib/invoice-design"
 import { amountInWords } from "@/lib/amount-words"
 import { getInvoiceSummary } from "./template-common"
+import { PLATFORM } from "@/lib/constants/platform"
 
 /** Saved in Settings → bank details (the only settings an invoice carries) */
 type BankDetails = { bank_name?: string; account_name?: string; account_number?: string; ifsc_code?: string; branch_name?: string }
@@ -62,5 +63,17 @@ export function TemplateExtras({ invoice, show, footer, includeTerms = true }: {
                 <p className="pt-3 border-t border-[var(--inv-accent-soft)] text-center text-[10px] text-slate-500 whitespace-pre-line">{footer}</p>
             )}
         </div>
+    )
+}
+
+/** "Powered by [mark] Genesoft Infotech" at the foot of every invoice layout */
+export function PoweredBy({ className = "" }: { className?: string }) {
+    return (
+        <p className={`flex items-center gap-1.5 text-[10px] text-slate-600 ${className}`}>
+            <span className="uppercase tracking-wide">Powered by</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-mark.png" alt="" aria-hidden="true" className="h-3.5 w-3.5" />
+            <span className="font-semibold text-slate-700">{PLATFORM.brandName}</span>
+        </p>
     )
 }

@@ -9,6 +9,7 @@ import type { InvoiceDB } from "@/app/actions/sales/invoices"
 import { isOwnStorageUrl } from "@/lib/storage"
 import { AR, fmtAmount, fmtDateIndia, fmtDateSaudi, fmtRate, standardInvoiceData, type StandardInvoiceData, type StandardLine } from "@/lib/invoice-standard"
 import { PDF_FONT, registerPdfFonts } from "./fonts"
+import { PdfPoweredBy } from "./powered-by"
 
 const LINE = "#9a9a9a"
 const GRID = "#c8c8c8"
@@ -16,7 +17,10 @@ const BAND = "#f2f3f4"
 const HEAD = "#dcdcdc"
 
 const s = StyleSheet.create({
-    page: { fontFamily: PDF_FONT, fontSize: 8, color: "#000", padding: 28, lineHeight: 1.35 },
+    // Line height on the body (with its font size, which it is worked out from), not the page: react-pdf
+    // drops the page number (a render Text) whenever a line height reaches it
+    page: { fontFamily: PDF_FONT, fontSize: 8, color: "#000", padding: 28, paddingBottom: 36 },
+    body: { fontSize: 8, lineHeight: 1.35 },
     bold: { fontWeight: "bold" },
     row: { flexDirection: "row" },
     muted: { color: "#444" },
@@ -37,10 +41,12 @@ export function StandardInvoicePdf({ invoice, zatcaQrDataUrl }: { invoice: Invoi
     return (
         <Document title={`${d.title} ${invoice.invoice_number}`} author={d.seller.name}>
             <Page size="A4" style={s.page}>
-                {d.isSaudi
-                    ? <SaudiPdf invoice={invoice} d={d} logo={logo} qr={zatcaQrDataUrl ?? null} />
-                    : <IndiaPdf invoice={invoice} d={d} logo={logo} />}
-                <Text style={{ position: "absolute", bottom: 14, right: 28, fontSize: 7, color: "#666" }} render={({ pageNumber }) => `${pageNumber}`} fixed />
+                <View style={s.body}>
+                    {d.isSaudi
+                        ? <SaudiPdf invoice={invoice} d={d} logo={logo} qr={zatcaQrDataUrl ?? null} />
+                        : <IndiaPdf invoice={invoice} d={d} logo={logo} />}
+                </View>
+                <PdfPoweredBy />
             </Page>
         </Document>
     )

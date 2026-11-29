@@ -8,6 +8,7 @@ import {
     AR, fmtAmount, fmtDateIndia, fmtDateSaudi, fmtRate, standardInvoiceData, type StandardInvoiceData,
 } from "@/lib/invoice-standard"
 import type { InvoiceDB } from "@/app/actions/sales/invoices"
+import { PoweredBy } from "./template-extras"
 
 /**
  * "Standard" layout (template id CLASSIC): the owner's India sample for every country,
@@ -35,7 +36,9 @@ function IndiaLayout({ invoice, d }: { invoice: InvoiceDB; d: StandardInvoiceDat
     const showHsn = d.isIndia || d.lines.some((l) => l.hsn)
 
     return (
-        <div className={`mx-auto max-w-4xl border ${B} bg-white font-sans text-[11px] leading-snug text-black print:max-w-none`}>
+        // A white A4-like page with margins; the invoice is the bordered box inside it (as the India sample)
+        <div className="mx-auto max-w-4xl bg-white px-5 pb-4 pt-8 font-sans text-[11px] leading-snug text-black sm:px-10 print:max-w-none print:p-0">
+        <div className={`border ${B}`}>
             {/* Letterhead */}
             <div className={`flex items-end justify-between gap-4 border-b ${B} px-3 py-2`}>
                 <div className="flex items-start gap-4">
@@ -214,6 +217,8 @@ function IndiaLayout({ invoice, d }: { invoice: InvoiceDB; d: StandardInvoiceDat
                 </div>
             )}
             {d.footer && <p className={`border-t ${B} px-2 py-1.5 text-center whitespace-pre-line text-slate-600`}>{d.footer}</p>}
+        </div>
+        <PoweredBy className="mt-3" />
         </div>
     )
 }
@@ -422,6 +427,7 @@ function SaudiLayout({ invoice, d }: { invoice: InvoiceDB; d: StandardInvoiceDat
                 </p>
                 {d.footer && <p className="mt-1 border-t border-slate-300 pt-1 text-center whitespace-pre-line text-slate-600">{d.footer}</p>}
             </div>
+            <PoweredBy className="mt-6" />
         </div>
     )
 }

@@ -1,7 +1,7 @@
 "use client"
 
 import React from "react"
-import { TemplateExtras } from "./template-extras"
+import { PoweredBy, TemplateExtras } from "./template-extras"
 import { TemplateProps, formatCurrency, formatDate, getInvoiceSummary } from "./template-common"
 
 export function TemplateCompact({ invoice }: TemplateProps) {
@@ -150,6 +150,7 @@ export function TemplateCompact({ invoice }: TemplateProps) {
                 )}
             </div>
             <TemplateExtras invoice={invoice} show={show} footer={footer} />
+            <PoweredBy className="mt-4" />
         </div>
     )
 }

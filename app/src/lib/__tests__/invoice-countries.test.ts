@@ -67,10 +67,11 @@ describe("invoices by country", () => {
         const a = await renderInvoicePdf(withLogo)
         const b = await renderInvoicePdf(plain)
         expect(a.subarray(0, 4).toString()).toBe("%PDF")
-        expect(a.toString("latin1")).toContain("/Subtype /Image")
-        expect(b.toString("latin1")).not.toContain("/Subtype /Image")
+        // The "Powered by" Genesoft mark is on every PDF; the business logo adds to it
+        const images = (pdf: Buffer) => pdf.toString("latin1").split("/Subtype /Image").length - 1
+        expect(images(a)).toBeGreaterThan(images(b))
         // An address someone typed in is never fetched
         const outside = mapPrismaInvoiceToDB({ ...prismaInvoice("IN", "INR", { gstin: "29ABCDE1234F1Z5" }, { cgstRate: 9, sgstRate: 9, cgstAmount: 90, sgstAmount: 90, tax: 180 }), tenant: { id: "t1", name: "Seller Co", countryCode: "IN", settings: {}, logoUrl: "http://169.254.169.254/latest" } } as never)
-        expect((await renderInvoicePdf(outside)).toString("latin1")).not.toContain("/Subtype /Image")
+        expect(images(await renderInvoicePdf(outside))).toBe(images(b))
     }, 30000)
 })

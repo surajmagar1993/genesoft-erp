@@ -79,7 +79,9 @@ describe("invoice design", () => {
     it("the PDF leaves the logo out when the business hides it", async () => {
         const shown = await renderInvoicePdf(mapPrismaInvoiceToDB(invoice({ invoice_design: { accentColor: "#0f766e", footer: "Thanks" } })))
         const hidden = await renderInvoicePdf(mapPrismaInvoiceToDB(invoice({ invoice_design: { show: { logo: false } } })))
-        expect(shown.toString("latin1")).toContain("/Subtype /Image")
-        expect(hidden.toString("latin1")).not.toContain("/Subtype /Image")
+        // The "Powered by" Genesoft mark is always there; the business logo only when shown
+        const images = (pdf: Buffer) => pdf.toString("latin1").split("/Subtype /Image").length - 1
+        expect(images(hidden)).toBeGreaterThan(0)
+        expect(images(shown)).toBeGreaterThan(images(hidden))
     }, 30000)
 })

@@ -1,7 +1,7 @@
 "use client"
 
 import React from "react"
-import { TemplateExtras } from "./template-extras"
+import { PoweredBy, TemplateExtras } from "./template-extras"
 import { TemplateProps, formatCurrency, formatDate, getInvoiceSummary } from "./template-common"
 import { Badge } from "@/components/ui/badge"
 import { Building2, User, MapPin } from "lucide-react"
@@ -302,6 +302,7 @@ export function TemplateModern({ invoice }: TemplateProps) {
                 </div>}
             </div>
             <TemplateExtras invoice={invoice} show={show} footer={footer} includeTerms={false} />
+            <PoweredBy className="mt-4" />
         </div>
     )
 }

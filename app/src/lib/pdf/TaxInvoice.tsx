@@ -18,6 +18,7 @@ import { COMPANY } from "@/lib/constants/company"
 import { getCurrencySymbol } from "@/lib/utils"
 import { accentShades, DEFAULT_INVOICE_DESIGN } from "@/lib/invoice-design"
 import { amountInWords } from "@/lib/amount-words"
+import { PdfPoweredBy } from "./powered-by"
 
 // ─── Styles ──────────────────────────────────────────────────────────────────
 const colors = {
@@ -35,8 +36,10 @@ const s = StyleSheet.create({
     fontSize: 8,
     color: colors.text,
     padding: 32,
-    lineHeight: 1.4,
+    paddingBottom: 44,
   },
+  // Line height on the body (with its font size), not the page: react-pdf drops the page number otherwise
+  body: { fontSize: 8, lineHeight: 1.4 },
   // ── Header
   headerRow: {
     flexDirection: "row",
@@ -339,7 +342,7 @@ const s = StyleSheet.create({
   // ── Footer
   footer: {
     position: "absolute",
-    bottom: 24,
+    bottom: 26,
     left: 32,
     right: 32,
     borderTop: `0.5 solid ${colors.border}`,
@@ -470,6 +473,7 @@ export function TaxInvoice({ invoice, templateId, zatcaQrDataUrl }: TaxInvoicePr
   return (
     <Document>
       <Page size="A4" style={s.page}>
+        <View style={s.body}>
 
         {/* ── Header ── */}
         <View style={[s.headerRow, { borderBottomColor: palette.primary }]}>
@@ -483,7 +487,7 @@ export function TaxInvoice({ invoice, templateId, zatcaQrDataUrl }: TaxInvoicePr
             {supplierGstin ? <Text style={s.companyGstin}>{taxIdLabel}: {supplierGstin}</Text> : null}
           </View>
           <View>
-            <Text style={[s.invoiceLabel, isProforma ? { color: "#b45309" } : { color: palette.primary }]}>
+            <Text style={[s.invoiceLabel, { lineHeight: 1.2 }, isProforma ? { color: "#b45309" } : { color: palette.primary }]}>
               {isProforma ? "PROFORMA INVOICE" : (invoice.invoice_title || "Tax Invoice").toUpperCase()}
             </Text>
             {isProforma && (
@@ -676,9 +680,10 @@ export function TaxInvoice({ invoice, templateId, zatcaQrDataUrl }: TaxInvoicePr
               <Text style={s.totalLabel}>Total Tax</Text>
               <Text style={s.totalValue}>{currencySymbol}{fmt(summary.totalTax)}</Text>
             </View>
-            <View style={s.grandTotalRow}>
+            {/* The band takes the layout's colour; the amount stays white on it (it was drawn in the band's own colour) */}
+            <View style={[s.grandTotalRow, { backgroundColor: palette.primary }]}>
               <Text style={s.grandTotalLabel}>Grand Total</Text>
-              <Text style={[s.grandTotalValue, { color: palette.primary }]}>{currencySymbol}{fmt(summary.grandTotal)}</Text>
+              <Text style={s.grandTotalValue}>{currencySymbol}{fmt(summary.grandTotal)}</Text>
             </View>
           </View>
         </View>
@@ -839,6 +844,8 @@ export function TaxInvoice({ invoice, templateId, zatcaQrDataUrl }: TaxInvoicePr
           </Text>
         ) : null}
 
+        </View>
+
         {/* ── Footer ── */}
         <View style={s.footer} fixed>
           <Text style={s.footerText}>
@@ -846,13 +853,8 @@ export function TaxInvoice({ invoice, templateId, zatcaQrDataUrl }: TaxInvoicePr
               ? "This is a Proforma Invoice / Quotation only and does not constitute an official Tax Invoice."
               : isIndia ? "This is a computer-generated tax invoice issued in accordance with applicable GST rules." : "This is a computer-generated invoice."}
           </Text>
-          <Text
-            style={s.footerText}
-            render={({ pageNumber, totalPages }) =>
-              `Page ${pageNumber} of ${totalPages}`
-            }
-          />
         </View>
+        <PdfPoweredBy pageLabel="of" inset={32} />
 
       </Page>
     </Document>

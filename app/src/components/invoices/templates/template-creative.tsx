@@ -1,7 +1,7 @@
 "use client"
 
 import React from "react"
-import { TemplateExtras } from "./template-extras"
+import { PoweredBy, TemplateExtras } from "./template-extras"
 import { TemplateProps, formatCurrency, formatDate, getInvoiceSummary } from "./template-common"
 import { Sparkles, UserCheck } from "lucide-react"
 
@@ -193,6 +193,7 @@ export function TemplateCreative({ invoice }: TemplateProps) {
                 </div>
             </div>
             <TemplateExtras invoice={invoice} show={show} footer={footer} />
+            <PoweredBy className="mt-4" />
         </div>
     )
 }
