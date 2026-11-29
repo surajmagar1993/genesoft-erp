@@ -92,7 +92,7 @@ export default function EditQuotePage() {
             toast.error(error)
         } else {
             toast.success("Quote updated successfully")
-            router.push("/sales/quotes")
+            router.push(`/sales/quotes/${id}`)
         }
     }
 

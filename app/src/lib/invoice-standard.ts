@@ -14,6 +14,10 @@ import { localeForCurrency } from "@/lib/utils"
 /** Arabic labels used on the Saudi layout (as on the owner's sample) */
 export const AR = {
     taxInvoice: "فاتورة ضريبية",
+    quotation: "عرض سعر",
+    quotationDate: "تاريخ عرض السعر",
+    validUntil: "صالح حتى",
+    total: "الإجمالي",
     proforma: "فاتورة مبدئية",
     crNo: "رقم السجل التجاري",
     vatNo: "ضريبة القيمة المضافة",
@@ -207,10 +211,15 @@ export function standardInvoiceData(invoice: InvoiceDB) {
         crNumber: invoice.customer_cr_number || "",
     }
 
-    const isProforma = invoice.type === "PROFORMA"
-    const title = isProforma ? "PROFORMA INVOICE" : (invoice.invoice_title || "Tax Invoice").toUpperCase()
+    const isQuote = invoice.doc_kind === "quote"
+    const isProforma = invoice.type === "PROFORMA" && !isQuote
+    const title = isQuote ? "QUOTATION" : isProforma ? "PROFORMA INVOICE" : (invoice.invoice_title || "Tax Invoice").toUpperCase()
     // The Arabic title only for the standard titles (a custom title has no translation)
-    const titleAr = isProforma ? AR.proforma : /^tax invoice$/i.test(invoice.invoice_title || "Tax Invoice") ? AR.taxInvoice : ""
+    const titleAr = isQuote ? AR.quotation : isProforma ? AR.proforma : /^tax invoice$/i.test(invoice.invoice_title || "Tax Invoice") ? AR.taxInvoice : ""
+    // A quotation uses the same layout with its own words, and no payment rows
+    const labels = isQuote
+        ? { number: "Quote#", date: "Quote Date", due: "Expiry Date", numberSa: "Quotation Number", dateSa: "Quotation Date", dueSa: "Valid Until", numberAr: AR.quotationNumber, dateAr: AR.quotationDate, dueAr: AR.validUntil, totalSa: "Total", totalAr: AR.total }
+        : { number: "Invoice#", date: "Invoice Date", due: "Due Date", numberSa: "Invoice Number", dateSa: "Invoice Date", dueSa: "Due Date", numberAr: AR.invoiceNumber, dateAr: AR.invoiceDate, dueAr: AR.dueDate, totalSa: "Total Amount Due", totalAr: AR.totalDue }
 
     const bankLines = show.bankDetails && bank?.bank_name && bank.account_number
         ? [
@@ -232,6 +241,8 @@ export function standardInvoiceData(invoice: InvoiceDB) {
         currency,
         isSaudi,
         isIndia,
+        isQuote,
+        labels,
         isInter,
         taxLabel: invoice.tax_label || "Tax",
         title,

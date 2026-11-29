@@ -11,6 +11,17 @@ import { assertTenantRefs } from "@/lib/tenant-refs"
 import { isUuid } from "@/lib/utils"
 import type { Prisma } from "@prisma/client"
 import { peekSequence } from "@/lib/sequence"
+import { safeAction } from "@/lib/safe-action"
+import { quoteAsInvoiceView } from "@/lib/quote-view"
+import { buildInvoiceLines } from "@/lib/invoice-lines"
+import { nextInvoiceNumber } from "@/lib/invoice-number"
+import { planLimitError } from "@/lib/plan-limits"
+import { renderInvoicePdf } from "@/lib/pdf/renderInvoicePdf"
+import { emailDetailsTable, wrapBusinessEmailHtml } from "@/lib/email-template-engine"
+import { isOwnStorageUrl } from "@/lib/storage"
+import { formatCurrency } from "@/lib/utils"
+import { Resend } from "resend"
+import type { InvoiceDB } from "@/app/actions/sales/invoices"
 
 /** Documents are always in the business's own currency (never a browser-sent or "INR" default). */
 async function tenantCurrency(tenantId: string): Promise<string> {
@@ -206,4 +217,171 @@ export async function deleteQuote(id: string): Promise<{ error: string | null }>
 export async function getNextQuoteNumber(): Promise<string> {
   const tenantId = await getTenantId(MODULE)
   return peekSequence(prisma, "quote", tenantId, `QT-${new Date().getFullYear()}-`)
+}
+
+
+/* ── Quote view, status and conversion (Phase 1 Step 2) ── */
+
+/** The quote laid out like an invoice (Standard layout, titled "Quotation") for the screen and PDF */
+export async function getQuoteView(id: string): Promise<InvoiceDB | null> {
+  if (!isUuid(id)) return null
+  const tenantId = await getTenantId(MODULE)
+  return quoteAsInvoiceView(tenantId, id)
+}
+
+const QUOTE_STATUSES: QuoteStatus[] = ["DRAFT", "SENT", "ACCEPTED", "REJECTED", "EXPIRED"]
+
+async function _setQuoteStatus(id: string, status: QuoteStatus) {
+  const tenantId = await getTenantWriterId(MODULE)
+  if (!isUuid(id) || !QUOTE_STATUSES.includes(status)) throw new Error("Quote not found")
+  const { count } = await prisma.quote.updateMany({ where: { id, tenantId }, data: { status } })
+  if (!count) throw new Error("Quote not found")
+  revalidatePath("/sales/quotes")
+  return { status }
+}
+/** Mark as sent / accepted / declined (quotes don't touch the books) */
+export async function setQuoteStatus(...args: Parameters<typeof _setQuoteStatus>) {
+  return safeAction(() => _setQuoteStatus(...args))
+}
+
+const bulkIds = (ids: string[]) => [...new Set(ids)].filter(isUuid).slice(0, 100)
+
+async function _markQuotesSent(ids: string[]) {
+  const tenantId = await getTenantWriterId(MODULE)
+  const list = bulkIds(ids)
+  const { count } = await prisma.quote.updateMany({ where: { tenantId, id: { in: list }, status: "DRAFT" }, data: { status: "SENT" } })
+  revalidatePath("/sales/quotes")
+  return { done: count, skipped: list.length - count, problems: [] as string[] }
+}
+export async function markQuotesSent(...args: Parameters<typeof _markQuotesSent>) {
+  return safeAction(() => _markQuotesSent(...args))
+}
+
+async function _deleteQuotes(ids: string[]) {
+  await getTenantManagerId(MODULE)
+  const list = bulkIds(ids)
+  let done = 0
+  const problems: string[] = []
+  for (const id of list) {
+    const res = await deleteQuote(id)
+    if (res.error) problems.push(res.error)
+    else done++
+  }
+  return { done, skipped: 0, problems }
+}
+/** Managers: deletes the chosen quotes (one that became a sales order is kept and reported) */
+export async function deleteQuotes(...args: Parameters<typeof _deleteQuotes>) {
+  return safeAction(() => _deleteQuotes(...args))
+}
+
+async function _convertQuoteToInvoice(id: string) {
+  const tenantId = await getTenantWriterId(MODULE)
+  if (!isUuid(id)) throw new Error("Quote not found")
+  const quote = await prisma.quote.findFirst({
+    where: { id, tenantId },
+    include: { items: true, contact: { select: { displayName: true, email: true, gstin: true, billingAddress: true } } },
+  })
+  if (!quote) throw new Error("Quote not found")
+  if (!quote.contactId) throw new Error("Choose a customer on the quote first")
+  if (!quote.items.length) throw new Error("The quote has no items")
+  const already = await prisma.invoice.findFirst({ where: { tenantId, billTo: { path: ["quoteId"], equals: quote.id } }, select: { id: true, invoiceNumber: true } })
+  if (already) throw new Error(`Already invoiced as ${already.invoiceNumber}`)
+  const limit = await planLimitError(tenantId, "invoicesPerMonth")
+  if (limit) throw new Error(limit)
+
+  const placeOfSupply = contactPlaceOfSupply(quote.contact)
+  const built = await buildInvoiceLines(
+    tenantId,
+    quote.items.map((li) => ({
+      description: li.description?.trim() ? `${li.productName} — ${li.description}` : li.productName,
+      quantity: Number(li.qty),
+      unitPrice: Number(li.unitPrice),
+      taxRate: Number(li.taxPercent ?? 0),
+    })),
+    placeOfSupply,
+    { discount: Number(quote.discount || 0), discountType: quote.discountType }
+  )
+  // A draft invoice (it goes on the customer's statement and in the books when it is sent)
+  const invoice = await prisma.invoice.create({
+    data: {
+      tenantId,
+      contactId: quote.contactId,
+      invoiceNumber: await nextInvoiceNumber(tenantId),
+      type: "TAX_INVOICE",
+      status: "DRAFT",
+      invoiceDate: new Date(),
+      billTo: {
+        name: quote.contact?.displayName || quote.customerName,
+        email: quote.contact?.email || quote.customerEmail || "",
+        gstin: quote.contact?.gstin || null,
+        address: quote.contact?.billingAddress || null,
+        reference: quote.reference || "",
+        quotationNumber: quote.quoteNumber,
+        quoteId: quote.id,
+      },
+      placeOfSupply,
+      subtotal: built.subtotal,
+      taxAmount: built.taxAmount,
+      discount: built.discount,
+      total: built.total,
+      currencyCode: built.currencyCode,
+      notes: quote.notes || null,
+      terms: quote.termsAndConditions || null,
+      items: { create: built.items },
+    },
+    select: { id: true },
+  })
+  await prisma.quote.updateMany({ where: { id, tenantId, status: { in: ["DRAFT", "SENT"] } }, data: { status: "ACCEPTED" } })
+  revalidatePath("/sales/quotes")
+  revalidatePath("/sales/invoices")
+  return { invoiceId: invoice.id }
+}
+/** A draft invoice from the quote's lines (carries the quotation number); the quote becomes Accepted */
+export async function convertQuoteToInvoice(...args: Parameters<typeof _convertQuoteToInvoice>) {
+  return safeAction(() => _convertQuoteToInvoice(...args))
+}
+
+async function _sendQuoteEmail(id: string) {
+  const tenantId = await getTenantWriterId(MODULE)
+  const quote = isUuid(id) ? await quoteAsInvoiceView(tenantId, id) : null
+  if (!quote) throw new Error("Quote not found")
+  const to = quote.customer_email?.trim()
+  if (!to) throw new Error("The customer has no email address")
+  const apiKey = process.env.RESEND_API_KEY
+  if (!apiKey || !process.env.RESEND_DOMAIN) throw new Error("Email isn't set up yet")
+
+  const pdf = await renderInvoicePdf(quote, "CLASSIC")
+  const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!)
+  const supplierName = quote.tenants?.name || "Your supplier"
+  const fromName = supplierName.replace(/["<>\r\n]/g, "").trim() || "Quotations"
+  const businessEmail = String(quote.tenants?.email || "").trim()
+  const replyTo = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(businessEmail) ? businessEmail : undefined
+  const logo = quote.tenants?.logo_url && isOwnStorageUrl(quote.tenants.logo_url, "tenant-logos") ? quote.tenants.logo_url : null
+  const day = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString(quote.locale || "en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" }) : "—")
+
+  const { error } = await new Resend(apiKey).emails.send({
+    from: `"${fromName}" <invoices@${process.env.RESEND_DOMAIN}>`,
+    to: [to],
+    ...(replyTo ? { replyTo } : {}),
+    subject: `Quotation ${quote.invoice_number} from ${supplierName}`,
+    html: wrapBusinessEmailHtml({
+      businessName: supplierName,
+      logoUrl: logo,
+      title: `Quotation ${quote.invoice_number}`,
+      bodyContent: `<p style="margin:0 0 12px">Dear ${esc(quote.customer_name)},</p>
+<p style="margin:0 0 12px">Please find our quotation attached to this email.</p>
+${emailDetailsTable([["Quotation number", String(quote.invoice_number)], ["Date", day(quote.invoice_date)], ["Valid until", day(quote.valid_until)], ["Total", formatCurrency(Number(quote.total ?? 0), quote.currency_code || "INR")]], true)}
+<p style="margin:0 0 20px;font-size:13px;color:#6B6560">${replyTo ? "If you have any questions, just reply to this email." : `If you have any questions, please contact ${esc(supplierName)}.`}</p>
+<p style="margin:0">Regards,<br><strong>${esc(supplierName)}</strong></p>`,
+    }),
+    attachments: [{ filename: `Quotation-${quote.invoice_number}.pdf`, content: pdf }],
+  })
+  if (error) throw new Error(`The email couldn't be sent: ${error.message}`)
+  await prisma.quote.updateMany({ where: { id, tenantId, status: "DRAFT" }, data: { status: "SENT" } })
+  revalidatePath("/sales/quotes")
+  return { to }
+}
+/** Emails the quotation PDF to the customer; a draft becomes Sent */
+export async function sendQuoteEmail(...args: Parameters<typeof _sendQuoteEmail>) {
+  return safeAction(() => _sendQuoteEmail(...args))
 }

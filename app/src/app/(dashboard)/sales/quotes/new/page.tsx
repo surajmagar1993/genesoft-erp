@@ -25,7 +25,7 @@ export default function NewQuotePage() {
     }, [searchParams])
 
     const handleSave = async (data: QuoteFormData) => {
-        const { error } = await createQuote({
+        const { id: newId, error } = await createQuote({
             quote_number: data.quoteNumber,
             customer_name: data.customerName,
             customer_email: data.customerEmail,
@@ -52,7 +52,8 @@ export default function NewQuotePage() {
             toast.error(error)
         } else {
             toast.success("Quote created successfully")
-            router.push("/sales/quotes")
+            // Open the new quote beside the list
+            router.push(newId ? `/sales/quotes/${newId}` : "/sales/quotes")
         }
     }
 

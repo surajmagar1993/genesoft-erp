@@ -57,10 +57,10 @@ function IndiaLayout({ invoice, d }: { invoice: InvoiceDB; d: StandardInvoiceDat
             {/* Invoice details | Place of supply */}
             <div className={`grid grid-cols-2 border-b ${B}`}>
                 <dl className={`grid grid-cols-[9rem_1fr] gap-y-0.5 border-r ${B} px-1.5 py-1`}>
-                    <dt className="text-slate-700">Invoice#</dt><dd className="font-bold">: {invoice.invoice_number}</dd>
-                    <dt className="text-slate-700">Invoice Date</dt><dd className="font-bold">: {fmtDateIndia(invoice.invoice_date)}</dd>
+                    <dt className="text-slate-700">{d.labels.number}</dt><dd className="font-bold">: {invoice.invoice_number}</dd>
+                    <dt className="text-slate-700">{d.labels.date}</dt><dd className="font-bold">: {fmtDateIndia(invoice.invoice_date)}</dd>
                     {d.terms_label && <><dt className="text-slate-700">Terms</dt><dd className="font-bold">: {d.terms_label}</dd></>}
-                    {invoice.valid_until && <><dt className="text-slate-700">Due Date</dt><dd className="font-bold">: {fmtDateIndia(invoice.valid_until)}</dd></>}
+                    {invoice.valid_until && <><dt className="text-slate-700">{d.labels.due}</dt><dd className="font-bold">: {fmtDateIndia(invoice.valid_until)}</dd></>}
                     {invoice.reference && <><dt className="text-slate-700">P.O.#</dt><dd className="font-bold">: {invoice.reference}</dd></>}
                 </dl>
                 <dl className="grid grid-cols-[9rem_1fr] content-start gap-y-0.5 px-1.5 py-1">
@@ -156,7 +156,7 @@ function IndiaLayout({ invoice, d }: { invoice: InvoiceDB; d: StandardInvoiceDat
                         {d.taxGroups.map((g) => <React.Fragment key={g.label}><dt>{g.label}</dt><dd>{fmtAmount(g.amount, cur)}</dd></React.Fragment>)}
                         <dt className="font-bold">Total</dt><dd className="font-bold">{fmtAmount(d.totals.total, cur)}</dd>
                         {d.totals.paid > 0 && <><dt>Payment Made</dt><dd className="text-red-700">(-) {fmtAmount(d.totals.paid, cur)}</dd></>}
-                        <dt className="text-[13px] font-bold">Balance Due</dt><dd className="text-[13px] font-bold">{fmtAmount(d.totals.balanceDue, cur)}</dd>
+                        {!d.isQuote && <><dt className="text-[13px] font-bold">Balance Due</dt><dd className="text-[13px] font-bold">{fmtAmount(d.totals.balanceDue, cur)}</dd></>}
                     </dl>
                     {d.showSignature && (
                         <div className={`flex h-28 flex-col items-center justify-end border-b ${B} pb-1`}>
@@ -286,11 +286,11 @@ function SaudiLayout({ invoice, d }: { invoice: InvoiceDB; d: StandardInvoiceDat
 
 
     const infoRows: [string, string, string][] = [
-        ["Invoice Number", invoice.invoice_number, AR.invoiceNumber],
-        ["Invoice Date", fmtDateSaudi(invoice.invoice_date), AR.invoiceDate],
-        ...(invoice.valid_until ? [["Due Date", fmtDateSaudi(invoice.valid_until), AR.dueDate] as [string, string, string]] : []),
+        [d.labels.numberSa, invoice.invoice_number, d.labels.numberAr],
+        [d.labels.dateSa, fmtDateSaudi(invoice.invoice_date), d.labels.dateAr],
+        ...(invoice.valid_until ? [[d.labels.dueSa, fmtDateSaudi(invoice.valid_until), d.labels.dueAr] as [string, string, string]] : []),
         ["PO Number", invoice.reference || "", AR.poNumber],
-        ["Quotation Number", invoice.quotation_number || "", AR.quotationNumber],
+        ...(d.isQuote ? [] : [["Quotation Number", invoice.quotation_number || "", AR.quotationNumber] as [string, string, string]]),
     ]
 
     return (
@@ -387,7 +387,7 @@ function SaudiLayout({ invoice, d }: { invoice: InvoiceDB; d: StandardInvoiceDat
                         ["Total (Excluding VAT)", AR.totalExVat, d.totals.subtotal],
                         ["Discount", AR.discount, d.totals.discount],
                         ["Total VAT", AR.totalVat, d.totals.taxTotal],
-                        ["Total Amount Due", AR.totalDue, d.totals.total],
+                        [d.labels.totalSa, d.labels.totalAr, d.totals.total],
                     ].map(([en, ar, v]) => (
                         <tr key={en as string} className={`border-t ${G}`}>
                             <td className={`w-[32%] border-r ${G} px-1.5 py-1 font-bold`}>{en}</td>

@@ -154,6 +154,8 @@ export interface InvoiceDB {
   invoice_line_items?: InvoiceLineItemDB[]
   tenants?: TenantDB
   // Country tax setup (from the business's country and Settings)
+  /** "quote" when a quotation is shown in the invoice layout (src/lib/quote-view.ts) */
+  doc_kind?: "invoice" | "quote"
   /** The business's country (ISO code), which picks the invoice layout */
   country_code?: string
   tax_mode?: "IN_GST" | "SINGLE"

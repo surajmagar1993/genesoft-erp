@@ -24,7 +24,7 @@ Every sales and purchase document works the way invoices do now: the list on the
 - **Saved views** in the list title ("All", "Draft", "Unpaid", "Overdue", …), kept in the URL.
 - **Bulk select** with an action bar: export CSV for every list; mark as sent and delete drafts where allowed. All of it goes through the existing actions with the same role checks.
 
-### Step 2: Quotes
+### Step 2: Quotes ✅ done 2026-11-29
 - List + detail: the quote shown in the business's template, a header with Send, PDF, Edit, Convert to order / invoice and More (Mark accepted / declined, delete).
 - A "What's next?" banner on drafts (Send / Mark as sent).
 

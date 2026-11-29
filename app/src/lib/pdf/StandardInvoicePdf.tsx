@@ -100,10 +100,10 @@ function IndiaPdf({ invoice, d, logo }: { invoice: InvoiceDB; d: StandardInvoice
             {/* Invoice details | place of supply */}
             <View style={[s.row, { borderBottomWidth: 0.8, ...b }]}>
                 <View style={{ width: "50%", borderRightWidth: 0.8, ...b, padding: 4 }}>
-                    <KV k="Invoice#" v={invoice.invoice_number} />
-                    <KV k="Invoice Date" v={fmtDateIndia(invoice.invoice_date)} />
+                    <KV k={d.labels.number} v={invoice.invoice_number} />
+                    <KV k={d.labels.date} v={fmtDateIndia(invoice.invoice_date)} />
                     {d.terms_label ? <KV k="Terms" v={d.terms_label} /> : null}
-                    {invoice.valid_until ? <KV k="Due Date" v={fmtDateIndia(invoice.valid_until)} /> : null}
+                    {invoice.valid_until ? <KV k={d.labels.due} v={fmtDateIndia(invoice.valid_until)} /> : null}
                     {invoice.reference ? <KV k="P.O.#" v={invoice.reference} /> : null}
                 </View>
                 <View style={{ width: "50%", padding: 4 }}>
@@ -180,7 +180,7 @@ function IndiaPdf({ invoice, d, logo }: { invoice: InvoiceDB; d: StandardInvoice
                         {d.taxGroups.map((g) => <Tot key={g.label} k={g.label} v={fmtAmount(g.amount, cur)} />)}
                         <Tot k="Total" v={fmtAmount(d.totals.total, cur)} bold />
                         {d.totals.paid > 0 ? <Tot k="Payment Made" v={`(-) ${fmtAmount(d.totals.paid, cur)}`} /> : null}
-                        <Tot k="Balance Due" v={fmtAmount(d.totals.balanceDue, cur)} bold big />
+                        {!d.isQuote ? <Tot k="Balance Due" v={fmtAmount(d.totals.balanceDue, cur)} bold big /> : null}
                     </View>
                     {d.showSignature ? (
                         <View style={{ height: 80, justifyContent: "flex-end", alignItems: "center", paddingBottom: 3, borderBottomWidth: 0.8, ...b }}>
@@ -352,11 +352,11 @@ function SaudiPdf({ invoice, d, logo, qr }: { invoice: InvoiceDB; d: StandardInv
         ["Vat Number", vat, AR.vatNumber],
     ]
     const info: [string, string, string][] = [
-        ["Invoice Number", invoice.invoice_number, AR.invoiceNumber],
-        ["Invoice Date", fmtDateSaudi(invoice.invoice_date), AR.invoiceDate],
-        ...(invoice.valid_until ? [["Due Date", fmtDateSaudi(invoice.valid_until), AR.dueDate] as [string, string, string]] : []),
+        [d.labels.numberSa, invoice.invoice_number, d.labels.numberAr],
+        [d.labels.dateSa, fmtDateSaudi(invoice.invoice_date), d.labels.dateAr],
+        ...(invoice.valid_until ? [[d.labels.dueSa, fmtDateSaudi(invoice.valid_until), d.labels.dueAr] as [string, string, string]] : []),
         ["PO Number", invoice.reference || "", AR.poNumber],
-        ["Quotation Number", invoice.quotation_number || "", AR.quotationNumber],
+        ...(d.isQuote ? [] : [["Quotation Number", invoice.quotation_number || "", AR.quotationNumber] as [string, string, string]]),
     ]
     const itemCols: { w: string; en: string; ar: string; cell: (l: StandardLine) => string; left?: boolean }[] = [
         { w: "20%", en: "Nature of goods\nor services", ar: AR.goods, cell: (l) => (l.description ? `${l.name}\n${l.description}` : l.name), left: true },
@@ -446,7 +446,7 @@ function SaudiPdf({ invoice, d, logo, qr }: { invoice: InvoiceDB; d: StandardInv
                     ["Total (Excluding VAT)", AR.totalExVat, d.totals.subtotal],
                     ["Discount", AR.discount, d.totals.discount],
                     ["Total VAT", AR.totalVat, d.totals.taxTotal],
-                    ["Total Amount Due", AR.totalDue, d.totals.total],
+                    [d.labels.totalSa, d.labels.totalAr, d.totals.total],
                 ] as [string, string, number][]).map(([en, ar, v]) => (
                     <View key={en} style={[s.row, { borderTopWidth: 0.6, ...g }]}>
                         <Bx text={en} box={{ width: "32%", padding: 3, borderRightWidth: 0.6, ...g }} font={s.bold} />
