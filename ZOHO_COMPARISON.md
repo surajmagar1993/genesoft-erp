@@ -1,6 +1,6 @@
 # Genesoft ERP vs Zoho Books + Zoho People
 
-> **Written:** 2026-11-29 | **Status:** comparison only, nothing built yet | **Next:** pick a phase and plan it
+> **Written:** 2026-11-29 | **Status:** owner picked Phase 1; plan in `PHASE1_PLAN.md` | Built since: Standard Tax Invoice (India + Saudi samples), Powered-by footer
 
 ## How this was done
 - Zoho Books and Zoho People were opened in the owner's own Zoho account in a full-screen Chrome window (ECC chrome-devtools). Everything was read-only: nothing was saved, sent or changed in Books.
@@ -205,3 +205,12 @@ These values were read from the live pages with the browser's computed styles. S
 4. Should approval chains be per business (like Zoho), or stay fixed by role (USER / MANAGER / ADMIN)?
 5. Which plans (Free / Pro …) get the new HR features?
 6. Design: which accent colour (logo orange or another), a dark or light sidebar, and should the compact list style come before or with Phase 1? See Part 2b.
+
+### Owner answers (2026-11-29)
+1. **First phase:** Books screens (Phase 1). The plan is in `PHASE1_PLAN.md`.
+2. **Leave types:** each business defines its own (migration; existing records kept).
+3. **Parked HR modules:** decide when Phase 2 starts.
+4. **Approvals:** stay by role for now; approval chains later.
+5. **Plans for HR features:** decide when Phase 2 starts.
+6. **Design:** orange accent; **the sidebar stays light**; compact lists and the Inter font come in Phase 1, Step 0.
+
