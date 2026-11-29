@@ -60,7 +60,9 @@ export async function getContacts(
   limit: number = 10,
   search?: string,
   /** Businesses or individuals only */
-  type?: "COMPANY" | "INDIVIDUAL"
+  type?: "COMPANY" | "INDIVIDUAL",
+  /** Customers who owe you (balance above 0) or whom you owe (in credit, below 0) */
+  balance?: "owing" | "credit"
 ): Promise<{ data: Contact[]; total: number }> {
   const tenantId = await getTenantId(CONTACT_LOOKUP)
   const offset = (page - 1) * limit
@@ -68,6 +70,8 @@ export async function getContacts(
   try {
     const whereClause: Prisma.ContactWhereInput = { tenantId }
     if (type === "COMPANY" || type === "INDIVIDUAL") whereClause.type = type
+    if (balance === "owing") whereClause.balance = { gt: 0 }
+    if (balance === "credit") whereClause.balance = { lt: 0 }
     if (search) {
       whereClause.OR = [
         { displayName: { contains: search, mode: "insensitive" } },

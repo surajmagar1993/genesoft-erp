@@ -116,7 +116,7 @@ export default function EntityTasks({ entityId, entityType, initialTasks }: Prop
           <div className="space-y-3">
               {tasks.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-12 bg-muted/20 rounded-xl border-2 border-dashed border-muted/50">
-                      <Clock className="h-8 w-8 text-muted-foreground/30 mb-2" />
+                      <Clock className="h-8 w-8 text-muted-foreground mb-2" />
                       <p className="text-sm text-muted-foreground">No activities recorded yet.</p>
                   </div>
               ) : (

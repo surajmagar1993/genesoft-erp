@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { InvoiceForm, InvoiceFormData, type InvoiceTaxRegime } from "@/components/sales/invoice-form"
 import { getInvoiceTaxRegime } from "@/app/actions/sales/tax"
 import { createInvoice, getNextInvoiceNumber } from "@/app/actions/sales/invoices"
@@ -16,6 +16,8 @@ export default function NewInvoicePage() {
 
 function NewInvoiceFormWrapper() {
     const router = useRouter()
+    // From a customer's page: "New transaction → Invoice"
+    const presetContactId = useSearchParams().get("customerId") || undefined
     const [regime, setRegime] = useState<InvoiceTaxRegime | null>(null)
     useEffect(() => { getInvoiceTaxRegime().then(setRegime) }, [])
     const [nextInvoiceNum, setNextInvoiceNum] = useState<string>("")
@@ -91,5 +93,5 @@ function NewInvoiceFormWrapper() {
         router.push("/sales/invoices")
     }
 
-    return regime ? <InvoiceForm products={products} onSave={handleSave} nextInvoiceNumber={nextInvoiceNum} contacts={contacts} regime={regime} /> : <div className="p-8 text-sm text-muted-foreground">Loading…</div>
+    return regime ? <InvoiceForm products={products} onSave={handleSave} nextInvoiceNumber={nextInvoiceNum} contacts={contacts} regime={regime} presetContactId={presetContactId} /> : <div className="p-8 text-sm text-muted-foreground">Loading…</div>
 }

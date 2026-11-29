@@ -31,7 +31,8 @@ Every sales and purchase document works the way invoices do now: the list on the
 ### Step 3: Sales orders ✅ done 2026-11-29 (plus code-review fixes on Steps 1–3)
 - List + detail with the same pattern; Convert to invoice (keeps the quotation number); status actions.
 
-### Step 4: Customers (360° page)
+### Step 4: Customers (360° page) ✅ done 2026-11-29
+> Built: list + detail (views All / Businesses / Individuals / Owe you money / In credit, Import/Export), amount strip (receivables, overdue, unused credits, total invoiced), New transaction → invoice / quote / order for that customer, tabs Overview (details, tax IDs, addresses, 6-month invoiced chart, portal), Transactions, Statement (date range, opening balance, CSV), Activity (notes + tasks). Left for later: statement PDF and share link, an audit-log timeline in Activity.
 - List + detail with tabs:
   - **Overview:** billing and shipping address, contact details, tax IDs, payment terms, receivables, unused credits, opening balance, income chart.
   - **Transactions:** invoices, payments, credit notes, quotes and orders.

@@ -12,7 +12,7 @@ Application source code including components, hooks, actions, and utilities.
   - `admin/email-templates.ts`: System transactional email templates and live dispatch.
   - `finance/*.ts`: Regional tax return actions (GST, TDS, UAE VAT, KSA ZATCA, UK VAT, Australia BAS).
 - `components/`: UI components using shadcn/ui.
-  - `documents/document-workspace.tsx` + `documents/document-list-pane.tsx`: the shared list-and-detail screen for every document (saved views `?view=`, coloured status text, tick boxes with a bulk bar, CSV export). Invoices and quotes use it; Phase 1 brings the rest (`PHASE1_PLAN.md`).
+  - `documents/document-workspace.tsx` + `documents/document-list-pane.tsx`: the shared list-and-detail screen for every document (saved views `?view=`, coloured status text, tick boxes with a bulk bar, CSV export). Invoices, quotes, sales orders and customers use it; Phase 1 brings the rest (`PHASE1_PLAN.md`).
   - `invoices/templates/template-classic.tsx`: the Standard layout (India sample everywhere, bilingual Saudi sample in SA), data from `lib/invoice-standard.ts`, shared with the PDF (`lib/pdf/StandardInvoicePdf.tsx`).
   - `ui/dialog.tsx`: native `<dialog>` modals (Dialog/AlertDialog/Sheet share `ModalSurface`); menus portal into the open dialog via `useDialogLayer`.
   - `ui/tabs.tsx`: tab bars scroll sideways (`tabs-scroll` in globals.css) and keep the selected tab in view.

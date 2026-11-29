@@ -169,9 +169,9 @@ export default function EntityCommunications({ entityId, entityType, initialLogs
       <div className="space-y-0">
         {logs.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 bg-muted/20 rounded-xl border-2 border-dashed border-muted/50">
-            <MessageSquare className="h-8 w-8 text-muted-foreground/30 mb-2" />
+            <MessageSquare className="h-8 w-8 text-muted-foreground mb-2" />
             <p className="text-sm text-muted-foreground">No interactions logged yet.</p>
-            <p className="text-xs text-muted-foreground/60 mt-1">Log a call, email, or meeting to start tracking.</p>
+            <p className="text-xs text-muted-foreground mt-1">Log a call, email, or meeting to start tracking.</p>
           </div>
         ) : (
           logs.map((log, index) => {
@@ -211,7 +211,7 @@ export default function EntityCommunications({ entityId, entityType, initialLogs
                           {log.content}
                         </p>
                         {log.logged_by && (
-                          <p className="text-xs text-muted-foreground/60 mt-1">— {log.logged_by}</p>
+                          <p className="text-xs text-muted-foreground mt-1">— {log.logged_by}</p>
                         )}
                       </div>
                       <DropdownMenu>

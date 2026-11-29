@@ -86,7 +86,8 @@ interface OrderFormProps {
 
 export function OrderForm({ initialData, onSave }: OrderFormProps) {
     const router = useRouter()
-    const mode = initialData ? "edit" : "create"
+    // Starting data without an id (e.g. a customer picked from their page) is still a new document
+    const mode = initialData?.id ? "edit" : "create"
     const [form, setForm] = useState<OrderFormData>(initialData || defaultOrderForm)
     const [prevInitialData, setPrevInitialData] = useState(initialData)
  
@@ -97,7 +98,7 @@ export function OrderForm({ initialData, onSave }: OrderFormProps) {
     }
  
     useEffect(() => {
-        if (!initialData && !form.orderNumber) {
+        if (!initialData?.id && !form.orderNumber) {
             // Next number in the business's order series
             getNextOrderNumber().then((orderNumber) => setForm(prev => (prev.orderNumber ? prev : { ...prev, orderNumber }))).catch(() => {})
         }

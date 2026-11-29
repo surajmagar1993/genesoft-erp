@@ -1,11 +1,22 @@
 "use client"
-import { useRouter } from "next/navigation"
+import { useEffect, useState } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
 import { toast } from "sonner"
-import { OrderForm, OrderFormData } from "@/components/sales/order-form"
+import { OrderForm, OrderFormData, defaultOrderForm } from "@/components/sales/order-form"
+import { getContactById } from "@/app/actions/crm/contacts"
 import { createOrder } from "@/app/actions/sales/orders"
 
 export default function NewOrderPage() {
     const router = useRouter()
+    // From a customer's page ("New transaction → Sales order"): that customer, once looked up
+    const customerId = useSearchParams().get("customerId")
+    const [preset, setPreset] = useState<OrderFormData | undefined>(undefined)
+    useEffect(() => {
+        if (!customerId) return
+        void getContactById(customerId).then((c) => {
+            if (c) setPreset({ ...defaultOrderForm, contactId: c.id, customerName: c.display_name, customerEmail: c.email || "" })
+        })
+    }, [customerId])
 
     const handleSave = async (data: OrderFormData) => {
         const { id, ...rest } = data
@@ -42,5 +53,5 @@ export default function NewOrderPage() {
         }
     }
 
-    return <OrderForm onSave={handleSave} />
+    return <OrderForm onSave={handleSave} initialData={preset} />
 }

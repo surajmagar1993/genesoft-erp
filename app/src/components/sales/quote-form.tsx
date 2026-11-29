@@ -84,7 +84,8 @@ interface QuoteFormProps {
 
 export function QuoteForm({ initialData, onSave }: QuoteFormProps) {
     const router = useRouter()
-    const mode = initialData ? "edit" : "create"
+    // Starting data without an id (e.g. a customer picked from their page) is still a new document
+    const mode = initialData?.id ? "edit" : "create"
     const [form, setForm] = useState<QuoteFormData>(initialData || defaultQuoteForm)
     const [prevInitialData, setPrevInitialData] = useState(initialData)
  
@@ -95,7 +96,7 @@ export function QuoteForm({ initialData, onSave }: QuoteFormProps) {
     }
  
     useEffect(() => {
-        if (!initialData && !form.quoteNumber) {
+        if (!initialData?.id && !form.quoteNumber) {
             // Generate temporary business ID on client-side mount only
             getNextQuoteNumber().then((quoteNumber) => setForm(prev => (prev.quoteNumber ? prev : { ...prev, quoteNumber }))).catch(() => {})
         }

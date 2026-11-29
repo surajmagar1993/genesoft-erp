@@ -240,7 +240,9 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                 setIsSubmitting(false)
             } else {
                 toast.success(mode === "create" ? "Customer added" : "Customer updated")
-                router.push("/crm/contacts")
+                // Open the customer beside the list
+                const savedId = mode === "create" ? ("id" in result ? result.id : undefined) : initialData?.id
+                router.push(savedId ? `/crm/contacts/${savedId}` : "/crm/contacts")
                 router.refresh()
             }
         } catch (err) {

@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { invoiceFormStatuses } from "@/lib/invoice-input"
 import { getCurrencySymbol } from "@/lib/utils"
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect, useMemo, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { ArrowLeft, Plus, Trash2, AlertCircle, ShieldCheck } from "lucide-react"
 
@@ -185,9 +185,11 @@ interface InvoiceFormProps {
   products?: DocumentProduct[]
   onSave: (data: InvoiceFormData) => void
   regime?: InvoiceTaxRegime
+  /** A new invoice for this customer (from the customer's page: ?customerId=) */
+  presetContactId?: string
 }
 
-export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products = [], onSave, regime = INDIA_REGIME }: InvoiceFormProps) {
+export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products = [], onSave, regime = INDIA_REGIME, presetContactId }: InvoiceFormProps) {
   const router = useRouter()
   const isIndia = regime.mode === "IN_GST"
   const taxLabel = regime.taxLabel
@@ -204,6 +206,32 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
       invoiceNumber: nextInvoiceNumber || "",
     }
   )
+
+  // Choosing a customer fills their name, email, tax ID, place of supply and tax exemption
+  const pickContact = (val: string) => {
+    const selected = contacts?.find((c) => c.id === val)
+    if (!selected) return
+    setForm((prev) => ({
+      ...prev,
+      contactId: val,
+      customerName: selected.display_name,
+      customerEmail: selected.email || "",
+      customerGstin: selected.gstin || selected.vat_number_ksa || selected.trn || selected.tax_number || "",
+      placeOfSupply: selected.billing_address?.state || "",
+      isTaxExempt: Boolean(selected.is_tax_exempt),
+      taxExemptionReason: selected.tax_exemption_reason || "",
+      taxExemptionCertificate: selected.tax_exemption_certificate || "",
+    }))
+  }
+
+  // A new invoice started from a customer's page: pick that customer once the list has loaded
+  const presetDone = useRef(false)
+  useEffect(() => {
+    if (presetDone.current || initialData || !presetContactId || !contacts?.length) return
+    presetDone.current = true
+    pickContact(presetContactId)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once when the customer list arrives
+  }, [contacts, presetContactId, initialData])
 
   useEffect(() => {
     if (initialData) {
@@ -425,26 +453,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                 ) : contacts.length > 0 ? (
                   <Select
                     value={form.contactId}
-                    onValueChange={(val) => {
-                      const selected = contacts.find((c) => c.id === val)
-                      if (selected) {
-                        const isExempt = Boolean(selected.is_tax_exempt)
-                        const exemptReason = selected.tax_exemption_reason || ""
-                        const exemptCert = selected.tax_exemption_certificate || ""
-
-                        setForm((prev) => ({
-                          ...prev,
-                          contactId: val,
-                          customerName: selected.display_name,
-                          customerEmail: selected.email || "",
-                          customerGstin: selected.gstin || selected.vat_number_ksa || selected.trn || selected.tax_number || "",
-                          placeOfSupply: selected.billing_address?.state || "",
-                          isTaxExempt: isExempt,
-                          taxExemptionReason: exemptReason,
-                          taxExemptionCertificate: exemptCert,
-                        }))
-                      }
-                    }}
+                    onValueChange={pickContact}
                   >
                     <SelectTrigger id="contactId">
                       <SelectValue placeholder="Select a customer" />

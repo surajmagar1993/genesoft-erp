@@ -1,16 +1,28 @@
 "use client"
 
-import { useMemo } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { QuoteForm, defaultQuoteForm, type QuoteFormData } from "@/components/sales/quote-form"
 import { useRouter, useSearchParams } from "next/navigation"
 import { createQuote } from "@/app/actions/sales/quotes"
+import { getContactById } from "@/app/actions/crm/contacts"
 import { toast } from "sonner"
 
 export default function NewQuotePage() {
     const router = useRouter()
     const searchParams = useSearchParams()
 
+    // From a customer's page ("New transaction → Quote"): that customer, once looked up
+    const customerId = searchParams.get("customerId")
+    const [preset, setPreset] = useState<{ contactId: string; customerName: string; customerEmail: string } | null>(null)
+    useEffect(() => {
+        if (!customerId) return
+        void getContactById(customerId).then((c) => {
+            if (c) setPreset({ contactId: c.id, customerName: c.display_name, customerEmail: c.email || "" })
+        })
+    }, [customerId])
+
     const initialData = useMemo(() => {
+        if (preset) return { ...defaultQuoteForm, ...preset }
         const customer = searchParams.get("customer")
         const dealId = searchParams.get("dealId")
 
@@ -22,7 +34,7 @@ export default function NewQuotePage() {
             }
         }
         return undefined
-    }, [searchParams])
+    }, [searchParams, preset])
 
     const handleSave = async (data: QuoteFormData) => {
         const { id: newId, error } = await createQuote({
