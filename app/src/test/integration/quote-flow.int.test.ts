@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { prisma } from "@/lib/prisma"
 import { unwrap } from "@/lib/action-result"
-import { createQuote, convertQuoteToInvoice, deleteQuotes, getQuoteView, markQuotesSent, setQuoteStatus, type CreateQuotePayload } from "@/app/actions/sales/quotes"
+import { createQuote, convertQuoteToInvoice, deleteQuotes, getQuoteView, getQuotes, markQuotesSent, setQuoteStatus, type CreateQuotePayload } from "@/app/actions/sales/quotes"
+import { convertOrderToInvoice, convertQuoteToOrder } from "@/app/actions/sales/orders"
 import { getInvoiceById } from "@/app/actions/sales/invoices"
 import { standardInvoiceData } from "@/lib/invoice-standard"
 import { renderInvoicePdf } from "@/lib/pdf/renderInvoicePdf"
@@ -62,4 +63,37 @@ describe("quotes", () => {
         expect(unwrap(await deleteQuotes([quoteId, second]))).toMatchObject({ done: 2 })
         expect(await prisma.quote.count({ where: { tenantId: tenant.id } })).toBe(0)
     })
+
+    it("a quote is billed once: not again directly, not through its order, and not ordered after invoicing", async () => {
+        const { customer, quoteId } = await setup()
+        // quote -> order -> invoice; then the quote itself can't be invoiced
+        const { orderId } = await convertQuoteToOrder(quoteId)
+        expect(orderId).toBeTruthy()
+        expect((await convertQuoteToOrder(quoteId)).error).toMatch(/Already turned into sales order/)
+        const fromOrder = await convertOrderToInvoice(orderId!)
+        expect(fromOrder.error).toBeNull()
+        expect((await convertOrderToInvoice(orderId!)).error).toMatch(/Already invoiced/)
+        const direct = await convertQuoteToInvoice(quoteId)
+        expect(!direct.success && direct.error).toMatch(/became sales order/)
+
+        // quote -> invoice; then no order from it, and an order made earlier can't bill it again
+        const second = (await createQuote({ ...payload(customer.id), quote_number: "QT-2026-0009" })).id!
+        unwrap(await convertQuoteToInvoice(second))
+        expect((await convertQuoteToOrder(second)).error).toMatch(/Already invoiced/)
+    })
+
+    it("the Expired view includes draft and sent quotes past their validity", async () => {
+        const { customer, quoteId } = await setup()
+        await prisma.quote.update({ where: { id: quoteId }, data: { validUntil: new Date("2020-01-01") } })
+        await createQuote({ ...payload(customer.id), quote_number: "QT-2026-0003", valid_until: "2099-01-01" })
+        const { data } = await getQuotes(1, 20, { expired: true })
+        expect(data.map((q) => q.id)).toEqual([quoteId])
+    })
+
+    it("deleting a quote is written to the activity log", async () => {
+        const { tenant, quoteId } = await setup()
+        unwrap(await deleteQuotes([quoteId]))
+        expect(await prisma.tenantAuditLog.count({ where: { tenantId: tenant.id, action: "QUOTE_DELETED" } })).toBe(1)
+    })
 })
+

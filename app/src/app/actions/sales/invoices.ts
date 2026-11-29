@@ -312,9 +312,9 @@ const LIVE_FOR_CREDIT = ["SENT", "VIEWED", "PARTIALLY_PAID", "PAID", "OVERDUE"]
  * outstanding balance above their limit (no limit = no check). Drafts and
  * proformas aren't checked. `increase` is what this save adds to the balance.
  */
-async function assertCreditLimit(tenantId: string, contactId: string | null | undefined, increase: number) {
+async function assertCreditLimit(tenantId: string, contactId: string | null | undefined, increase: number, db: Prisma.TransactionClient | typeof prisma = prisma) {
   if (!contactId || !(increase > 0)) return
-  const c = await prisma.contact.findFirst({ where: { id: contactId, tenantId }, select: { creditLimit: true, balance: true, displayName: true, currencyCode: true } })
+  const c = await db.contact.findFirst({ where: { id: contactId, tenantId }, select: { creditLimit: true, balance: true, displayName: true, currencyCode: true } })
   const limit = Number(c?.creditLimit || 0)
   if (!c || !(limit > 0)) return
   const after = Number(c.balance || 0) + increase
@@ -760,9 +760,14 @@ async function issueDraftInvoice(tenantId: string, id: string): Promise<boolean>
   })
   if (!inv || inv.status !== "DRAFT") return false
   const live = inv.type !== "PROFORMA" && !!inv.contactId
-  if (live) await assertCreditLimit(tenantId, inv.contactId, Number(inv.total || 0))
   let changed = false
   await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+    // The customer's row is locked while their balance is checked and raised, so two invoices
+    // issued at the same moment can't both slip under the credit limit
+    if (live) {
+      await tx.$queryRaw`select id from contacts where id = ${inv.contactId}::uuid and tenant_id = ${tenantId}::uuid for update`
+      await assertCreditLimit(tenantId, inv.contactId, Number(inv.total || 0), tx)
+    }
     const { count } = await tx.invoice.updateMany({ where: { id, tenantId, status: "DRAFT" }, data: { status: "SENT" } })
     if (!count) return
     changed = true
@@ -806,6 +811,7 @@ async function _markInvoicesSent(ids: string[]) {
     }
   }
   revalidatePath("/sales/invoices")
+  if (done) await logTenantAudit(tenantId, "INVOICES_MARKED_SENT", { metadata: { count: done } })
   return { done, skipped: list.length - done - problems.length, problems }
 }
 export async function markInvoicesSent(...args: Parameters<typeof _markInvoicesSent>) {
@@ -879,14 +885,6 @@ export async function sendInvoiceEmail(
   const recipientEmail = invoice.customer_email
   if (!recipientEmail) return { error: "Customer has no email address" }
 
-  // Sending a draft makes it live: check the customer's credit limit before it is emailed
-  if (invoice.status === "DRAFT" && invoice.type !== "PROFORMA") {
-    try {
-      await assertCreditLimit(tenantId, invoice.contact_id, Number(invoice.total ?? 0))
-    } catch (error) {
-      return { error: errorMessage(error) }
-    }
-  }
 
   const apiKey = process.env.RESEND_API_KEY
   if (!apiKey) return { error: "RESEND_API_KEY is not configured" }
@@ -921,6 +919,17 @@ export async function sendInvoiceEmail(
   // The business's own logo, only when it's a file in our storage (never a typed-in address)
   const logo = invoice.tenants?.logo_url && isOwnStorageUrl(invoice.tenants.logo_url, "tenant-logos") ? invoice.tenants.logo_url : null
 
+  // Last step before sending (email set up, PDF ready): a draft is issued before it is emailed (credit check, customer statement, books, stock in one
+  // transaction): if that fails nothing goes out, so the customer never holds an invoice the books don't
+  const wasDraft = invoice.status === "DRAFT"
+  if (wasDraft) {
+    try {
+      await issueDraftInvoice(tenantId, id)
+    } catch (error) {
+      return { error: await bulkProblem(error, "sendInvoiceEmail.issue", id) }
+    }
+  }
+
   const { error: emailError } = await resend.emails.send({
     from: `"${fromName}" <invoices@${process.env.RESEND_DOMAIN}>`,
     to: [recipientEmail],
@@ -946,14 +955,8 @@ ${emailDetailsTable([[`${documentLabel} number`, String(invoice.invoice_number ?
 
   if (emailError) {
     console.error("Resend error:", emailError)
-    return { error: emailError.message }
-  }
-
-  // A draft becomes SENT with its customer statement entry, journal and stock (it used to skip the statement)
-  try {
-    await issueDraftInvoice(tenantId, id)
-  } catch (error) {
-    await reportCaught(error, "sendInvoiceEmail.issue", { id })
+    revalidatePath("/sales/invoices")
+    return { error: wasDraft ? `The invoice is now issued (sent), but the email couldn't be sent: ${emailError.message}` : emailError.message }
   }
 
   revalidatePath("/sales/invoices")

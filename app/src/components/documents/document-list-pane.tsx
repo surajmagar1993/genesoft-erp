@@ -98,6 +98,8 @@ export function DocumentListPane(props: Props) {
         const params = new URLSearchParams(searchParams.toString())
         if (!value || value === "all") params.delete(key)
         else params.set(key, value)
+        // A saved view replaces the old ?status= filter (it would otherwise win over the view)
+        if (key === "view") params.delete("status")
         params.delete("page")
         router.push(`${pathname}?${params.toString()}`)
     }
@@ -120,7 +122,8 @@ export function DocumentListPane(props: Props) {
     const chosen = rows.filter((r) => picked.has(r.id))
 
     const exportCsv = () => {
-        const csv = Papa.unparse(chosen.map((r) => r.csv))
+        // escapeFormulae: a name like "=HYPERLINK(...)" stays text when the file is opened in a spreadsheet
+        const csv = Papa.unparse(chosen.map((r) => r.csv), { escapeFormulae: true })
         const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }))
         const a = document.createElement("a")
         a.href = url
@@ -186,9 +189,12 @@ export function DocumentListPane(props: Props) {
                 </div>
             )}
 
-            {/* Bulk bar: appears once something is ticked */}
+            {/* Always in the page so screen readers hear the count change (modern-web-guidance: toolbar) */}
+            <p role="status" className="sr-only">{chosen.length ? `${chosen.length} selected` : ""}</p>
+            {/* Bulk bar: appears once something is ticked. A labelled group of ordinary buttons, not a
+                role="toolbar" (that role promises a single tab stop with arrow-key movement) */}
             {chosen.length > 0 && (
-                <div role="region" aria-label="Selected items" className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/60 px-2.5 py-2 text-sm">
+                <div role="group" aria-label={`Actions for ${chosen.length} selected`} className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/60 px-2.5 py-2 text-sm">
                     <span className="font-medium">{chosen.length} selected</span>
                     <Button size="sm" variant="outline" className="h-8" onClick={exportCsv}><Download className="mr-1 h-3.5 w-3.5" aria-hidden="true" /> Export CSV</Button>
                     {bulkActions.map((a) => (
@@ -203,7 +209,7 @@ export function DocumentListPane(props: Props) {
                     <p className="p-6 text-center text-sm text-muted-foreground">Nothing matches.</p>
                 ) : (
                     <>
-                        <label className="flex items-center gap-2 border-b bg-muted/60 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                        <label className="flex min-h-8 cursor-pointer items-center gap-2 border-b bg-muted/60 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground pointer-coarse:min-h-11">
                             <input type="checkbox" className="h-4 w-4 accent-[var(--primary)]" checked={allPicked} onChange={() => setPicked(allPicked ? new Set() : new Set(rows.map((r) => r.id)))} />
                             Select all on this page
                         </label>
@@ -212,9 +218,10 @@ export function DocumentListPane(props: Props) {
                                 const selected = r.id === selectedId
                                 return (
                                     <li key={r.id} className={cn("flex items-stretch", selected && "border-l-2 border-primary bg-primary/10")}>
-                                        <span className="flex items-start pl-3 pt-3">
+                                        {/* The label gives the 16px box a 24px target (44px on touch screens), WCAG 2.5.8 */}
+                                        <label className="flex min-h-6 min-w-6 cursor-pointer items-start justify-center pl-2 pt-2.5 pointer-coarse:min-w-11">
                                             <input type="checkbox" className="h-4 w-4 accent-[var(--primary)]" aria-label={`Select ${r.subtitle.split(" · ")[0]} ${r.title}`} checked={picked.has(r.id)} onChange={() => toggle(r.id)} />
-                                        </span>
+                                        </label>
                                         <Link
                                             href={`${basePath}/${r.id}${query ? `?${query}` : ""}`}
                                             aria-current={selected ? "page" : undefined}

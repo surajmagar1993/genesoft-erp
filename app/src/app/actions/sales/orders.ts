@@ -14,6 +14,10 @@ import { nextSequence, peekSequence } from "@/lib/sequence"
 import { buildInvoiceLines, contactPlaceOfSupply } from "@/lib/invoice-lines"
 import { nextInvoiceNumber } from "@/lib/invoice-number"
 import { planLimitError } from "@/lib/plan-limits"
+import { syncLedgerIn } from "@/lib/ledger"
+import { syncInvoiceStock } from "@/lib/stock"
+import { fireWorkflowEvent } from "@/lib/workflow-engine"
+import { logTenantAudit } from "@/lib/tenant-audit"
 
 /** Documents are always in the business's own currency (never a browser-sent or "INR" default). */
 async function tenantCurrency(tenantId: string): Promise<string> {
@@ -200,8 +204,11 @@ export async function updateOrder(
 export async function deleteOrder(id: string): Promise<{ error: string | null }> {
   try {
     const tenantId = await getTenantManagerId(MODULE)
+    const order = isUuid(id) ? await prisma.salesOrder.findFirst({ where: { id, tenantId }, select: { orderNumber: true } }) : null
+    if (!order) return { error: "Order not found" }
     const { count } = await prisma.salesOrder.deleteMany({ where: { id, tenantId } })
     if (count === 0) return { error: "Order not found" }
+    await logTenantAudit(tenantId, "SALES_ORDER_DELETED", { target: { type: "SALES_ORDER", id }, metadata: { orderNumber: order.orderNumber } })
   } catch (err) {
     console.error("deleteOrder error:", err)
     if ((err as { code?: string })?.code === "P2003") return { error: "This order has been invoiced or delivered, so it can't be deleted. Cancel it instead." }
@@ -219,6 +226,11 @@ export async function convertQuoteToOrder(quoteId: string): Promise<{ orderId: s
   // 1. Fetch the quote
   const quote = isUuid(quoteId) ? await prisma.quote.findFirst({ where: { id: quoteId, tenantId }, include: { items: true } }) : null
   if (!quote) return { orderId: null, error: "Quote not found" }
+  // A quote becomes one order, and not after it was invoiced directly
+  const existing = await prisma.salesOrder.findFirst({ where: { tenantId, quoteId: quote.id }, select: { orderNumber: true } })
+  if (existing) return { orderId: null, error: `Already turned into sales order ${existing.orderNumber}` }
+  const invoiced = await prisma.invoice.findFirst({ where: { tenantId, billTo: { path: ["quoteId"], equals: quote.id } }, select: { invoiceNumber: true } })
+  if (invoiced) return { orderId: null, error: `Already invoiced as ${invoiced.invoiceNumber}` }
 
   // 2. Map payload
   const payload: CreateOrderPayload = {
@@ -264,16 +276,14 @@ export async function convertQuoteToOrder(quoteId: string): Promise<{ orderId: s
 export async function convertOrderToInvoice(orderId: string): Promise<{ invoiceId: string | null; error: string | null }> {
   const tenantId = await getTenantWriterId(MODULE)
   try {
-    const order = await prisma.salesOrder.findFirst({
+    const order = isUuid(orderId) ? await prisma.salesOrder.findFirst({
       where: { id: orderId, tenantId },
       include: { items: true, contact: { select: { displayName: true, email: true, gstin: true, billingAddress: true } }, quote: { select: { quoteNumber: true } } },
-    })
+    }) : null
     if (!order) return { invoiceId: null, error: "Sales order not found" }
     if (order.status === "CANCELLED") return { invoiceId: null, error: "This order is cancelled" }
     if (!order.contactId) return { invoiceId: null, error: "Choose a customer on the order first" }
     const contactId = order.contactId
-    const already = await prisma.invoice.findFirst({ where: { tenantId, billTo: { path: ["salesOrderId"], equals: order.id } }, select: { invoiceNumber: true } })
-    if (already) return { invoiceId: null, error: `Already invoiced as ${already.invoiceNumber}` }
     const limit = await planLimitError(tenantId, "invoicesPerMonth")
     if (limit) return { invoiceId: null, error: limit }
 
@@ -288,35 +298,53 @@ export async function convertOrderToInvoice(orderId: string): Promise<{ invoiceI
       contactPlaceOfSupply(order.contact),
       { discount: Number(order.discount || 0), discountType: order.discountType }
     )
-    const invoice = await prisma.invoice.create({
-      data: {
-        tenantId,
-        contactId,
-        invoiceNumber: await nextInvoiceNumber(tenantId),
-        type: "TAX_INVOICE",
-        status: "DRAFT",
-        invoiceDate: new Date(),
-        billTo: {
-          name: order.contact?.displayName || order.customerName,
-          email: order.contact?.email || order.customerEmail || "",
-          gstin: order.contact?.gstin || null,
-          address: order.contact?.billingAddress || null,
-          reference: order.orderNumber,
-          quotationNumber: order.quote?.quoteNumber || "",
-          salesOrderId: order.id,
+    const invoiceNumber = await nextInvoiceNumber(tenantId)
+
+    // One transaction with the order row locked: an order (and the quote it came from) is billed once
+    const invoice = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`select id from sales_orders where id = ${order.id}::uuid and tenant_id = ${tenantId}::uuid for update`
+      const already = await tx.invoice.findFirst({ where: { tenantId, billTo: { path: ["salesOrderId"], equals: order.id } }, select: { invoiceNumber: true } })
+      if (already) throw new Error(`Already invoiced as ${already.invoiceNumber}`)
+      if (order.quoteId) {
+        const viaQuote = await tx.invoice.findFirst({ where: { tenantId, billTo: { path: ["quoteId"], equals: order.quoteId } }, select: { invoiceNumber: true } })
+        if (viaQuote) throw new Error(`Its quote was already invoiced as ${viaQuote.invoiceNumber}`)
+      }
+      const created = await tx.invoice.create({
+        data: {
+          tenantId,
+          contactId,
+          invoiceNumber,
+          type: "TAX_INVOICE",
+          status: "DRAFT",
+          invoiceDate: new Date(),
+          billTo: {
+            name: order.contact?.displayName || order.customerName,
+            email: order.contact?.email || order.customerEmail || "",
+            gstin: order.contact?.gstin || null,
+            address: order.contact?.billingAddress || null,
+            reference: order.orderNumber,
+            quotationNumber: order.quote?.quoteNumber || "",
+            salesOrderId: order.id,
+          },
+          placeOfSupply: contactPlaceOfSupply(order.contact),
+          subtotal: built.subtotal,
+          taxAmount: built.taxAmount,
+          discount: built.discount,
+          total: built.total,
+          currencyCode: built.currencyCode,
+          notes: order.notes || `From sales order ${order.orderNumber}`,
+          terms: order.termsAndConditions || null,
+          items: { create: built.items },
         },
-        placeOfSupply: contactPlaceOfSupply(order.contact),
-        subtotal: built.subtotal,
-        taxAmount: built.taxAmount,
-        discount: built.discount,
-        total: built.total,
-        currencyCode: built.currencyCode,
-        notes: order.notes || `From sales order ${order.orderNumber}`,
-        terms: order.termsAndConditions || null,
-        items: { create: built.items },
-      },
-      select: { id: true },
-    })
+        select: { id: true, invoiceNumber: true, status: true },
+      })
+      // As every invoice save: journal and stock follow the document in the same transaction
+      await syncLedgerIn(tx, tenantId, { kind: "invoice", id: created.id })
+      await syncInvoiceStock(tenantId, { invoiceId: created.id }, tx)
+      return created
+    }, { timeout: 30_000 })
+
+    fireWorkflowEvent(tenantId, "INVOICE_CREATED", { total: built.total, customerName: order.contact?.displayName || order.customerName, status: invoice.status, invoiceNumber: invoice.invoiceNumber }, invoice.id)
     revalidatePath("/sales/invoices")
     revalidatePath("/sales/orders")
     return { invoiceId: invoice.id, error: null }

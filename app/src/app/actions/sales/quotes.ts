@@ -22,6 +22,10 @@ import { isOwnStorageUrl } from "@/lib/storage"
 import { formatCurrency } from "@/lib/utils"
 import { Resend } from "resend"
 import type { InvoiceDB } from "@/app/actions/sales/invoices"
+import { syncLedgerIn } from "@/lib/ledger"
+import { syncInvoiceStock } from "@/lib/stock"
+import { fireWorkflowEvent } from "@/lib/workflow-engine"
+import { logTenantAudit } from "@/lib/tenant-audit"
 
 /** Documents are always in the business's own currency (never a browser-sent or "INR" default). */
 async function tenantCurrency(tenantId: string): Promise<string> {
@@ -75,14 +79,18 @@ export interface QuoteDB {
 export async function getQuotes(
     page: number = 1, 
     limit: number = 10,
-    filters?: { status?: QuoteStatus; search?: string }
+    filters?: { status?: QuoteStatus; expired?: boolean; search?: string }
 ) {
   try {
     const tenantId = await getTenantId(MODULE)
     const q = filters?.search?.trim()
+    const now = new Date()
+    const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
     const where: Prisma.QuoteWhereInput = {
       tenantId,
       ...(filters?.status ? { status: filters.status } : {}),
+      // Expired: marked so, or a draft/sent quote past its "valid until" date (the list labels those Expired too)
+      ...(filters?.expired ? { AND: [{ OR: [{ status: "EXPIRED" }, { status: { in: ["DRAFT", "SENT"] }, validUntil: { lt: today } }] }] } : {}),
       ...(q ? { OR: [{ quoteNumber: { contains: q, mode: "insensitive" } }, { customerName: { contains: q, mode: "insensitive" } }] } : {}),
     }
     const [rows, total] = await Promise.all([
@@ -201,8 +209,11 @@ export async function updateQuote(
 export async function deleteQuote(id: string): Promise<{ error: string | null }> {
   try {
     const tenantId = await getTenantManagerId(MODULE)
+    const quote = isUuid(id) ? await prisma.quote.findFirst({ where: { id, tenantId }, select: { quoteNumber: true } }) : null
+    if (!quote) return { error: "Quote not found" }
     const { count } = await prisma.quote.deleteMany({ where: { id, tenantId } })
     if (count === 0) return { error: "Quote not found" }
+    await logTenantAudit(tenantId, "QUOTE_DELETED", { target: { type: "QUOTE", id }, metadata: { quoteNumber: quote.quoteNumber } })
   } catch (err) {
     console.error("deleteQuote error:", err)
     if ((err as { code?: string })?.code === "P2003") return { error: "This quote has been turned into a sales order, so it can't be deleted." }
@@ -282,10 +293,9 @@ async function _convertQuoteToInvoice(id: string) {
     include: { items: true, contact: { select: { displayName: true, email: true, gstin: true, billingAddress: true } } },
   })
   if (!quote) throw new Error("Quote not found")
-  if (!quote.contactId) throw new Error("Choose a customer on the quote first")
+  const contactId = quote.contactId
+  if (!contactId) throw new Error("Choose a customer on the quote first")
   if (!quote.items.length) throw new Error("The quote has no items")
-  const already = await prisma.invoice.findFirst({ where: { tenantId, billTo: { path: ["quoteId"], equals: quote.id } }, select: { id: true, invoiceNumber: true } })
-  if (already) throw new Error(`Already invoiced as ${already.invoiceNumber}`)
   const limit = await planLimitError(tenantId, "invoicesPerMonth")
   if (limit) throw new Error(limit)
 
@@ -301,37 +311,54 @@ async function _convertQuoteToInvoice(id: string) {
     placeOfSupply,
     { discount: Number(quote.discount || 0), discountType: quote.discountType }
   )
-  // A draft invoice (it goes on the customer's statement and in the books when it is sent)
-  const invoice = await prisma.invoice.create({
-    data: {
-      tenantId,
-      contactId: quote.contactId,
-      invoiceNumber: await nextInvoiceNumber(tenantId),
-      type: "TAX_INVOICE",
-      status: "DRAFT",
-      invoiceDate: new Date(),
-      billTo: {
-        name: quote.contact?.displayName || quote.customerName,
-        email: quote.contact?.email || quote.customerEmail || "",
-        gstin: quote.contact?.gstin || null,
-        address: quote.contact?.billingAddress || null,
-        reference: quote.reference || "",
-        quotationNumber: quote.quoteNumber,
-        quoteId: quote.id,
+  const invoiceNumber = await nextInvoiceNumber(tenantId)
+
+  // One transaction with the quote row locked: a quote is billed once, whether straight to an invoice
+  // or through a sales order, even from two tabs at once
+  const invoice = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`select id from quotes where id = ${id}::uuid and tenant_id = ${tenantId}::uuid for update`
+    const billed = await tx.invoice.findFirst({ where: { tenantId, billTo: { path: ["quoteId"], equals: quote.id } }, select: { invoiceNumber: true } })
+    if (billed) throw new Error(`Already invoiced as ${billed.invoiceNumber}`)
+    const order = await tx.salesOrder.findFirst({ where: { tenantId, quoteId: quote.id }, select: { orderNumber: true } })
+    if (order) throw new Error(`This quote became sales order ${order.orderNumber}: invoice the order instead`)
+    // A draft invoice (it reaches the customer's statement when it is sent)
+    const created = await tx.invoice.create({
+      data: {
+        tenantId,
+        contactId,
+        invoiceNumber,
+        type: "TAX_INVOICE",
+        status: "DRAFT",
+        invoiceDate: new Date(),
+        billTo: {
+          name: quote.contact?.displayName || quote.customerName,
+          email: quote.contact?.email || quote.customerEmail || "",
+          gstin: quote.contact?.gstin || null,
+          address: quote.contact?.billingAddress || null,
+          reference: quote.reference || "",
+          quotationNumber: quote.quoteNumber,
+          quoteId: quote.id,
+        },
+        placeOfSupply,
+        subtotal: built.subtotal,
+        taxAmount: built.taxAmount,
+        discount: built.discount,
+        total: built.total,
+        currencyCode: built.currencyCode,
+        notes: quote.notes || null,
+        terms: quote.termsAndConditions || null,
+        items: { create: built.items },
       },
-      placeOfSupply,
-      subtotal: built.subtotal,
-      taxAmount: built.taxAmount,
-      discount: built.discount,
-      total: built.total,
-      currencyCode: built.currencyCode,
-      notes: quote.notes || null,
-      terms: quote.termsAndConditions || null,
-      items: { create: built.items },
-    },
-    select: { id: true },
-  })
-  await prisma.quote.updateMany({ where: { id, tenantId, status: { in: ["DRAFT", "SENT"] } }, data: { status: "ACCEPTED" } })
+      select: { id: true, invoiceNumber: true, status: true },
+    })
+    // As every invoice save: journal and stock follow the document in the same transaction
+    await syncLedgerIn(tx, tenantId, { kind: "invoice", id: created.id })
+    await syncInvoiceStock(tenantId, { invoiceId: created.id }, tx)
+    await tx.quote.updateMany({ where: { id, tenantId, status: { in: ["DRAFT", "SENT"] } }, data: { status: "ACCEPTED" } })
+    return created
+  }, { timeout: 30_000 })
+
+  fireWorkflowEvent(tenantId, "INVOICE_CREATED", { total: built.total, customerName: quote.contact?.displayName || quote.customerName, status: invoice.status, invoiceNumber: invoice.invoiceNumber }, invoice.id)
   revalidatePath("/sales/quotes")
   revalidatePath("/sales/invoices")
   return { invoiceId: invoice.id }
@@ -370,7 +397,7 @@ async function _sendQuoteEmail(id: string) {
       title: `Quotation ${quote.invoice_number}`,
       bodyContent: `<p style="margin:0 0 12px">Dear ${esc(quote.customer_name)},</p>
 <p style="margin:0 0 12px">Please find our quotation attached to this email.</p>
-${emailDetailsTable([["Quotation number", String(quote.invoice_number)], ["Date", day(quote.invoice_date)], ["Valid until", day(quote.valid_until)], ["Total", formatCurrency(Number(quote.total ?? 0), quote.currency_code || "INR")]], true)}
+${emailDetailsTable([["Quotation number", String(quote.invoice_number)], ["Date", day(quote.invoice_date)], ["Valid until", day(quote.valid_until)], ["Total", formatCurrency(Number(quote.total ?? 0), quote.currency_code)]], true)}
 <p style="margin:0 0 20px;font-size:13px;color:#6B6560">${replyTo ? "If you have any questions, just reply to this email." : `If you have any questions, please contact ${esc(supplierName)}.`}</p>
 <p style="margin:0">Regards,<br><strong>${esc(supplierName)}</strong></p>`,
     }),

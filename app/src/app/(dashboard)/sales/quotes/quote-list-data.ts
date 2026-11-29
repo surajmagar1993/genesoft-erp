@@ -17,11 +17,12 @@ export const QUOTE_VIEWS = [
 export async function loadQuoteList(params: ListParams) {
     const view = one(params.view)
     // ?status= still works for older links
-    const status = (one(params.status) || (view && view !== "all" ? view.toUpperCase() : undefined)) as QuoteStatus | undefined
+    const expired = !one(params.status) && view === "expired"
+    const status = (one(params.status) || (view && view !== "all" && !expired ? view.toUpperCase() : undefined)) as QuoteStatus | undefined
     const search = one(params.search)
     const page = Math.max(1, parseInt(one(params.page) || "1") || 1)
     const pageSize = Math.min(100, Math.max(1, parseInt(one(params.limit) || "20") || 20))
-    const { data, total } = await getQuotes(page, pageSize, { status, search })
+    const { data, total } = await getQuotes(page, pageSize, { status, expired, search })
     const query = new URLSearchParams(Object.entries(params).flatMap(([k, v]) => (v === undefined ? [] : (Array.isArray(v) ? v : [v]).map((x) => [k, x])))).toString()
     return { quotes: data, total, page, pageSize, query }
 }
