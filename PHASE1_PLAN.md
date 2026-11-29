@@ -19,7 +19,7 @@ Every sales and purchase document works the way invoices do now: the list on the
 - Compact list style shared by every list: 13 px rows about 48 px tall, 11 px uppercase grey headers on a tinted band, thin row dividers, coloured status text in lists (pills stay on detail views), page titles about 20 px with no subtitle on list pages.
 - Fix the sidebar avatar that overlaps the user's name.
 
-### Step 1: Shared list-and-detail workspace
+### Step 1: Shared list-and-detail workspace ✅ done 2026-11-29 (on invoices; email-send statement bug fixed)
 - Turn the invoice-only parts into shared ones: `InvoiceWorkspace` becomes `DocumentWorkspace`, and `InvoiceListPane` becomes `DocumentListPane` (search, filters and page kept in the URL, highlighted selected row, `ListPager`, phone back link).
 - **Saved views** in the list title ("All", "Draft", "Unpaid", "Overdue", …), kept in the URL.
 - **Bulk select** with an action bar: export CSV for every list; mark as sent and delete drafts where allowed. All of it goes through the existing actions with the same role checks.

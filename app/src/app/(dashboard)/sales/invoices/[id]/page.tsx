@@ -4,7 +4,7 @@ import { getInvoiceById } from "@/app/actions/sales/invoices"
 import { getPaymentsByInvoice } from "@/app/actions/finance/payments"
 import InvoiceDetailsClient from "./invoice-details-client"
 import { InvoiceListPane } from "../invoice-list-pane"
-import { InvoiceWorkspace } from "../invoice-workspace"
+import { DocumentWorkspace } from "@/components/documents/document-workspace"
 import { loadInvoiceList, type ListParams } from "../invoice-list-data"
 
 export const dynamic = "force-dynamic"
@@ -22,8 +22,8 @@ export default async function InvoiceDetailsPage({ params, searchParams }: Props
     if (!invoice) notFound()
 
     return (
-        <InvoiceWorkspace hasSelection list={<InvoiceListPane {...list} selectedId={id} />}>
+        <DocumentWorkspace listLabel="Invoice list" hasSelection list={<InvoiceListPane {...list} selectedId={id} />}>
             <InvoiceDetailsClient key={id} invoice={invoice} payments={payments} listQuery={list.query} />
-        </InvoiceWorkspace>
+        </DocumentWorkspace>
     )
 }

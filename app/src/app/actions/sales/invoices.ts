@@ -14,12 +14,12 @@ import { renderInvoicePdf } from "@/lib/pdf/renderInvoicePdf"
 import { COMPANY } from "@/lib/constants/company"
 import { computeInvoiceGstSummary, invoiceDiscountFraction } from "@/lib/gst-engine"
 import { documentDateError, documentDiscountError, documentLinesError, resolveInvoiceStatus } from "@/lib/invoice-input"
-import { formatCurrency, errorMessage } from "@/lib/utils"
+import { formatCurrency, errorMessage, isRecordId } from "@/lib/utils"
 import { cleanTaxRate, getTenantTaxContext, invoiceItemTaxColumns, supplyTypeFor } from "@/lib/tenant-tax"
 import { recordContactTransaction } from "@/lib/contact-ledger"
 import { mapPrismaInvoiceToDB } from "@/lib/invoice-mapper"
-import { postToLedger, syncLedgerIn } from "@/lib/ledger"
-import { postInvoiceStock, syncInvoiceStock } from "@/lib/stock"
+import { syncLedgerIn } from "@/lib/ledger"
+import { syncInvoiceStock } from "@/lib/stock"
 import { nextInvoiceNumber } from "@/lib/invoice-number"
 import { planLimitError } from "@/lib/plan-limits"
 import { logTenantAudit } from "@/lib/tenant-audit"
@@ -169,7 +169,7 @@ export interface InvoiceDB {
 export async function getInvoices(
   page: number = 1,
   limit: number = 10,
-  filters?: { status?: string; type?: InvoiceTypeEnum; search?: string }
+  filters?: { status?: string; statuses?: string[]; overdue?: boolean; type?: InvoiceTypeEnum; search?: string }
 ) {
   const tenantId = await getTenantId(MODULE)
   const offset = (page - 1) * limit
@@ -178,6 +178,13 @@ export async function getInvoices(
 
   if (filters?.status) {
     whereClause.status = filters.status as DbInvoiceStatus
+  } else if (filters?.statuses?.length) {
+    whereClause.status = { in: filters.statuses as DbInvoiceStatus[] }
+  }
+  // Past its due date (the saved views pair this with the unpaid statuses)
+  if (filters?.overdue) {
+    const today = new Date()
+    whereClause.dueDate = { lt: new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate())) }
   }
   if (filters?.type) {
     whereClause.type = filters.type
@@ -739,6 +746,88 @@ export async function convertProformaToInvoice(
 }
 
 /* ── Delete ── */
+/**
+ * A draft becomes a live invoice (SENT): its customer statement entry, journal and stock movements are
+ * written in one transaction, the same as saving it as sent. Returns false when it wasn't a draft.
+ * Used by "Send by email" and "Mark as sent".
+ */
+async function issueDraftInvoice(tenantId: string, id: string): Promise<boolean> {
+  const inv = await prisma.invoice.findFirst({
+    where: { id, tenantId },
+    select: { status: true, type: true, contactId: true, total: true, invoiceNumber: true, invoiceDate: true },
+  })
+  if (!inv || inv.status !== "DRAFT") return false
+  const live = inv.type !== "PROFORMA" && !!inv.contactId
+  if (live) await assertCreditLimit(tenantId, inv.contactId, Number(inv.total || 0))
+  let changed = false
+  await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+    const { count } = await tx.invoice.updateMany({ where: { id, tenantId, status: "DRAFT" }, data: { status: "SENT" } })
+    if (!count) return
+    changed = true
+    if (live) {
+      const existing = await tx.ledgerEntry.findFirst({ where: { referenceId: id, tenantId }, select: { id: true } })
+      if (!existing) {
+        await recordContactTransaction(tenantId, {
+          contactId: inv.contactId!,
+          type: "INVOICE",
+          amount: Number(inv.total || 0),
+          referenceId: id,
+          description: `Invoice ${inv.invoiceNumber} sent`,
+          date: inv.invoiceDate ?? new Date(),
+        }, tx)
+      }
+    }
+    await syncLedgerIn(tx, tenantId, { kind: "invoice", id })
+    await syncInvoiceStock(tenantId, { invoiceId: id }, tx)
+  }, { timeout: 30_000 })
+  return changed
+}
+
+/** One line per invoice that couldn't be changed: our own messages (credit limit) as written, anything else reported */
+async function bulkProblem(error: unknown, where: string, id: string): Promise<string> {
+  if (error instanceof Error && error.constructor === Error) return error.message
+  await reportCaught(error, where, { id })
+  return "One invoice couldn't be changed; please try it on its own."
+}
+
+/** Drafts become SENT without emailing them (each one as "Mark as sent" would) */
+async function _markInvoicesSent(ids: string[]) {
+  const tenantId = await getTenantWriterId(MODULE)
+  const list = [...new Set(ids)].filter(isRecordId).slice(0, 100)
+  let done = 0
+  const problems: string[] = []
+  for (const id of list) {
+    try {
+      if (await issueDraftInvoice(tenantId, id)) done++
+    } catch (error) {
+      problems.push(await bulkProblem(error, "markInvoicesSent", id))
+    }
+  }
+  revalidatePath("/sales/invoices")
+  return { done, skipped: list.length - done - problems.length, problems }
+}
+export async function markInvoicesSent(...args: Parameters<typeof _markInvoicesSent>) {
+  return safeAction(() => _markInvoicesSent(...args))
+}
+
+/** Deletes the drafts among the chosen invoices (managers, as a single delete); others are skipped */
+async function _deleteDraftInvoices(ids: string[]) {
+  const tenantId = await getTenantManagerId(MODULE)
+  const list = [...new Set(ids)].filter(isRecordId).slice(0, 100)
+  const drafts = await prisma.invoice.findMany({ where: { tenantId, id: { in: list }, status: "DRAFT" }, select: { id: true } })
+  let done = 0
+  const problems: string[] = []
+  for (const d of drafts) {
+    const res = await deleteInvoice(d.id)
+    if (res.error) problems.push(res.error)
+    else done++
+  }
+  return { done, skipped: list.length - drafts.length, problems }
+}
+export async function deleteDraftInvoices(...args: Parameters<typeof _deleteDraftInvoices>) {
+  return safeAction(() => _deleteDraftInvoices(...args))
+}
+
 export async function deleteInvoice(id: string): Promise<{ error: string | null }> {
   const tenantId = await getTenantManagerId(MODULE)
 
@@ -787,6 +876,15 @@ export async function sendInvoiceEmail(
 
   const recipientEmail = invoice.customer_email
   if (!recipientEmail) return { error: "Customer has no email address" }
+
+  // Sending a draft makes it live: check the customer's credit limit before it is emailed
+  if (invoice.status === "DRAFT" && invoice.type !== "PROFORMA") {
+    try {
+      await assertCreditLimit(tenantId, invoice.contact_id, Number(invoice.total ?? 0))
+    } catch (error) {
+      return { error: errorMessage(error) }
+    }
+  }
 
   const apiKey = process.env.RESEND_API_KEY
   if (!apiKey) return { error: "RESEND_API_KEY is not configured" }
@@ -849,13 +947,12 @@ ${emailDetailsTable([[`${documentLabel} number`, String(invoice.invoice_number ?
     return { error: emailError.message }
   }
 
-  // Update status in Prisma
-  await prisma.invoice.updateMany({
-    where: { id, tenantId, status: "DRAFT" },
-    data: { status: "SENT" },
-  })
-  await postToLedger(tenantId, { kind: "invoice", id })
-  await postInvoiceStock(tenantId, { invoiceId: id })
+  // A draft becomes SENT with its customer statement entry, journal and stock (it used to skip the statement)
+  try {
+    await issueDraftInvoice(tenantId, id)
+  } catch (error) {
+    await reportCaught(error, "sendInvoiceEmail.issue", { id })
+  }
 
   revalidatePath("/sales/invoices")
   revalidatePath(`/sales/invoices/${id}`)
