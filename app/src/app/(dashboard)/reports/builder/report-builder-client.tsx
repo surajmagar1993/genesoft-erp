@@ -333,7 +333,7 @@ export function ReportBuilderClient({
                             <FileSpreadsheet className="h-5 w-5" />
                         </div>
                         <div>
-                            <h1 className="text-2xl font-bold tracking-tight">{reportTitle}</h1>
+                            <h1 className="text-xl font-semibold tracking-tight">{reportTitle}</h1>
                             <p className="text-xs text-muted-foreground mt-0.5">
                                 Ad-hoc ERP reporting • {activeDatasetDef.name} dataset ({reportResult.totalCount} records)
                             </p>
@@ -399,7 +399,7 @@ export function ReportBuilderClient({
             <div className="hidden print:block mb-6 border-b pb-4">
                 <div className="flex justify-between items-start">
                     <div>
-                        <h1 className="text-2xl font-bold uppercase tracking-wide">{reportTitle}</h1>
+                        <h1 className="text-xl font-semibold uppercase tracking-wide">{reportTitle}</h1>
                         <p className="text-xs text-muted-foreground mt-1">
                             ERP Custom Analytical Report • Dataset: {activeDatasetDef.name}
                         </p>

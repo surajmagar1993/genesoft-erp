@@ -137,7 +137,7 @@ export function RecurringProfileForm({
                     </Link>
                 </Button>
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight">{editing ? `Edit ${profile.profileNumber}` : "New recurring profile"}</h1>
+                    <h1 className="text-xl font-semibold tracking-tight">{editing ? `Edit ${profile.profileNumber}` : "New recurring profile"}</h1>
                     <p className="text-sm text-muted-foreground">An invoice is created from these lines on every run.</p>
                 </div>
             </div>

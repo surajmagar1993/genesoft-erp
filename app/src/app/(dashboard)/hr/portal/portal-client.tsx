@@ -198,7 +198,7 @@ export function PortalClient({ initialData }: PortalClientProps) {
                         </div>
                         <div>
                             <div className="flex items-center gap-2 flex-wrap">
-                                <h1 className="text-2xl font-bold tracking-tight text-white">{employee.displayName}</h1>
+                                <h1 className="text-xl font-semibold tracking-tight text-white">{employee.displayName}</h1>
                                 <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-400/30 text-xs">
                                     {employee.status}
                                 </Badge>

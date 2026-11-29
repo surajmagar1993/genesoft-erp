@@ -63,7 +63,7 @@ export default function ReceivableClient({ summary, debtors }: ReceivableClientP
     <div className="flex flex-col gap-6 p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Accounts Receivable</h1>
+          <h1 className="text-xl font-semibold tracking-tight">Accounts Receivable</h1>
           <p className="text-muted-foreground">Manage and track outstanding customer balances.</p>
         </div>
         <div className="flex flex-wrap gap-2">

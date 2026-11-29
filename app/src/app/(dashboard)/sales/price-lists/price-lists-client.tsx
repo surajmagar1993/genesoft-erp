@@ -299,7 +299,7 @@ export default function PriceListsClient({
             {/* 1. Header Bar */}
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-2 border-b">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
+                    <h1 className="text-xl font-semibold tracking-tight text-foreground flex items-center gap-2.5">
                         <Tag className="h-8 w-8 text-indigo-700 dark:text-indigo-400" />
                         Price Lists & Customer Tier Pricing
                     </h1>

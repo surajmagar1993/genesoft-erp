@@ -15,7 +15,7 @@ export default async function WebsiteListPage({ params }: { params: Promise<{ ki
     return (
         <div className="mx-auto max-w-6xl space-y-5 px-4 pb-12">
             <div className="border-b pb-5">
-                <h1 className="text-2xl font-bold tracking-tight">Lists</h1>
+                <h1 className="text-xl font-semibold tracking-tight">Lists</h1>
                 <p className="text-sm text-muted-foreground">Shown on the website only when published{def.confirmLabel ? " and confirmed" : ""}.</p>
             </div>
             <nav aria-label="Lists" className="flex flex-wrap gap-1.5">

@@ -13,7 +13,7 @@ export default async function WebsiteOverviewPage() {
         <div className="mx-auto max-w-7xl space-y-6 px-4 pb-12">
             <div className="flex flex-col gap-1 border-b pb-5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight">Website</h1>
+                    <h1 className="text-xl font-semibold tracking-tight">Website</h1>
                     <p className="text-sm text-muted-foreground">Edit genesoftinfotech.com: text, lists, images and settings. Visitors see changes only after you publish.</p>
                 </div>
                 <Link href="/" target="_blank" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">

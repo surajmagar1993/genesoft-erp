@@ -130,7 +130,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b pb-5">
                 <div>
                     <div className="flex items-center gap-2">
-                        <h1 className="text-2xl font-bold tracking-tight">Platform Security & Governance</h1>
+                        <h1 className="text-xl font-semibold tracking-tight">Platform Security & Governance</h1>
                         <Badge variant="outline" className="text-xs font-bold border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 gap-1">
                             <ShieldCheck className="h-3 w-3" />
                             Shield Active

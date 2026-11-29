@@ -49,7 +49,7 @@ export function InvoiceListPane({ invoices, total, page, pageSize, selectedId }:
     return (
         <div className="flex h-full flex-col gap-3">
             <div className="flex items-center justify-between gap-2">
-                <h1 className="text-2xl font-bold tracking-tight">Invoices</h1>
+                <h1 className="text-xl font-semibold tracking-tight">Invoices</h1>
                 <div className="flex gap-1.5">
                     <Button asChild variant="outline" size="icon" className="h-9 w-9" aria-label="Invoice templates">
                         <Link href="/sales/invoices/templates"><Palette className="h-4 w-4" /></Link>

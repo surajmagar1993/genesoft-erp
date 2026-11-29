@@ -111,7 +111,7 @@ export default function NewTenantPage() {
                 </Link>
                 <div>
                     <div className="flex items-center gap-2">
-                        <h1 className="text-2xl font-bold tracking-tight">Provision New Business Tenant</h1>
+                        <h1 className="text-xl font-semibold tracking-tight">Provision New Business Tenant</h1>
                         <span className="bg-primary/10 text-primary text-xs font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
                             Super Admin
                         </span>

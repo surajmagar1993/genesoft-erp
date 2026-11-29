@@ -122,7 +122,7 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
           </Button>
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl font-bold tracking-tight">{deal.title}</h1>
+              <h1 className="text-xl font-semibold tracking-tight">{deal.title}</h1>
               <Badge variant="outline" className={`text-xs ${currentStageInfo.badgeColor}`}>
                 {currentStageInfo.label}
               </Badge>

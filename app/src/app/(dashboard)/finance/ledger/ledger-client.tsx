@@ -151,7 +151,7 @@ export function LedgerClient({
         <div className="space-y-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
+                    <h1 className="text-xl font-semibold tracking-tight flex items-center gap-2">
                         <BookOpen className="h-6 w-6 text-primary" /> General Ledger
                     </h1>
                     <p className="text-sm text-muted-foreground mt-1">

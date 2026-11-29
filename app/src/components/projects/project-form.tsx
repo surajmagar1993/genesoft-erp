@@ -83,7 +83,7 @@ export function ProjectForm({
                     </Link>
                 </Button>
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight">New project</h1>
+                    <h1 className="text-xl font-semibold tracking-tight">New project</h1>
                     <p className="text-sm text-muted-foreground">A client engagement or internal project. Tasks, milestones and time are added on the project board.</p>
                 </div>
             </div>

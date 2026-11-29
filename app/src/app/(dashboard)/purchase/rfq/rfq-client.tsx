@@ -360,7 +360,7 @@ export function RfqClient({ initialData, initialRfqId }: RfqClientProps) {
                         </span>
                     </div>
                     <div className="flex items-center gap-3">
-                        <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
+                        <h1 className="text-xl md:text-xl font-semibold tracking-tight">
                             Request for Quotation (RFQ)
                         </h1>
                         <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 text-xs py-0.5">

@@ -112,7 +112,7 @@ export function UsersClient({
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b pb-5">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight">Users by Business</h1>
+                    <h1 className="text-xl font-semibold tracking-tight">Users by Business</h1>
                     <p className="text-sm text-muted-foreground mt-0.5">
                         Every business&apos;s team with the role and module access its admin has given. Only the business admin changes access (Settings → Team &amp; Access); you can suspend or reactivate accounts.
                     </p>

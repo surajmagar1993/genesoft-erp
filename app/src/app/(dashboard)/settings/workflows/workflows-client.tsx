@@ -478,7 +478,7 @@ export function WorkflowsClient({
                             <Zap className="h-6 w-6" />
                         </div>
                         <div>
-                            <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
+                            <h1 className="text-xl font-semibold tracking-tight text-foreground flex items-center gap-2">
                                 Workflow Automation
                             </h1>
                             <p className="text-xs text-muted-foreground mt-0.5">

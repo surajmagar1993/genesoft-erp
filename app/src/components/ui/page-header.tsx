@@ -34,7 +34,7 @@ export function PageHeader({
           </div>
         )}
         <div className="space-y-1">
-          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50 flex items-center gap-2">
+          <h1 className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50 flex items-center gap-2">
             {title}
           </h1>
           {description && (

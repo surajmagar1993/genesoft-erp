@@ -171,7 +171,7 @@ export default function TasksClient({ initialTasks, total }: Props) {
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight">CRM Tasks</h1>
+                    <h1 className="text-xl font-semibold tracking-tight">CRM Tasks</h1>
                     <p className="text-muted-foreground mt-1">Manage activities, follow-ups and meetings</p>
                 </div>
                 <Dialog open={isDialogOpen} onOpenChange={(open) => {

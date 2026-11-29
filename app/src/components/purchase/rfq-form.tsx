@@ -78,7 +78,7 @@ export function RfqForm({ data }: { data: RfqOverviewData }) {
                     <Link href="/purchase/rfq"><ArrowLeft className="h-4 w-4" /></Link>
                 </Button>
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight">New request for quotation</h1>
+                    <h1 className="text-xl font-semibold tracking-tight">New request for quotation</h1>
                     <p className="text-sm text-muted-foreground">List what you need and invite suppliers to bid.</p>
                 </div>
             </div>

@@ -160,7 +160,7 @@ export default function AccountsClient({ initialAccounts }: Props) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Chart of Accounts</h1>
+          <h1 className="text-xl font-semibold tracking-tight">Chart of Accounts</h1>
           <p className="text-muted-foreground">Manage your financial accounts structure</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

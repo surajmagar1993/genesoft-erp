@@ -128,7 +128,7 @@ export default function UaeVatClient({ initialData }: Props) {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b pb-6">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-bold tracking-tight text-foreground flex items-center gap-2">
+            <h1 className="text-xl font-semibold tracking-tight text-foreground flex items-center gap-2">
               <span className="text-2xl">🇦🇪</span>
               UAE VAT Returns Studio
             </h1>

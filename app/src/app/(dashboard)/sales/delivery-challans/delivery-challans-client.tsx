@@ -373,7 +373,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
             {/* Header & Main Actions */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-2">
+                    <h1 className="text-xl font-semibold tracking-tight text-foreground flex items-center gap-2">
                         <Truck className="h-7 w-7 text-primary" />
                         Delivery Challan Engine (Rule 55)
                     </h1>

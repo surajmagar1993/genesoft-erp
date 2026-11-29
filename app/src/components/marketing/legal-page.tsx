@@ -119,7 +119,7 @@ export async function LegalPage({ pageKey }: { pageKey: string }) {
     return (
         <div className={`${SITE_CONTAINER} py-14 md:py-20`}>
             <header className="max-w-4xl">
-                <h1 className="text-balance text-4xl font-bold tracking-tight text-s-ink">{def.title}</h1>
+                <h1 className="text-balance text-4xl font-semibold tracking-tight text-s-ink">{def.title}</h1>
                 {updated && <p className="mt-2 text-sm text-s-muted">Last updated: {updated}</p>}
                 <div className="mt-6 rounded-xl border border-s-border bg-s-orange-tint/60 p-5 text-sm leading-relaxed text-s-text [&_a]:text-s-orange-text [&_a]:underline [&_strong]:text-s-ink">
                     <InlineText v={summary} />

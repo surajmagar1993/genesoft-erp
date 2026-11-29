@@ -368,7 +368,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                             <Truck className="h-5 w-5" />
                         </div>
                         <div>
-                            <h1 className="text-2xl font-bold tracking-tight">Purchase & Procurement</h1>
+                            <h1 className="text-xl font-semibold tracking-tight">Purchase & Procurement</h1>
                             <p className="text-sm text-muted-foreground">
                                 Manage vendor procurement, purchase orders, multi-facility goods intake, and AP billing.
                             </p>

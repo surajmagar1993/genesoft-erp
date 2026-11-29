@@ -16,7 +16,7 @@ export default async function AdminAuditPage() {
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight">Audit</h1>
+                    <h1 className="text-xl font-semibold tracking-tight">Audit</h1>
                     <p className="text-muted-foreground mt-1">
                         What the Super Admin did, and below it, what happens inside each client&apos;s workspace.
                     </p>

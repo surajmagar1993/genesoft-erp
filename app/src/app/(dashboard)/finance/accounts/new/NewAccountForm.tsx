@@ -69,7 +69,7 @@ export default function NewAccountForm({ parentAccounts }: Props) {
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">New Account</h1>
+          <h1 className="text-xl font-semibold tracking-tight">New Account</h1>
           <p className="text-muted-foreground">Add a new account to the chart of accounts</p>
         </div>
       </div>

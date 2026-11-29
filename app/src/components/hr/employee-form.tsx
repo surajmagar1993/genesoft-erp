@@ -132,7 +132,7 @@ export function EmployeeForm({
                     <Link href="/hr"><ArrowLeft className="h-4 w-4" /></Link>
                 </Button>
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight">{editing ? `Edit ${employee.displayName}` : "New employee"}</h1>
+                    <h1 className="text-xl font-semibold tracking-tight">{editing ? `Edit ${employee.displayName}` : "New employee"}</h1>
                     <p className="text-sm text-muted-foreground">{editing ? employee.employeeNumber : "An employee number is given when you save."}</p>
                 </div>
             </div>

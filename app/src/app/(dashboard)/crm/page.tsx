@@ -52,7 +52,7 @@ export default async function CRMPage() {
   return (
     <div className="flex-1 space-y-4 p-2 sm:p-4 md:p-6 lg:p-8 pt-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">CRM Dashboard</h1>
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">CRM Dashboard</h1>
         <div className="flex items-center space-x-2">
           <Link href="/crm/deals/new">
             <Button className="bg-blue-600 hover:bg-blue-500 text-white">

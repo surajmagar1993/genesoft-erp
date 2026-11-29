@@ -366,7 +366,7 @@ function AppSidebar({ access, accessLoaded, planModules, countryCode, multiJuris
                                     className="data-[state=open]:bg-sidebar-accent"
                                 >
                                     <Avatar className="h-8 w-8 rounded-lg">
-                                        <AvatarFallback className="rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 text-white text-sm font-medium">
+                                        <AvatarFallback className="rounded-lg bg-primary text-primary-foreground text-sm font-medium">
                                             {initialsOf(userName, userEmail)}
                                         </AvatarFallback>
                                     </Avatar>

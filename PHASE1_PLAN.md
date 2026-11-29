@@ -13,7 +13,7 @@ Every sales and purchase document works the way invoices do now: the list on the
 
 ## Steps (each one is its own commit, checked in the browser, pushed with the owner's OK)
 
-### Step 0: Look (small, first, touches every page)
+### Step 0: Look ✅ done 2026-11-29 (orange #9D500B light / #F28C33 dark, Inter, compact tables, `text-xl` titles; axe WCAG clean on 30 tenant and 20 Super Admin pages, light and dark; the "avatar overlap" was the dev-only Next.js button)
 - Use the Inter font that is already loaded: `--font-sans` points at the missing `--font-geist-sans`.
 - Orange accent tokens (`--primary`, `--ring`, the active sidebar item, links) in light and dark mode. Text contrast stays at least 4.5:1: white text on orange buttons needs a dark-enough orange, so pick the shade by measuring it.
 - Compact list style shared by every list: 13 px rows about 48 px tall, 11 px uppercase grey headers on a tinted band, thin row dividers, coloured status text in lists (pills stay on detail views), page titles about 20 px with no subtitle on list pages.

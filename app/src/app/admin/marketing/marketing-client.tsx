@@ -104,7 +104,7 @@ export function MarketingClient({ initial }: { initial: MarketingOverview }) {
     return (
         <div className="space-y-6">
             <div>
-                <h1 className="text-3xl font-bold tracking-tight">Marketing Emails</h1>
+                <h1 className="text-xl font-semibold tracking-tight">Marketing Emails</h1>
                 <p className="text-muted-foreground mt-1">
                     Send product news, tips and offers to users who opted in, by kind of email and by business. Every email carries an unsubscribe link and the company address.
                 </p>

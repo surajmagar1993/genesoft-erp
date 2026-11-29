@@ -669,7 +669,7 @@ export function EmailsClient({ initialData }: EmailsClientProps) {
                             <Mail className="h-6 w-6" />
                         </div>
                         <div>
-                            <h1 className="text-2xl font-bold tracking-tight">CRM Email Hub & Mailboxes</h1>
+                            <h1 className="text-xl font-semibold tracking-tight">CRM Email Hub & Mailboxes</h1>
                             <p className="text-sm text-muted-foreground">
                                 Multi-account corporate inbox, CRM thread timeline sync, merge-tag templates, and real-time open tracking.
                             </p>

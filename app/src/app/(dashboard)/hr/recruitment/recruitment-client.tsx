@@ -458,7 +458,7 @@ export function RecruitmentClient({ initialData }: RecruitmentClientProps) {
             {/* Header & Quick Action Buttons */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-2">
+                    <h1 className="text-xl font-semibold tracking-tight text-foreground flex items-center gap-2">
                         <Users className="h-7 w-7 text-primary" />
                         Recruitment & Applicant Tracking (ATS)
                     </h1>

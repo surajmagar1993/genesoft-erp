@@ -85,7 +85,7 @@ export default function LeadDetailClient({ lead, initialTasks, initialLogs }: Pr
           </Button>
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-bold tracking-tight">{lead.title}</h1>
+              <h1 className="text-xl font-semibold tracking-tight">{lead.title}</h1>
               <Badge variant="outline" className={`${status.color} gap-1 px-2 py-0.5`}>
                 <StatusIcon className="h-3 w-3" />
                 {status.label}

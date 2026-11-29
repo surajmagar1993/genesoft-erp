@@ -365,7 +365,7 @@ export function EwayClient({ initialData }: EwayClientProps) {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-3xl font-bold tracking-tight">E-Way Bills Studio</h1>
+            <h1 className="text-xl font-semibold tracking-tight">E-Way Bills Studio</h1>
             <Badge variant="outline" className="border-emerald-500/50 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold text-xs">
               🇮🇳 Rule 138 CGST
             </Badge>

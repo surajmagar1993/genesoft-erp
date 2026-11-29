@@ -11,7 +11,7 @@ export default async function WebsitePagesPage() {
     return (
         <div className="mx-auto max-w-5xl space-y-6 px-4 pb-12">
             <div className="border-b pb-5">
-                <h1 className="text-2xl font-bold tracking-tight">Pages</h1>
+                <h1 className="text-xl font-semibold tracking-tight">Pages</h1>
                 <p className="text-sm text-muted-foreground">
                     Edit the text of each page. Until a page is published here, it shows the built-in text. Legal pages show &quot;Last updated&quot; as the day
                     you publish them.

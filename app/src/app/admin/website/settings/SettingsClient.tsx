@@ -56,7 +56,7 @@ export function SettingsClient({ initial }: { initial: SiteSettingsData }) {
         <div className="mx-auto max-w-5xl space-y-6 px-4 pb-12">
             <div className="flex flex-col gap-3 border-b pb-5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight">Site settings</h1>
+                    <h1 className="text-xl font-semibold tracking-tight">Site settings</h1>
                     <p className="text-sm text-muted-foreground">Contact details, office hours and links used across the website, footer and forms.</p>
                 </div>
                 <Button onClick={save} disabled={busy}>{busy ? "Saving…" : "Save settings"}</Button>

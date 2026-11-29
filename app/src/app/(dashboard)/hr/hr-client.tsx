@@ -483,7 +483,7 @@ export function HRClient({ initialData, payrollData, recruitmentData }: HRClient
                             <Users className="h-5 w-5" />
                         </div>
                         <div>
-                            <h1 className="text-2xl font-bold tracking-tight">HR & Workforce Management</h1>
+                            <h1 className="text-xl font-semibold tracking-tight">HR & Workforce Management</h1>
                             <p className="text-sm text-muted-foreground">
                                 Manage employee profiles, departments, daily attendance rosters, and leave approvals.
                             </p>
@@ -508,7 +508,7 @@ export function HRClient({ initialData, payrollData, recruitmentData }: HRClient
                         variant="outline"
                         size="sm"
                         asChild
-                        className="bg-primary/10 text-primary hover:bg-primary/20 border-primary/20"
+                        className="bg-primary/10 text-primary hover:bg-primary/15 border-primary/20"
                     >
                         <Link href="/hr/portal">
                             <UserCheck className="mr-2 h-4 w-4" />

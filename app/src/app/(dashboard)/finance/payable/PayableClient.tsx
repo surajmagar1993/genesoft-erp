@@ -55,7 +55,7 @@ export default function PayableClient({ summary, creditors }: PayableClientProps
     <div className="flex flex-col gap-6 p-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Accounts Payable</h1>
+          <h1 className="text-xl font-semibold tracking-tight">Accounts Payable</h1>
           <p className="text-muted-foreground">Manage and track bills and money owed to vendors.</p>
         </div>
         <div className="flex gap-2">

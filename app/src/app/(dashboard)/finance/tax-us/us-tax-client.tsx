@@ -288,7 +288,7 @@ export function UsTaxClient({ initialData }: Props) {
           <div className="flex items-center gap-3">
             <span className="text-3xl">🇺🇸</span>
             <div>
-              <h1 className="text-2xl font-bold tracking-tight">
+              <h1 className="text-xl font-semibold tracking-tight">
                 US Sales Tax, Nexus & IRS Form 1099 Desk
               </h1>
               <p className="text-sm text-muted-foreground">

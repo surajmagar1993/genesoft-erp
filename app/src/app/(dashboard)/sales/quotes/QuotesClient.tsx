@@ -118,7 +118,7 @@ export default function QuotesClient({ initialQuotes, total, page, pageSize }: P
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight">Quotations</h1>
+                    <h1 className="text-xl font-semibold tracking-tight">Quotations</h1>
                     <p className="text-muted-foreground mt-1">Manage estimates and proposals</p>
                 </div>
                 <Button size="sm" onClick={() => router.push("/sales/quotes/new")}>

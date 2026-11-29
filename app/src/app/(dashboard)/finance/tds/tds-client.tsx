@@ -317,7 +317,7 @@ export function TdsClient({ initialData }: TdsClientProps) {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-bold tracking-tight">TDS & Tax Withholding</h1>
+                <h1 className="text-xl font-semibold tracking-tight">TDS & Tax Withholding</h1>
                 <Badge variant="outline" className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20 text-xs font-semibold">
                   Form 26Q & Challan 281
                 </Badge>

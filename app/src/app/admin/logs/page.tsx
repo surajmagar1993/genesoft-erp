@@ -25,7 +25,7 @@ export default async function SystemLogsPage() {
             {/* Header */}
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight">System Telemetry</h1>
+                    <h1 className="text-xl font-semibold tracking-tight">System Telemetry</h1>
                     <p className="text-muted-foreground mt-1">
                         Real-time platform-wide infrastructure and application health logs.
                     </p>

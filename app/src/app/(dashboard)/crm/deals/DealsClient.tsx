@@ -155,7 +155,7 @@ export default function DealsClient({ initialDeals, total, page, pageSize }: Pro
         <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight">Deals</h1>
+                    <h1 className="text-xl font-semibold tracking-tight">Deals</h1>
                     <p className="text-muted-foreground mt-1">Track your sales pipeline and revenue</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">

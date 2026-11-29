@@ -68,7 +68,7 @@ export default function EditAccountForm({ account, parentAccounts }: Props) {
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Edit Account</h1>
+          <h1 className="text-xl font-semibold tracking-tight">Edit Account</h1>
           <p className="text-muted-foreground">{account.code} — {account.name}</p>
         </div>
       </div>

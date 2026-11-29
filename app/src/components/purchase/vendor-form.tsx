@@ -58,7 +58,7 @@ export function VendorForm() {
                     <Link href="/purchase"><ArrowLeft className="h-4 w-4" /></Link>
                 </Button>
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight">New supplier</h1>
+                    <h1 className="text-xl font-semibold tracking-tight">New supplier</h1>
                     <p className="text-sm text-muted-foreground">Suppliers can be used on purchase orders, RFQs and bills.</p>
                 </div>
             </div>

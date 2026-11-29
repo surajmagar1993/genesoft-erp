@@ -124,7 +124,7 @@ export function PricingClient({ regions, planConfig, tab }: { regions: PricingRe
     return (
         <div className="mx-auto max-w-7xl space-y-5 px-4 pb-12">
             <div className="border-b pb-5">
-                <h1 className="text-2xl font-bold tracking-tight">Pricing &amp; Plans</h1>
+                <h1 className="text-xl font-semibold tracking-tight">Pricing &amp; Plans</h1>
                 <p className="mt-0.5 text-sm text-muted-foreground">Prices per region, and what each plan includes.</p>
             </div>
 

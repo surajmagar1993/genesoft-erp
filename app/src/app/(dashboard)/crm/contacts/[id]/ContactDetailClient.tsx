@@ -54,7 +54,7 @@ export default function ContactDetailClient({ contact, ledger, initialTasks, ini
           </Button>
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-bold tracking-tight">{contact.display_name}</h1>
+              <h1 className="text-xl font-semibold tracking-tight">{contact.display_name}</h1>
               <Badge variant="outline" className="capitalize">
                 {contact.type?.toLowerCase() || "individual"}
               </Badge>

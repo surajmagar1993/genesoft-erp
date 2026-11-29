@@ -46,7 +46,7 @@ export function MediaClient({ media }: { media: Media[] }) {
     return (
         <div className="mx-auto max-w-6xl space-y-6 px-4 pb-12">
             <div className="border-b pb-5">
-                <h1 className="text-2xl font-bold tracking-tight">Media library</h1>
+                <h1 className="text-xl font-semibold tracking-tight">Media library</h1>
                 <p className="text-sm text-muted-foreground">Images for the website: portfolio, clients, team and pages. PNG, JPG or WebP, up to 5 MB.</p>
             </div>
             <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-end">

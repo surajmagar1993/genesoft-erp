@@ -94,7 +94,7 @@ export default function BillsClient({ bills }: BillsClientProps) {
     <div className="flex flex-col gap-6 p-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Vendor Bills</h1>
+          <h1 className="text-xl font-semibold tracking-tight">Vendor Bills</h1>
           <p className="text-muted-foreground">Manage your incoming invoices and payment schedules.</p>
         </div>
         <Link href="/finance/bills/new">

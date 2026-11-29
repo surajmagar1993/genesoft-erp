@@ -446,7 +446,7 @@ export function PerformanceClient({ initialData }: PerformanceClientProps) {
                         <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600/10 text-indigo-700 dark:text-indigo-400">
                             <Award className="h-5 w-5" />
                         </div>
-                        <h1 className="text-2xl font-bold tracking-tight">Performance & Training</h1>
+                        <h1 className="text-xl font-semibold tracking-tight">Performance & Training</h1>
                     </div>
                     <p className="text-sm text-muted-foreground mt-1">
                         360 appraisal cycles, employee OKRs & goals, competency scoring, and corporate learning certifications.

@@ -35,7 +35,7 @@ export default async function SystemHealthPage() {
     return (
         <div className="space-y-8 animate-in fade-in duration-700">
             <div className="flex flex-col gap-2">
-                <h1 className="text-3xl font-bold tracking-tight">System Infrastructure Health</h1>
+                <h1 className="text-xl font-semibold tracking-tight">System Infrastructure Health</h1>
                 <p className="text-muted-foreground text-lg">
                     Live checks of the database and the services Genesoft depends on, run when this page loads.
                 </p>

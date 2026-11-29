@@ -542,7 +542,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
             {/* Page Header */}
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
+                    <h1 className="text-xl font-semibold tracking-tight text-foreground flex items-center gap-2">
                         <FolderKanban className="h-7 w-7 text-primary" />
                         Projects & Task Delivery
                     </h1>

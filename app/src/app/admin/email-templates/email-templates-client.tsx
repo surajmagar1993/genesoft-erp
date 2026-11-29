@@ -279,7 +279,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
             <div className="flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-4">
                 <div>
                     <div className="flex items-center gap-2">
-                        <h1 className="text-3xl font-bold tracking-tight">System Email Templates</h1>
+                        <h1 className="text-xl font-semibold tracking-tight">System Email Templates</h1>
                         <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 text-xs font-semibold">
                             Transactional Engine v2.0
                         </Badge>
@@ -511,7 +511,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
                                     </p>
 
                                     <div className="flex items-center justify-between mt-3 pt-2 border-t border-border/50 text-xs text-muted-foreground">
-                                        <span className="font-mono text-xs text-primary/80">
+                                        <span className="font-mono text-xs text-primary">
                                             {t.key}
                                         </span>
                                         <div className="flex items-center gap-2">

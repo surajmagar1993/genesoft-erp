@@ -199,7 +199,7 @@ export function KsaVatClient({ initialData }: Props) {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-bold tracking-tight">KSA VAT (15%) & ZATCA Fatoora</h1>
+                <h1 className="text-xl font-semibold tracking-tight">KSA VAT (15%) & ZATCA Fatoora</h1>
                 <span className="rounded-md bg-emerald-500/30 px-2 py-0.5 text-xs font-semibold text-emerald-200 ring-1 ring-emerald-400/30">
                   🇸🇦 ZATCA E-Invoicing Phase 1 & 2
                 </span>

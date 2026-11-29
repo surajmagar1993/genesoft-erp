@@ -278,7 +278,7 @@ export default function WhatsAppClient({
             {/* Header Title */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2.5">
+                    <h1 className="text-xl font-semibold tracking-tight flex items-center gap-2.5">
                         <div className="h-9 w-9 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/30">
                             <MessageSquare className="h-5 w-5" />
                         </div>

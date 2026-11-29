@@ -279,7 +279,7 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
                                 </CardTitle>
                                 <Badge
                                     variant="secondary"
-                                    className="text-base font-bold font-mono px-3 py-1 bg-primary/20 text-primary border-primary/30"
+                                    className="text-base font-bold font-mono px-3 py-1 bg-primary/10 text-primary border-primary/30"
                                 >
                                     {PLAN_TIERS[currentPlan]?.name || currentPlan}
                                 </Badge>

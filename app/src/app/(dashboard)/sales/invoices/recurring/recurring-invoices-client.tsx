@@ -225,7 +225,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                             <Repeat className="h-6 w-6" />
                         </div>
                         <div>
-                            <h1 className="text-2xl font-bold tracking-tight text-foreground">
+                            <h1 className="text-xl font-semibold tracking-tight text-foreground">
                                 Recurring Invoices & Subscriptions
                             </h1>
                             <p className="text-sm text-muted-foreground">

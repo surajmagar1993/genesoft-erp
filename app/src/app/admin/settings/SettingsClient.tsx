@@ -73,7 +73,7 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b pb-5">
                 <div>
                     <div className="flex items-center gap-2">
-                        <h1 className="text-2xl font-bold tracking-tight">Platform System Settings</h1>
+                        <h1 className="text-xl font-semibold tracking-tight">Platform System Settings</h1>
                         <Badge variant="outline" className="text-xs font-bold border-primary/20 bg-primary/5">
                             Global Config
                         </Badge>

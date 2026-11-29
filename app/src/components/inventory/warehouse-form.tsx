@@ -66,7 +66,7 @@ export function WarehouseForm({ warehouses, warehouse }: { warehouses: Warehouse
                     <Link href="/inventory?tab=warehouses"><ArrowLeft className="h-4 w-4" /></Link>
                 </Button>
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight">{editing ? `Edit ${warehouse.name}` : "New warehouse"}</h1>
+                    <h1 className="text-xl font-semibold tracking-tight">{editing ? `Edit ${warehouse.name}` : "New warehouse"}</h1>
                     <p className="text-sm text-muted-foreground">A place where you keep stock.</p>
                 </div>
             </div>

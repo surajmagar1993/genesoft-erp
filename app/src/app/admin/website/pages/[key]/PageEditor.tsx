@@ -74,7 +74,7 @@ export function PageEditor({ page }: { page: Page }) {
                     <Link href="/admin/website/pages" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
                         <ArrowLeft className="h-3.5 w-3.5" /> Pages
                     </Link>
-                    <h1 className="text-2xl font-bold tracking-tight">{page.label}</h1>
+                    <h1 className="text-xl font-semibold tracking-tight">{page.label}</h1>
                     <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                         {page.publishedAt
                             ? `Published ${new Date(page.publishedAt).toLocaleString()}`

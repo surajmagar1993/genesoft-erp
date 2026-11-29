@@ -218,7 +218,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                         </div>
                         <div>
                             <div className="flex flex-wrap items-center gap-2">
-                                <h1 className="text-2xl font-bold tracking-tight">{tenant.name}</h1>
+                                <h1 className="text-xl font-semibold tracking-tight">{tenant.name}</h1>
                                 <Badge variant={tenant.isActive ? "default" : "destructive"} className="text-xs font-bold">
                                     {tenant.isActive ? "Active" : closure?.status === "PURGED" ? "Data deleted" : closure ? "Closed" : "Suspended"}
                                 </Badge>
