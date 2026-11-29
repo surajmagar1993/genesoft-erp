@@ -1,6 +1,6 @@
 # 🤖 AI System Context — Genesoft ERP & CRM
 
-> **Last Updated:** 2026-11-13
+> **Last Updated:** 2026-11-29
 >
 > **Read `CLAUDE.md` first.** Its Security Rules describe the code as it is today and override anything below. The module sections further down were written when each module was first built (2026-03 to 2026-09) and are kept for history; where they disagree with `CLAUDE.md`, `CLAUDE.md` wins.
 
@@ -17,7 +17,9 @@ This project uses several Markdown files to track state and requirements:
 5. **`GO_LIVE_CHECKLIST.md`**: Domain switch, keys and steps before real customers.
 6. **`BUG_REPORT.md`**: The 2026-10-14 module audit and its fix log (fully worked through).
 7. **`WEBSITE_OVERHAUL_PLAN.md`**: Plan for the genesoftinfotech.com company website.
-8. **`.memory/`**: Architectural decisions and patterns.
+8. **`ZOHO_COMPARISON.md`**: Genesoft vs Zoho Books + Zoho People (modules, screens, measured design) and the phase plan.
+9. **`PHASE1_PLAN.md`**: Phase 1 (Books screens) steps and owner decisions.
+10. **`.memory/`**: Architectural decisions and patterns.
 
 ## 🛠 Tech Stack
 *   **Framework**: Next.js 16 (App Router)

@@ -1,4 +1,4 @@
-> **Last Updated:** 2026-11-18 | **Status:** testing on genesoftdev.vercel.app, not live yet | Open work: `REMAINING_TASKS.md` → "Open items"
+> **Last Updated:** 2026-11-29 | **Status:** testing on genesoftdev.vercel.app, not live yet | Open work: `REMAINING_TASKS.md` → "Open items"
 
 ## 🎯 Project Overview
 Multi-tenant SaaS ERP & CRM built with Next.js 16, TypeScript, Tailwind CSS, Prisma, and Supabase.
@@ -9,6 +9,7 @@ Multi-tenant SaaS ERP & CRM built with Next.js 16, TypeScript, Tailwind CSS, Pri
 - **`MODULE_CHECKLIST.md`**: Roadmap of 120+ ERP modules.
 - **`TASK_TRACKER.md`**: Active development progress.
 - **`REMAINING_TASKS.md`**: Pending-only task list.
+- **`PHASE1_PLAN.md`**: Phase 1 (Books screens) step by step; Steps 0–2 done 2026-11-29 (look, shared list-and-detail screen, quotes).
 - **`ZOHO_COMPARISON.md`**: Genesoft vs Zoho Books + Zoho People (modules, screens, design measured 2026-11-29) and the proposed phase plan, which is still to be decided.
 - **`.memory/`**: Architectural decisions and patterns history.
 

@@ -1,4 +1,4 @@
-> **Last Updated:** 2026-11-18 | Current rules: root `CLAUDE.md` → Security Rules | Open work: `REMAINING_TASKS.md` → "Open items"
+> **Last Updated:** 2026-11-29 | Current rules: root `CLAUDE.md` → Security Rules | Open work: `REMAINING_TASKS.md` → "Open items"
 
 ## 📦 Scope
 Application source code including components, hooks, actions, and utilities.
@@ -12,6 +12,8 @@ Application source code including components, hooks, actions, and utilities.
   - `admin/email-templates.ts`: System transactional email templates and live dispatch.
   - `finance/*.ts`: Regional tax return actions (GST, TDS, UAE VAT, KSA ZATCA, UK VAT, Australia BAS).
 - `components/`: UI components using shadcn/ui.
+  - `documents/document-workspace.tsx` + `documents/document-list-pane.tsx`: the shared list-and-detail screen for every document (saved views `?view=`, coloured status text, tick boxes with a bulk bar, CSV export). Invoices and quotes use it; Phase 1 brings the rest (`PHASE1_PLAN.md`).
+  - `invoices/templates/template-classic.tsx`: the Standard layout (India sample everywhere, bilingual Saudi sample in SA), data from `lib/invoice-standard.ts`, shared with the PDF (`lib/pdf/StandardInvoicePdf.tsx`).
   - `ui/dialog.tsx`: native `<dialog>` modals (Dialog/AlertDialog/Sheet share `ModalSurface`); menus portal into the open dialog via `useDialogLayer`.
   - `ui/tabs.tsx`: tab bars scroll sideways (`tabs-scroll` in globals.css) and keep the selected tab in view.
   - `inventory/barcode-scanner-modal.tsx`: Web Audio API beep & camera/wedge scanner.
@@ -32,6 +34,9 @@ Application source code including components, hooks, actions, and utilities.
   - `get-tenant-id.ts`: Multi-tenant boundary + role helpers (`getTenantId` any role, `getTenantWriterId` USER+, `getTenantManagerId` MANAGER+, `getTenantAdminId` ADMIN+, `getTenantRole`).
   - `secret-box.ts`: AES-256-GCM `sealSecret`/`openSecret`/`maskSecret` for stored tenant credentials (`ENCRYPTION_KEY`).
   - `demo-seed.ts`: `isDemoSeedEnabled()` gate for sample-data seeders (`ENABLE_DEMO_SEED`).
+  - `invoice-standard.ts`: `standardInvoiceData()` for the Standard layout (saved tax and totals, labels for invoices and quotes, Arabic labels).
+  - `quote-view.ts`: `quoteAsInvoiceView()` shows a quote in the Standard layout (`doc_kind: "quote"`).
+  - `pdf/StandardInvoicePdf.tsx`, `pdf/powered-by.tsx`, `pdf/fonts.ts`: Standard PDF, the "Powered by Genesoft Infotech" footer with page numbers, Noto fonts (keep `lineHeight` off `<Page>`).
   - `invoice-mapper.ts`: Prisma invoice → `InvoiceDB` mapper shared by actions and the portal PDF route.
   - `smtp-guard.ts`: Rejects private/internal SMTP hosts and non-mail ports.
   - `utils.ts`: `formatCurrency(amount, code)` global formatter.

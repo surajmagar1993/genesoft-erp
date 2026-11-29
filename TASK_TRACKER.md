@@ -1,6 +1,6 @@
 # ERP & CRM Multi-Platform SaaS — Master Task Tracker
 
-> **Last Updated:** 2026-11-18 (v17) — history up to September 2026 is kept below as written; see "October–November 2026" at the end for what changed since, and `REMAINING_TASKS.md` → "Open items" for pending work.
+> **Last Updated:** 2026-11-29 (v18) — history up to September 2026 is kept below as written; see "October–November 2026" at the end for what changed since, and `REMAINING_TASKS.md` → "Open items" for pending work.
 >
 > **Was (2026-09-17, v14):** **Branch:** `main` | **P2 Progress:** 100% COMPLETE ✅ | **P3 in Progress:** Project Management & Invoice Features 100% COMPLETE ✅ | Payroll, Manufacturing, Budgets & RFQ COMPLETE ✅
 
@@ -249,4 +249,9 @@ Details in `git log`, `BUG_REPORT.md` and `REMAINING_TASKS.md`.
 - [x] Invoice templates and customisation, Customers (contacts + companies merged), one-page forms for invoices/quotes/orders/products/customers, list paging, accessibility across all modules, invoices split view and redesigned invoice view **(2026-11-28/29, live at f9de7c3)**
 - [x] Zoho Books + Zoho People comparison (modules, screens, design measured): `ZOHO_COMPARISON.md` **(2026-11-29)**
 - [x] Standard Tax Invoice as the default layout, matching the owner's India and Saudi samples (screen + PDF, Arabic font), with Udyam, Saudi national address, CR and quotation number fields **(2026-11-29)**
+- [x] "Powered by Genesoft Infotech" with the Genesoft mark on every invoice (all layouts, every country, screen and PDF) and page numbers on every PDF page **(2026-11-29)**
+- [x] Phase 1 Step 0: look (Inter font, brand orange, light sidebar with orange active item, compact lists, smaller titles) **(2026-11-29)**
+- [x] Phase 1 Step 1: shared list-and-detail screen with saved views and bulk actions, on invoices; email-send now adds a draft to the customer's statement **(2026-11-29)**
+- [x] Phase 1 Step 2: quotes list + detail (Standard layout, PDF, email, convert to invoice / order, statuses, bulk actions) **(2026-11-29)**
+- [ ] Phase 1 Steps 3–8: sales orders, customers 360°, bills and credit notes, items, invoices list polish, checks (`PHASE1_PLAN.md`)
 - [ ] Open: see `REMAINING_TASKS.md` → "Open items"

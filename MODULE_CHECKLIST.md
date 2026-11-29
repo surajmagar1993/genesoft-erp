@@ -1,6 +1,6 @@
 # 📋 ERP & CRM Module Checklist (MVP Status)
 
-> **Last Updated:** 2026-11-13. ✅ = built. ⏸ = switched off for businesses (`NEXT_PUBLIC_ENABLE_PARKED_MODULES`), ❌ = removed. Government-filing modules are hidden (`NEXT_PUBLIC_ENABLE_COMPLIANCE_MODULES`) and aren't connected to any government system. Current rules: `CLAUDE.md`; pending work: `REMAINING_TASKS.md`.
+> **Last Updated:** 2026-11-29. ✅ = built. ⏸ = switched off for businesses (`NEXT_PUBLIC_ENABLE_PARKED_MODULES`), ❌ = removed. Government-filing modules are hidden (`NEXT_PUBLIC_ENABLE_COMPLIANCE_MODULES`) and aren't connected to any government system. Current rules: `CLAUDE.md`; pending work: `REMAINING_TASKS.md`.
 
 ### 🔴 P1: Core Business Operations — ✅ COMPLETE
 
@@ -22,7 +22,7 @@
 #### 🛒 Sales & Invoicing
 - [x] **Products Catalog**: DB exists, UI exists, CRUD Actions live ✅
 - [x] **Services Catalog**: Supported via ProductType ✅
-- [x] **Quotations**: Full CRUD live, (Standardized: Pagination & Filtering) ✅
+- [x] **Quotations**: Full CRUD live, (Standardized: Pagination & Filtering) ✅ · list + detail, PDF, email, convert to invoice/order **(2026-11-29)**
 - [x] **Sales Orders**: Full CRUD live, (Standardized: Pagination & Filtering) ✅
 - [x] **Invoicing**: FULL Indian Tax Invoice support ✅
 - [x] **Payment Tracking**: Record partial/full payments (UI + Actions) ✅
