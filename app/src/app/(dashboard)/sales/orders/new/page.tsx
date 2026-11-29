@@ -9,7 +9,7 @@ export default function NewOrderPage() {
 
     const handleSave = async (data: OrderFormData) => {
         const { id, ...rest } = data
-        const { error } = await createOrder({
+        const { id: newId, error } = await createOrder({
             order_number: rest.orderNumber,
             customer_name: rest.customerName,
             customer_email: rest.customerEmail,
@@ -37,7 +37,8 @@ export default function NewOrderPage() {
             toast.error(error)
         } else {
             toast.success("Sales order created")
-            router.push("/sales/orders")
+            // Open the new order beside the list
+            router.push(newId ? `/sales/orders/${newId}` : "/sales/orders")
         }
     }
 

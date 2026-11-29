@@ -3,61 +3,108 @@ import { buildInvoiceLines, contactPlaceOfSupply } from "@/lib/invoice-lines"
 import { mapPrismaInvoiceToDB, type InvoiceWithRelations } from "@/lib/invoice-mapper"
 import { roundMoney } from "@/lib/gst-engine"
 import type { InvoiceDB } from "@/app/actions/sales/invoices"
+import type { Contact, Prisma, Tenant } from "@prisma/client"
+
+/** A quote or sales order with what the layout needs */
+interface SalesDocument {
+    id: string
+    number: string
+    status: string
+    date: Date
+    due: Date | null
+    currencyCode: string
+    subtotal: Prisma.Decimal | number
+    taxAmount: Prisma.Decimal | number
+    total: Prisma.Decimal | number
+    discount: Prisma.Decimal | number
+    discountType: string
+    notes: string | null
+    terms: string | null
+    reference: string | null
+    /** The quote an order came from */
+    quotationNumber?: string
+    customerName: string
+    customerEmail: string
+    contactId: string | null
+    contact: Contact | null
+    tenant: Tenant
+    items: { productName: string; description: string | null; qty: Prisma.Decimal | number; unitPrice: Prisma.Decimal | number; taxPercent: Prisma.Decimal | number }[]
+    createdAt: Date
+    updatedAt: Date
+}
 
 /**
- * A quotation shown, printed and emailed in the Standard invoice layout (titled "Quotation", with its
- * own labels and no payment rows). The tax per line is worked out the same way as when the quote is
- * turned into an invoice; the totals are the quote's saved ones. Callers check the tenant first.
+ * A quote or sales order shown, printed and emailed in the Standard invoice layout (its own title and
+ * labels, no payment rows). The tax per line is worked out as when it is turned into an invoice; the
+ * totals are the document's saved ones. Callers check the tenant first.
  */
-export async function quoteAsInvoiceView(tenantId: string, id: string): Promise<InvoiceDB | null> {
-    const q = await prisma.quote.findFirst({ where: { id, tenantId }, include: { items: true, contact: true, tenant: true } })
-    if (!q) return null
-
-    const placeOfSupply = contactPlaceOfSupply(q.contact)
-    const lines = q.items.map((i) => ({
+async function salesDocumentView(tenantId: string, kind: "quote" | "order", d: SalesDocument): Promise<InvoiceDB> {
+    const placeOfSupply = contactPlaceOfSupply(d.contact)
+    const lines = d.items.map((i) => ({
         description: i.description?.trim() ? `${i.productName} — ${i.description}` : i.productName,
         quantity: Number(i.qty),
         unitPrice: Number(i.unitPrice),
         taxRate: Number(i.taxPercent),
     }))
     const built = lines.length
-        ? await buildInvoiceLines(tenantId, lines, placeOfSupply, { discount: Number(q.discount || 0), discountType: q.discountType })
+        ? await buildInvoiceLines(tenantId, lines, placeOfSupply, { discount: Number(d.discount || 0), discountType: d.discountType })
         : { items: [], discount: 0 }
 
     const asInvoice = {
-        id: q.id,
+        id: d.id,
         tenantId,
-        contactId: q.contactId,
-        invoiceNumber: q.quoteNumber,
+        contactId: d.contactId,
+        invoiceNumber: d.number,
         type: "TAX_INVOICE",
-        status: q.status,
-        invoiceDate: q.quoteDate,
-        dueDate: q.validUntil,
-        currencyCode: q.currencyCode,
-        subtotal: q.subtotal,
-        taxAmount: q.taxAmount,
-        total: q.total,
+        status: d.status,
+        invoiceDate: d.date,
+        dueDate: d.due,
+        currencyCode: d.currencyCode,
+        subtotal: d.subtotal,
+        taxAmount: d.taxAmount,
+        total: d.total,
         discount: roundMoney(Number(built.discount || 0)),
         placeOfSupply,
-        notes: q.notes,
-        terms: q.termsAndConditions,
-        billTo: { name: q.customerName, email: q.customerEmail, gstin: q.contact?.gstin || "", reference: q.reference || "" },
-        items: built.items.map((it, i) => ({ ...it, id: `${q.id}-${i}`, invoiceId: q.id })),
-        contact: q.contact,
-        tenant: q.tenant,
-        createdAt: q.createdAt,
-        updatedAt: q.updatedAt,
+        notes: d.notes,
+        terms: d.terms,
+        billTo: { name: d.customerName, email: d.customerEmail, gstin: d.contact?.gstin || "", reference: d.reference || "", quotationNumber: d.quotationNumber || "" },
+        items: built.items.map((it, i) => ({ ...it, id: `${d.id}-${i}`, invoiceId: d.id })),
+        contact: d.contact,
+        tenant: d.tenant,
+        createdAt: d.createdAt,
+        updatedAt: d.updatedAt,
     } as unknown as InvoiceWithRelations
 
     return {
         ...mapPrismaInvoiceToDB(asInvoice),
-        doc_kind: "quote",
-        invoice_title: "Quotation",
+        doc_kind: kind,
+        invoice_title: kind === "quote" ? "Quotation" : "Sales Order",
         template_id: "CLASSIC",
-        // Nothing invoice-only on a quotation: no payment terms, payments, declaration or ZATCA QR
+        // Nothing invoice-only: no payment terms, payments, declaration or ZATCA QR
         payment_terms: "",
         amount_paid: undefined,
         declaration: "",
         zatca_tlv: null,
     }
+}
+
+/** A quotation in the Standard layout (titled "Quotation") */
+export async function quoteAsInvoiceView(tenantId: string, id: string): Promise<InvoiceDB | null> {
+    const q = await prisma.quote.findFirst({ where: { id, tenantId }, include: { items: true, contact: true, tenant: true } })
+    if (!q) return null
+    return salesDocumentView(tenantId, "quote", {
+        ...q, number: q.quoteNumber, date: q.quoteDate, due: q.validUntil, terms: q.termsAndConditions,
+    })
+}
+
+/** A sales order in the Standard layout (titled "Sales Order"; its expected date as the due date) */
+export async function orderAsInvoiceView(tenantId: string, id: string): Promise<InvoiceDB | null> {
+    const o = await prisma.salesOrder.findFirst({ where: { id, tenantId }, include: { items: true, contact: true, tenant: true, quote: { select: { quoteNumber: true } } } })
+    if (!o) return null
+    const quotationNumber = o.quote?.quoteNumber || ""
+    return salesDocumentView(tenantId, "order", {
+        ...o, number: o.orderNumber, date: o.orderDate, due: o.expectedDate, terms: o.termsAndConditions, quotationNumber,
+        // Older orders made from a quote stored the quote number as their reference: it isn't the customer's P.O.
+        reference: o.reference && o.reference !== quotationNumber ? o.reference : null,
+    })
 }

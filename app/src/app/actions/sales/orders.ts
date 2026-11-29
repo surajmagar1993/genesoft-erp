@@ -18,6 +18,10 @@ import { syncLedgerIn } from "@/lib/ledger"
 import { syncInvoiceStock } from "@/lib/stock"
 import { fireWorkflowEvent } from "@/lib/workflow-engine"
 import { logTenantAudit } from "@/lib/tenant-audit"
+import { safeAction } from "@/lib/safe-action"
+import { orderAsInvoiceView } from "@/lib/quote-view"
+import { emailSalesDocument } from "@/lib/document-email"
+import type { InvoiceDB } from "@/app/actions/sales/invoices"
 
 /** Documents are always in the business's own currency (never a browser-sent or "INR" default). */
 async function tenantCurrency(tenantId: string): Promise<string> {
@@ -175,22 +179,60 @@ export interface UpdateOrderPayload extends CreateOrderPayload {
   id: string
 }
 
+/** The moves an order's status may make: forward only, and cancel until it is delivered */
+const ORDER_MOVES: Record<SalesOrderStatus, SalesOrderStatus[]> = {
+  DRAFT: ["CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"],
+  CONFIRMED: ["PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"],
+  PROCESSING: ["SHIPPED", "DELIVERED", "CANCELLED"],
+  SHIPPED: ["DELIVERED", "CANCELLED"],
+  DELIVERED: [],
+  CANCELLED: [],
+}
+
+/**
+ * Checks a status change with the order row locked (call inside the transaction that saves it).
+ * Returns the reason it isn't allowed, or null. An order with a live (not cancelled) invoice can't be cancelled.
+ */
+async function orderStatusProblem(tx: Prisma.TransactionClient, tenantId: string, id: string, next: SalesOrderStatus): Promise<string | null> {
+  const rows: { status: SalesOrderStatus }[] = await tx.$queryRaw`select status::text as status from sales_orders where id = ${id}::uuid and tenant_id = ${tenantId}::uuid for update`
+  if (!rows.length) return "Sales order not found"
+  const current = rows[0].status
+  if (current === next) return null
+  if (!ORDER_MOVES[current]?.includes(next)) return `A ${current.toLowerCase()} order can't be marked ${next.toLowerCase()}`
+  if (next === "CANCELLED") {
+    const live = await tx.invoice.findFirst({ where: { tenantId, status: { not: "CANCELLED" }, billTo: { path: ["salesOrderId"], equals: id } }, select: { invoiceNumber: true } })
+    if (live) return `This order was invoiced as ${live.invoiceNumber}; cancel or credit that invoice first`
+  }
+  return null
+}
+
 export async function updateOrder(
   payload: UpdateOrderPayload
 ): Promise<{ error: string | null }> {
   try {
-    const tenantId = await getTenantWriterId(MODULE)
+    // Cancelling is a void: managers only (as the Cancel button)
+    const tenantId = payload.status === "CANCELLED" ? await getTenantManagerId(MODULE) : await getTenantWriterId(MODULE)
     const { id, ...fields } = payload
     const { header, items } = await orderData(tenantId, fields)
 
     // Header and lines together; nothing changes unless the order is this business's
+    let cancelled = false
     await prisma.$transaction(async (tx) => {
+      // A status change on the form follows the same rules as the status buttons
+      const before = await tx.salesOrder.findFirst({ where: { id, tenantId }, select: { status: true } })
+      if (!before) throw new Error("Order not found")
+      if (before.status !== fields.status) {
+        const problem = await orderStatusProblem(tx, tenantId, id, fields.status)
+        if (problem) throw new Error(problem)
+        cancelled = fields.status === "CANCELLED"
+      }
       const { count } = await tx.salesOrder.updateMany({ where: { id, tenantId }, data: header })
       if (count === 0) throw new Error("Order not found")
       await tx.salesOrderItem.deleteMany({ where: { orderId: id } })
       if (items.length > 0) await tx.salesOrderItem.createMany({ data: items.map((li) => ({ ...li, orderId: id })) })
     })
 
+    if (cancelled) await logTenantAudit(tenantId, "SALES_ORDER_CANCELLED", { target: { type: "SALES_ORDER", id }, metadata: { orderNumber: fields.order_number } })
     revalidatePath("/sales/orders")
     revalidatePath(`/sales/orders/${id}/edit`)
     return { error: null }
@@ -206,6 +248,9 @@ export async function deleteOrder(id: string): Promise<{ error: string | null }>
     const tenantId = await getTenantManagerId(MODULE)
     const order = isUuid(id) ? await prisma.salesOrder.findFirst({ where: { id, tenantId }, select: { orderNumber: true } }) : null
     if (!order) return { error: "Order not found" }
+    // Invoices point to their order inside their JSON, so the database wouldn't stop this delete
+    const billed = await prisma.invoice.findFirst({ where: { tenantId, billTo: { path: ["salesOrderId"], equals: id } }, select: { invoiceNumber: true } })
+    if (billed) return { error: `Order ${order.orderNumber} was invoiced as ${billed.invoiceNumber}, so it can't be deleted. Cancel it instead.` }
     const { count } = await prisma.salesOrder.deleteMany({ where: { id, tenantId } })
     if (count === 0) return { error: "Order not found" }
     await logTenantAudit(tenantId, "SALES_ORDER_DELETED", { target: { type: "SALES_ORDER", id }, metadata: { orderNumber: order.orderNumber } })
@@ -229,7 +274,7 @@ export async function convertQuoteToOrder(quoteId: string): Promise<{ orderId: s
   // A quote becomes one order, and not after it was invoiced directly
   const existing = await prisma.salesOrder.findFirst({ where: { tenantId, quoteId: quote.id }, select: { orderNumber: true } })
   if (existing) return { orderId: null, error: `Already turned into sales order ${existing.orderNumber}` }
-  const invoiced = await prisma.invoice.findFirst({ where: { tenantId, billTo: { path: ["quoteId"], equals: quote.id } }, select: { invoiceNumber: true } })
+  const invoiced = await prisma.invoice.findFirst({ where: { tenantId, status: { not: "CANCELLED" }, billTo: { path: ["quoteId"], equals: quote.id } }, select: { invoiceNumber: true } })
   if (invoiced) return { orderId: null, error: `Already invoiced as ${invoiced.invoiceNumber}` }
 
   // 2. Map payload
@@ -238,7 +283,8 @@ export async function convertQuoteToOrder(quoteId: string): Promise<{ orderId: s
     customer_name: quote.customerName,
     customer_email: quote.customerEmail,
     order_date: new Date().toISOString().split("T")[0],
-    reference: quote.quoteNumber, // Use quote number as reference
+    // The customer's own P.O. (the quote stays linked by quote_id and shows as Quotation#)
+    reference: quote.reference ?? undefined,
     status: "DRAFT",
     discount: Number(quote.discount),
     discount_type: quote.discountType,
@@ -302,11 +348,14 @@ export async function convertOrderToInvoice(orderId: string): Promise<{ invoiceI
 
     // One transaction with the order row locked: an order (and the quote it came from) is billed once
     const invoice = await prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`select id from sales_orders where id = ${order.id}::uuid and tenant_id = ${tenantId}::uuid for update`
-      const already = await tx.invoice.findFirst({ where: { tenantId, billTo: { path: ["salesOrderId"], equals: order.id } }, select: { invoiceNumber: true } })
+      const locked: { status: string }[] = await tx.$queryRaw`select status::text as status from sales_orders where id = ${order.id}::uuid and tenant_id = ${tenantId}::uuid for update`
+      // Read again under the lock: a cancel saved a moment ago wins
+      if (locked[0]?.status === "CANCELLED") throw new Error("This order is cancelled")
+      // A cancelled invoice doesn't count: the order can be invoiced again
+      const already = await tx.invoice.findFirst({ where: { tenantId, status: { not: "CANCELLED" }, billTo: { path: ["salesOrderId"], equals: order.id } }, select: { invoiceNumber: true } })
       if (already) throw new Error(`Already invoiced as ${already.invoiceNumber}`)
       if (order.quoteId) {
-        const viaQuote = await tx.invoice.findFirst({ where: { tenantId, billTo: { path: ["quoteId"], equals: order.quoteId } }, select: { invoiceNumber: true } })
+        const viaQuote = await tx.invoice.findFirst({ where: { tenantId, status: { not: "CANCELLED" }, billTo: { path: ["quoteId"], equals: order.quoteId } }, select: { invoiceNumber: true } })
         if (viaQuote) throw new Error(`Its quote was already invoiced as ${viaQuote.invoiceNumber}`)
       }
       const created = await tx.invoice.create({
@@ -357,4 +406,87 @@ export async function convertOrderToInvoice(orderId: string): Promise<{ invoiceI
 export async function getNextOrderNumber(): Promise<string> {
   const tenantId = await getTenantId(MODULE)
   return peekSequence(prisma, "salesOrder", tenantId, `SO-${new Date().getFullYear()}-`)
+}
+
+
+/* ── Order view, status and bulk actions (Phase 1 Step 3) ── */
+
+/** The order laid out like an invoice (Standard layout, titled "Sales Order") for the screen and PDF */
+export async function getOrderView(id: string): Promise<InvoiceDB | null> {
+  if (!isUuid(id)) return null
+  const tenantId = await getTenantId(MODULE)
+  return orderAsInvoiceView(tenantId, id)
+}
+
+/** The invoice made from this order, if any (shown on the order instead of "Convert to invoice") */
+export async function getOrderInvoice(id: string): Promise<{ id: string; invoiceNumber: string } | null> {
+  if (!isUuid(id)) return null
+  const tenantId = await getTenantId(MODULE)
+  return prisma.invoice.findFirst({ where: { tenantId, status: { not: "CANCELLED" }, billTo: { path: ["salesOrderId"], equals: id } }, select: { id: true, invoiceNumber: true } })
+}
+
+const ORDER_STATUSES: SalesOrderStatus[] = ["DRAFT", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"]
+
+async function _setOrderStatus(id: string, status: SalesOrderStatus) {
+  // Cancelling is a void: managers only
+  const tenantId = status === "CANCELLED" ? await getTenantManagerId(MODULE) : await getTenantWriterId(MODULE)
+  if (!isUuid(id) || !ORDER_STATUSES.includes(status)) throw new Error("Sales order not found")
+  const orderNumber = await prisma.$transaction(async (tx) => {
+    const problem = await orderStatusProblem(tx, tenantId, id, status)
+    if (problem) throw new Error(problem)
+    const updated = await tx.salesOrder.update({ where: { id, tenantId }, data: { status }, select: { orderNumber: true } })
+    return updated.orderNumber
+  })
+  if (status === "CANCELLED") await logTenantAudit(tenantId, "SALES_ORDER_CANCELLED", { target: { type: "SALES_ORDER", id }, metadata: { orderNumber } })
+  revalidatePath("/sales/orders")
+  return { status }
+}
+/** Confirm / processing / shipped / delivered / cancelled (orders don't touch the books) */
+export async function setOrderStatus(...args: Parameters<typeof _setOrderStatus>) {
+  return safeAction(() => _setOrderStatus(...args))
+}
+
+const bulkIds = (ids: string[]) => [...new Set(ids)].filter(isUuid).slice(0, 100)
+
+async function _confirmOrders(ids: string[]) {
+  const tenantId = await getTenantWriterId(MODULE)
+  const list = bulkIds(ids)
+  const { count } = await prisma.salesOrder.updateMany({ where: { tenantId, id: { in: list }, status: "DRAFT" }, data: { status: "CONFIRMED" } })
+  revalidatePath("/sales/orders")
+  return { done: count, skipped: list.length - count, problems: [] as string[] }
+}
+/** Bulk: drafts become Confirmed */
+export async function confirmOrders(...args: Parameters<typeof _confirmOrders>) {
+  return safeAction(() => _confirmOrders(...args))
+}
+
+async function _deleteOrders(ids: string[]) {
+  await getTenantManagerId(MODULE)
+  let done = 0
+  const problems: string[] = []
+  for (const id of bulkIds(ids)) {
+    const res = await deleteOrder(id)
+    if (res.error) problems.push(res.error)
+    else done++
+  }
+  return { done, skipped: 0, problems }
+}
+/** Managers: deletes the chosen orders (an invoiced or delivered one is kept and reported) */
+export async function deleteOrders(...args: Parameters<typeof _deleteOrders>) {
+  return safeAction(() => _deleteOrders(...args))
+}
+
+async function _sendOrderEmail(id: string) {
+  const tenantId = await getTenantWriterId(MODULE)
+  const order = isUuid(id) ? await orderAsInvoiceView(tenantId, id) : null
+  if (!order) throw new Error("Sales order not found")
+  if (order.status === "CANCELLED") throw new Error("This order is cancelled, so no confirmation goes out")
+  const { to } = await emailSalesDocument(order, { label: "Sales Order", intro: "Thank you for your order. Please find the order confirmation attached to this email.", dueLabel: "Expected delivery" })
+  await prisma.salesOrder.updateMany({ where: { id, tenantId, status: "DRAFT" }, data: { status: "CONFIRMED" } })
+  revalidatePath("/sales/orders")
+  return { to }
+}
+/** Emails the order confirmation PDF to the customer; a draft becomes Confirmed */
+export async function sendOrderEmail(...args: Parameters<typeof _sendOrderEmail>) {
+  return safeAction(() => _sendOrderEmail(...args))
 }

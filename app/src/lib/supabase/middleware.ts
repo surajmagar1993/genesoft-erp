@@ -79,7 +79,7 @@ export async function updateSession(request: NextRequest, gate?: PlatformGate) {
     // Signed-in areas that the session rules below apply to: the app itself and
     // the API routes that act for the signed-in user
     const isTwoFactorPage = pathname === '/two-factor'
-    const isSessionApi = ['/api/invoices/', '/api/quotes/', '/api/settings/', '/api/session/'].some((p) => pathname.startsWith(p))
+    const isSessionApi = ['/api/invoices/', '/api/quotes/', '/api/orders/', '/api/settings/', '/api/session/'].some((p) => pathname.startsWith(p))
     const isGuardedArea = APP_AREAS.some((p) => pathname === p || pathname.startsWith(`${p}/`)) || isSessionApi
 
     if (!user && isTwoFactorPage) return redirectTo('/login')

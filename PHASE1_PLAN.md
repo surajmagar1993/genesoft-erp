@@ -28,7 +28,7 @@ Every sales and purchase document works the way invoices do now: the list on the
 - List + detail: the quote shown in the business's template, a header with Send, PDF, Edit, Convert to order / invoice and More (Mark accepted / declined, delete).
 - A "What's next?" banner on drafts (Send / Mark as sent).
 
-### Step 3: Sales orders
+### Step 3: Sales orders ✅ done 2026-11-29 (plus code-review fixes on Steps 1–3)
 - List + detail with the same pattern; Convert to invoice (keeps the quotation number); status actions.
 
 ### Step 4: Customers (360° page)

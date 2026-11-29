@@ -180,7 +180,7 @@ function IndiaPdf({ invoice, d, logo }: { invoice: InvoiceDB; d: StandardInvoice
                         {d.taxGroups.map((g) => <Tot key={g.label} k={g.label} v={fmtAmount(g.amount, cur)} />)}
                         <Tot k="Total" v={fmtAmount(d.totals.total, cur)} bold />
                         {d.totals.paid > 0 ? <Tot k="Payment Made" v={`(-) ${fmtAmount(d.totals.paid, cur)}`} /> : null}
-                        {!d.isQuote ? <Tot k="Balance Due" v={fmtAmount(d.totals.balanceDue, cur)} bold big /> : null}
+                        {!d.isSalesDoc ? <Tot k="Balance Due" v={fmtAmount(d.totals.balanceDue, cur)} bold big /> : null}
                     </View>
                     {d.showSignature ? (
                         <View style={{ height: 80, justifyContent: "flex-end", alignItems: "center", paddingBottom: 3, borderBottomWidth: 0.8, ...b }}>

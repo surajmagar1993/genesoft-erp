@@ -12,19 +12,13 @@ import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { InvoiceTemplateRenderer } from "@/components/invoices/templates/invoice-template-renderer"
 import { RequireRole } from "@/components/auth/role-context"
+import { StatusPill } from "@/components/documents/status-pill"
 import { confirmAction } from "@/components/confirm-dialog"
 import { unwrap } from "@/lib/action-result"
 import { cn, formatCurrency } from "@/lib/utils"
 import { formatDocDate } from "../../invoices/invoice-status"
 import { QUOTE_STATUS, daysPastValidity } from "../quote-status"
 
-const TONE_PILL: Record<string, string> = {
-    muted: "border-border text-muted-foreground",
-    info: "border-sky-600/40 text-sky-700 dark:text-sky-400",
-    success: "border-emerald-600/40 text-emerald-700 dark:text-emerald-400",
-    warning: "border-amber-600/40 text-amber-700 dark:text-amber-400",
-    danger: "border-red-600/40 text-red-700 dark:text-red-400",
-}
 
 /** One quote: what it is, what you can do with it, and the quotation as the customer sees it */
 export default function QuoteDetailsClient({ quote, listQuery }: { quote: InvoiceDB; listQuery: string }) {
@@ -67,7 +61,7 @@ export default function QuoteDetailsClient({ quote, listQuery }: { quote: Invoic
         const { orderId, error } = await convertQuoteToOrder(quote.id)
         if (error || !orderId) throw new Error(error || "Couldn't create the order")
         toast.success("Sales order created")
-        router.push(`/sales/orders/${orderId}/edit`)
+        router.push(`/sales/orders/${orderId}`)
     })
     const remove = async () => {
         if (!(await confirmAction({ title: "Delete quote", description: `Quote ${quote.invoice_number} is deleted for good.`, confirmLabel: "Delete", destructive: true }))) return
@@ -90,9 +84,7 @@ export default function QuoteDetailsClient({ quote, listQuery }: { quote: Invoic
                         <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
                                 <h2 className="text-xl font-semibold tracking-tight">{quote.invoice_number}</h2>
-                                <span className={cn("rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide", TONE_PILL[late ? "warning" : status.tone])}>
-                                    {late ? "Expired" : status.label}
-                                </span>
+                                <StatusPill label={late ? "Expired" : status.label} tone={late ? "warning" : status.tone} />
                             </div>
                             <p className="mt-0.5 truncate text-sm text-muted-foreground">
                                 {quote.customer_name}{quote.customer_email ? ` · ${quote.customer_email}` : ""}

@@ -13,14 +13,10 @@ import type { Prisma } from "@prisma/client"
 import { peekSequence } from "@/lib/sequence"
 import { safeAction } from "@/lib/safe-action"
 import { quoteAsInvoiceView } from "@/lib/quote-view"
+import { emailSalesDocument } from "@/lib/document-email"
 import { buildInvoiceLines } from "@/lib/invoice-lines"
 import { nextInvoiceNumber } from "@/lib/invoice-number"
 import { planLimitError } from "@/lib/plan-limits"
-import { renderInvoicePdf } from "@/lib/pdf/renderInvoicePdf"
-import { emailDetailsTable, wrapBusinessEmailHtml } from "@/lib/email-template-engine"
-import { isOwnStorageUrl } from "@/lib/storage"
-import { formatCurrency } from "@/lib/utils"
-import { Resend } from "resend"
 import type { InvoiceDB } from "@/app/actions/sales/invoices"
 import { syncLedgerIn } from "@/lib/ledger"
 import { syncInvoiceStock } from "@/lib/stock"
@@ -317,7 +313,7 @@ async function _convertQuoteToInvoice(id: string) {
   // or through a sales order, even from two tabs at once
   const invoice = await prisma.$transaction(async (tx) => {
     await tx.$queryRaw`select id from quotes where id = ${id}::uuid and tenant_id = ${tenantId}::uuid for update`
-    const billed = await tx.invoice.findFirst({ where: { tenantId, billTo: { path: ["quoteId"], equals: quote.id } }, select: { invoiceNumber: true } })
+    const billed = await tx.invoice.findFirst({ where: { tenantId, status: { not: "CANCELLED" }, billTo: { path: ["quoteId"], equals: quote.id } }, select: { invoiceNumber: true } })
     if (billed) throw new Error(`Already invoiced as ${billed.invoiceNumber}`)
     const order = await tx.salesOrder.findFirst({ where: { tenantId, quoteId: quote.id }, select: { orderNumber: true } })
     if (order) throw new Error(`This quote became sales order ${order.orderNumber}: invoice the order instead`)
@@ -372,38 +368,7 @@ async function _sendQuoteEmail(id: string) {
   const tenantId = await getTenantWriterId(MODULE)
   const quote = isUuid(id) ? await quoteAsInvoiceView(tenantId, id) : null
   if (!quote) throw new Error("Quote not found")
-  const to = quote.customer_email?.trim()
-  if (!to) throw new Error("The customer has no email address")
-  const apiKey = process.env.RESEND_API_KEY
-  if (!apiKey || !process.env.RESEND_DOMAIN) throw new Error("Email isn't set up yet")
-
-  const pdf = await renderInvoicePdf(quote, "CLASSIC")
-  const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!)
-  const supplierName = quote.tenants?.name || "Your supplier"
-  const fromName = supplierName.replace(/["<>\r\n]/g, "").trim() || "Quotations"
-  const businessEmail = String(quote.tenants?.email || "").trim()
-  const replyTo = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(businessEmail) ? businessEmail : undefined
-  const logo = quote.tenants?.logo_url && isOwnStorageUrl(quote.tenants.logo_url, "tenant-logos") ? quote.tenants.logo_url : null
-  const day = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString(quote.locale || "en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" }) : "—")
-
-  const { error } = await new Resend(apiKey).emails.send({
-    from: `"${fromName}" <invoices@${process.env.RESEND_DOMAIN}>`,
-    to: [to],
-    ...(replyTo ? { replyTo } : {}),
-    subject: `Quotation ${quote.invoice_number} from ${supplierName}`,
-    html: wrapBusinessEmailHtml({
-      businessName: supplierName,
-      logoUrl: logo,
-      title: `Quotation ${quote.invoice_number}`,
-      bodyContent: `<p style="margin:0 0 12px">Dear ${esc(quote.customer_name)},</p>
-<p style="margin:0 0 12px">Please find our quotation attached to this email.</p>
-${emailDetailsTable([["Quotation number", String(quote.invoice_number)], ["Date", day(quote.invoice_date)], ["Valid until", day(quote.valid_until)], ["Total", formatCurrency(Number(quote.total ?? 0), quote.currency_code)]], true)}
-<p style="margin:0 0 20px;font-size:13px;color:#6B6560">${replyTo ? "If you have any questions, just reply to this email." : `If you have any questions, please contact ${esc(supplierName)}.`}</p>
-<p style="margin:0">Regards,<br><strong>${esc(supplierName)}</strong></p>`,
-    }),
-    attachments: [{ filename: `Quotation-${quote.invoice_number}.pdf`, content: pdf }],
-  })
-  if (error) throw new Error(`The email couldn't be sent: ${error.message}`)
+  const { to } = await emailSalesDocument(quote, { label: "Quotation", intro: "Please find our quotation attached to this email.", dueLabel: "Valid until" })
   await prisma.quote.updateMany({ where: { id, tenantId, status: "DRAFT" }, data: { status: "SENT" } })
   revalidatePath("/sales/quotes")
   return { to }

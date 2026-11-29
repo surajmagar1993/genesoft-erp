@@ -18,7 +18,9 @@ export async function loadQuoteList(params: ListParams) {
     const view = one(params.view)
     // ?status= still works for older links
     const expired = !one(params.status) && view === "expired"
-    const status = (one(params.status) || (view && view !== "all" && !expired ? view.toUpperCase() : undefined)) as QuoteStatus | undefined
+    // Anything that isn't a known status is ignored (not sent to the database)
+    const wanted = (one(params.status) || (view && view !== "all" && !expired ? view : "")).toUpperCase()
+    const status = ["DRAFT", "SENT", "ACCEPTED", "REJECTED", "EXPIRED"].includes(wanted) ? (wanted as QuoteStatus) : undefined
     const search = one(params.search)
     const page = Math.max(1, parseInt(one(params.page) || "1") || 1)
     const pageSize = Math.min(100, Math.max(1, parseInt(one(params.limit) || "20") || 20))

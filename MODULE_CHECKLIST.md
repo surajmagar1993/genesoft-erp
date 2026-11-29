@@ -23,7 +23,7 @@
 - [x] **Products Catalog**: DB exists, UI exists, CRUD Actions live ✅
 - [x] **Services Catalog**: Supported via ProductType ✅
 - [x] **Quotations**: Full CRUD live, (Standardized: Pagination & Filtering) ✅ · list + detail, PDF, email, convert to invoice/order **(2026-11-29)**
-- [x] **Sales Orders**: Full CRUD live, (Standardized: Pagination & Filtering) ✅
+- [x] **Sales Orders**: Full CRUD live, (Standardized: Pagination & Filtering) ✅ · list + detail, PDF, emailed confirmation, status steps, convert to invoice **(2026-11-29)**
 - [x] **Invoicing**: FULL Indian Tax Invoice support ✅
 - [x] **Payment Tracking**: Record partial/full payments (UI + Actions) ✅
 - [x] **Invoice PDF Export**: Force-dynamic route — build-time error resolved ✅ **(2026-04-08)**

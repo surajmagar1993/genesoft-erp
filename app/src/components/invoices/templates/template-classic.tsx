@@ -156,7 +156,7 @@ function IndiaLayout({ invoice, d }: { invoice: InvoiceDB; d: StandardInvoiceDat
                         {d.taxGroups.map((g) => <React.Fragment key={g.label}><dt>{g.label}</dt><dd>{fmtAmount(g.amount, cur)}</dd></React.Fragment>)}
                         <dt className="font-bold">Total</dt><dd className="font-bold">{fmtAmount(d.totals.total, cur)}</dd>
                         {d.totals.paid > 0 && <><dt>Payment Made</dt><dd className="text-red-700">(-) {fmtAmount(d.totals.paid, cur)}</dd></>}
-                        {!d.isQuote && <><dt className="text-[13px] font-bold">Balance Due</dt><dd className="text-[13px] font-bold">{fmtAmount(d.totals.balanceDue, cur)}</dd></>}
+                        {!d.isSalesDoc && <><dt className="text-[13px] font-bold">Balance Due</dt><dd className="text-[13px] font-bold">{fmtAmount(d.totals.balanceDue, cur)}</dd></>}
                     </dl>
                     {d.showSignature && (
                         <div className={`flex h-28 flex-col items-center justify-end border-b ${B} pb-1`}>

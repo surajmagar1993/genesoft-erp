@@ -15,6 +15,10 @@ import { localeForCurrency } from "@/lib/utils"
 export const AR = {
     taxInvoice: "فاتورة ضريبية",
     quotation: "عرض سعر",
+    salesOrder: "أمر بيع",
+    orderNumber: "رقم أمر البيع",
+    orderDate: "تاريخ أمر البيع",
+    expectedDate: "تاريخ التسليم المتوقع",
     quotationDate: "تاريخ عرض السعر",
     validUntil: "صالح حتى",
     total: "الإجمالي",
@@ -212,13 +216,17 @@ export function standardInvoiceData(invoice: InvoiceDB) {
     }
 
     const isQuote = invoice.doc_kind === "quote"
-    const isProforma = invoice.type === "PROFORMA" && !isQuote
-    const title = isQuote ? "QUOTATION" : isProforma ? "PROFORMA INVOICE" : (invoice.invoice_title || "Tax Invoice").toUpperCase()
+    const isOrder = invoice.doc_kind === "order"
+    // Quotes and sales orders use the invoice layout with their own words, and no payment rows
+    const isSalesDoc = isQuote || isOrder
+    const isProforma = invoice.type === "PROFORMA" && !isSalesDoc
+    const title = isQuote ? "QUOTATION" : isOrder ? "SALES ORDER" : isProforma ? "PROFORMA INVOICE" : (invoice.invoice_title || "Tax Invoice").toUpperCase()
     // The Arabic title only for the standard titles (a custom title has no translation)
-    const titleAr = isQuote ? AR.quotation : isProforma ? AR.proforma : /^tax invoice$/i.test(invoice.invoice_title || "Tax Invoice") ? AR.taxInvoice : ""
-    // A quotation uses the same layout with its own words, and no payment rows
+    const titleAr = isQuote ? AR.quotation : isOrder ? AR.salesOrder : isProforma ? AR.proforma : /^tax invoice$/i.test(invoice.invoice_title || "Tax Invoice") ? AR.taxInvoice : ""
     const labels = isQuote
         ? { number: "Quote#", date: "Quote Date", due: "Expiry Date", numberSa: "Quotation Number", dateSa: "Quotation Date", dueSa: "Valid Until", numberAr: AR.quotationNumber, dateAr: AR.quotationDate, dueAr: AR.validUntil, totalSa: "Total", totalAr: AR.total }
+        : isOrder
+        ? { number: "Order#", date: "Order Date", due: "Expected Date", numberSa: "Order Number", dateSa: "Order Date", dueSa: "Expected Delivery", numberAr: AR.orderNumber, dateAr: AR.orderDate, dueAr: AR.expectedDate, totalSa: "Total", totalAr: AR.total }
         : { number: "Invoice#", date: "Invoice Date", due: "Due Date", numberSa: "Invoice Number", dateSa: "Invoice Date", dueSa: "Due Date", numberAr: AR.invoiceNumber, dateAr: AR.invoiceDate, dueAr: AR.dueDate, totalSa: "Total Amount Due", totalAr: AR.totalDue }
 
     const bankLines = show.bankDetails && bank?.bank_name && bank.account_number
@@ -242,6 +250,7 @@ export function standardInvoiceData(invoice: InvoiceDB) {
         isSaudi,
         isIndia,
         isQuote,
+        isSalesDoc,
         labels,
         isInter,
         taxLabel: invoice.tax_label || "Tax",

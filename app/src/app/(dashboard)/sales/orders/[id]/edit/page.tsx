@@ -83,7 +83,7 @@ export default function EditOrderPage() {
             toast.error(error)
         } else {
             toast.success("Sales order updated")
-            router.push("/sales/orders")
+            router.push(`/sales/orders/${id}`)
         }
     }
 

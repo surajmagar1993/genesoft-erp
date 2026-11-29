@@ -35,7 +35,8 @@ Application source code including components, hooks, actions, and utilities.
   - `secret-box.ts`: AES-256-GCM `sealSecret`/`openSecret`/`maskSecret` for stored tenant credentials (`ENCRYPTION_KEY`).
   - `demo-seed.ts`: `isDemoSeedEnabled()` gate for sample-data seeders (`ENABLE_DEMO_SEED`).
   - `invoice-standard.ts`: `standardInvoiceData()` for the Standard layout (saved tax and totals, labels for invoices and quotes, Arabic labels).
-  - `quote-view.ts`: `quoteAsInvoiceView()` shows a quote in the Standard layout (`doc_kind: "quote"`).
+  - `quote-view.ts`: `quoteAsInvoiceView()` / `orderAsInvoiceView()` show a quote or sales order in the Standard layout (`doc_kind` "quote" / "order").
+  - `document-email.ts`: `emailSalesDocument()` emails a quote or order PDF from the business.
   - `pdf/StandardInvoicePdf.tsx`, `pdf/powered-by.tsx`, `pdf/fonts.ts`: Standard PDF, the "Powered by Genesoft Infotech" footer with page numbers, Noto fonts (keep `lineHeight` off `<Page>`).
   - `invoice-mapper.ts`: Prisma invoice → `InvoiceDB` mapper shared by actions and the portal PDF route.
   - `smtp-guard.ts`: Rejects private/internal SMTP hosts and non-mail ports.
