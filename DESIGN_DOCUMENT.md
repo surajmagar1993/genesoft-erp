@@ -9,6 +9,7 @@
 > - **Tenant isolation is in code, not RLS.** The app reaches the database only through Prisma, which bypasses RLS; every query filters by the caller's `tenantId`, with role helpers and per-member module access. RLS stays on as a backstop for direct Supabase access.
 > - **`src/proxy.ts`** (Next.js 16) replaces `middleware.ts`; it also applies two-factor, the idle timeout and rate limits.
 > - **Payments:** Razorpay only, for plan billing (Stripe/PayPal removed 2026-11-13). Customers can't pay invoices online.
+> - **Look and feel vs Zoho (2026-11-29):** the app today is the default shadcn neutral theme (black/white, light sidebar, 30 px page titles, roomy cards). `ZOHO_COMPARISON.md` Part 2b has Zoho Books/People's measured colours, fonts and density and the suggested changes (accent colour, dark sidebar, compact lists, use Inter). Inter is loaded but not applied (`--font-sans` → missing `--font-geist-sans`).
 > - **Modules taken out:** POS removed; CRM Emails, WhatsApp, Web Forms and Bank Reconciliation switched off; government-filing modules hidden.
 > - **Platforms:** web only so far; the mobile app is planned via a REST API (`GO_LIVE_CHECKLIST.md` §5).
 > - **Website:** the company site genesoftinfotech.com is in the same app (`(marketing)`, ERP under `/erp`), with its own theme tokens.
