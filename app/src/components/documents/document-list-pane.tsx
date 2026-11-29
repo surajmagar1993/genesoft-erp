@@ -69,6 +69,8 @@ interface Props {
     headerActions?: ReactNode
     csvName: string
     bulkActions?: BulkAction[]
+    /** Older URL filters a saved view replaces, besides ?status= (customers: ?type=) */
+    viewReplaces?: string[]
 }
 
 /**
@@ -76,7 +78,7 @@ interface Props {
  * all kept in the URL so links and the browser's back button keep the user's place.
  */
 export function DocumentListPane(props: Props) {
-    const { title, itemLabel, basePath, rows, total, page, pageSize, selectedId, views, filters = [], searchLabel, searchPlaceholder, newHref, headerActions, csvName, bulkActions = [] } = props
+    const { title, itemLabel, basePath, rows, total, page, pageSize, selectedId, views, filters = [], searchLabel, searchPlaceholder, newHref, headerActions, csvName, bulkActions = [], viewReplaces = [] } = props
     const router = useRouter()
     const pathname = usePathname()
     const searchParams = useSearchParams()
@@ -99,8 +101,8 @@ export function DocumentListPane(props: Props) {
         if (!value || value === "all") params.delete(key)
         else params.set(key, value)
         // A saved view replaces the old ?status= filter (it would otherwise win over the view)
-        // A saved view replaces the older ?status= / ?type= filters
-        if (key === "view") { params.delete("status"); params.delete("type") }
+        // A saved view replaces the older ?status= filter (and any others this list names)
+        if (key === "view") for (const k of ["status", ...viewReplaces]) params.delete(k)
         params.delete("page")
         router.push(`${pathname}?${params.toString()}`)
     }

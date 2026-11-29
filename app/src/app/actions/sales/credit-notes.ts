@@ -1,7 +1,7 @@
 "use server"
 
 import { roundMoney } from "@/lib/gst-engine"
-import { isUuid } from "@/lib/utils"
+import { isRecordId, isUuid } from "@/lib/utils"
 import { prisma } from "@/lib/prisma"
 import { nextSequence } from "@/lib/sequence"
 import { getTenantId, getTenantManagerId } from "@/lib/get-tenant-id"
@@ -274,7 +274,7 @@ export async function getCreditNoteFormLookups() {
         prisma.contact.findMany({ where: { tenantId, isActive: true }, select: { id: true, displayName: true }, orderBy: { displayName: "asc" }, take: 1000 }),
         prisma.invoice.findMany({
             where: { tenantId, type: { not: "PROFORMA" }, status: { notIn: [InvoiceStatus.CANCELLED, InvoiceStatus.DRAFT] } },
-            select: { id: true, invoiceNumber: true, contactId: true, total: true },
+            select: { id: true, invoiceNumber: true, contactId: true, total: true, currencyCode: true },
             orderBy: { invoiceDate: "desc" },
             take: 2000,
         }),
@@ -283,12 +283,26 @@ export async function getCreditNoteFormLookups() {
     ])
     return {
         customers: customers.map((c) => ({ id: c.id, name: c.displayName })),
-        invoices: invoices.map((i) => ({ id: i.id, invoiceNumber: i.invoiceNumber, contactId: i.contactId, total: Number(i.total) })),
+        invoices: invoices.map((i) => ({ id: i.id, invoiceNumber: i.invoiceNumber, contactId: i.contactId, total: Number(i.total), currencyCode: i.currencyCode })),
         warehouses,
         products: products.map((p) => ({ id: p.id, name: p.name, sku: p.sku, unitPrice: Number(p.unitPrice), hsnSacCode: p.hsnSacCode })),
     }
 }
 export type CreditNoteFormLookups = Awaited<ReturnType<typeof getCreditNoteFormLookups>>
+
+/** A customer or invoice named in the New credit note link that isn't in the lookup lists (they hold the first 1,000 / newest 2,000) */
+export async function getCreditNotePreset(customerId?: string, invoiceId?: string) {
+    const tenantId = await getTenantId(MODULE)
+    const invoice = invoiceId && isRecordId(invoiceId)
+        ? await prisma.invoice.findFirst({ where: { id: invoiceId, tenantId, type: { not: "PROFORMA" }, status: { notIn: [InvoiceStatus.CANCELLED, InvoiceStatus.DRAFT] } }, select: { id: true, invoiceNumber: true, contactId: true, total: true, currencyCode: true } })
+        : null
+    const contactId = invoice?.contactId ?? (customerId && isUuid(customerId) ? customerId : undefined)
+    const customer = contactId ? await prisma.contact.findFirst({ where: { id: contactId, tenantId }, select: { id: true, displayName: true } }) : null
+    return {
+        customer: customer ? { id: customer.id, name: customer.displayName } : null,
+        invoice: invoice ? { id: invoice.id, invoiceNumber: invoice.invoiceNumber, contactId: invoice.contactId, total: Number(invoice.total), currencyCode: invoice.currencyCode } : null,
+    }
+}
 
 /**
  * Issue a new Credit Note.

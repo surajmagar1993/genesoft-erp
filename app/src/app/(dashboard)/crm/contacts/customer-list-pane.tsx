@@ -56,6 +56,7 @@ export function CustomerListPane({ customers, total, page, pageSize, selectedId,
             newHref="/crm/contacts/new"
             headerActions={<CustomerImportExport />}
             csvName="customers"
+            viewReplaces={["type"]}
         />
     )
 }

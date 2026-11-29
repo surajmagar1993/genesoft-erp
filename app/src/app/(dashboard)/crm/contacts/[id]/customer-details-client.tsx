@@ -117,11 +117,11 @@ export default function CustomerDetailsClient({ contact, ledger, transactions, i
                 <dl className="grid grid-cols-2 gap-3 border-t pt-3 text-sm sm:grid-cols-4">
                     <div>
                         <dt className="text-xs text-muted-foreground">Receivables</dt>
-                        <dd className={cn("text-base font-semibold tabular-nums", summary.outstandingBalance > 0 && "text-amber-700 dark:text-amber-400")}>{money(summary.outstandingBalance)}</dd>
+                        <dd className={cn("text-base font-semibold tabular-nums", summary.outstandingBalance > 0 && "text-amber-700 dark:text-amber-400")}>{ledger.restricted ? "—" : money(summary.outstandingBalance)}</dd>
                     </div>
                     <div>
                         <dt className="text-xs text-muted-foreground">Overdue</dt>
-                        <dd className={cn("text-base font-semibold tabular-nums", summary.overdueAmount > 0 && "text-red-700 dark:text-red-400")}>{money(summary.overdueAmount)}</dd>
+                        <dd className={cn("text-base font-semibold tabular-nums", summary.overdueAmount > 0 && "text-red-700 dark:text-red-400")}>{ledger.restricted ? "—" : money(summary.overdueAmount)}</dd>
                     </div>
                     <div>
                         <dt className="text-xs text-muted-foreground">Unused credits</dt>
@@ -129,7 +129,7 @@ export default function CustomerDetailsClient({ contact, ledger, transactions, i
                     </div>
                     <div>
                         <dt className="text-xs text-muted-foreground">Total invoiced</dt>
-                        <dd className="text-base font-semibold tabular-nums">{money(summary.totalInvoiced)}</dd>
+                        <dd className="text-base font-semibold tabular-nums">{ledger.restricted ? "—" : money(summary.totalInvoiced)}</dd>
                     </div>
                 </dl>
             </div>
@@ -155,7 +155,10 @@ export default function CustomerDetailsClient({ contact, ledger, transactions, i
                     {Object.values(transactions).every((v) => v === null) ? <p className="text-sm text-muted-foreground">Your access doesn&apos;t include this customer&apos;s sales documents.</p> : null}
                 </TabsContent>
                 <TabsContent value="statement" className="mt-4">
-                    <Statement entries={ledger.entries} currency={currency} customerName={contact.display_name} />
+                    {/* Amounts are in the business's currency (the ledger converts foreign documents) */}
+                    {ledger.restricted
+                        ? <p className="text-sm text-muted-foreground">Your access doesn&apos;t include this customer&apos;s statement.</p>
+                        : <Statement entries={ledger.entries} currency={currency} customerName={contact.display_name} />}
                 </TabsContent>
                 <TabsContent value="activity" className="mt-4 grid gap-4 xl:grid-cols-2">
                     {/* Both bring their own heading and add button */}
@@ -215,7 +218,7 @@ function Overview({ contact, ledger, currency, portal }: { contact: Contact; led
                 </section>
             </div>
             <div className="space-y-4">
-                <IncomeChart entries={ledger} currency={currency} />
+                {ledger.length ? <IncomeChart entries={ledger} currency={currency} /> : null}
                 <CustomerPortalCard contactId={contact.id} initial={portal} />
             </div>
         </div>
@@ -391,9 +394,9 @@ function Statement({ entries: newestFirst, currency, customerName }: { entries: 
                                     <span className="font-medium">{e.reference}</span>
                                     {e.description ? <span className="block max-w-[16rem] truncate text-xs text-muted-foreground">{e.description}</span> : null}
                                 </TableCell>
-                                <TableCell className="text-right tabular-nums">{e.debit > 0 ? formatCurrency(e.debit, e.currency_code || currency) : "—"}</TableCell>
-                                <TableCell className="text-right tabular-nums">{e.credit > 0 ? formatCurrency(e.credit, e.currency_code || currency) : "—"}</TableCell>
-                                <TableCell className={cn("text-right font-semibold tabular-nums", e.balance > 0 && "text-amber-700 dark:text-amber-400")}>{formatCurrency(e.balance, e.currency_code || currency)}</TableCell>
+                                <TableCell className="text-right tabular-nums">{e.debit > 0 ? formatCurrency(e.debit, currency) : "—"}</TableCell>
+                                <TableCell className="text-right tabular-nums">{e.credit > 0 ? formatCurrency(e.credit, currency) : "—"}</TableCell>
+                                <TableCell className={cn("text-right font-semibold tabular-nums", e.balance > 0 && "text-amber-700 dark:text-amber-400")}>{formatCurrency(e.balance, currency)}</TableCell>
                             </TableRow>
                         ))}
                         <TableRow className="border-t-2 bg-muted/40 font-semibold">

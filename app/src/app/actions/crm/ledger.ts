@@ -5,6 +5,7 @@ import { getTenantId } from "@/lib/get-tenant-id"
 import { isUuid } from "@/lib/utils"
 import { reportCaught } from "@/lib/error-reporting"
 import { roundMoney } from "@/lib/gst-engine"
+import { getExchangeRate } from "@/lib/exchange-rates"
 
 /** Module access checked by the tenant helpers (src/lib/access.ts) */
 const MODULE = ["crm", "sales", "finance"] as const
@@ -34,6 +35,22 @@ export interface LedgerSummary {
 export interface CustomerLedgerData {
   entries: LedgerEntry[]
   summary: LedgerSummary
+  /** True for a member without Sales or Finance access: no entries or amounts */
+  restricted?: boolean
+}
+
+const allowed = (modules: Parameters<typeof getTenantId>[0]) => getTenantId(modules).then((id) => id, () => null)
+
+/** Rate from a document's currency to the business's: the one locked when it was posted, else today's */
+async function toBaseRate(currency: string, base: string, stored: unknown): Promise<number> {
+  if (currency === base) return 1
+  if (stored != null) return Number(stored)
+  try {
+    return await getExchangeRate(currency, base)
+  } catch (error) {
+    await reportCaught(error, "customer page: exchange rate", { currency, base })
+    return 1
+  }
 }
 
 /**
@@ -41,6 +58,11 @@ export interface CustomerLedgerData {
  */
 export async function getCustomerLedger(contactId: string): Promise<CustomerLedgerData> {
   const tenantId = await getTenantId(MODULE)
+  // The statement lists invoices, payments and amounts: Sales or Finance access, not CRM alone
+  if (!(await allowed(["sales", "finance"]))) {
+    const tenant = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { currencyCode: true } })
+    return { entries: [], restricted: true, summary: { totalInvoiced: 0, totalPaid: 0, outstandingBalance: 0, overdueAmount: 0, currency: tenant?.currencyCode ?? "" } }
+  }
   const now = new Date()
   const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
 
@@ -101,8 +123,11 @@ export async function getCustomerLedger(contactId: string): Promise<CustomerLedg
   // Calculate summary
   const latestBalance = entries.length > 0 ? entries[0].balance : 0
   // In the business's currency: a foreign invoice at the rate locked when it was posted
-  const toBase = (amount: number, currency: string, rate: unknown) => (currency === tenant.currencyCode ? amount : amount * Number(rate ?? 1))
-  const overdue = lateInvoices.reduce((sum, inv) => sum + toBase(Math.max(0, Number(inv.total) - inv.payments.reduce((s, p) => s + Number(p.amount), 0)), inv.currencyCode, inv.exchangeRate), 0)
+  let overdue = 0
+  for (const inv of lateInvoices) {
+    const due = Math.max(0, Number(inv.total) - inv.payments.reduce((s, p) => s + Number(p.amount), 0))
+    overdue += due * (await toBaseRate(inv.currencyCode, tenant.currencyCode, inv.exchangeRate))
+  }
 
   return {
     entries,
@@ -149,7 +174,6 @@ export interface CustomerTransactions {
 }
 
 const iso = (d: Date | null | undefined) => (d ? new Date(d).toISOString() : null)
-const allowed = (modules: Parameters<typeof getTenantId>[0]) => getTenantId(modules).then((id) => id, () => null)
 
 /** The customer's newest documents of each kind (25 of each), for their page; each kind only with its module's access */
 export async function getCustomerTransactions(contactId: string): Promise<CustomerTransactions> {
@@ -171,7 +195,9 @@ export async function getCustomerTransactions(contactId: string): Promise<Custom
       money ? prisma.creditNote.findMany({ where: { ...where, status: "ISSUED" }, select: { remainingBalance: true, currencyCode: true, exchangeRate: true } }) : none,
       prisma.tenant.findUnique({ where: { id: tenantId }, select: { currencyCode: true } }),
     ])
-    const base = tenant?.currencyCode
+    const base = tenant?.currencyCode ?? ""
+    let unused = 0
+    for (const c of credits ?? []) unused += Number(c.remainingBalance) * (await toBaseRate(c.currencyCode, base, c.exchangeRate))
     return {
       invoices: invoices?.map((i) => ({ id: i.id, href: `/sales/invoices/${i.id}`, number: i.invoiceNumber + (i.type === "PROFORMA" ? " (proforma)" : ""), date: iso(i.invoiceDate)!, due: iso(i.dueDate), status: i.status, total: Number(i.total), currency: i.currencyCode })) ?? null,
       quotes: quotes?.map((q) => ({ id: q.id, href: `/sales/quotes/${q.id}`, number: q.quoteNumber, date: iso(q.quoteDate)!, due: iso(q.validUntil), status: q.status, total: Number(q.total), currency: q.currencyCode })) ?? null,
@@ -179,11 +205,13 @@ export async function getCustomerTransactions(contactId: string): Promise<Custom
       payments: payments?.map((p) => ({ id: p.id, href: p.invoice ? `/sales/invoices/${p.invoice.id}` : null, number: p.reference || p.invoice?.invoiceNumber || "Payment", date: iso(p.paymentDate)!, status: p.paymentMethod, total: Number(p.amount), currency: p.currencyCode, detail: p.invoice ? `For ${p.invoice.invoiceNumber}` : "Not linked to an invoice" })) ?? null,
       creditNotes: creditNotes?.map((c) => ({ id: c.id, href: `/sales/credit-notes/${c.id}`, number: c.creditNoteNumber, date: iso(c.issueDate)!, status: c.status, total: Number(c.total), currency: c.currencyCode, open: Number(c.remainingBalance), detail: c.invoice ? `Against ${c.invoice.invoiceNumber}` : undefined })) ?? null,
       // In the business's currency: a foreign credit note at the rate locked when it was posted
-      unusedCredits: credits ? roundMoney(credits.reduce((s, c) => s + Number(c.remainingBalance) * (c.currencyCode === base ? 1 : Number(c.exchangeRate ?? 1)), 0)) : null,
+      unusedCredits: credits ? roundMoney(unused) : null,
     }
   } catch (error) {
     // Shown as empty lists: make sure the fault reaches System Logs
     await reportCaught(error, "getCustomerTransactions", { contactId })
-    return empty
+    // Empty (not hidden) where the member has access: a failure isn't an access problem
+    const list = (ok: unknown) => (ok ? [] : null)
+    return { invoices: list(sales), quotes: list(sales), orders: list(sales), payments: list(money), creditNotes: list(money), unusedCredits: money ? 0 : null }
   }
 }

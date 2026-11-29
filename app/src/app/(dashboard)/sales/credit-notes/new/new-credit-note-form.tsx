@@ -27,7 +27,8 @@ export function NewCreditNoteForm({ lookups, regime, initialContactId, initialIn
     const [pending, start] = useTransition()
     // The business's tax setup, from the server (so new lines start at its default rate)
     const { taxLabel, standardRates: rates, defaultRate, currency } = regime
-    const formatMoney = (n: number) => new Intl.NumberFormat(regime.locale || localeForCurrency(currency), { style: "currency", currency }).format(n)
+    // The note is saved in the chosen invoice's currency, else the business's
+    const noteCurrency = (invoiceIdRef: string) => lookups.invoices.find((i) => i.id === invoiceIdRef)?.currencyCode || currency
     const codeLabel = regime.mode === "IN_GST" ? "HSN/SAC" : "Item code"
     const blank = (key: number): Line => ({ key, productId: "", description: "", code: "", quantity: "1", unitPrice: "", taxRate: String(defaultRate), restock: false, warehouseId: lookups.warehouses[0]?.id ?? "" })
 
@@ -39,6 +40,8 @@ export function NewCreditNoteForm({ lookups, regime, initialContactId, initialIn
     const [terms, setTerms] = useState("")
     const [lines, setLines] = useState<Line[]>([blank(1)])
 
+    const shownCurrency = noteCurrency(invoiceId)
+    const formatMoney = (n: number) => new Intl.NumberFormat(shownCurrency === currency ? regime.locale || localeForCurrency(currency) : localeForCurrency(shownCurrency), { style: "currency", currency: shownCurrency }).format(n)
     const invoices = useMemo(() => lookups.invoices.filter((i) => i.contactId === contactId), [lookups.invoices, contactId])
     // Shown only; the server works the amounts out again
     const totals = lines.reduce((t, l) => {

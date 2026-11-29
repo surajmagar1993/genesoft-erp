@@ -8,7 +8,7 @@ import { prisma } from "@/lib/prisma"
 import type { Prisma } from "@prisma/client"
 import { revalidatePath } from "next/cache"
 import { pick, toRow, toRows, type PgRow } from "@/lib/pg-row"
-import { computeInvoiceGstSummary, computeLineItemGst, invoiceDiscountFraction } from "@/lib/gst-engine"
+import { computeInvoiceGstSummary, computeLineItemGst, invoiceDiscountFraction, roundMoney } from "@/lib/gst-engine"
 import { assertTenantRefs } from "@/lib/tenant-refs"
 import { isUuid, errorMessage } from "@/lib/utils"
 
@@ -119,7 +119,7 @@ export async function getBills(page: number = 1, limit: number = 10, filters: Bi
     return {
       data: rows.map(({ payments, ...b }) => ({
         ...toRow<Omit<BillListRow, "contact" | "amount_paid">>("Bill", b),
-        amount_paid: payments.reduce((s, p) => s + Number(p.amount), 0),
+        amount_paid: roundMoney(payments.reduce((s, p) => s + Number(p.amount), 0)),
         // The supplier's name, which the list shows and searches
         contact: b.contact ? { display_name: b.contact.displayName, company_name: b.contact.companyName } : null,
       })),

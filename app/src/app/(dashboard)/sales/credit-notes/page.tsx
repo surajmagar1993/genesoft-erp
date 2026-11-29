@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { FileMinus, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { RequireRole } from "@/components/auth/role-context"
 import { DocumentWorkspace } from "@/components/documents/document-workspace"
 import type { ListParams } from "../invoices/invoice-list-data"
 import { CreditNoteListPane } from "./credit-note-list-pane"
@@ -18,7 +19,7 @@ export default async function CreditNotesPage({ searchParams }: { searchParams: 
                 <FileMinus className="h-10 w-10 text-muted-foreground" aria-hidden="true" />
                 <p className="text-lg font-semibold">Pick a credit note on the left to open it here</p>
                 <p className="max-w-sm text-sm text-muted-foreground">Use its credit on the customer&apos;s unpaid invoices, or refund it.</p>
-                <Button asChild><Link href="/sales/credit-notes/new"><Plus className="mr-1 h-4 w-4" aria-hidden="true" /> New credit note</Link></Button>
+                <RequireRole min="MANAGER"><Button asChild><Link href="/sales/credit-notes/new"><Plus className="mr-1 h-4 w-4" aria-hidden="true" /> New credit note</Link></Button></RequireRole>
             </div>
         </DocumentWorkspace>
     )

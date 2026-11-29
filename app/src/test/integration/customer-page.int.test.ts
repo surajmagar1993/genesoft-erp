@@ -85,5 +85,7 @@ describe("customer page", () => {
         actAs(member)
         const tx = await getCustomerTransactions(customer.id)
         expect(tx).toMatchObject({ invoices: null, quotes: null, orders: null, payments: null, creditNotes: null, unusedCredits: null })
+        // Nor its statement or amounts
+        expect(await getCustomerLedger(customer.id)).toMatchObject({ restricted: true, entries: [], summary: { totalInvoiced: 0 } })
     })
 })

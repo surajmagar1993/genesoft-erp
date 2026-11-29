@@ -2,6 +2,7 @@
 
 import type { CreditNoteListRow } from "@/app/actions/sales/credit-notes"
 import { DocumentListPane, type DocRow } from "@/components/documents/document-list-pane"
+import { useRole } from "@/components/auth/role-context"
 import { formatDocDate, formatMoney } from "../invoices/invoice-status"
 import { CREDIT_NOTE_REASON, CREDIT_NOTE_STATUS } from "./credit-note-status"
 import { CREDIT_NOTE_VIEWS } from "./credit-note-list-data"
@@ -16,6 +17,8 @@ interface Props {
 
 /** The credit note list down the left side; picking one opens it beside the list */
 export function CreditNoteListPane({ creditNotes, total, page, pageSize, selectedId }: Props) {
+    // Issuing a credit note is for managers (createCreditNote)
+    const canIssue = useRole().can("MANAGER")
     const rows: DocRow[] = creditNotes.map((cn) => {
         const status = CREDIT_NOTE_STATUS[cn.status] ?? CREDIT_NOTE_STATUS.ISSUED
         const left = cn.status === "ISSUED" && cn.remainingBalance > 0 && cn.remainingBalance < cn.total
@@ -53,7 +56,7 @@ export function CreditNoteListPane({ creditNotes, total, page, pageSize, selecte
             views={[...CREDIT_NOTE_VIEWS]}
             searchLabel="Search credit notes"
             searchPlaceholder="Search number, customer or invoice"
-            newHref="/sales/credit-notes/new"
+            newHref={canIssue ? "/sales/credit-notes/new" : undefined}
             csvName="credit-notes"
         />
     )

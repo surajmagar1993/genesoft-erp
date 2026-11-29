@@ -2,6 +2,7 @@
 
 import { deleteDraftBills, type BillListRow } from "@/app/actions/finance/bills"
 import { DocumentListPane, type DocRow } from "@/components/documents/document-list-pane"
+import { roundMoney } from "@/lib/gst-engine"
 import { formatDocDate, formatMoney } from "../../sales/invoices/invoice-status"
 import { BILL_STATUS, billDaysOverdue } from "./bill-status"
 import { BILL_VIEWS } from "./bill-list-data"
@@ -19,7 +20,7 @@ export function BillListPane({ bills, total, page, pageSize, selectedId }: Props
     const rows: DocRow[] = bills.map((b) => {
         const status = BILL_STATUS[b.status] ?? BILL_STATUS.DRAFT
         const late = billDaysOverdue(b.due_date, b.status)
-        const balance = Math.max(0, Number(b.total || 0) - b.amount_paid)
+        const balance = Math.max(0, roundMoney(Number(b.total || 0) - b.amount_paid))
         const supplier = b.contact?.display_name ?? "—"
         return {
             id: b.id,
