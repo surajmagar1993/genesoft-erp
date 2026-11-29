@@ -50,6 +50,8 @@ export type BillListRow = {
   status: BillStatus
   total: number
   currency_code: string
+  /** Sum of the payments recorded against the bill */
+  amount_paid: number
   contact: { display_name: string; company_name: string | null } | null
 }
 
@@ -87,25 +89,37 @@ export type BillDetail = {
   payments: { id: string; amount: number; payment_date: string; payment_method: string; reference: string | null }[]
 }
 
+/** Filters for the bills list (statuses, unpaid past due, bill number or supplier name) */
+export type BillListFilters = { statuses?: BillStatus[]; overdue?: boolean; search?: string }
+
 /**
- * Fetch all bills for the current tenant
+ * Fetch the tenant's bills, newest first, with what has been paid on each
  */
-export async function getBills(page: number = 1, limit: number = 10): Promise<{ data: BillListRow[]; total: number }> {
+export async function getBills(page: number = 1, limit: number = 10, filters: BillListFilters = {}): Promise<{ data: BillListRow[]; total: number }> {
   try {
     const tenantId = await getTenantId(MODULE)
+    const now = new Date()
+    const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
+    const search = filters.search?.trim()
+    const where: Prisma.BillWhereInput = {
+      tenantId,
+      ...(filters.overdue ? { status: { in: ["OPEN", "PARTIALLY_PAID"] }, dueDate: { lt: today } } : filters.statuses?.length ? { status: { in: filters.statuses } } : {}),
+      ...(search ? { OR: [{ billNumber: { contains: search, mode: "insensitive" } }, { contact: { displayName: { contains: search, mode: "insensitive" } } }] } : {}),
+    }
     const [rows, total] = await Promise.all([
       prisma.bill.findMany({
-        where: { tenantId },
-        include: { contact: { select: { displayName: true, companyName: true } } },
-        orderBy: { createdAt: "desc" },
+        where,
+        include: { contact: { select: { displayName: true, companyName: true } }, payments: { where: { tenantId }, select: { amount: true } } },
+        orderBy: [{ billDate: "desc" }, { createdAt: "desc" }],
         skip: (page - 1) * limit,
         take: limit,
       }),
-      prisma.bill.count({ where: { tenantId } }),
+      prisma.bill.count({ where }),
     ])
     return {
-      data: rows.map((b) => ({
-        ...toRow<Omit<BillListRow, "contact">>("Bill", b),
+      data: rows.map(({ payments, ...b }) => ({
+        ...toRow<Omit<BillListRow, "contact" | "amount_paid">>("Bill", b),
+        amount_paid: payments.reduce((s, p) => s + Number(p.amount), 0),
         // The supplier's name, which the list shows and searches
         contact: b.contact ? { display_name: b.contact.displayName, company_name: b.contact.companyName } : null,
       })),
@@ -116,6 +130,24 @@ export async function getBills(page: number = 1, limit: number = 10): Promise<{ 
     await reportCaught(err, "load bills")
     return { data: [], total: 0 }
   }
+}
+
+/** Bulk "Delete" in the bills list: drafts only (a bill with payments keeps its history); each through deleteBill */
+async function _deleteDraftBills(ids: string[]) {
+  const tenantId = await getTenantManagerId(MODULE)
+  const wanted = ids.filter(isUuid).slice(0, 200)
+  const drafts = await prisma.bill.findMany({ where: { tenantId, id: { in: wanted }, status: "DRAFT" }, select: { id: true, billNumber: true } })
+  const problems: string[] = []
+  let done = 0
+  for (const b of drafts) {
+    const { error } = await deleteBill(b.id)
+    if (error) problems.push(`${b.billNumber}: ${error}`)
+    else done++
+  }
+  return { done, skipped: wanted.length - drafts.length, problems }
+}
+export async function deleteDraftBills(...args: Parameters<typeof _deleteDraftBills>) {
+  return safeAction(() => _deleteDraftBills(...args))
 }
 
 /* ── Read Single Bill ── */

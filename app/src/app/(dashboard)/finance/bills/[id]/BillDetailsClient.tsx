@@ -32,6 +32,8 @@ import { deleteBill, type BillDetail } from "@/app/actions/finance/bills"
 import { createPayment, deletePayment, CreatePaymentPayload, PaymentMethod } from "@/app/actions/finance/payments"
 import { RequireRole } from "@/components/auth/role-context"
 import { toast } from "sonner"
+import { StatusPill } from "@/components/documents/status-pill"
+import { BILL_STATUS, billDaysOverdue } from "../bill-status"
 
 const formatCurrency = (amount: number, currency: string = "INR") =>
     new Intl.NumberFormat(localeForCurrency(currency), { style: "currency", currency }).format(amount)
@@ -44,24 +46,16 @@ const formatDate = (dateStr: string | null | undefined) => {
 
 interface Props {
     bill: BillDetail
+    /** The list's view/search, kept on the back link */
+    listQuery?: string
 }
 
-export default function BillDetailsClient({ bill }: Props) {
+export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
     const router = useRouter()
+    const back = `/finance/bills${listQuery ? `?${listQuery}` : ""}`
+    const late = billDaysOverdue(bill.due_date, bill.status)
     const [isPending, startTransition] = useTransition()
     
-    // Status color mapping
-    const getStatusVariant = (s: string) => {
-      switch(s) {
-        case "DRAFT": return "secondary"
-        case "OPEN": return "default"
-        case "PARTIALLY_PAID": return "secondary"
-        case "PAID": return "default"
-        case "VOID": return "destructive"
-        default: return "default"
-      }
-    }
-
     const payments = bill.payments || []
     const totalBillAmount = Number(bill.total || 0)
     const totalPaid = payments.reduce((acc: number, p) => acc + Number(p.amount), 0)
@@ -91,7 +85,7 @@ export default function BillDetailsClient({ bill }: Props) {
         type: "OUTBOUND",
         reference: "",
         notes: "",
-        currency_code: bill.currency_code || "INR"
+        currency_code: bill.currency_code
     })
 
     const handleRecordPayment = async (e: React.FormEvent) => {
@@ -127,7 +121,7 @@ export default function BillDetailsClient({ bill }: Props) {
         startTransition(async () => {
             const { error } = await deleteBill(bill.id)
             if (!error) {
-                router.push("/finance/bills")
+                router.push(back)
             } else {
                 toast.error(`Failed to delete bill: ${error}`)
             }
@@ -135,18 +129,17 @@ export default function BillDetailsClient({ bill }: Props) {
     }
 
     return (
-        <div className="space-y-6 max-w-5xl mx-auto pb-12">
+        <div className="space-y-6 pb-12">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
                 <div className="flex items-center gap-4">
-                    <Button variant="ghost" size="icon" onClick={() => router.push("/finance/bills")} aria-label="Back">
-                        <ArrowLeft className="h-4 w-4" />
+                    <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => router.push(back)} aria-label="Back to bills">
+                        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                     </Button>
                     <div>
                         <div className="flex items-center gap-3">
-                            <h1 className="text-xl font-semibold tracking-tight">{bill.bill_number}</h1>
-                            <Badge variant={getStatusVariant(bill.status)} className="uppercase px-2 h-6 tracking-wider font-semibold text-xs">
-                                {bill.status.replace('_', ' ')}
-                            </Badge>
+                            <h2 className="text-xl font-semibold tracking-tight">{bill.bill_number}</h2>
+                            <StatusPill {...(late ? { label: "Overdue", tone: "danger" as const } : BILL_STATUS[bill.status] ?? BILL_STATUS.DRAFT)} />
+                            {late ? <span className="text-sm font-medium text-red-700 dark:text-red-400">Overdue by {late} day{late === 1 ? "" : "s"}</span> : null}
                         </div>
                         <p className="text-muted-foreground mt-1 flex items-center gap-2">
                              Vendor: <span className="font-semibold text-foreground">{bill.contacts?.display_name}</span>
@@ -170,8 +163,8 @@ export default function BillDetailsClient({ bill }: Props) {
                             setOpenPaymentModal(true)
                         }}
                     >
-                        <CreditCard className="mr-2 h-4 w-4" />
-                        Pay Bill
+                        <CreditCard className="mr-2 h-4 w-4" aria-hidden="true" />
+                        Record payment
                     </Button>
                 </div>
             </div>            {/* Quick Stats Banner */}

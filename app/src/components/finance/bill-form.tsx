@@ -200,14 +200,16 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
     }
 
     try {
+      let savedId = initialData?.id
       if (mode === "create") {
-        unwrap(await createBill(data))
+        savedId = unwrap(await createBill(data))?.id
         toast.success("Bill created successfully")
       } else if (initialData) {
         unwrap(await updateBill(initialData.id, data))
         toast.success("Bill updated successfully")
       }
-      router.push("/finance/bills")
+      // Open the bill beside the list
+      router.push(savedId ? `/finance/bills/${savedId}` : "/finance/bills")
     } catch (err) {
       toast.error(errorMessage(err) || "Failed to save bill")
     }

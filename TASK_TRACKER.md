@@ -255,5 +255,6 @@ Details in `git log`, `BUG_REPORT.md` and `REMAINING_TASKS.md`.
 - [x] Phase 1 Step 2: quotes list + detail (Standard layout, PDF, email, convert to invoice / order, statuses, bulk actions) **(2026-11-29)**
 - [x] Phase 1 Step 3: sales orders list + detail, plus code-review fixes on Steps 1–3 **(2026-11-29)**
 - [x] Phase 1 Step 4: customers list + 360° page (overview, transactions, statement, activity), overdue amount now real **(2026-11-29)**
+- [x] Phase 1 Step 5: bills and credit notes list + detail, New credit note page; code-review fixes on Step 4 **(2026-11-29)**
 - [ ] Phase 1 Steps 4–8: customers 360°, bills and credit notes, items, invoices list polish, checks (`PHASE1_PLAN.md`)
 - [ ] Open: see `REMAINING_TASKS.md` → "Open items"

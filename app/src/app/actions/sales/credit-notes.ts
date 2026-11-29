@@ -1,9 +1,9 @@
 "use server"
 
 import { roundMoney } from "@/lib/gst-engine"
+import { isUuid } from "@/lib/utils"
 import { prisma } from "@/lib/prisma"
 import { nextSequence } from "@/lib/sequence"
-import { isDemoSeedEnabled } from "@/lib/demo-seed"
 import { getTenantId, getTenantManagerId } from "@/lib/get-tenant-id"
 import { assertTenantRefs } from "@/lib/tenant-refs"
 import { revalidatePath } from "next/cache"
@@ -82,25 +82,6 @@ export interface CreditNoteRecord {
     updatedAt: Date
 }
 
-export interface CreditNotesOverviewData {
-    stats: {
-        totalCreditNotes: number
-        totalCreditValue: number
-        openBalance: number
-        totalRefunded: number
-        issuedCount: number
-        appliedCount: number
-        refundedCount: number
-    }
-    creditNotes: CreditNoteRecord[]
-    openCredits: CreditNoteRecord[]
-    refunds: CreditNoteRefundRecord[]
-    availableCustomers: Array<{ id: string; name: string; email: string | null; phone: string | null }>
-    availableInvoices: Array<{ id: string; invoiceNumber: string; contactId: string; customerName: string; total: number; balanceDue: number; status: string }>
-    availableWarehouses: Array<{ id: string; name: string; code: string }>
-    availableProducts: Array<{ id: string; name: string; sku: string | null; unitPrice: number; hsnSacCode: string | null }>
-}
-
 export interface CreateCreditNoteInput {
     contactId: string
     invoiceId?: string
@@ -135,206 +116,99 @@ export interface RecordCreditNoteRefundInput {
     notes?: string
 }
 
-/**
- * Auto-seed realistic credit notes and refund records if tenant has zero credit notes.
- */
-async function autoSeedCreditNotesIfEmpty(tenantId: string) {
-    const existingCount = await prisma.creditNote.count({
-        where: { tenantId }
-    })
-
-    if (existingCount > 0) return
-
-    // Find or create customer
-    let contact = await prisma.contact.findFirst({
-        where: { tenantId }
-    })
-    if (!contact) {
-        contact = await prisma.contact.create({
-            data: {
-                tenantId,
-                displayName: "Metro Infrastructure Pvt Ltd",
-                companyName: "Metro Infrastructure",
-                email: "procurement@metroinfra.in",
-                phone: "+91 98200 11223",
-                customerGroup: "corporate",
-            }
-        })
-    }
-
-    // Find warehouse
-    let warehouse = await prisma.warehouse.findFirst({
-        where: { tenantId }
-    })
-    if (!warehouse) {
-        warehouse = await prisma.warehouse.create({
-            data: {
-                tenantId,
-                name: "Central Logistics Depot",
-                code: "WH-MAIN",
-                city: "Mumbai",
-                state: "Maharashtra",
-                isDefault: true,
-            }
-        })
-    }
-
-    // Find product
-    let product = await prisma.product.findFirst({
-        where: { tenantId }
-    })
-    if (!product) {
-        product = await prisma.product.create({
-            data: {
-                tenantId,
-                name: "Industrial Grade Sensor Hub",
-                sku: "SN-HUB-01",
-                unitPrice: 10000,
-                hsnSacCode: "8517",
-                stockQty: 50,
-            }
-        })
-    }
-
-    // Find or create an invoice
-    let invoice = await prisma.invoice.findFirst({
-        where: { tenantId }
-    })
-    if (!invoice) {
-        invoice = await prisma.invoice.create({
-            data: {
-                tenantId,
-                contactId: contact.id,
-                invoiceNumber: "INV-2026-0001",
-                billTo: { name: contact.displayName },
-                subtotal: 50000,
-                taxAmount: 9000,
-                total: 59000,
-                status: InvoiceStatus.SENT,
-            }
-        })
-    }
-
-    // 1. Credit Note 1: Goods Return with remaining balance
-    const cn1 = await prisma.creditNote.create({
-        data: {
-            tenantId,
-            creditNoteNumber: "CN-2026-0001",
-            contactId: contact.id,
-            invoiceId: invoice.id,
-            issueDate: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
-            status: CreditNoteStatus.ISSUED,
-            reason: CreditNoteReason.GOODS_RETURN,
-            subtotal: 20000,
-            taxAmount: 3600,
-            total: 23600,
-            allocatedAmount: 10000,
-            remainingBalance: 13600,
-            currencyCode: "INR",
-            notes: "Return of 2 units Industrial Grade Sensor Hub due to minor batch calibration mismatch.",
-            terms: "Credit can be applied toward next invoice cycle or requested for direct electronic refund.",
-        }
-    })
-
-    await prisma.creditNoteItem.create({
-        data: {
-            tenantId,
-            creditNoteId: cn1.id,
-            productId: product.id,
-            description: "Industrial Grade Sensor Hub (Calibration Return)",
-            hsnSacCode: "8517",
-            quantity: 2,
-            unitPrice: 10000,
-            taxRate: 18,
-            taxAmount: 3600,
-            total: 23600,
-            restockInventory: true,
-            warehouseId: warehouse.id,
-        }
-    })
-
-    // 2. Credit Note 2: Overbilling - Fully Refunded
-    const cn2 = await prisma.creditNote.create({
-        data: {
-            tenantId,
-            creditNoteNumber: "CN-2026-0002",
-            contactId: contact.id,
-            issueDate: new Date(Date.now() - 12 * 24 * 60 * 60 * 1000),
-            status: CreditNoteStatus.REFUNDED,
-            reason: CreditNoteReason.OVERBILLING,
-            subtotal: 15000,
-            taxAmount: 0,
-            total: 15000,
-            allocatedAmount: 15000,
-            remainingBalance: 0,
-            currencyCode: "INR",
-            notes: "Discrepancy credit adjustment on billed engineering hours.",
-            terms: "Refund disbursed to client primary bank account.",
-        }
-    })
-
-    await prisma.creditNoteItem.create({
-        data: {
-            tenantId,
-            creditNoteId: cn2.id,
-            description: "Overbilling Rate Adjustment — Milestone 2",
-            hsnSacCode: "9983",
-            quantity: 1,
-            unitPrice: 15000,
-            taxRate: 0,
-            taxAmount: 0,
-            total: 15000,
-            restockInventory: false,
-        }
-    })
-
-    await prisma.creditNoteRefund.create({
-        data: {
-            tenantId,
-            creditNoteId: cn2.id,
-            amount: 15000,
-            refundDate: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000),
-            paymentMethod: "BANK_TRANSFER",
-            reference: "HDFC-UTR-9912048",
-            notes: "Direct bank transfer credited to Metro Infrastructure HDFC Current A/c.",
-        }
-    })
+/** A credit note as the list shows it */
+export interface CreditNoteListRow {
+    id: string
+    creditNoteNumber: string
+    contactName: string
+    invoiceNumber: string | null
+    issueDate: string
+    status: CreditNoteStatus
+    reason: CreditNoteReason
+    total: number
+    remainingBalance: number
+    currencyCode: string
 }
 
-/**
- * Fetch credit notes overview telemetry, lists, open balances, and lookups.
- */
-export async function getCreditNotesOverview(): Promise<CreditNotesOverviewData> {
-    const tenantId = await getTenantId(MODULE)
-    if (!tenantId) {
-        throw new Error("Unauthorized tenant context")
+export type CreditNoteListFilters = { statuses?: CreditNoteStatus[]; open?: boolean; search?: string }
+
+/** The tenant's credit notes, newest first (list beside the open note) */
+export async function getCreditNotes(page = 1, limit = 20, filters: CreditNoteListFilters = {}): Promise<{ data: CreditNoteListRow[]; total: number }> {
+    try {
+        const tenantId = await getTenantId(MODULE)
+        const search = filters.search?.trim()
+        const where: Prisma.CreditNoteWhereInput = {
+            tenantId,
+            ...(filters.open ? { status: CreditNoteStatus.ISSUED, remainingBalance: { gt: 0 } } : filters.statuses?.length ? { status: { in: filters.statuses } } : {}),
+            ...(search ? { OR: [{ creditNoteNumber: { contains: search, mode: "insensitive" } }, { contact: { displayName: { contains: search, mode: "insensitive" } } }, { invoice: { invoiceNumber: { contains: search, mode: "insensitive" } } }] } : {}),
+        }
+        const [rows, total] = await Promise.all([
+            prisma.creditNote.findMany({
+                where,
+                include: { contact: { select: { displayName: true } }, invoice: { select: { invoiceNumber: true } } },
+                orderBy: [{ issueDate: "desc" }, { createdAt: "desc" }],
+                skip: (page - 1) * limit,
+                take: limit,
+            }),
+            prisma.creditNote.count({ where }),
+        ])
+        return {
+            data: rows.map((cn) => ({
+                id: cn.id,
+                creditNoteNumber: cn.creditNoteNumber,
+                contactName: cn.contact.displayName,
+                invoiceNumber: cn.invoice?.invoiceNumber ?? null,
+                issueDate: cn.issueDate.toISOString(),
+                status: cn.status,
+                reason: cn.reason,
+                total: Number(cn.total),
+                remainingBalance: Number(cn.remainingBalance),
+                currencyCode: cn.currencyCode,
+            })),
+            total,
+        }
+    } catch (err) {
+        // Shown as an empty list: make sure the fault reaches System Logs
+        await reportCaught(err, "load credit notes")
+        return { data: [], total: 0 }
     }
+}
 
-    // Auto-seed if empty
-    if (isDemoSeedEnabled()) await autoSeedCreditNotesIfEmpty(tenantId)
+/** One credit note with its lines, refunds, where it was used, and the customer's invoices it can still settle */
+export interface CreditNoteDetail extends CreditNoteRecord {
+    refunds: CreditNoteRefundRecord[]
+    applications: { id: string; invoiceId: string | null; invoiceNumber: string | null; amount: number; date: Date }[]
+    openInvoices: { id: string; invoiceNumber: string; balanceDue: number; currencyCode: string }[]
+}
 
-    // Fetch credit notes
-    const rawCreditNotes = await prisma.creditNote.findMany({
-        where: { tenantId },
+export async function getCreditNote(id: string): Promise<CreditNoteDetail | null> {
+    if (!isUuid(id)) return null
+    const tenantId = await getTenantId(MODULE)
+    const cn = await prisma.creditNote.findFirst({
+        where: { id, tenantId },
         include: {
-            contact: {
-                select: { id: true, displayName: true, email: true, phone: true }
-            },
-            invoice: {
-                select: { id: true, invoiceNumber: true }
-            },
-            items: {
-                include: {
-                    product: { select: { id: true, name: true } },
-                    warehouse: { select: { id: true, name: true, code: true } }
-                }
-            },
-            refunds: true
+            contact: { select: { displayName: true, email: true, phone: true } },
+            invoice: { select: { invoiceNumber: true } },
+            items: { include: { product: { select: { name: true } }, warehouse: { select: { name: true, code: true } } } },
+            refunds: { orderBy: { refundDate: "desc" } },
         },
-        orderBy: { issueDate: "desc" }
     })
-
-    const creditNotes: CreditNoteRecord[] = rawCreditNotes.map((cn) => ({
+    if (!cn) return null
+    const [applications, invoices] = await Promise.all([
+        // Applying credit records a payment on the invoice with this reference (applyCreditToInvoice)
+        prisma.payment.findMany({
+            where: { tenantId, contactId: cn.contactId, reference: `${CREDIT_APPLICATION_PREFIX}${cn.creditNoteNumber}` },
+            select: { id: true, amount: true, paymentDate: true, invoice: { select: { id: true, invoiceNumber: true } } },
+            orderBy: { paymentDate: "desc" },
+        }),
+        prisma.invoice.findMany({
+            where: { tenantId, contactId: cn.contactId, type: { not: "PROFORMA" }, status: { in: [InvoiceStatus.SENT, InvoiceStatus.VIEWED, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.OVERDUE] } },
+            select: { id: true, invoiceNumber: true, total: true, currencyCode: true, payments: { where: { tenantId }, select: { amount: true } } },
+            orderBy: { invoiceDate: "asc" },
+            take: 100,
+        }),
+    ])
+    return {
         id: cn.id,
         tenantId: cn.tenantId,
         creditNoteNumber: cn.creditNoteNumber,
@@ -375,124 +249,46 @@ export async function getCreditNotesOverview(): Promise<CreditNotesOverviewData>
         })),
         createdAt: cn.createdAt,
         updatedAt: cn.updatedAt,
-    }))
-
-    // Open credits: credit notes with remainingBalance > 0 and status not VOID
-    const openCredits = creditNotes.filter(
-        cn => cn.remainingBalance > 0 && cn.status !== CreditNoteStatus.VOID
-    )
-
-    // Fetch refunds ledger
-    const rawRefunds = await prisma.creditNoteRefund.findMany({
-        where: { tenantId },
-        include: {
-            creditNote: {
-                select: { creditNoteNumber: true }
-            }
-        },
-        orderBy: { refundDate: "desc" }
-    })
-
-    const refunds: CreditNoteRefundRecord[] = (rawRefunds).map((r) => ({
-        id: r.id,
-        creditNoteId: r.creditNoteId,
-        creditNoteNumber: r.creditNote.creditNoteNumber,
-        amount: Number(r.amount),
-        refundDate: r.refundDate,
-        paymentMethod: r.paymentMethod,
-        reference: r.reference,
-        notes: r.notes,
-        createdAt: r.createdAt,
-    }))
-
-    // Dropdown lookups
-    const rawCustomers = await prisma.contact.findMany({
-        where: { tenantId, isActive: true },
-        select: { id: true, displayName: true, email: true, phone: true },
-        orderBy: { displayName: "asc" }
-    })
-    const availableCustomers = (rawCustomers).map((c) => ({
-        id: c.id,
-        name: c.displayName,
-        email: c.email,
-        phone: c.phone
-    }))
-
-    const rawInvoices = await prisma.invoice.findMany({
-        where: { tenantId, status: { not: InvoiceStatus.CANCELLED } },
-        select: {
-            id: true,
-            invoiceNumber: true,
-            contactId: true,
-            total: true,
-            status: true,
-            contact: { select: { displayName: true } }
-        },
-        orderBy: { invoiceDate: "desc" }
-    })
-    const availableInvoices = (rawInvoices).map((inv) => ({
-        id: inv.id,
-        invoiceNumber: inv.invoiceNumber,
-        contactId: inv.contactId,
-        customerName: inv.contact?.displayName || "Unknown",
-        total: Number(inv.total),
-        balanceDue: Number(inv.total), // Approximate balance due
-        status: inv.status,
-    }))
-
-    const rawWarehouses = await prisma.warehouse.findMany({
-        where: { tenantId, isActive: true },
-        select: { id: true, name: true, code: true },
-        orderBy: { name: "asc" }
-    })
-    const availableWarehouses = (rawWarehouses).map((w) => ({
-        id: w.id,
-        name: w.name,
-        code: w.code,
-    }))
-
-    const rawProducts = await prisma.product.findMany({
-        where: { tenantId, isActive: true },
-        select: { id: true, name: true, sku: true, unitPrice: true, hsnSacCode: true },
-        orderBy: { name: "asc" }
-    })
-    const availableProducts = (rawProducts).map((p) => ({
-        id: p.id,
-        name: p.name,
-        sku: p.sku,
-        unitPrice: Number(p.unitPrice),
-        hsnSacCode: p.hsnSacCode,
-    }))
-
-    // Compute Telemetry
-    const totalCreditNotes = creditNotes.length
-    const totalCreditValue = creditNotes.reduce((sum, cn) => sum + (cn.status !== CreditNoteStatus.VOID ? cn.total : 0), 0)
-    const openBalance = openCredits.reduce((sum, cn) => sum + cn.remainingBalance, 0)
-    const totalRefunded = refunds.reduce((sum, r) => sum + r.amount, 0)
-
-    const issuedCount = creditNotes.filter(cn => cn.status === CreditNoteStatus.ISSUED).length
-    const appliedCount = creditNotes.filter(cn => cn.status === CreditNoteStatus.APPLIED).length
-    const refundedCount = creditNotes.filter(cn => cn.status === CreditNoteStatus.REFUNDED).length
-
-    return {
-        stats: {
-            totalCreditNotes,
-            totalCreditValue,
-            openBalance,
-            totalRefunded,
-            issuedCount,
-            appliedCount,
-            refundedCount,
-        },
-        creditNotes,
-        openCredits,
-        refunds,
-        availableCustomers,
-        availableInvoices,
-        availableWarehouses,
-        availableProducts,
+        refunds: cn.refunds.map((r) => ({
+            id: r.id,
+            creditNoteId: r.creditNoteId,
+            creditNoteNumber: cn.creditNoteNumber,
+            amount: Number(r.amount),
+            refundDate: r.refundDate,
+            paymentMethod: r.paymentMethod,
+            reference: r.reference,
+            notes: r.notes,
+            createdAt: r.createdAt,
+        })),
+        applications: applications.map((a) => ({ id: a.id, invoiceId: a.invoice?.id ?? null, invoiceNumber: a.invoice?.invoiceNumber ?? null, amount: Number(a.amount), date: a.paymentDate })),
+        openInvoices: invoices
+            .map((i) => ({ id: i.id, invoiceNumber: i.invoiceNumber, currencyCode: i.currencyCode, balanceDue: roundMoney(Number(i.total) - i.payments.reduce((s, p) => s + Number(p.amount), 0)) }))
+            .filter((i) => i.balanceDue > 0),
     }
 }
+
+/** Choices for the New credit note page: customers, their invoices, warehouses (restock) and products */
+export async function getCreditNoteFormLookups() {
+    const tenantId = await getTenantId(MODULE)
+    const [customers, invoices, warehouses, products] = await Promise.all([
+        prisma.contact.findMany({ where: { tenantId, isActive: true }, select: { id: true, displayName: true }, orderBy: { displayName: "asc" }, take: 1000 }),
+        prisma.invoice.findMany({
+            where: { tenantId, type: { not: "PROFORMA" }, status: { notIn: [InvoiceStatus.CANCELLED, InvoiceStatus.DRAFT] } },
+            select: { id: true, invoiceNumber: true, contactId: true, total: true },
+            orderBy: { invoiceDate: "desc" },
+            take: 2000,
+        }),
+        prisma.warehouse.findMany({ where: { tenantId, isActive: true }, select: { id: true, name: true, code: true }, orderBy: { name: "asc" } }),
+        prisma.product.findMany({ where: { tenantId, isActive: true }, select: { id: true, name: true, sku: true, unitPrice: true, hsnSacCode: true }, orderBy: { name: "asc" }, take: 1000 }),
+    ])
+    return {
+        customers: customers.map((c) => ({ id: c.id, name: c.displayName })),
+        invoices: invoices.map((i) => ({ id: i.id, invoiceNumber: i.invoiceNumber, contactId: i.contactId, total: Number(i.total) })),
+        warehouses,
+        products: products.map((p) => ({ id: p.id, name: p.name, sku: p.sku, unitPrice: Number(p.unitPrice), hsnSacCode: p.hsnSacCode })),
+    }
+}
+export type CreditNoteFormLookups = Awaited<ReturnType<typeof getCreditNoteFormLookups>>
 
 /**
  * Issue a new Credit Note.

@@ -40,7 +40,8 @@ Every sales and purchase document works the way invoices do now: the list on the
   - **Activity:** a timeline from the tenant audit log and communications.
 - Customer list columns: name, company, email, phone, receivables, unused credits.
 
-### Step 5: Bills and credit notes
+### Step 5: Bills and credit notes ✅ done 2026-11-29
+> Built: bills list + detail (views All / Drafts / Unpaid / Overdue / Paid / Void, "Overdue by N days · X due", bulk Delete drafts for managers, Record payment); credit notes list + detail (views All / Credit left / Used or refunded / Void; amount strip, Use on an invoice, Refund, Void) and a full-page New credit note form (the 1,232-line client and its demo seeder are gone). Left for later: credit note PDF/email, "Create credit note" from an invoice.
 - **Bills:** list + detail, Balance due, Overdue by N days, Record payment.
 - **Credit notes:** list + detail (the 1,232-line client becomes list + view); Apply to invoice; Refund.
 
