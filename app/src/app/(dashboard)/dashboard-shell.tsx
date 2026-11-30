@@ -220,7 +220,7 @@ function initialsOf(name: string, email: string): string {
 const DISMISSED_ANNOUNCEMENT_KEY = "genesoft:dismissed-announcement"
 
 /** Parts of Sales a plan can leave out */
-const PLAN_ROUTES: Record<string, string> = { "/sales/rental": "rentals" }
+const PLAN_ROUTES: Record<string, string> = { "/sales/rental": "rentals", "/hr/performance": "performance", "/hr/recruitment": "recruitment" }
 
 /** The menu as this person sees it: modules switched off, not in the plan, or without access are left out */
 function visibleNavigation({ access, accessLoaded, planModules, countryCode, multiJurisdiction }: Pick<AppSidebarProps, "access" | "accessLoaded" | "planModules" | "countryCode" | "multiJurisdiction">) {

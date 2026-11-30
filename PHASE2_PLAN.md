@@ -1,0 +1,84 @@
+# Phase 2 plan: HR foundation (from ZOHO_COMPARISON.md)
+
+> **Written:** 2026-11-30 | **Status:** started 2026-11-30 | Comparison: `ZOHO_COMPARISON.md` Part 2 | Phase 1: `PHASE1_PLAN.md` (done)
+
+## Owner decisions
+- **Leave types (2026-11-29):** each business defines its own leave types, replacing the fixed six (`LeaveType` enum). Needs a migration; today's leave records are kept and mapped.
+- **Approvals (2026-11-29):** stay by role (manager / admin). Approval chains come later.
+- **Plans (2026-11-30):** the new HR pieces can be added to or removed from any plan later. Each piece gets its own switch in Admin → Pricing → Limits & modules (like Rentals), on every plan to begin with.
+- **Parked HR modules (2026-11-30):** Performance & training and Recruitment are **rebuilt** in Phase 2 (they stay switched off until their rebuild is done).
+
+## Goal
+HR that a small business can run payroll on: its own leave types with balances, holidays and a work week, attendance that adds up to payable days, shifts, loss of pay flowing into payroll, an employee home (My Space), and Performance and Recruitment rebuilt to the same standard as the Books screens.
+
+## Rules that apply throughout
+- Same as Phase 1: tenant checks on every id, `assertTenantRefs` / `assertCanActForEmployee`, writers `getTenantWriterId("hr")`, approvals and settings `getTenantManagerId("hr")`; employees act only for themselves through `hr/portal`.
+- **Every migration is shown to the owner before it is applied to the shared database** (`prisma migrate deploy`), with existing data kept and mapped. Integration tests cover each migration's data mapping.
+- Dates are calendar days (UTC midnight), never shifted by the viewer's time zone.
+- No invented data: no sample holidays, shifts or leave types in real workspaces. A new business gets a suggested starter set it confirms (by its country), never silent seeding.
+- Lists use the Phase 1 list + detail screen where it fits (`DocumentWorkspace`), saved views in the URL, paging.
+
+## Steps (each one is its own commit, checked in the browser, pushed with the owner's OK)
+
+### Step 0: Plan switches and audit
+- Plan feature switches for: leave policies & holidays, shifts, performance & training, recruitment (`plan-config-shared.ts`, `assertPlanFeature` / `<PlanGate>`), on every plan by default.
+- Read the current HR, portal, payroll, performance and recruitment code and list what is kept, fixed or replaced (notes in this file).
+
+**Done 2026-11-30.** Plan parts `leave`, `shifts`, `performance`, `recruitment` (`PLAN_PARTS` in `plan-config-shared.ts`, on every plan; performance/recruitment hidden in Admin → Pricing while parked via `PARKED_MODULE_KEYS`; their pages behind `<PlanGate>`; menu follows `PLAN_ROUTES`). Server-side `assertPlanFeature` comes with each part's own step.
+
+**Audit (what exists today):**
+- `actions/hr.ts`: overview, employees, departments, designations, `recordAttendance` (managers), leave request + approve/reject. `actions/hr/portal.ts`: employee clock in/out, own leave, own tasks. Kept; leave and attendance parts are reworked in Steps 1–4.
+- **Leave days** are counted as calendar days between start and end, in two copies (`hr.ts` `_submitLeaveRequest`, `portal.ts` `applyEmployeeLeave`): weekends and holidays count as leave. Fixed in Step 3 with one shared counter in `src/lib`.
+- **Attendance dates** use the server's local day (`startOfDay(new Date())`, `new Date(y, m, d)`): on Vercel that is UTC, so an employee in India clocking in before 05:30 IST lands on the previous day. Fixed in Step 4 (the business's time zone decides the day).
+- **Payroll** (`actions/payroll.ts`): LOP = approved `UNPAID` leave + `ABSENT`/`HALF_DAY` attendance not covered by leave + days before joining; daily rate = monthly CTC ÷ calendar days; weekends, holidays and leave balances aren't considered. Replaced in Step 6 (payable days from the calendar); keep PF/ESI/PT/TDS as they are.
+- **Performance** (`actions/hr/performance.ts`, 811 lines, client 1,871) and **Recruitment** (`actions/recruitment.ts`, 627 lines, client 1,901): one big tabbed client each, modals for every form (against the "forms are full pages" rule). Audited in detail at Steps 8–9.
+
+### Step 1: Leave types and policies (migration 1)
+- New `leave_types` table per business: name, code, colour, paid or unpaid, yearly entitlement, how it builds up (all at the start of the year / monthly), carry forward (none / up to N days), half days allowed, needs a document after N days, active.
+- `leaves.leave_type_id` replaces the enum: the migration creates each business's types from the six it already uses and points every existing leave at its type. The old column stays read-only until a later clean-up.
+- Settings → HR → Leave types: list + edit page; suggested starter set by country.
+
+### Step 2: Balances and the leave year
+- Balance per employee, type and leave year = built up − taken (approved) − booked (pending) + adjustments. A `leave_adjustments` table (migration 2) holds opening balances, manual grants and comp-off credits, each with who and why (logged).
+- Leave year: calendar year by default, or the business's financial year (setting).
+- Applying for leave shows the balance and refuses going below zero for paid types (managers can still approve unpaid).
+
+### Step 3: Holidays, work week, comp-off
+- `holidays` table (migration 3): date, name, optional/restricted. Settings → HR → Holidays, one list per year, CSV import.
+- Work week (which days are weekends) in HR settings.
+- Leave days count only working days (weekends and holidays skipped); half days.
+- Comp-off: an employee who worked on a weekend or holiday asks for a credit; a manager approves it into `leave_adjustments`.
+
+### Step 4: Attendance that adds up
+- Week view per employee (one row per day: weekend, holiday, leave, present with hours, absent) and a summary bar: payable days, present, paid leave, unpaid leave, holidays, weekends.
+- Correction requests (missed check-in/out) approved by a manager; breaks.
+- Team view for managers (who is in, on leave, absent today).
+
+### Step 5: Shifts (migration 4)
+- Shifts: name, start, end, grace minutes, break, working days. Assigned per employee from a date (history kept).
+- Late check-in / early check-out marks from the shift; attendance hours follow it.
+
+### Step 6: Loss of pay into payroll
+- Payable days per pay period from Steps 2–5: unpaid leave, leave beyond balance and unexplained absences become loss-of-pay days; holidays and weekends don't.
+- Payroll run shows the days used per employee and the LOP deduction; integration test from leave → attendance → payslip.
+
+### Step 7: My Space and Organization
+- **My Space** (every employee, `hr/portal`): check-in widget, my leave balances and requests, my attendance week, upcoming holidays, my payslips; managers also see their approvals.
+- **Organization:** directory, department tree, birthdays, new joiners, holiday calendar.
+
+### Step 8: Performance & training rebuilt
+- Audit the parked module first (models `AppraisalCycle`, `PerformanceReview`, `EmployeeGoal`, `TrainingProgram`, `TrainingEnrollment`).
+- Review cycles with KRAs/goals and weights, self review then manager review, final rating, history per employee; goals with progress; training programmes with enrolment and completion. Screens on the shared list + detail pattern.
+
+### Step 9: Recruitment rebuilt
+- Audit the parked module first (`JobOpening`, `JobApplicant`, `ApplicantInterview`).
+- Job openings, candidate pipeline (stages), interviews with feedback, offer, and "Make employee" that creates the employee record. Candidate CVs through `storage.ts` (private bucket).
+
+### Step 10: Check everything
+- `tsc`, lint, unit and integration tests (migrations' data mapping, balances, LOP into payroll).
+- Axe sweep of every changed page, light and dark, at 1366 / 1024 / 768 / 390.
+- Full-screen Chrome check as Fixo (read-only on real data) and as an employee.
+- Docs: CLAUDE.md, REMAINING_TASKS, TASK_TRACKER, memory, graphify; parked switches updated in `features.ts` and the website/legal pages only once modules are back on.
+
+## Not in Phase 2
+- Approval chains, custom fields (Phase 6). Onboarding/offboarding, HR letters, salary revisions (Phase 5). HR reports (Phase 4). Timesheets billed to clients, benefits, help desk, surveys, LMS, OKR (later).

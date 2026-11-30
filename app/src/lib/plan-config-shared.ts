@@ -17,19 +17,24 @@ export const LIMIT_KINDS: { key: LimitKind; label: string; min: number }[] = [
     { key: "warehouses", label: "Warehouses", min: 0 },
 ]
 
-/** The ERP modules (src/lib/access.ts) plus parts of Sales sold separately. */
+/** Parts of a module that each plan can include or leave out (Admin → Pricing → Limits & modules) */
+const PLAN_PARTS: Record<string, { key: PlanPartKey; label: string }[]> = {
+    sales: [{ key: "rentals", label: "Rentals" }],
+    hr: [
+        { key: "leave", label: "HR: leave policies & holidays" },
+        { key: "shifts", label: "HR: shifts" },
+        { key: "performance", label: "HR: performance & training" },
+        { key: "recruitment", label: "HR: recruitment" },
+    ],
+}
+type PlanPartKey = "rentals" | "leave" | "shifts" | "performance" | "recruitment"
+
+/** The ERP modules (src/lib/access.ts) plus parts of them sold separately. */
 export const PLAN_MODULES: { key: string; label: string }[] = [
-    ...MODULES.flatMap((m) =>
-        m.key === "sales"
-            ? [
-                  { key: m.key, label: m.label },
-                  { key: "rentals", label: "Rentals" },
-              ]
-            : [{ key: m.key, label: m.label }]
-    ),
+    ...MODULES.flatMap((m) => [{ key: m.key, label: m.label }, ...(PLAN_PARTS[m.key] ?? [])]),
 ]
 
-export type PlanModuleKey = (typeof MODULES)[number]["key"] | "rentals"
+export type PlanModuleKey = (typeof MODULES)[number]["key"] | PlanPartKey
 
 export interface PlanSettings {
     /** null = unlimited */

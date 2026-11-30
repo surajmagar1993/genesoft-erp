@@ -52,8 +52,8 @@ const PARKED: { route: string; fallback: string }[] = [
 
 export const PARKED_ROUTES = PARKED.map((p) => p.route)
 
-/** Whole access modules that are switched off (hidden in Team & Access and plan settings; access is NONE) */
-export const PARKED_MODULE_KEYS: readonly string[] = ["manufacturing", "reports"]
+/** Modules and plan parts that are switched off (hidden in Team & Access and plan settings; access is NONE) */
+export const PARKED_MODULE_KEYS: readonly string[] = ["manufacturing", "reports", "performance", "recruitment"]
 
 /** Inventory tab that is switched off with them */
 export const PARKED_INVENTORY_TAB = "batch-serial"
