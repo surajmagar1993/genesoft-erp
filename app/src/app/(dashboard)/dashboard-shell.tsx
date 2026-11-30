@@ -61,6 +61,7 @@ import {
     CalendarPlus,
     Clock,
     Network,
+    Briefcase,
 } from "lucide-react"
 import {
     Sidebar,
@@ -170,6 +171,7 @@ const navigation = [
             { name: "Comp-off", href: "/hr/comp-off", icon: CalendarPlus },
             { name: "HR Settings", href: "/hr/settings", icon: SlidersHorizontal },
             { name: "Performance & Training", href: "/hr/performance", icon: Award },
+            { name: "Recruitment", href: "/hr/recruitment", icon: Briefcase },
             { name: "Projects", href: "/projects", icon: FolderKanban },
         ],
     },

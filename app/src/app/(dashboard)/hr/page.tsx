@@ -1,15 +1,14 @@
 import { getHROverview } from "@/app/actions/hr"
 import { getPayrollOverview } from "@/app/actions/payroll"
-import { getRecruitmentOverview } from "@/app/actions/recruitment"
 import { HRClient } from "./hr-client"
+import { getMyAccess } from "@/lib/get-tenant-id"
 import { ModuleGate } from "@/components/auth/module-gate"
-import { PARKED_MODULES_ENABLED } from "@/lib/features"
 
 export const dynamic = "force-dynamic"
 
 export const metadata = {
     title: "HR & Workforce Management | Genesoft ERP",
-    description: "Employee directory, organizational departments, job designations, attendance rosters, leave approvals, payroll engine, and recruitment ATS.",
+    description: "Employee directory, organizational departments, job designations, attendance rosters, leave approvals, and payroll.",
 }
 
 export default function HRPage() {
@@ -22,14 +21,13 @@ export default function HRPage() {
 }
 
 async function HRContent() {
-    const [overviewData, payrollData, recruitmentData] = await Promise.all([
+    const [overviewData, payrollData, { planModules }] = await Promise.all([
         getHROverview(),
         // Payroll needs payroll access; others get the HR page without it
         getPayrollOverview().catch(() => undefined),
-        // Recruitment is switched off (src/lib/features.ts): don't load it
-        PARKED_MODULES_ENABLED ? getRecruitmentOverview() : Promise.resolve(undefined),
+        getMyAccess(),
     ])
 
-    return <HRClient initialData={overviewData} payrollData={payrollData} recruitmentData={recruitmentData} />
+    return <HRClient initialData={overviewData} payrollData={payrollData} parts={{ performance: planModules.performance !== false, recruitment: planModules.recruitment !== false }} />
 }
 

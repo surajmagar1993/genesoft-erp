@@ -43,6 +43,9 @@ const nextConfig: NextConfig = {
   // Invoice PDF fonts (Noto Sans + Noto Sans Arabic, read from disk by src/lib/pdf/fonts.ts) and the
   // "Powered by" Genesoft mark: any server function may email an invoice PDF, so every function carries them (~490 KB)
   outputFileTracingIncludes: { "/**": ["./src/lib/pdf/fonts/*.ttf", "./src/lib/pdf/assets/*.png"] },
+  // CVs (careers form, HR → Recruitment) are up to 4 MB: server actions accept 1 MB unless told otherwise,
+  // and Vercel refuses request bodies over 4.5 MB
+  experimental: { serverActions: { bodySizeLimit: "4.5mb" } },
   // The ERP product pages moved under /erp when the company website took over "/",
   // and the old static genesoftinfotech.com pages (*.html) point to their new homes
   async redirects() {

@@ -1,6 +1,7 @@
 import { Zip, ZipDeflate, strToU8 } from "fflate"
 import Papa from "papaparse"
 import type { Prisma } from "@prisma/client"
+import { removeFolder } from "@/lib/storage"
 import { prisma } from "@/lib/prisma"
 import { KEEP_ON_PURGE, SKIP_TABLES, planTenantData, q, type FkEdge, type TenantDataPlan } from "@/lib/tenant-data-plan"
 
@@ -155,6 +156,13 @@ export interface PurgeResult {
  * Refuses a workspace that has a platform super admin in it.
  */
 export async function purgeTenantData(tenantId: string): Promise<PurgeResult> {
+    const result = await purgeTenantRows(tenantId)
+    // Files the business stored: candidate CVs (private) and its logo
+    await Promise.all([removeFolder("site-private", `tenant-cvs/${tenantId}`), removeFolder("tenant-logos", tenantId)])
+    return result
+}
+
+async function purgeTenantRows(tenantId: string): Promise<PurgeResult> {
     const plan = await getTenantDataPlan()
     return prisma.$transaction(
         async (tx: Prisma.TransactionClient) => {

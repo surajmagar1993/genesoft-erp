@@ -45,6 +45,22 @@ export async function clearFolder(bucket: string, folder: string, keep?: string)
     }
 }
 
+/** Deletes every file in a folder (all pages). Never throws; does nothing when storage isn't set up. */
+export async function removeFolder(bucket: string, folder: string): Promise<void> {
+    if (!storageConfigured()) return
+    try {
+        const s = storage()
+        for (let i = 0; i < 100; i++) {
+            const { data } = await s.from(bucket).list(folder, { limit: 100 })
+            const paths = (data || []).filter((f) => f.id).map((f) => `${folder}/${f.name}`)
+            if (!paths.length) return
+            await s.from(bucket).remove(paths)
+        }
+    } catch (err) {
+        console.error("removeFolder failed:", err)
+    }
+}
+
 /** True when a URL points at a public file in our own storage bucket. */
 export function isOwnStorageUrl(url: string, bucket: string): boolean {
     const base = process.env.NEXT_PUBLIC_SUPABASE_URL

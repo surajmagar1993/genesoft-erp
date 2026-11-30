@@ -5,8 +5,6 @@ import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { PayrollClient } from "./payroll-client"
 import { PayrollOverviewData } from "@/app/actions/payroll"
-import { RecruitmentClient } from "./recruitment/recruitment-client"
-import { RecruitmentOverviewData } from "@/app/actions/recruitment"
 import {
     Users,
     UserPlus,
@@ -73,21 +71,21 @@ import {
 } from "@prisma/client"
 import { RequireRole } from "@/components/auth/role-context"
 import { unwrap } from "@/lib/action-result"
-import { PARKED_MODULES_ENABLED } from "@/lib/features"
 
 interface HRClientProps {
+    /** Plan parts this business has (the page's buttons follow them, like the menu) */
+    parts: { performance: boolean; recruitment: boolean }
     initialData: HROverviewData
     payrollData?: PayrollOverviewData
-    recruitmentData?: RecruitmentOverviewData
 }
 
-export function HRClient({ initialData, payrollData, recruitmentData }: HRClientProps) {
+export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
     const router = useRouter()
     const searchParams = useSearchParams()
     const tabParam = searchParams.get("tab")
     const [isPending, startTransition] = useTransition()
-    const [activeTab, setActiveTab] = useState<"employees" | "attendance" | "leaves" | "org" | "payroll" | "recruitment">(
-        tabParam === "payroll" ? "payroll" : tabParam === "recruitment" && PARKED_MODULES_ENABLED ? "recruitment" : "employees"
+    const [activeTab, setActiveTab] = useState<"employees" | "attendance" | "leaves" | "org" | "payroll">(
+        tabParam === "payroll" ? "payroll" : "employees"
     )
 
     // Filter states: Employees
@@ -518,19 +516,18 @@ export function HRClient({ initialData, payrollData, recruitmentData }: HRClient
                             Employee Portal
                         </Link>
                     </Button>
-                    {PARKED_MODULES_ENABLED && (
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            asChild
-                            className="bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 hover:bg-indigo-500/20 border-indigo-500/20"
-                        >
-                            <Link href="/hr/performance">
-                                <Award className="mr-2 h-4 w-4" />
-                                Performance & Training
-                            </Link>
-                        </Button>
-                    )}
+                    {parts.performance && <Button variant="outline" size="sm" asChild>
+                        <Link href="/hr/performance">
+                            <Award className="mr-2 h-4 w-4" />
+                            Performance & Training
+                        </Link>
+                    </Button>}
+                    {parts.recruitment && <Button variant="outline" size="sm" asChild>
+                        <Link href="/hr/recruitment">
+                            <Briefcase className="mr-2 h-4 w-4" />
+                            Recruitment
+                        </Link>
+                    </Button>}
                     <Button
                         variant="outline"
                         size="sm"
@@ -681,17 +678,6 @@ export function HRClient({ initialData, payrollData, recruitmentData }: HRClient
                                 </Badge>
                             )}
                         </TabsTrigger>
-                        {PARKED_MODULES_ENABLED && (
-                            <TabsTrigger value="recruitment" className="flex items-center gap-2">
-                                <Briefcase className="h-4 w-4 text-blue-700 dark:text-blue-400" />
-                                <span>Recruitment</span>
-                                {recruitmentData && recruitmentData.stats.activeJobsCount > 0 && (
-                                    <Badge variant="secondary" className="ml-1 px-1.5 py-0 text-xs bg-blue-500/20 text-blue-700 dark:text-blue-400">
-                                        {recruitmentData.stats.activeJobsCount}
-                                    </Badge>
-                                )}
-                            </TabsTrigger>
-                        )}
                     </TabsList>
                 </div>
 
@@ -1287,18 +1273,6 @@ export function HRClient({ initialData, payrollData, recruitmentData }: HRClient
                     )}
                 </TabsContent>
 
-                {/* Tab 6: Recruitment & Applicant Tracking (ATS) */}
-                {PARKED_MODULES_ENABLED && (
-                    <TabsContent value="recruitment" className="space-y-4">
-                        {recruitmentData ? (
-                            <RecruitmentClient initialData={recruitmentData} />
-                        ) : (
-                            <div className="p-8 text-center text-muted-foreground text-xs">
-                                No recruitment data available.
-                            </div>
-                        )}
-                    </TabsContent>
-                )}
             </Tabs>
 
 

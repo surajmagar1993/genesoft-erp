@@ -170,7 +170,7 @@ export async function sendRentalQuote(input: {
     })
 }
 
-/** Careers: apply for a published job with a CV (PDF or Word, up to 5 MB, stored privately). */
+/** Careers: apply for a published job with a CV (PDF or Word, up to 4 MB, stored privately). */
 export async function sendJobApplication(formData: FormData): Promise<ActionResult<{ sent: true }>> {
     return toActionResult(async () => {
         if (formData.get("website")) return { sent: true as const }
@@ -187,7 +187,7 @@ export async function sendJobApplication(formData: FormData): Promise<ActionResu
         const note = String(formData.get("message") || "").trim().slice(0, 3000)
         const file = formData.get("cv")
         if (!(file instanceof File) || file.size === 0) throw new Error("Attach your CV (PDF or Word).")
-        if (file.size > 5 * 1024 * 1024) throw new Error("Your CV must be 5 MB or smaller.")
+        if (file.size > 4 * 1024 * 1024) throw new Error("Your CV must be 4 MB or smaller.")
         const buf = Buffer.from(await file.arrayBuffer())
         const kind = documentKind(buf)
         if (!kind) throw new Error("Attach your CV as a PDF or Word file.")

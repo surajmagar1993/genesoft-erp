@@ -49,7 +49,7 @@ export function ApplyForm({ job, title }: { job: string; title: string }) {
             <label className={labelClass}>Email<input name="email" type="email" required autoComplete="email" placeholder="Email address" className={fieldClass} /></label>
             <label className={labelClass}>Phone<input name="phone" type="tel" autoComplete="tel" placeholder="Mobile number" className={fieldClass} /></label>
             <label className={labelClass}>
-                CV (PDF or Word, up to 5 MB)
+                CV (PDF or Word, up to 4 MB)
                 <input name="cv" type="file" required accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" className="rounded-[10px] border border-dashed border-s-border-strong bg-s-card p-3 text-sm text-s-text file:mr-3 file:rounded-md file:border-0 file:bg-s-band file:px-3 file:py-1.5 file:font-semibold file:text-s-ink" />
             </label>
             <label className={labelClass}>LinkedIn or portfolio (optional)<input name="link" type="url" placeholder="https://" className={fieldClass} /></label>
