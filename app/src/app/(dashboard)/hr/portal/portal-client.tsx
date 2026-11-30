@@ -327,6 +327,8 @@ export function PortalClient({ initialData }: PortalClientProps) {
                 </Card>
             </div>
 
+            <p className="text-sm"><Link href="/hr/portal/performance" className="font-medium text-primary underline-offset-4 hover:underline">My reviews and goals →</Link></p>
+
             {/* My Space: upcoming holidays, and for managers what's waiting for them */}
             {(data.upcomingHolidays.length > 0 || data.approvals) && (
                 <div className="grid gap-4 md:grid-cols-2">

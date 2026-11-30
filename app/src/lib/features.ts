@@ -27,7 +27,7 @@ export function isComplianceRoute(pathname: string): boolean {
  * Switched-off modules: CRM Emails, WhatsApp and Web Forms, Finance → Bank
  * Reconciliation (2026-11-12), and the thin modules (2026-11-14, owner's
  * decision before launch): Manufacturing, Inventory → Batch & serial,
- * HR → Performance & training and Recruitment, Purchase → RFQ, Finance →
+ * HR → Recruitment (Performance & training is back on since Phase 2 Step 8), Purchase → RFQ, Finance →
  * Budgets and the Report builder. They are out of the menu and the links that
  * lead to them, their pages redirect, their plan/team-access entries are
  * hidden, public form links answer "not found" and the daily inbox sync is
@@ -43,7 +43,6 @@ const PARKED: { route: string; fallback: string }[] = [
     { route: "/crm/forms", fallback: "/crm/contacts" },
     { route: "/finance/bank-reconciliation", fallback: "/finance/reports" },
     { route: "/manufacturing", fallback: "/reports" },
-    { route: "/hr/performance", fallback: "/hr" },
     { route: "/hr/recruitment", fallback: "/hr" },
     { route: "/purchase/rfq", fallback: "/purchase" },
     { route: "/finance/budgets", fallback: "/finance/reports" },
@@ -53,7 +52,7 @@ const PARKED: { route: string; fallback: string }[] = [
 export const PARKED_ROUTES = PARKED.map((p) => p.route)
 
 /** Modules and plan parts that are switched off (hidden in Team & Access and plan settings; access is NONE) */
-export const PARKED_MODULE_KEYS: readonly string[] = ["manufacturing", "reports", "performance", "recruitment"]
+export const PARKED_MODULE_KEYS: readonly string[] = ["manufacturing", "reports", "recruitment"]
 
 /** Inventory tab that is switched off with them */
 export const PARKED_INVENTORY_TAB = "batch-serial"

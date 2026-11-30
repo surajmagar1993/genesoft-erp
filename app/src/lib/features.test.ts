@@ -9,7 +9,7 @@ describe("switched-off modules", () => {
     it("cover Emails, WhatsApp, Web Forms, Bank Reconciliation and the thin modules, with their sub-pages", () => {
         for (const path of [
             "/crm/emails", "/crm/whatsapp", "/crm/forms", "/finance/bank-reconciliation", "/crm/forms/new",
-            "/manufacturing", "/hr/performance", "/hr/recruitment", "/purchase/rfq", "/purchase/rfq/new",
+            "/manufacturing", "/hr/recruitment", "/purchase/rfq", "/purchase/rfq/new",
             "/finance/budgets", "/reports/builder",
         ]) {
             expect(isParkedRoute(path)).toBe(true)
@@ -19,7 +19,7 @@ describe("switched-off modules", () => {
     it("leave the rest of each area alone", () => {
         for (const path of [
             "/crm/contacts", "/crm/formsx", "/finance/bills", "/finance/reports", "/forms/abc",
-            "/hr", "/hr/employees", "/hr/payroll", "/hr/portal", "/purchase", "/purchase/orders/new",
+            "/hr", "/hr/employees", "/hr/payroll", "/hr/portal", "/hr/performance", "/purchase", "/purchase/orders/new",
             "/inventory", "/reports", "/manufacturingx",
         ]) {
             expect(isParkedRoute(path)).toBe(false)
