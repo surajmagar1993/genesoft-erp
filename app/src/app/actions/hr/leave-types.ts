@@ -101,9 +101,9 @@ async function _saveLeaveType(input: LeaveTypeInput) {
         const saved = existing
             ? await prisma.$transaction(async (tx) => {
                   const t = await tx.leavePolicy.update({ where: { id: existing.id }, data })
-                  // Paid ↔ unpaid: its open and approved requests follow, so payroll's loss of pay matches
+                  // Paid ↔ unpaid: requests still waiting follow; approved leave keeps how it was approved (payroll reads that)
                   if (existing.isPaid !== t.isPaid) {
-                      await tx.leave.updateMany({ where: { tenantId, leaveTypeId: t.id, status: { in: ["PENDING", "APPROVED"] } }, data: { type: legacyTypeFor(t) } })
+                      await tx.leave.updateMany({ where: { tenantId, leaveTypeId: t.id, status: "PENDING" }, data: { type: legacyTypeFor(t) } })
                   }
                   return t
               })

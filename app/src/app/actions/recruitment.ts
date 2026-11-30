@@ -4,6 +4,9 @@ import { getTenantDefaults } from "@/lib/tenant-defaults"
 import type { Prisma } from "@prisma/client"
 import { nextSequence } from "@/lib/sequence"
 import { prisma } from "@/lib/prisma"
+import { parseLeaveDate } from "@/lib/leave-days"
+import { dayDate } from "@/lib/attendance-days"
+import { businessToday } from "@/lib/attendance"
 import { assertPlanFeature } from "@/lib/plan-limits"
 import { getTenantId, getTenantManagerId, getTenantWriterId } from "@/lib/get-tenant-id"
 import { revalidatePath } from "next/cache"
@@ -580,7 +583,7 @@ async function _hireApplicant(applicantId: string, employeeData: HireApplicantIn
                 phone: employeeData.phone?.trim() || applicant.phone || null,
                 departmentId: employeeData.departmentId || applicant.jobOpening.departmentId || null,
                 designationId: employeeData.designationId || applicant.jobOpening.designationId || null,
-                joiningDate: employeeData.joiningDate ? new Date(employeeData.joiningDate) : new Date(),
+                joiningDate: parseLeaveDate(employeeData.joiningDate ?? "") ?? dayDate((await businessToday(tenantId)).today),
                 status: EmployeeStatus.ACTIVE,
                 employmentType: employeeData.employmentType || applicant.jobOpening.employmentType || EmploymentType.FULL_TIME,
                 basicSalary: employeeData.basicSalary,

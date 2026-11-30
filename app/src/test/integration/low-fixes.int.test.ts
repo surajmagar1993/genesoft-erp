@@ -81,9 +81,9 @@ describe("L7 budgets and L8 proration", () => {
     it("payroll counts in budget actuals; a mid-month joiner is paid for days worked", async () => {
         const { tenant, user } = await createTestTenant()
         actAs(user)
-        await prisma.employee.create({ data: { tenantId: tenant.id, employeeNumber: `E-${uid()}`, firstName: "Full", displayName: "Full", email: `${uid()}@example.test`, basicSalary: 60000, status: "ACTIVE", joiningDate: new Date(2025, 0, 1) } as never })
-        const late = await prisma.employee.create({ data: { tenantId: tenant.id, employeeNumber: `E-${uid()}`, firstName: "Late", displayName: "Late", email: `${uid()}@example.test`, basicSalary: 60000, status: "ACTIVE", joiningDate: new Date(2026, 8, 16) } as never })
-        const future = await prisma.employee.create({ data: { tenantId: tenant.id, employeeNumber: `E-${uid()}`, firstName: "Future", displayName: "Future", email: `${uid()}@example.test`, basicSalary: 60000, status: "ACTIVE", joiningDate: new Date(2026, 10, 1) } as never })
+        await prisma.employee.create({ data: { tenantId: tenant.id, employeeNumber: `E-${uid()}`, firstName: "Full", displayName: "Full", email: `${uid()}@example.test`, basicSalary: 60000, status: "ACTIVE", joiningDate: new Date(Date.UTC(2025, 0, 1)) } as never })
+        const late = await prisma.employee.create({ data: { tenantId: tenant.id, employeeNumber: `E-${uid()}`, firstName: "Late", displayName: "Late", email: `${uid()}@example.test`, basicSalary: 60000, status: "ACTIVE", joiningDate: new Date(Date.UTC(2026, 8, 16)) } as never })
+        const future = await prisma.employee.create({ data: { tenantId: tenant.id, employeeNumber: `E-${uid()}`, firstName: "Future", displayName: "Future", email: `${uid()}@example.test`, basicSalary: 60000, status: "ACTIVE", joiningDate: new Date(Date.UTC(2026, 10, 1)) } as never })
         await generatePayRun(9, 2026, "2026-09-30")
         const lateSlip = await prisma.payslip.findFirstOrThrow({ where: { employeeId: late.id } })
         expect(Number(lateSlip.unpaidLeaveDays)).toBe(15)

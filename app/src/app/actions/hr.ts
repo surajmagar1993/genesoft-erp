@@ -465,7 +465,8 @@ async function _createEmployee(data: CreateEmployeeInput) {
             displayName,
             email: data.email.trim().toLowerCase(),
             phone: data.phone?.trim() || null,
-            joiningDate: data.joiningDate ? new Date(data.joiningDate) : new Date(),
+            // A calendar day at UTC midnight (as attendance and leave): the chosen day, else today where the business is
+            joiningDate: parseLeaveDate(data.joiningDate ?? "") ?? dayDate((await businessToday(tenantId)).today),
             status: data.status || "ACTIVE",
             employmentType: data.employmentType || "FULL_TIME",
             departmentId: data.departmentId || null,
@@ -520,7 +521,7 @@ async function _updateEmployee(employeeId: string, data: UpdateEmployeeInput) {
             throw new Error(`An employee with email ${email} already exists`)
         }
     }
-    if (data.joiningDate !== undefined && data.joiningDate && Number.isNaN(new Date(data.joiningDate).getTime())) throw new Error("Choose a valid joining date")
+    if (data.joiningDate !== undefined && data.joiningDate && !parseLeaveDate(data.joiningDate)) throw new Error("Choose a valid joining date")
     const existingEmergency = (existing.emergencyContact || {}) as { name?: string; phone?: string }
 
     const firstName = data.firstName !== undefined ? data.firstName.trim() : existing.firstName
@@ -536,7 +537,7 @@ async function _updateEmployee(employeeId: string, data: UpdateEmployeeInput) {
             displayName,
             email: data.email !== undefined ? data.email.trim().toLowerCase() : undefined,
             phone: data.phone !== undefined ? data.phone.trim() : undefined,
-            joiningDate: data.joiningDate ? new Date(data.joiningDate) : undefined,
+            joiningDate: data.joiningDate ? parseLeaveDate(data.joiningDate) ?? undefined : undefined,
             status: data.status,
             employmentType: data.employmentType,
             departmentId: data.departmentId === null ? null : data.departmentId,

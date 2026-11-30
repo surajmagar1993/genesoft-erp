@@ -9,7 +9,7 @@ import { getTenantTaxContext } from "@/lib/tenant-tax"
 import { toActionResult, type ActionResult } from "@/lib/action-result"
 import { ESI_GROSS_LIMIT, getPfWageCeiling, pfWage } from "@/lib/payroll-rules"
 import { workCalendar } from "@/lib/leave-types"
-import { countLeaveDays } from "@/lib/leave-days"
+import { countLeaveDays, isWorkingDay } from "@/lib/leave-days"
 import { getTenantAdminId, getTenantManagerId } from "@/lib/get-tenant-id"
 import { assertTenantRefs } from "@/lib/tenant-refs"
 import { createClient } from "@/lib/supabase/server"
@@ -408,11 +408,12 @@ async function _generatePayRun(
         where: { tenantId, status: "ACTIVE" },
         include: {
             salaryStructure: true,
+            // Attendance and leave dates are calendar days at UTC midnight: the month's days the same way
             attendances: {
                 where: {
                     date: {
-                        gte: new Date(periodYear, periodMonth - 1, 1),
-                        lte: new Date(periodYear, periodMonth - 1, daysInMonth, 23, 59, 59)
+                        gte: new Date(Date.UTC(periodYear, periodMonth - 1, 1)),
+                        lt: new Date(Date.UTC(periodYear, periodMonth, 1))
                     }
                 }
             },
@@ -420,12 +421,13 @@ async function _generatePayRun(
                 where: {
                     status: "APPROVED",
                     startDate: {
-                        lte: new Date(periodYear, periodMonth - 1, daysInMonth, 23, 59, 59)
+                        lt: new Date(Date.UTC(periodYear, periodMonth, 1))
                     },
                     endDate: {
-                        gte: new Date(periodYear, periodMonth - 1, 1)
+                        gte: new Date(Date.UTC(periodYear, periodMonth - 1, 1))
                     }
-                }
+                },
+
             }
         }
     })
@@ -459,6 +461,8 @@ async function _generatePayRun(
 
     const pfCeiling = await getPfWageCeiling(tenantId)
     // The business's weekends and holidays over all these leaves, so a leave crossing month-end is split by working days
+    // The month's weekends and holidays (marked absences on them aren't docked)
+    const calendarAll = await workCalendar(tenantId, new Date(Date.UTC(periodYear, periodMonth - 1, 1)), new Date(Date.UTC(periodYear, periodMonth - 1, daysInMonth)))
     const allLeaves = employees.flatMap((e) => e.leaves)
     const calendar = allLeaves.length
         ? await workCalendar(tenantId, new Date(Math.min(...allLeaves.map((l) => l.startDate.getTime()))), new Date(Math.max(...allLeaves.map((l) => l.endDate.getTime()))))
@@ -478,7 +482,7 @@ async function _generatePayRun(
 
         // Attendance & Leave calculations
         // Not yet joined in this month: not on this pay run
-        if (emp.joiningDate && new Date(emp.joiningDate) > new Date(periodYear, periodMonth - 1, daysInMonth, 23, 59, 59)) continue
+        if (emp.joiningDate && emp.joiningDate.toISOString().slice(0, 10) > new Date(Date.UTC(periodYear, periodMonth - 1, daysInMonth)).toISOString().slice(0, 10)) continue
         const attendances = emp.attendances
         const approvedLeaves = emp.leaves
 
@@ -497,11 +501,9 @@ async function _generatePayRun(
 
         // Leave days that fall in this month (a leave crossing month-end is split between the months)
         const DAY_MS = 86_400_000
-        const monthStart = new Date(periodYear, periodMonth - 1, 1)
-        const monthEnd = new Date(periodYear, periodMonth - 1, daysInMonth, 23, 59, 59)
         const monthStartUtc = new Date(Date.UTC(periodYear, periodMonth - 1, 1))
         const monthEndUtc = new Date(Date.UTC(periodYear, periodMonth - 1, daysInMonth))
-        const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
+        const dayKey = (d: Date) => d.toISOString().slice(0, 10)
         const leaveDays = new Set<string>()
         approvedLeaves.forEach((lv) => {
             const total = Number(lv.days) || 1
@@ -517,6 +519,8 @@ async function _generatePayRun(
             const span = countLeaveDays(start, end, false, byWorkDays ? calendar : undefined)
             const overlap = from <= to ? countLeaveDays(from, to, false, byWorkDays ? calendar : undefined) : 0
             const days = span ? Math.round(total * Math.min(1, overlap / span) * 2) / 2 : 0
+            // Paid or unpaid as approved: the marker comes from the leave type when the request is made and follows
+            // type changes until approval, so editing a type later doesn't change leave already approved
             if (lv.type === "UNPAID") {
                 unpaidLeaveDays += days
             } else {
@@ -524,20 +528,29 @@ async function _generatePayRun(
             }
         })
 
-        // Absences marked in attendance (not covered by an approved leave) are unpaid days
+        // Absences marked in attendance (not covered by an approved leave) are unpaid days. Days nobody recorded
+        // aren't: a business that doesn't track attendance isn't docked for it
         let absentDays = 0
+        const joinedDay = emp.joiningDate ? emp.joiningDate.toISOString().slice(0, 10) : ""
         attendances.forEach((att: { date: Date; status: string }) => {
-            if (leaveDays.has(dayKey(new Date(att.date)))) return
+            const key = dayKey(new Date(att.date))
+            // Covered by leave, before joining (counted below) or not a working day: not docked
+            if (leaveDays.has(key) || key < joinedDay || !isWorkingDay(new Date(`${key}T00:00:00Z`), calendarAll)) return
             if (att.status === "ABSENT") absentDays += 1
             else if (att.status === "HALF_DAY") absentDays += 0.5
         })
         unpaidLeaveDays += absentDays
 
         // Joined during this month: the days before joining aren't paid
-        const joined = emp.joiningDate ? new Date(emp.joiningDate) : null
-        if (joined && joined > monthStart && joined <= monthEnd) {
-            unpaidLeaveDays += Math.floor((new Date(joined.getFullYear(), joined.getMonth(), joined.getDate()).getTime() - monthStart.getTime()) / DAY_MS)
+        const joined = emp.joiningDate ? new Date(`${emp.joiningDate.toISOString().slice(0, 10)}T00:00:00Z`) : null
+        if (joined && joined > monthStartUtc && joined <= monthEndUtc) {
+            const before = Math.round((joined.getTime() - monthStartUtc.getTime()) / DAY_MS)
+            unpaidLeaveDays += before
+            // No attendance recorded: present from the joining day, not the whole month
+            if (attendances.length === 0) presentDays = Math.max(0, presentDays - before)
         }
+        // Never more unpaid days than the month has
+        unpaidLeaveDays = Math.min(unpaidLeaveDays, daysInMonth)
 
         // Working days count
         const workingDays = daysInMonth
@@ -629,7 +642,7 @@ async function _generatePayRun(
                 periodYear,
                 payDate,
                 status: "DRAFT",
-                employeeCount: employees.length,
+                employeeCount: payslipsData.length,
                 totalGross: totalGrossAccum,
                 totalDeductions: totalDeductionsAccum,
                 totalNetPay: totalNetPayAccum,

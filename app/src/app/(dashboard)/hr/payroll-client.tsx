@@ -47,7 +47,7 @@ import {
 } from "@/components/ui/select"
 import { format } from "date-fns"
 import { toast } from "sonner"
-import { formatCurrency, errorMessage } from "@/lib/utils"
+import { errorMessage } from "@/lib/utils"
 import {
     PayrollOverviewData,
     PayrollRunRecord,
@@ -285,7 +285,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
 
                     <Button
                         onClick={() => setIsRunWizardOpen(true)}
-                        className="bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm h-9"
+                        className="bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm h-9"
                     >
                         <Plus className="h-4 w-4 mr-1.5" />
                         Run Monthly Payroll
@@ -304,7 +304,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold font-mono text-foreground">
-                            {formatCurrency(initialData.telemetry.totalMonthlyPayroll)}
+                            {formatMoney(initialData.telemetry.totalMonthlyPayroll)}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
                             <span className="text-emerald-700 dark:text-emerald-400 font-medium">Auto-calculated</span> including deductions
@@ -355,7 +355,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold font-mono text-foreground">
-                            {formatCurrency(initialData.telemetry.totalDisbursedYTD)}
+                            {formatMoney(initialData.telemetry.totalDisbursedYTD)}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
                             Year-to-date net compensation
@@ -442,13 +442,13 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                                                         </Badge>
                                                     </TableCell>
                                                     <TableCell className="text-right font-mono text-muted-foreground">
-                                                        {formatCurrency(run.totalGross)}
+                                                        {formatMoney(run.totalGross)}
                                                     </TableCell>
                                                     <TableCell className="text-right font-mono text-red-700 dark:text-red-400">
-                                                        -{formatCurrency(run.totalDeductions)}
+                                                        -{formatMoney(run.totalDeductions)}
                                                     </TableCell>
                                                     <TableCell className="text-right font-mono font-bold text-foreground">
-                                                        {formatCurrency(run.totalNetPay)}
+                                                        {formatMoney(run.totalNetPay)}
                                                     </TableCell>
                                                     <TableCell className="text-center">
                                                         {run.status === "DRAFT" && (
@@ -501,7 +501,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                                                                         setIsDisburseModalOpen(true)
                                                                     }}
                                                                     disabled={isPending}
-                                                                    className="h-7 px-2 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+                                                                    className="h-7 px-2 text-xs bg-emerald-700 hover:bg-emerald-800 text-white"
                                                                 >
                                                                     <CreditCard className="h-3 w-3 mr-1" />
                                                                     Disburse
@@ -622,20 +622,23 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                                                     </TableCell>
                                                     <TableCell className="text-center font-mono">
                                                         {slip.presentDays} / {slip.workingDays}
+                                                        {slip.paidLeaveDays > 0 && (
+                                                            <span className="text-muted-foreground text-xs block">{slip.paidLeaveDays} paid leave</span>
+                                                        )}
                                                         {slip.unpaidLeaveDays > 0 && (
                                                             <span className="text-red-700 dark:text-red-400 text-xs block">
-                                                                ({slip.unpaidLeaveDays} unpaid)
+                                                                {slip.unpaidLeaveDays} loss of pay · −{formatMoney(slip.unpaidLeaveDeduction)}
                                                             </span>
                                                         )}
                                                     </TableCell>
                                                     <TableCell className="text-right font-mono text-muted-foreground">
-                                                        {formatCurrency(slip.totalGross)}
+                                                        {formatMoney(slip.totalGross)}
                                                     </TableCell>
                                                     <TableCell className="text-right font-mono text-red-700 dark:text-red-400">
-                                                        -{formatCurrency(slip.totalDeductions)}
+                                                        -{formatMoney(slip.totalDeductions)}
                                                     </TableCell>
                                                     <TableCell className="text-right font-mono font-bold text-emerald-700 dark:text-emerald-400">
-                                                        {formatCurrency(slip.netSalary)}
+                                                        {formatMoney(slip.netSalary)}
                                                     </TableCell>
                                                     <TableCell className="text-center">
                                                         <Badge
@@ -684,7 +687,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                             <Button
                                 size="sm"
                                 onClick={() => setIsStructureModalOpen(true)}
-                                className="h-8 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+                                className="h-8 text-xs bg-emerald-700 hover:bg-emerald-800 text-white"
                             >
                                 <Plus className="h-3.5 w-3.5 mr-1" />
                                 New Structure
@@ -859,7 +862,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                             <Button
                                 type="submit"
                                 disabled={isPending}
-                                className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                                className="bg-emerald-700 hover:bg-emerald-800 text-white"
                             >
                                 {isPending ? (
                                     <>
@@ -892,7 +895,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                         <div className="p-3 bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800 rounded-lg space-y-1">
                             <div className="text-xs text-muted-foreground uppercase font-semibold">Total Net Payout</div>
                             <div className="text-2xl font-bold font-mono text-emerald-700 dark:text-emerald-400">
-                                {formatCurrency(selectedRunForDisburse?.totalNetPay || 0)}
+                                {formatMoney(selectedRunForDisburse?.totalNetPay || 0)}
                             </div>
                             <div className="text-xs text-muted-foreground">
                                 Disbursing across {selectedRunForDisburse?.employeeCount} employee bank accounts
@@ -936,7 +939,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                             <Button
                                 type="submit"
                                 disabled={isPending}
-                                className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                                className="bg-emerald-700 hover:bg-emerald-800 text-white"
                             >
                                 {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Confirm & Disburse"}
                             </Button>
@@ -1076,7 +1079,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                             <Button
                                 type="submit"
                                 disabled={isPending}
-                                className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                                className="bg-emerald-700 hover:bg-emerald-800 text-white"
                             >
                                 Save Structure
                             </Button>
@@ -1158,27 +1161,27 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                                         <div className="divide-y p-2 space-y-1.5">
                                             <div className="flex justify-between py-1">
                                                 <span>Basic Salary</span>
-                                                <span className="font-mono">{formatCurrency(selectedPayslip.slip.basicSalary)}</span>
+                                                <span className="font-mono">{formatMoney(selectedPayslip.slip.basicSalary)}</span>
                                             </div>
                                             <div className="flex justify-between py-1">
                                                 <span>House Rent Allowance (HRA)</span>
-                                                <span className="font-mono">{formatCurrency(selectedPayslip.slip.hra)}</span>
+                                                <span className="font-mono">{formatMoney(selectedPayslip.slip.hra)}</span>
                                             </div>
                                             <div className="flex justify-between py-1">
                                                 <span>Conveyance Allowance</span>
-                                                <span className="font-mono">{formatCurrency(selectedPayslip.slip.conveyance)}</span>
+                                                <span className="font-mono">{formatMoney(selectedPayslip.slip.conveyance)}</span>
                                             </div>
                                             <div className="flex justify-between py-1">
                                                 <span>Medical Allowance</span>
-                                                <span className="font-mono">{formatCurrency(selectedPayslip.slip.medical)}</span>
+                                                <span className="font-mono">{formatMoney(selectedPayslip.slip.medical)}</span>
                                             </div>
                                             <div className="flex justify-between py-1">
                                                 <span>Special Allowance</span>
-                                                <span className="font-mono">{formatCurrency(selectedPayslip.slip.specialAllowance)}</span>
+                                                <span className="font-mono">{formatMoney(selectedPayslip.slip.specialAllowance)}</span>
                                             </div>
                                             <div className="flex justify-between py-1.5 font-bold border-t bg-muted/20 px-1 rounded">
                                                 <span>Total Gross Earnings</span>
-                                                <span className="font-mono">{formatCurrency(selectedPayslip.slip.totalGross)}</span>
+                                                <span className="font-mono">{formatMoney(selectedPayslip.slip.totalGross)}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -1191,40 +1194,40 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                                         <div className="divide-y p-2 space-y-1.5">
                                             <div className="flex justify-between py-1">
                                                 <span>Provident Fund (PF)</span>
-                                                <span className="font-mono text-red-700 dark:text-red-400">-{formatCurrency(selectedPayslip.slip.pfEmployee)}</span>
+                                                <span className="font-mono text-red-700 dark:text-red-400">-{formatMoney(selectedPayslip.slip.pfEmployee)}</span>
                                             </div>
                                             <div className="flex justify-between py-1">
                                                 <span>Employee State Insurance (ESI)</span>
-                                                <span className="font-mono text-red-700 dark:text-red-400">-{formatCurrency(selectedPayslip.slip.esiEmployee)}</span>
+                                                <span className="font-mono text-red-700 dark:text-red-400">-{formatMoney(selectedPayslip.slip.esiEmployee)}</span>
                                             </div>
                                             <div className="flex justify-between py-1">
                                                 <span>Professional Tax (PT)</span>
-                                                <span className="font-mono text-red-700 dark:text-red-400">-{formatCurrency(selectedPayslip.slip.professionalTax)}</span>
+                                                <span className="font-mono text-red-700 dark:text-red-400">-{formatMoney(selectedPayslip.slip.professionalTax)}</span>
                                             </div>
                                             <div className="flex justify-between py-1">
                                                 <span>TDS (Income Tax)</span>
-                                                <span className="font-mono text-red-700 dark:text-red-400">-{formatCurrency(selectedPayslip.slip.tdsDeduction)}</span>
+                                                <span className="font-mono text-red-700 dark:text-red-400">-{formatMoney(selectedPayslip.slip.tdsDeduction)}</span>
                                             </div>
                                             {selectedPayslip.slip.unpaidLeaveDeduction > 0 && (
                                                 <div className="flex justify-between py-1">
                                                     <span>Unpaid Leave Deductions</span>
-                                                    <span className="font-mono text-red-700 dark:text-red-400">-{formatCurrency(selectedPayslip.slip.unpaidLeaveDeduction)}</span>
+                                                    <span className="font-mono text-red-700 dark:text-red-400">-{formatMoney(selectedPayslip.slip.unpaidLeaveDeduction)}</span>
                                                 </div>
                                             )}
                                             <div className="flex justify-between py-1.5 font-bold border-t bg-muted/20 px-1 rounded">
                                                 <span>Total Deductions</span>
-                                                <span className="font-mono text-red-700 dark:text-red-400">-{formatCurrency(selectedPayslip.slip.totalDeductions)}</span>
+                                                <span className="font-mono text-red-700 dark:text-red-400">-{formatMoney(selectedPayslip.slip.totalDeductions)}</span>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
 
                                 {/* Net Payable Banner */}
-                                <div className="p-4 bg-emerald-600 text-white rounded-lg flex flex-col sm:flex-row items-center justify-between gap-2 shadow-sm">
+                                <div className="p-4 bg-emerald-700 text-white rounded-lg flex flex-col sm:flex-row items-center justify-between gap-2 shadow-sm">
                                     <div>
                                         <span className="text-xs uppercase tracking-wider font-semibold opacity-90 block">Net Payable Amount</span>
                                         <span className="text-2xl font-black font-mono">
-                                            {formatCurrency(selectedPayslip.slip.netSalary)}
+                                            {formatMoney(selectedPayslip.slip.netSalary)}
                                         </span>
                                     </div>
                                     <div className="text-right text-xs opacity-90">
@@ -1255,7 +1258,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                                 <Button
                                     size="sm"
                                     onClick={() => window.print()}
-                                    className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                                    className="bg-emerald-700 hover:bg-emerald-800 text-white"
                                 >
                                     <Printer className="h-4 w-4 mr-1.5" />
                                     Print Salary Slip
