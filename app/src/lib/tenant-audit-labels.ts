@@ -44,6 +44,8 @@ export const TENANT_ACTION_LABEL: Record<string, string> = {
     WORK_WEEK_UPDATED: "Work week changed",
     COMP_OFF_APPROVED: "Comp-off approved",
     COMP_OFF_REJECTED: "Comp-off rejected",
+    ATTENDANCE_CORRECTION_APPROVED: "Attendance correction approved",
+    ATTENDANCE_CORRECTION_REJECTED: "Attendance correction rejected",
     INVOICE_DELETED: "Invoice deleted",
     INVOICES_MARKED_SENT: "Invoices marked as sent",
     QUOTE_DELETED: "Quote deleted",

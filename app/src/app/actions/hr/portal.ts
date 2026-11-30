@@ -18,7 +18,8 @@ import {
     ProjectPriority,
     PayslipStatus
 } from "@prisma/client"
-import { startOfDay, endOfDay, subDays } from "date-fns"
+import { businessToday, employeeAttendance, runningBreak, workedHours } from "@/lib/attendance"
+import { dayDate } from "@/lib/attendance-days"
 import { errorMessage } from "@/lib/utils";
 import type { Prisma } from "@prisma/client"
 
@@ -51,6 +52,8 @@ export interface TodayAttendanceRecord {
     status: AttendanceStatus
     workingHours: number | null
     notes: string | null
+    onBreak: boolean
+    breakMinutes: number
 }
 
 export interface AttendanceHistoryRecord {
@@ -233,20 +236,8 @@ export async function getEmployeePortalData(overrideEmployeeId?: string): Promis
 
         const employeeId = targetEmployee.id
 
-        // 1. Today's Attendance
-        const todayStart = startOfDay(new Date())
-        const todayEnd = endOfDay(new Date())
-
-        const todayRecord = await prisma.attendance.findFirst({
-            where: {
-                tenantId,
-                employeeId,
-                date: {
-                    gte: todayStart,
-                    lte: todayEnd
-                }
-            }
-        })
+        // 1. Today's Attendance (the business's calendar day)
+        const { row: todayRecord } = await todayRow(tenantId, employeeId)
 
         const todayAttendance: TodayAttendanceRecord | null = todayRecord ? {
             id: todayRecord.id,
@@ -255,45 +246,19 @@ export async function getEmployeePortalData(overrideEmployeeId?: string): Promis
             checkOut: todayRecord.checkOut,
             status: todayRecord.status,
             workingHours: todayRecord.workingHours ? Number(todayRecord.workingHours) : null,
-            notes: todayRecord.notes
+            notes: todayRecord.notes,
+            onBreak: !!todayRecord.breakStartedAt,
+            breakMinutes: todayRecord.breakMinutes,
         } : null
 
-        // 2. Recent Attendance (Last 30 Days)
-        const past30DaysStart = subDays(todayStart, 30)
-        const recentAttendances = await prisma.attendance.findMany({
-            where: {
-                tenantId,
-                employeeId,
-                date: {
-                    gte: past30DaysStart,
-                    lte: todayEnd
-                }
-            },
-            orderBy: { date: "desc" }
-        })
-
-        const attendanceHistory: AttendanceHistoryRecord[] = recentAttendances.map((a) => ({
-            id: a.id,
-            date: a.date,
-            checkIn: a.checkIn,
-            checkOut: a.checkOut,
-            status: a.status,
-            workingHours: a.workingHours ? Number(a.workingHours) : null,
-            notes: a.notes
-        }))
-
-        // Month-to-date stats
-        const currentMonth = new Date().getMonth()
-        const currentYear = new Date().getFullYear()
-        const thisMonthRecords = recentAttendances.filter((a) => {
-            const d = new Date(a.date)
-            return d.getMonth() === currentMonth && d.getFullYear() === currentYear
-        })
-
-        const presentDays = thisMonthRecords.filter((a) => a.status === AttendanceStatus.PRESENT).length
-        const lateDays = thisMonthRecords.filter((a) => a.status === AttendanceStatus.LATE).length
-        const leaveDays = thisMonthRecords.filter((a) => a.status === AttendanceStatus.ON_LEAVE).length
-        const totalHours = thisMonthRecords.reduce((acc: number, a) => acc + (a.workingHours ? Number(a.workingHours) : 0), 0)
+        // 2. This month so far, on the business's calendar
+        const { today } = await businessToday(tenantId)
+        const month = await employeeAttendance(tenantId, employeeId, `${today.slice(0, 8)}01`, today)
+        const presentDays = month.days.filter((d) => d.kind === "PRESENT").length
+        const lateDays = month.days.filter((d) => d.kind === "LATE").length
+        const leaveDays = month.summary.paidLeave + month.summary.unpaidLeave
+        const totalHours = month.summary.hours
+        const attendanceHistory: AttendanceHistoryRecord[] = []
 
         // 3. Leave Requests & Balances
         const allLeaves = await prisma.leave.findMany({
@@ -414,119 +379,99 @@ export async function getEmployeePortalData(overrideEmployeeId?: string): Promis
     }
 }
 
+/** Today's attendance row for the employee, on the business's calendar day */
+async function todayRow(tenantId: string, employeeId: string) {
+    const { today } = await businessToday(tenantId)
+    const date = dayDate(today)
+    return { date, row: await prisma.attendance.findUnique({ where: { tenantId_employeeId_date: { tenantId, employeeId, date } } }) }
+}
+
+/** The day still clocked in: today's, or yesterday's for a shift past midnight */
+async function openRow(tenantId: string, employeeId: string) {
+    const { date, row } = await todayRow(tenantId, employeeId)
+    if (row?.checkIn && !row.checkOut) return row
+    if (row) return null
+    return prisma.attendance.findFirst({ where: { tenantId, employeeId, date: { gte: new Date(date.getTime() - 86_400_000), lt: date }, checkIn: { not: null }, checkOut: null } })
+}
+
 /**
- * Clock In for today
+ * Clock in for today (the business's day)
  */
-export async function clockInEmployee(
-    employeeId: string,
-    notes?: string
-): Promise<{ success: boolean; error?: string }> {
+export async function clockInEmployee(employeeId: string, notes?: string): Promise<{ success: boolean; error?: string }> {
     try {
         const tenantId = await getTenantId()
         await assertCanActForEmployee(tenantId, employeeId)
-        const todayStart = startOfDay(new Date())
-        const todayEnd = endOfDay(new Date())
-
-        const existing = await prisma.attendance.findFirst({
-            where: {
-                tenantId,
-                employeeId,
-                date: { gte: todayStart, lte: todayEnd }
-            }
-        })
-
+        const { date, row } = await todayRow(tenantId, employeeId)
+        if (row?.checkIn && !row.checkOut) return { success: false, error: "You're already clocked in" }
+        if (row?.checkOut) return { success: false, error: "You've already clocked out today. Ask for a correction if the times are wrong." }
         const now = new Date()
-
-        if (existing) {
-            await prisma.attendance.update({
-                where: { id: existing.id },
-                data: {
-                    checkIn: now,
-                    status: AttendanceStatus.PRESENT,
-                    notes: notes || existing.notes
-                }
-            })
-        } else {
-            await prisma.attendance.create({
-                data: {
-                    tenantId,
-                    employeeId,
-                    date: todayStart,
-                    checkIn: now,
-                    status: AttendanceStatus.PRESENT,
-                    notes: notes || "Clocked in via Employee Self-Service Portal"
-                }
-            })
-        }
-
+        await prisma.attendance.upsert({
+            where: { tenantId_employeeId_date: { tenantId, employeeId, date } },
+            create: { tenantId, employeeId, date, checkIn: now, status: AttendanceStatus.PRESENT, notes: notes || null },
+            update: { checkIn: now, status: AttendanceStatus.PRESENT, notes: notes || row?.notes || null },
+        })
         revalidatePath("/hr/portal")
         revalidatePath("/hr")
         return { success: true }
     } catch (err) {
-        console.error("Clock In failed:", err)
-        return { success: false, error: errorMessage(err) || "Failed to clock in" }
+        return { success: false, error: await actionErrorMessage(err, "Clocking in didn't work. Please try again.") }
     }
 }
 
 /**
- * Clock Out for today and compute working hours
+ * Clock out for today: working hours are check-in to now, less breaks
  */
-export async function clockOutEmployee(
-    employeeId: string,
-    notes?: string
-): Promise<{ success: boolean; error?: string }> {
+export async function clockOutEmployee(employeeId: string, notes?: string): Promise<{ success: boolean; error?: string }> {
     try {
         const tenantId = await getTenantId()
         await assertCanActForEmployee(tenantId, employeeId)
-        const todayStart = startOfDay(new Date())
-        const todayEnd = endOfDay(new Date())
-
-        const existing = await prisma.attendance.findFirst({
-            where: {
-                tenantId,
-                employeeId,
-                date: { gte: todayStart, lte: todayEnd }
-            }
-        })
-
-        const now = new Date()
-
-        if (!existing || !existing.checkIn) {
-            // Clocked out without prior clock-in
-            const defaultCheckIn = new Date(now.getTime() - 8 * 60 * 60 * 1000)
-            await prisma.attendance.create({
-                data: {
-                    tenantId,
-                    employeeId,
-                    date: todayStart,
-                    checkIn: defaultCheckIn,
-                    checkOut: now,
-                    workingHours: 8.0,
-                    status: AttendanceStatus.PRESENT,
-                    notes: notes || "Clocked out via Employee Self-Service Portal"
-                }
-            })
-        } else {
-            const durationMs = now.getTime() - new Date(existing.checkIn).getTime()
-            const hours = Math.round((durationMs / (1000 * 60 * 60)) * 10) / 10
-
-            await prisma.attendance.update({
-                where: { id: existing.id },
-                data: {
-                    checkOut: now,
-                    workingHours: Math.max(hours, 0.5),
-                    status: hours >= 5 ? AttendanceStatus.PRESENT : AttendanceStatus.HALF_DAY,
-                    notes: notes || existing.notes
-                }
-            })
+        const row = await openRow(tenantId, employeeId)
+        // Never invent a check-in: a missed one is fixed with a correction request
+        if (!row?.checkIn) {
+            const { row: today } = await todayRow(tenantId, employeeId)
+            return { success: false, error: today?.checkOut ? "You've already clocked out today" : "You haven't clocked in today. Ask for a correction to record your times." }
         }
-
+        const now = new Date()
+        const breakMinutes = row.breakMinutes + runningBreak(row.breakStartedAt, now)
+        const hours = workedHours(row.checkIn, now, breakMinutes)
+        // Only once, even from two tabs
+        const { count } = await prisma.attendance.updateMany({
+            where: { id: row.id, tenantId, checkOut: null },
+            data: {
+                checkOut: now, breakMinutes, breakStartedAt: null, workingHours: hours,
+                // shortcut: under 5 hours counts as a half day; Phase 2 Step 5 takes the rule from the employee's shift
+                status: hours >= 5 ? AttendanceStatus.PRESENT : AttendanceStatus.HALF_DAY,
+                notes: notes || row.notes,
+            },
+        })
+        if (!count) return { success: false, error: "You've already clocked out" }
         revalidatePath("/hr/portal")
         revalidatePath("/hr")
         return { success: true }
     } catch (err) {
-        console.error("Clock Out failed:", err)
-        return { success: false, error: errorMessage(err) || "Failed to clock out" }
+        return { success: false, error: await actionErrorMessage(err, "Clocking out didn't work. Please try again.") }
+    }
+}
+
+/** Start or end a break while clocked in (break time isn't working time) */
+export async function toggleBreak(employeeId: string): Promise<{ success: boolean; error?: string; onBreak?: boolean }> {
+    try {
+        const tenantId = await getTenantId()
+        await assertCanActForEmployee(tenantId, employeeId)
+        const row = await openRow(tenantId, employeeId)
+        if (!row?.checkIn) return { success: false, error: "Breaks are while you're clocked in" }
+        const now = new Date()
+        const onBreak = !row.breakStartedAt
+        // Only if nothing changed since it was read (a double click toggles once)
+        const { count } = await prisma.attendance.updateMany({
+            where: { id: row.id, tenantId, checkOut: null, breakStartedAt: row.breakStartedAt },
+            data: onBreak ? { breakStartedAt: now } : { breakStartedAt: null, breakMinutes: row.breakMinutes + runningBreak(row.breakStartedAt, now) },
+        })
+        if (!count) return { success: false, error: "Your break changed in another window. Refresh to see it." }
+        revalidatePath("/hr/portal")
+        return { success: true, onBreak }
+    } catch (err) {
+        return { success: false, error: await actionErrorMessage(err, "That didn't work. Please try again.") }
     }
 }
 

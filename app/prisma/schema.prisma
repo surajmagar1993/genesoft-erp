@@ -76,6 +76,7 @@ model Tenant {
   leaveAdjustments      LeaveAdjustment[]
   holidays              Holiday[]
   compOffRequests       CompOffRequest[]
+  attendanceCorrections AttendanceCorrection[]
   leavePolicies         LeavePolicy[]
   projects              Project[]
   projectMembers        ProjectMember[]
@@ -1432,30 +1433,31 @@ model Employee {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   // Relations
-  tenant              Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  user                User?                @relation(fields: [userId], references: [id])
-  department          Department?          @relation("DepartmentEmployees", fields: [departmentId], references: [id])
-  designation         Designation?         @relation(fields: [designationId], references: [id])
-  manager             Employee?            @relation("ReportingHierarchy", fields: [managerId], references: [id])
-  subordinates        Employee[]           @relation("ReportingHierarchy")
-  managedDepartments  Department[]         @relation("DepartmentManager")
-  attendances         Attendance[]
-  leaves              Leave[]
-  leaveAdjustments    LeaveAdjustment[]
-  compOffRequests     CompOffRequest[]
-  managedProjects     Project[]            @relation("ProjectManager")
-  projectMemberships  ProjectMember[]
-  assignedTasks       ProjectTask[]
-  timeEntries         ProjectTimeEntry[]
-  expenses            Expense[]
-  salaryStructure     SalaryStructure?     @relation(fields: [salaryStructureId], references: [id])
-  payslips            Payslip[]
-  convertedApplicant  JobApplicant?        @relation("ApplicantConvertedEmployee")
-  interviews          ApplicantInterview[] @relation("EmployeeInterviews")
-  performanceReviews  PerformanceReview[]  @relation("EmployeeReviews")
-  conductedReviews    PerformanceReview[]  @relation("ReviewerConductedReviews")
-  goals               EmployeeGoal[]
-  trainingEnrollments TrainingEnrollment[]
+  tenant                Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user                  User?                  @relation(fields: [userId], references: [id])
+  department            Department?            @relation("DepartmentEmployees", fields: [departmentId], references: [id])
+  designation           Designation?           @relation(fields: [designationId], references: [id])
+  manager               Employee?              @relation("ReportingHierarchy", fields: [managerId], references: [id])
+  subordinates          Employee[]             @relation("ReportingHierarchy")
+  managedDepartments    Department[]           @relation("DepartmentManager")
+  attendances           Attendance[]
+  leaves                Leave[]
+  leaveAdjustments      LeaveAdjustment[]
+  compOffRequests       CompOffRequest[]
+  attendanceCorrections AttendanceCorrection[]
+  managedProjects       Project[]              @relation("ProjectManager")
+  projectMemberships    ProjectMember[]
+  assignedTasks         ProjectTask[]
+  timeEntries           ProjectTimeEntry[]
+  expenses              Expense[]
+  salaryStructure       SalaryStructure?       @relation(fields: [salaryStructureId], references: [id])
+  payslips              Payslip[]
+  convertedApplicant    JobApplicant?          @relation("ApplicantConvertedEmployee")
+  interviews            ApplicantInterview[]   @relation("EmployeeInterviews")
+  performanceReviews    PerformanceReview[]    @relation("EmployeeReviews")
+  conductedReviews      PerformanceReview[]    @relation("ReviewerConductedReviews")
+  goals                 EmployeeGoal[]
+  trainingEnrollments   TrainingEnrollment[]
 
   @@unique([tenantId, employeeNumber])
   @@unique([tenantId, email])
@@ -1467,17 +1469,21 @@ model Employee {
 }
 
 model Attendance {
-  id           String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  tenantId     String           @map("tenant_id") @db.Uuid
-  employeeId   String           @map("employee_id") @db.Uuid
-  date         DateTime
-  checkIn      DateTime?        @map("check_in")
-  checkOut     DateTime?        @map("check_out")
-  status       AttendanceStatus @default(PRESENT)
-  workingHours Decimal?         @map("working_hours") @db.Decimal(5, 2)
-  notes        String?
-  createdAt    DateTime         @default(now()) @map("created_at")
-  updatedAt    DateTime         @updatedAt @map("updated_at")
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId       String           @map("tenant_id") @db.Uuid
+  employeeId     String           @map("employee_id") @db.Uuid
+  date           DateTime
+  checkIn        DateTime?        @map("check_in")
+  checkOut       DateTime?        @map("check_out")
+  status         AttendanceStatus @default(PRESENT)
+  workingHours   Decimal?         @map("working_hours") @db.Decimal(5, 2)
+  /// Breaks taken so far (minutes), not counted in working hours
+  breakMinutes   Int              @default(0) @map("break_minutes")
+  /// Set while a break is running (Employee Portal → Start break)
+  breakStartedAt DateTime?        @map("break_started_at")
+  notes          String?
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @updatedAt @map("updated_at")
 
   // Relations
   tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
@@ -1619,6 +1625,28 @@ model CompOffRequest {
   @@unique([tenantId, employeeId, workedOn])
   @@index([tenantId, status])
   @@map("comp_off_requests")
+}
+
+/// An employee asks to fix a day's check-in/check-out (missed punch); a manager approves it into the attendance
+model AttendanceCorrection {
+  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId    String      @map("tenant_id") @db.Uuid
+  employeeId  String      @map("employee_id") @db.Uuid
+  date        DateTime    @db.Date
+  checkIn     DateTime?   @map("check_in")
+  checkOut    DateTime?   @map("check_out")
+  reason      String
+  status      LeaveStatus @default(PENDING)
+  decidedById String?     @map("decided_by_id") @db.Uuid
+  decidedAt   DateTime?   @map("decided_at")
+  createdAt   DateTime    @default(now()) @map("created_at")
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, status])
+  @@index([employeeId, date])
+  @@map("attendance_corrections")
 }
 
 enum LeaveAdjustmentKind {

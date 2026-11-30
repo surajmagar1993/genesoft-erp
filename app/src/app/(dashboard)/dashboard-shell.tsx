@@ -59,6 +59,7 @@ import {
     SlidersHorizontal,
     CalendarCheck,
     CalendarPlus,
+    Clock,
 } from "lucide-react"
 import {
     Sidebar,
@@ -162,6 +163,7 @@ const navigation = [
             { name: "Manufacturing", href: "/manufacturing", icon: Factory },
             { name: "HR", href: "/hr", icon: UserCog },
             { name: "Employee Portal", href: "/hr/portal", icon: UserCheck },
+            { name: "Attendance", href: "/hr/attendance", icon: Clock },
             { name: "Leave Balances", href: "/hr/leave-balances", icon: CalendarCheck },
             { name: "Comp-off", href: "/hr/comp-off", icon: CalendarPlus },
             { name: "HR Settings", href: "/hr/settings", icon: SlidersHorizontal },

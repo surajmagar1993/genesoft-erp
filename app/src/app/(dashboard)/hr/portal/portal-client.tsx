@@ -6,6 +6,7 @@ import {
     EmployeePortalData,
     clockInEmployee,
     clockOutEmployee,
+    toggleBreak,
     applyEmployeeLeave,
     updatePortalTaskStatus,
     getEmployeePortalData
@@ -14,6 +15,7 @@ import { ProjectTaskStatus } from "@prisma/client"
 import { format } from "date-fns"
 import { countLeaveDays, parseLeaveDate } from "@/lib/leave-days"
 import { CompOffCard } from "./comp-off-card"
+import { MyAttendanceWeek } from "./my-attendance-week"
 import {
     Clock,
     CalendarDays,
@@ -89,14 +91,29 @@ export function PortalClient({ initialData }: PortalClientProps) {
 
     // Clock In / Clock Out Handlers
     const [clockNotes, ] = useState("")
+    // Bumped after clocking in/out or a break, so the week view reloads
+    const [weekRefresh, setWeekRefresh] = useState(0)
+    const refreshAll = async () => {
+        const updated = await getEmployeePortalData(data.employee.id)
+        if (updated) setData(updated)
+        setWeekRefresh((n) => n + 1)
+    }
+    const handleBreak = () => {
+        startTransition(async () => {
+            const res = await toggleBreak(data.employee.id)
+            if (res.success) {
+                toast.success(res.onBreak ? "Break started" : "Break ended")
+                await refreshAll()
+            } else toast.error(res.error || "That didn't work")
+        })
+    }
 
     const handleClockIn = () => {
         startTransition(async () => {
             const res = await clockInEmployee(data.employee.id, clockNotes || undefined)
             if (res.success) {
-                toast.success("Successfully clocked in for today!")
-                const updated = await getEmployeePortalData(data.employee.id)
-                if (updated) setData(updated)
+                toast.success("Clocked in")
+                await refreshAll()
             } else {
                 toast.error(res.error || "Clock In failed")
             }
@@ -107,9 +124,8 @@ export function PortalClient({ initialData }: PortalClientProps) {
         startTransition(async () => {
             const res = await clockOutEmployee(data.employee.id, clockNotes || undefined)
             if (res.success) {
-                toast.success("Successfully clocked out for today!")
-                const updated = await getEmployeePortalData(data.employee.id)
-                if (updated) setData(updated)
+                toast.success("Clocked out")
+                await refreshAll()
             } else {
                 toast.error(res.error || "Clock Out failed")
             }
@@ -180,7 +196,7 @@ export function PortalClient({ initialData }: PortalClientProps) {
         })
     }
 
-    const { employee, todayAttendance, monthlyStats, attendanceHistory, leaveBalances, leaveRequests, payslips, tasks } = data
+    const { employee, todayAttendance, monthlyStats, leaveBalances, leaveRequests, payslips, tasks } = data
 
     const isClockedInToday = Boolean(todayAttendance?.checkIn)
     const isClockedOutToday = Boolean(todayAttendance?.checkOut)
@@ -404,85 +420,25 @@ export function PortalClient({ initialData }: PortalClientProps) {
                                             {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
                                             Clock Out for the Day
                                         </Button>
-                                    ) : (
+                                    ) : null}
+                                    {isClockedInToday && !isClockedOutToday && (
+                                        <Button onClick={handleBreak} disabled={isPending} variant="outline" className="w-full h-10 text-sm">
+                                            {todayAttendance?.onBreak ? "End break" : "Start break"}
+                                            {todayAttendance?.breakMinutes ? <span className="ml-1 text-xs text-muted-foreground">({todayAttendance.breakMinutes} min so far)</span> : null}
+                                        </Button>
+                                    )}
+                                    {isClockedOutToday && (
                                         <div className="p-3 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-lg text-center text-xs text-emerald-800 dark:text-emerald-300 font-medium">
-                                            ✓ Shift completed and logged for today
+                                            ✓ Day logged. Ask for a correction below if the times are wrong.
                                         </div>
                                     )}
                                 </div>
                             </CardContent>
                         </Card>
 
-                        {/* Recent Attendance Log */}
-                        <div className="lg:col-span-2 space-y-4">
-                            <Card>
-                                <CardHeader className="p-4 pb-2">
-                                    <CardTitle className="text-base flex items-center justify-between">
-                                        <span>Attendance Record (Last 30 Days)</span>
-                                        <Badge variant="secondary" className="text-xs">
-                                            {attendanceHistory.length} Days Recorded
-                                        </Badge>
-                                    </CardTitle>
-                                    <CardDescription className="text-xs">
-                                        Daily check-in, check-out, and verified shift durations.
-                                    </CardDescription>
-                                </CardHeader>
-                                <CardContent className="p-0">
-                                    <div>
-                                        <table className="w-full text-xs text-left">
-                                            <thead className="bg-muted/40 border-b text-muted-foreground uppercase text-xs tracking-wider">
-                                                <tr>
-                                                    <th className="py-2.5 px-4">Date</th>
-                                                    <th className="py-2.5 px-4">Clock In</th>
-                                                    <th className="py-2.5 px-4">Clock Out</th>
-                                                    <th className="py-2.5 px-4 text-center">Hours</th>
-                                                    <th className="py-2.5 px-4 text-right">Status</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y divide-border/60">
-                                                {attendanceHistory.length === 0 ? (
-                                                    <tr>
-                                                        <td colSpan={5} className="py-8 text-center text-muted-foreground">
-                                                            No attendance logs found in the past 30 days.
-                                                        </td>
-                                                    </tr>
-                                                ) : (
-                                                    attendanceHistory.map((rec) => (
-                                                        <tr key={rec.id} className="hover:bg-muted/30 transition-colors">
-                                                            <td className="py-2.5 px-4 font-medium text-foreground">
-                                                                {format(new Date(rec.date), "EEE, dd MMM yyyy")}
-                                                            </td>
-                                                            <td className="py-2.5 px-4 font-mono text-muted-foreground">
-                                                                {rec.checkIn ? format(new Date(rec.checkIn), "hh:mm a") : "—"}
-                                                            </td>
-                                                            <td className="py-2.5 px-4 font-mono text-muted-foreground">
-                                                                {rec.checkOut ? format(new Date(rec.checkOut), "hh:mm a") : "—"}
-                                                            </td>
-                                                            <td className="py-2.5 px-4 text-center font-mono font-semibold">
-                                                                {rec.workingHours ? `${rec.workingHours}h` : "—"}
-                                                            </td>
-                                                            <td className="py-2.5 px-4 text-right">
-                                                                <Badge
-                                                                    variant={
-                                                                        rec.status === "PRESENT"
-                                                                            ? "default"
-                                                                            : rec.status === "LATE"
-                                                                            ? "secondary"
-                                                                            : "outline"
-                                                                    }
-                                                                    className="text-xs"
-                                                                >
-                                                                    {rec.status}
-                                                                </Badge>
-                                                            </td>
-                                                        </tr>
-                                                    ))
-                                                )}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </CardContent>
-                            </Card>
+                        {/* This week, day by day */}
+                        <div className="lg:col-span-2">
+                            <MyAttendanceWeek employeeId={data.employee.id} refreshKey={weekRefresh} />
                         </div>
                     </div>
                 </TabsContent>

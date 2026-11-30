@@ -6,6 +6,9 @@ import { tenantTimeZone, zonedDateTime } from "@/lib/timezone"
 import { nextSequence } from "@/lib/sequence"
 import { assertCanActForEmployee } from "@/lib/employee-access"
 import { createLeaveRequest } from "@/lib/leave-types"
+import { parseLeaveDate } from "@/lib/leave-days"
+import { businessToday, runningBreak, workedHours } from "@/lib/attendance"
+import { dayDate } from "@/lib/attendance-days"
 import { fireWorkflowEvent } from "@/lib/workflow-engine"
 import { isDemoSeedEnabled } from "@/lib/demo-seed"
 import { getTenantRole, getTenantId, getTenantManagerId, getTenantWriterId } from "@/lib/get-tenant-id"
@@ -245,10 +248,10 @@ export async function getHROverview(selectedDateStr?: string): Promise<HROvervie
     // 1. Ensure tenant has starter departments
     if (isDemoSeedEnabled()) await autoSeedHRIfEmpty(tenantId)
 
-    // Normalize target date (defaults to today's start of day UTC)
-    const targetDate = selectedDateStr ? new Date(selectedDateStr) : new Date()
-    const startOfTargetDate = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate())
-    const endOfTargetDate = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate(), 23, 59, 59, 999)
+    // The chosen day, or today where the business is (attendance days are stored at UTC midnight)
+    const day = (selectedDateStr && parseLeaveDate(selectedDateStr) ? selectedDateStr : (await businessToday(tenantId)).today)
+    const startOfTargetDate = dayDate(day)
+    const endOfTargetDate = new Date(startOfTargetDate.getTime() + 86_400_000 - 1)
 
     // 2. Fetch Employees with relations
     const rawEmployees = await prisma.employee.findMany({
@@ -626,8 +629,10 @@ export async function recordAttendance(data: {
     const tenantId = await getTenantManagerId(MODULE)
     await assertTenantRefs(tenantId, { employee: data.employeeId })
 
-    const targetDate = new Date(data.date)
-    const normalizedDate = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate())
+    // The calendar day as chosen (stored at UTC midnight, like leave dates), whatever the server's zone
+    const parsed = parseLeaveDate(data.date ?? "")
+    if (!parsed) throw new Error("Choose a valid date")
+    const normalizedDate = parsed
 
     let checkInDate: Date | null = null
     let checkOutDate: Date | null = null
@@ -641,16 +646,19 @@ export async function recordAttendance(data: {
     if (data.checkOut) {
         checkOutDate = zonedDateTime(data.date, data.checkOut, tz)
     }
+    // Hours only from real times (none are made up when times aren't given)
     if (checkInDate && checkOutDate) {
-        const diffMs = checkOutDate.getTime() - checkInDate.getTime()
-        if (diffMs > 0) {
-            workingHours = Math.round((diffMs / (1000 * 60 * 60)) * 100) / 100
-        }
-    } else if (data.status === "PRESENT") {
-        workingHours = 8.0
-    } else if (data.status === "HALF_DAY") {
-        workingHours = 4.0
+        if (checkOutDate <= checkInDate) throw new Error("Check-out must be after check-in")
     }
+
+    // Times left empty keep what was clocked; hours always come off breaks; a running break ends with the day
+    const existing = await prisma.attendance.findUnique({ where: { tenantId_employeeId_date: { tenantId, employeeId: data.employeeId, date: normalizedDate } } })
+    const checkIn = checkInDate ?? existing?.checkIn ?? null
+    const checkOut = checkOutDate ?? existing?.checkOut ?? null
+    if (checkIn && checkOut && checkOut <= checkIn) throw new Error("Check-out must be after check-in")
+    const now = new Date()
+    const breakMinutes = (existing?.breakMinutes ?? 0) + (checkOut && existing?.breakStartedAt ? runningBreak(existing.breakStartedAt, now) : 0)
+    workingHours = checkIn && checkOut ? workedHours(checkIn, checkOut, breakMinutes) : null
 
     const attendance = await prisma.attendance.upsert({
         where: {
@@ -672,10 +680,12 @@ export async function recordAttendance(data: {
         },
         update: {
             status: data.status,
-            checkIn: checkInDate,
-            checkOut: checkOutDate,
+            checkIn,
+            checkOut,
             workingHours,
-            notes: data.notes?.trim() || null
+            breakMinutes,
+            ...(checkOut ? { breakStartedAt: null } : {}),
+            notes: data.notes?.trim() || existing?.notes || null
         }
     })
 
