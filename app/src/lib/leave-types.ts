@@ -1,6 +1,6 @@
 import type { LeavePolicy } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
-import { countLeaveDays, leaveBalance, leaveYearOf, leaveYearRange, legacyTypeFor, parseLeaveDate } from "@/lib/leave-days"
+import { countLeaveDays, leaveBalance, leaveYearOf, leaveYearRange, legacyTypeFor, parseLeaveDate, type WorkCalendar } from "@/lib/leave-days"
 import { fireLeaveRequested } from "@/lib/employee-access"
 import { getEffectivePlan, planAllows } from "@/lib/plan-limits"
 import { getPlanConfig } from "@/lib/plan-config"
@@ -77,8 +77,8 @@ export async function createLeaveRequest(
     if (!type) throw new Error("Choose a leave type")
     if (input.halfDay && !type.allowHalfDay) throw new Error(`${type.name} can't be taken as a half day`)
 
-    const days = countLeaveDays(start, end, !!input.halfDay)
-    if (days <= 0) throw new Error("A half day must be a single day")
+    const days = countLeaveDays(start, end, !!input.halfDay, await workCalendar(tenantId, start, end))
+    if (days <= 0) throw new Error(input.halfDay ? "A half day must be a single working day" : "Those dates are all weekends or holidays")
 
     // Not more than is left of a paid allowance (pending requests count), in the leave year the leave starts in
     if (type.isPaid && (await hasLeavePolicies(tenantId))) {
@@ -121,6 +121,32 @@ export interface LeaveBalance {
     pending: number
     /** null when there is no allowance to count down from */
     available: number | null
+}
+
+/** The business's weekend days (HR Settings → Work week); none set = every day is a working day */
+export function weekendDays(settings: unknown): number[] {
+    const w = (settings as { hr?: { weekend?: unknown } } | null)?.hr?.weekend
+    return Array.isArray(w) ? [...new Set(w.filter((d): d is number => Number.isInteger(d) && d >= 0 && d <= 6))].sort() : []
+}
+
+/**
+ * Weekend days and holidays (not optional ones) between two dates, when the plan includes leave policies
+ * & holidays; otherwise an empty calendar, so every day counts as before.
+ */
+export async function workCalendar(tenantId: string, from: Date, to: Date): Promise<WorkCalendar> {
+    if (!(await hasLeavePolicies(tenantId))) return { weekend: [], holidays: new Set() }
+    const [t, holidays] = await Promise.all([
+        prisma.tenant.findUnique({ where: { id: tenantId }, select: { settings: true } }),
+        prisma.holiday.findMany({ where: { tenantId, isOptional: false, date: { gte: from, lte: to } }, select: { date: true } }),
+    ])
+    return { weekend: weekendDays(t?.settings), holidays: new Set(holidays.map((h) => h.date.toISOString().slice(0, 10))) }
+}
+
+/** The leave type approved comp-off goes to (HR Settings → Work week): must still exist, be paid and active */
+export async function compOffLeaveType(tenantId: string) {
+    const t = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { settings: true } })
+    const id = (t?.settings as { hr?: { compOffLeaveTypeId?: string } } | null)?.hr?.compOffLeaveTypeId
+    return id && /^[0-9a-f-]{36}$/i.test(id) ? prisma.leavePolicy.findFirst({ where: { id, tenantId, isPaid: true, isActive: true } }) : null
 }
 
 /** Month the leave year starts in: January, or the business's financial year (HR Settings → Leave year) */

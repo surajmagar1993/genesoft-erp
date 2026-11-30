@@ -47,11 +47,13 @@ HR that a small business can run payroll on: its own leave types with balances, 
 
 **Done:** pure balance engine in `src/lib/leave-days.ts` (`leaveYearOf`, `allowanceFor`: yearly at once / monthly a twelfth per month started, pro-rated from the joining month; `leaveBalance`: carry forward walked year to year from the leave year the type was set up in, pending days count against the carry); `leaveBalancesFor` (`src/lib/leave-types.ts`) for many employees at once. HR → Leave balances (`/hr/leave-balances`, menu "Leave Balances", ?year=) and each employee's page with carried / given / adjusted / taken / waiting / left and Adjust balance (opening balance, granted, correction; managers; logged; removable). HR Settings → Leave year: calendar or the business's financial year (`settings.hr.leaveYear`); refused once adjustments exist and the financial year doesn't start in January. Known limit: changing the financial year start in the company profile after adjustments moves them (rare; Step 10 re-checks).
 
-### Step 3: Holidays, work week, comp-off
+### Step 3: Holidays, work week, comp-off ✅ done 2026-11-30 (migration `9_holidays_comp_off` applied with the owner's OK)
 - `holidays` table (migration 3): date, name, optional/restricted. Settings → HR → Holidays, one list per year, CSV import.
 - Work week (which days are weekends) in HR settings.
 - Leave days count only working days (weekends and holidays skipped); half days.
 - Comp-off: an employee who worked on a weekend or holiday asks for a credit; a manager approves it into `leave_adjustments`.
+
+**Done:** `holidays` and `comp_off_requests` tables. HR Settings → Work week and comp-off (`settings.hr.weekend`, none chosen = every day counts, never assumed; `settings.hr.compOffLeaveTypeId`, a paid active type) and → Holidays (per year, optional ones are working days, CSV import). `workCalendar()` (`src/lib/leave-types.ts`, empty without the plan's leave part) feeds `countLeaveDays`; the portal's day count uses the same calendar. Payroll splits a leave across months by working days (UTC month bounds), falling back to calendar days when every day of a saved leave later became a weekend or holiday. Comp-off: employees ask in the Employee Portal (weekend/holiday worked, within 90 days, half days, cancel while waiting; a rejected day can be asked again), managers decide on HR → Comp-off (menu "Comp-off"); approval adds a COMP_OFF adjustment in one transaction; own requests need another manager.
 
 ### Step 4: Attendance that adds up
 - Week view per employee (one row per day: weekend, holiday, leave, present with hours, absent) and a summary bar: payable days, present, paid leave, unpaid leave, holidays, weekends.

@@ -74,6 +74,8 @@ model Tenant {
   attendances           Attendance[]
   leaves                Leave[]
   leaveAdjustments      LeaveAdjustment[]
+  holidays              Holiday[]
+  compOffRequests       CompOffRequest[]
   leavePolicies         LeavePolicy[]
   projects              Project[]
   projectMembers        ProjectMember[]
@@ -1440,6 +1442,7 @@ model Employee {
   attendances         Attendance[]
   leaves              Leave[]
   leaveAdjustments    LeaveAdjustment[]
+  compOffRequests     CompOffRequest[]
   managedProjects     Project[]            @relation("ProjectManager")
   projectMemberships  ProjectMember[]
   assignedTasks       ProjectTask[]
@@ -1569,13 +1572,53 @@ model LeaveAdjustment {
   createdById String?             @map("created_by_id") @db.Uuid
   createdAt   DateTime            @default(now()) @map("created_at")
 
-  tenant    Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  employee  Employee    @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  leaveType LeavePolicy @relation(fields: [leaveTypeId], references: [id], onDelete: Restrict)
+  tenant         Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  employee       Employee        @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  leaveType      LeavePolicy     @relation(fields: [leaveTypeId], references: [id], onDelete: Restrict)
+  compOffRequest CompOffRequest?
 
   @@index([tenantId, employeeId, leaveYear])
   @@index([leaveTypeId])
   @@map("leave_adjustments")
+}
+
+/// A public or company holiday (HR Settings → Holidays); optional ones are shown but still working days
+model Holiday {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId   String   @map("tenant_id") @db.Uuid
+  date       DateTime @db.Date
+  name       String
+  isOptional Boolean  @default(false) @map("is_optional")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, date])
+  @@map("holidays")
+}
+
+/// An employee asks for leave credit for a weekend or holiday they worked; approving it adds a COMP_OFF adjustment
+model CompOffRequest {
+  id           String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId     String      @map("tenant_id") @db.Uuid
+  employeeId   String      @map("employee_id") @db.Uuid
+  workedOn     DateTime    @map("worked_on") @db.Date
+  days         Decimal     @db.Decimal(2, 1)
+  reason       String
+  status       LeaveStatus @default(PENDING)
+  decidedById  String?     @map("decided_by_id") @db.Uuid
+  decidedAt    DateTime?   @map("decided_at")
+  /// The balance adjustment made when it was approved
+  adjustmentId String?     @unique @map("adjustment_id") @db.Uuid
+  createdAt    DateTime    @default(now()) @map("created_at")
+
+  tenant     Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  employee   Employee         @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  adjustment LeaveAdjustment? @relation(fields: [adjustmentId], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, employeeId, workedOn])
+  @@index([tenantId, status])
+  @@map("comp_off_requests")
 }
 
 enum LeaveAdjustmentKind {

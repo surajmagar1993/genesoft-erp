@@ -58,6 +58,7 @@ import {
     BookOpen,
     SlidersHorizontal,
     CalendarCheck,
+    CalendarPlus,
 } from "lucide-react"
 import {
     Sidebar,
@@ -162,6 +163,7 @@ const navigation = [
             { name: "HR", href: "/hr", icon: UserCog },
             { name: "Employee Portal", href: "/hr/portal", icon: UserCheck },
             { name: "Leave Balances", href: "/hr/leave-balances", icon: CalendarCheck },
+            { name: "Comp-off", href: "/hr/comp-off", icon: CalendarPlus },
             { name: "HR Settings", href: "/hr/settings", icon: SlidersHorizontal },
             { name: "Performance & Training", href: "/hr/performance", icon: Award },
             { name: "Projects", href: "/projects", icon: FolderKanban },

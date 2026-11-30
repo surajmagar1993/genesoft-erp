@@ -13,6 +13,7 @@ import {
 import { ProjectTaskStatus } from "@prisma/client"
 import { format } from "date-fns"
 import { countLeaveDays, parseLeaveDate } from "@/lib/leave-days"
+import { CompOffCard } from "./comp-off-card"
 import {
     Clock,
     CalendarDays,
@@ -127,7 +128,11 @@ export function PortalClient({ initialData }: PortalClientProps) {
     const [leaveForm, setLeaveForm] = useState(emptyLeaveForm)
     const leaveStart = parseLeaveDate(leaveForm.startDate)
     const leaveEnd = parseLeaveDate(leaveForm.halfDay ? leaveForm.startDate : leaveForm.endDate)
-    const calculatedLeaveDays = leaveStart && leaveEnd && leaveEnd >= leaveStart ? countLeaveDays(leaveStart, leaveEnd, leaveForm.halfDay) : 0
+    const calendar = { weekend: data.workCalendar.weekend, holidays: new Set(data.workCalendar.holidays) }
+    // The form's dates stay inside the window the calendar covers, so the day count matches the server's
+    const leaveMin = data.workCalendar.from
+    const leaveMax = data.workCalendar.to
+    const calculatedLeaveDays = leaveStart && leaveEnd && leaveEnd >= leaveStart ? countLeaveDays(leaveStart, leaveEnd, leaveForm.halfDay, calendar) : 0
 
     const handleApplyLeave = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -513,6 +518,13 @@ export function PortalClient({ initialData }: PortalClientProps) {
                         </div>
                     )}
 
+                    {data.compOff.enabled && (
+                        <CompOffCard employeeId={data.employee.id} requests={data.compOff.requests} onChanged={async () => {
+                            const updated = await getEmployeePortalData(data.employee.id)
+                            if (updated) setData(updated)
+                        }} />
+                    )}
+
                     {/* Leave History with Apply Button */}
                     <Card>
                         <CardHeader className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b">
@@ -810,7 +822,7 @@ export function PortalClient({ initialData }: PortalClientProps) {
                         <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1.5">
                                 <Label className="text-xs font-semibold">Start Date</Label>
-                                <Input aria-label="Start Date"
+                                <Input aria-label="Start Date" min={leaveMin} max={leaveMax}
                                     type="date"
                                     value={leaveForm.startDate}
                                     onChange={(e) => setLeaveForm({ ...leaveForm, startDate: e.target.value })}
@@ -820,7 +832,7 @@ export function PortalClient({ initialData }: PortalClientProps) {
                             </div>
                             <div className="space-y-1.5">
                                 <Label className="text-xs font-semibold">End Date</Label>
-                                <Input aria-label="End Date"
+                                <Input aria-label="End Date" min={leaveMin} max={leaveMax}
                                     type="date"
                                     value={leaveForm.halfDay ? leaveForm.startDate : leaveForm.endDate}
                                     disabled={leaveForm.halfDay}

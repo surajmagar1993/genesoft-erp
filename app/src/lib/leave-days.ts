@@ -1,9 +1,18 @@
 import type { LeavePolicy, LeaveType } from "@prisma/client"
 
 /**
- * Leave day counting (pure). shortcut: every calendar day counts, as payroll's loss of pay does today
- * (monthly salary ÷ days in the month); Phase 2 Step 3 adds the business's work week and holidays here and in payroll together.
+ * Leave rules (pure, browser-safe). Leave days skip the business's weekend days and holidays
+ * (HR Settings → Work week, Holidays); with none set, every calendar day counts.
  */
+
+/** Weekend days (0 = Sunday … 6 = Saturday) and holiday dates (yyyy-mm-dd) */
+export interface WorkCalendar {
+    weekend: number[]
+    holidays: Set<string>
+}
+
+export const isWorkingDay = (d: Date, cal?: WorkCalendar) =>
+    !cal || (!cal.weekend.includes(d.getUTCDay()) && !cal.holidays.has(d.toISOString().slice(0, 10)))
 
 const DAY = 86_400_000
 
@@ -14,10 +23,12 @@ export function parseLeaveDate(s: string): Date | null {
     return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== s ? null : d
 }
 
-/** Days from start to end (both included); a half day counts 0.5 and must be a single day */
-export function countLeaveDays(start: Date, end: Date, halfDay = false): number {
-    const n = end < start ? 0 : Math.round((end.getTime() - start.getTime()) / DAY) + 1
-    return halfDay ? (n === 1 ? 0.5 : 0) : n
+/** Working days from start to end (both included); a half day counts 0.5 and must be a single working day */
+export function countLeaveDays(start: Date, end: Date, halfDay = false, cal?: WorkCalendar): number {
+    let n = 0
+    for (let t = start.getTime(); t <= end.getTime(); t += DAY) if (isWorkingDay(new Date(t), cal)) n++
+    if (halfDay) return start.getTime() === end.getTime() && n === 1 ? 0.5 : 0
+    return n
 }
 
 /**

@@ -4,7 +4,7 @@ import { getTenantDefaults } from "@/lib/tenant-defaults"
 import { prisma } from "@/lib/prisma"
 import { getTenantId } from "@/lib/get-tenant-id"
 import { canActForAnyEmployee, assertCanActForEmployee, findOwnEmployeeId } from "@/lib/employee-access"
-import { createLeaveRequest, employeeLeaveBalances, type LeaveBalance } from "@/lib/leave-types"
+import { compOffLeaveType, createLeaveRequest, employeeLeaveBalances, hasLeavePolicies, workCalendar, type LeaveBalance } from "@/lib/leave-types"
 import { actionErrorMessage } from "@/lib/safe-action"
 import { createClient } from "@/lib/supabase/server"
 import { revalidatePath } from "next/cache"
@@ -142,6 +142,10 @@ export interface EmployeePortalData {
     leaveBalances: LeaveBalancesRecord
     /** Active leave types to ask for (whether each allows half days) */
     leaveTypes: { id: string; allowHalfDay: boolean }[]
+    /** Weekend days and holidays from 90 days ago to a year ahead (for counting leave days on screen) */
+    workCalendar: { weekend: number[]; holidays: string[]; from: string; to: string }
+    /** Comp-off: whether it is set up, and this employee's requests */
+    compOff: { enabled: boolean; requests: { id: string; workedOn: string; days: number; reason: string; status: string }[] }
     leaveRequests: LeaveRequestRecord[]
     payslips: PortalPayslipRecord[]
     tasks: PortalTaskRecord[]
@@ -399,6 +403,7 @@ export async function getEmployeePortalData(overrideEmployeeId?: string): Promis
             attendanceHistory,
             leaveBalances,
             leaveTypes: await prisma.leavePolicy.findMany({ where: { tenantId, isActive: true }, select: { id: true, allowHalfDay: true } }),
+            ...(await portalCalendarAndCompOff(tenantId, employeeId)),
             leaveRequests,
             payslips,
             tasks
@@ -522,6 +527,24 @@ export async function clockOutEmployee(
     } catch (err) {
         console.error("Clock Out failed:", err)
         return { success: false, error: errorMessage(err) || "Failed to clock out" }
+    }
+}
+
+/** The work calendar for the leave form, and comp-off (set up? this employee's requests) */
+async function portalCalendarAndCompOff(tenantId: string, employeeId: string) {
+    const now = Date.now()
+    const [cal, type, requests] = await Promise.all([
+        workCalendar(tenantId, new Date(now - 90 * 86_400_000), new Date(now + 400 * 86_400_000)),
+        compOffLeaveType(tenantId),
+        prisma.compOffRequest.findMany({ where: { tenantId, employeeId }, orderBy: { workedOn: "desc" }, take: 20 }),
+    ])
+    return {
+        // The leave form keeps its dates within from..to, the range the calendar covers
+        workCalendar: { weekend: cal.weekend, holidays: [...cal.holidays], from: new Date(now - 90 * 86_400_000).toISOString().slice(0, 10), to: new Date(now + 365 * 86_400_000).toISOString().slice(0, 10) },
+        compOff: {
+            enabled: !!type && (await hasLeavePolicies(tenantId)),
+            requests: requests.map((r) => ({ id: r.id, workedOn: r.workedOn.toISOString().slice(0, 10), days: Number(r.days), reason: r.reason, status: r.status })),
+        },
     }
 }
 

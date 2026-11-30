@@ -63,7 +63,7 @@ describe("H4 payroll", () => {
         actAs(user)
         const emp = await prisma.employee.create({ data: { tenantId: tenant.id, employeeNumber: "EMP-1", firstName: "Asha", displayName: "Asha Rao", email: `asha-${uid()}@example.test`, basicSalary: 30000, status: "ACTIVE", joiningDate: new Date(2025, 0, 1) } as never })
         // Unpaid leave 30 Aug – 2 Sep (4 days): 2 of them are in September
-        await prisma.leave.create({ data: { tenantId: tenant.id, employeeId: emp.id, type: "UNPAID", status: "APPROVED", startDate: new Date(2026, 7, 30), endDate: new Date(2026, 8, 2), days: 4, reason: "Family" } as never })
+        await prisma.leave.create({ data: { tenantId: tenant.id, employeeId: emp.id, type: "UNPAID", status: "APPROVED", startDate: new Date(Date.UTC(2026, 7, 30)), endDate: new Date(Date.UTC(2026, 8, 2)), days: 4, reason: "Family" } as never })
         const att = (day: number, status: string) => prisma.attendance.create({ data: { tenantId: tenant.id, employeeId: emp.id, date: new Date(2026, 8, day, 12), status } as never })
         await att(1, "ABSENT") // covered by the leave, not counted twice
         await att(10, "ABSENT")

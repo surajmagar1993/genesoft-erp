@@ -14,6 +14,13 @@ describe("leave days", () => {
         expect(countLeaveDays(d("2026-11-30"), d("2026-11-30"), true)).toBe(0.5)
         expect(countLeaveDays(d("2026-11-30"), d("2026-12-01"), true)).toBe(0)
     })
+    it("skips the business's weekend and holidays when it has set them", () => {
+        const cal = { weekend: [0, 6], holidays: new Set(["2026-12-25"]) }
+        expect(countLeaveDays(d("2026-12-21"), d("2026-12-27"), false, cal)).toBe(4) // Mon–Sun, Fri 25 a holiday
+        expect(countLeaveDays(d("2026-12-26"), d("2026-12-26"), true, cal)).toBe(0) // a Saturday half day
+        expect(countLeaveDays(d("2026-12-24"), d("2026-12-24"), true, cal)).toBe(0.5)
+        expect(countLeaveDays(d("2026-12-25"), d("2026-12-25"), false, { weekend: [5, 6], holidays: new Set() })).toBe(0) // a Friday in a Fri–Sat week
+    })
     it("rejects dates that don't exist", () => {
         expect(parseLeaveDate("2026-02-30")).toBeNull()
         expect(parseLeaveDate("30/11/2026")).toBeNull()

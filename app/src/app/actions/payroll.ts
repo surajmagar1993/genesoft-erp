@@ -8,6 +8,8 @@ import { logTenantAudit } from "@/lib/tenant-audit"
 import { getTenantTaxContext } from "@/lib/tenant-tax"
 import { toActionResult, type ActionResult } from "@/lib/action-result"
 import { ESI_GROSS_LIMIT, getPfWageCeiling, pfWage } from "@/lib/payroll-rules"
+import { workCalendar } from "@/lib/leave-types"
+import { countLeaveDays } from "@/lib/leave-days"
 import { getTenantAdminId, getTenantManagerId } from "@/lib/get-tenant-id"
 import { assertTenantRefs } from "@/lib/tenant-refs"
 import { createClient } from "@/lib/supabase/server"
@@ -456,6 +458,11 @@ async function _generatePayRun(
     }
 
     const pfCeiling = await getPfWageCeiling(tenantId)
+    // The business's weekends and holidays over all these leaves, so a leave crossing month-end is split by working days
+    const allLeaves = employees.flatMap((e) => e.leaves)
+    const calendar = allLeaves.length
+        ? await workCalendar(tenantId, new Date(Math.min(...allLeaves.map((l) => l.startDate.getTime()))), new Date(Math.max(...allLeaves.map((l) => l.endDate.getTime()))))
+        : undefined
     let totalGrossAccum = 0
     let totalDeductionsAccum = 0
     let totalNetPayAccum = 0
@@ -492,18 +499,24 @@ async function _generatePayRun(
         const DAY_MS = 86_400_000
         const monthStart = new Date(periodYear, periodMonth - 1, 1)
         const monthEnd = new Date(periodYear, periodMonth - 1, daysInMonth, 23, 59, 59)
+        const monthStartUtc = new Date(Date.UTC(periodYear, periodMonth - 1, 1))
+        const monthEndUtc = new Date(Date.UTC(periodYear, periodMonth - 1, daysInMonth))
         const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
         const leaveDays = new Set<string>()
         approvedLeaves.forEach((lv) => {
             const total = Number(lv.days) || 1
             const start = new Date(lv.startDate)
             const end = new Date(lv.endDate)
-            const span = Math.max(1, Math.round((end.getTime() - start.getTime()) / DAY_MS) + 1)
-            const from = start > monthStart ? start : monthStart
-            const to = end < monthEnd ? end : monthEnd
-            const overlap = Math.max(0, Math.floor((to.getTime() - from.getTime()) / DAY_MS) + 1)
+            // Leave dates are calendar days at UTC midnight: compare with the month's days the same way
+            const from = start > monthStartUtc ? start : monthStartUtc
+            const to = end < monthEndUtc ? end : monthEndUtc
             for (let d = new Date(from); d <= to; d = new Date(d.getTime() + DAY_MS)) leaveDays.add(dayKey(d))
-            const days = Math.round(total * Math.min(1, overlap / span) * 2) / 2
+            // This month's share of the leave's saved days, by working days (weekends and holidays aren't leave)
+            // A leave saved before its days became weekends or holidays still counts: then share by calendar days
+            const byWorkDays = countLeaveDays(start, end, false, calendar) > 0
+            const span = countLeaveDays(start, end, false, byWorkDays ? calendar : undefined)
+            const overlap = from <= to ? countLeaveDays(from, to, false, byWorkDays ? calendar : undefined) : 0
+            const days = span ? Math.round(total * Math.min(1, overlap / span) * 2) / 2 : 0
             if (lv.type === "UNPAID") {
                 unpaidLeaveDays += days
             } else {
