@@ -1,6 +1,6 @@
 # ERP & CRM Multi-Platform SaaS — Master Task Tracker
 
-> **Last Updated:** 2026-11-29 (v18) — history up to September 2026 is kept below as written; see "October–November 2026" at the end for what changed since, and `REMAINING_TASKS.md` → "Open items" for pending work.
+> **Last Updated:** 2026-11-30 (v19) — history up to September 2026 is kept below as written; see "October–November 2026" at the end for what changed since, and `REMAINING_TASKS.md` → "Open items" for pending work.
 >
 > **Was (2026-09-17, v14):** **Branch:** `main` | **P2 Progress:** 100% COMPLETE ✅ | **P3 in Progress:** Project Management & Invoice Features 100% COMPLETE ✅ | Payroll, Manufacturing, Budgets & RFQ COMPLETE ✅
 
@@ -257,5 +257,6 @@ Details in `git log`, `BUG_REPORT.md` and `REMAINING_TASKS.md`.
 - [x] Phase 1 Step 4: customers list + 360° page (overview, transactions, statement, activity), overdue amount now real **(2026-11-29)**
 - [x] Phase 1 Step 5: bills and credit notes list + detail, New credit note page; code-review fixes on Step 4 **(2026-11-29)**
 - [x] Phase 1 Step 6: items list + detail (prices, stock by warehouse, sold/bought lines); code-review fixes on Step 5 **(2026-11-29)**
-- [ ] Phase 1 Steps 4–8: customers 360°, bills and credit notes, items, invoices list polish, checks (`PHASE1_PLAN.md`)
+- [x] Phase 1 Step 7: invoices list polish (Payment due strip, balance due in rows, What's next? on drafts) **(2026-11-30)**
+- [x] Phase 1 Step 8: checks (tests for the invoice list loader, due summary and statement range; axe sweep light/dark at 1366/1024/768/390 clean; Super Admin pages clean) **(2026-11-30)** — Phase 1 done
 - [ ] Open: see `REMAINING_TASKS.md` → "Open items"

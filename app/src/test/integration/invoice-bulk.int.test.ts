@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma"
 import { unwrap } from "@/lib/action-result"
 import { createInvoice, deleteDraftInvoices, getInvoiceDueSummary, getInvoices, markInvoicesSent, type CreateInvoicePayload } from "@/app/actions/sales/invoices"
 import { createPayment } from "@/app/actions/finance/payments"
+import { loadInvoiceList } from "@/app/(dashboard)/sales/invoices/invoice-list-data"
 import { actAs, createCustomer, createTestTenant } from "./helpers"
 
 const line = { cgst_percent: 0, sgst_percent: 0, igst_percent: 0, cgst_amount: 0, sgst_amount: 0, igst_amount: 0, hsn_sac: "", description: "" }
@@ -89,4 +90,20 @@ describe("invoice list bulk actions", () => {
 
         expect(await getInvoiceDueSummary()).toEqual({ overdue: 1000 + 2360, dueToday: 1180, dueSoon: 1180, currency: tenant.currencyCode })
     })
+
+    it("the list loader reads the view, search and paging from the URL, clamps them and keeps the query for links", async () => {
+        const { customer } = await setup()
+        const draft = (await createInvoice(payload(customer.id, "DRAFT"))).id!
+        const sent = (await createInvoice(payload(customer.id, "SENT"))).id!
+        expect((await loadInvoiceList({ view: "draft" })).invoices.map((i) => i.id)).toEqual([draft])
+        // an unknown view shows everything; bad paging falls back
+        const all = await loadInvoiceList({ view: "nonsense", page: "abc", limit: "5000" })
+        expect(all).toMatchObject({ total: 2, page: 1, pageSize: 100 })
+        // ?status= (older links) wins over the view
+        expect((await loadInvoiceList({ view: "draft", status: "SENT" })).invoices.map((i) => i.id)).toEqual([sent])
+        // the row's balance comes with the list (payments loaded)
+        expect((await loadInvoiceList({ view: "unpaid" })).invoices[0].amount_paid).toBe(0)
+        expect((await loadInvoiceList({ view: "draft", search: "x y" })).query).toBe("view=draft&search=x+y")
+    })
 })
+

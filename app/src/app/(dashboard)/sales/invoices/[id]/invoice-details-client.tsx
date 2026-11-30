@@ -343,7 +343,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
 
             {/* ── The invoice itself, as the customer sees it ── */}
             <div className="rounded-lg border bg-muted/40 p-3 sm:p-6">
-                <div className="mx-auto max-w-4xl overflow-x-auto">
+                <div className="mx-auto max-w-4xl overflow-x-auto" tabIndex={0} role="region" aria-label="Invoice preview">
                     <InvoiceTemplateRenderer invoice={invoice} templateId={currentTemplate} />
                 </div>
             </div>

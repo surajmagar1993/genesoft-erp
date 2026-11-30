@@ -25,6 +25,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { cn, formatCurrency } from "@/lib/utils"
+import { statementRange } from "@/lib/statement-range"
 import { formatDocDate, parseDocDate } from "../../../sales/invoices/invoice-status"
 
 interface Props {
@@ -325,12 +326,7 @@ function Statement({ entries: newestFirst, currency, customerName }: { entries: 
     const [from, setFrom] = useState("")
     const [to, setTo] = useState("")
     const day = (iso: string) => iso.slice(0, 10)
-    // The opening balance is the running balance of the last entry before "from"
-    const before = from ? entries.filter((e) => day(e.date) < from) : []
-    const opening = before.length ? before[before.length - 1].balance : 0
-    const shown = entries.filter((e) => (!from || day(e.date) >= from) && (!to || day(e.date) <= to))
-    const closing = shown.length ? shown[shown.length - 1].balance : opening
-    const totals = shown.reduce((t, e) => ({ debit: t.debit + e.debit, credit: t.credit + e.credit }), { debit: 0, credit: 0 })
+    const { opening, shown, closing, totals } = statementRange(entries, from, to)
 
     const download = () => {
         const rows = [

@@ -54,7 +54,7 @@ Every sales and purchase document works the way invoices do now: the list on the
 - **Balance due** and **"Overdue by N days"** in the rows.
 - A "What's next?" banner on draft invoices, with **Mark as sent** (no email).
 
-### Step 8: Check everything
+### Step 8: Check everything ✅ done 2026-11-30 (Phase 1 complete)
 - `tsc`, lint, unit and integration tests (add tests for the list loaders, bulk actions and the customer statement range).
 - An axe sweep of all changed pages in light and dark mode, and phone widths (390 / 768 / 1024 / 1366).
 - Full-screen Chrome check as Fixo (read-only on real data) and as Super Admin where it applies.

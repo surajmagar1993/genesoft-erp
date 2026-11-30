@@ -14,7 +14,11 @@ export function DocumentWorkspace({ list, children, hasSelection, listLabel }: {
             >
                 {list}
             </aside>
-            <section className={cn("min-w-0", !hasSelection && "hidden lg:block")}>{children}</section>
+            <section className={cn("min-w-0", !hasSelection && "hidden lg:block")}>
+                {/* Below lg the list (and its h1) is hidden while a record is open: give the page its heading */}
+                {hasSelection && <h1 className="sr-only lg:hidden">{listLabel.replace(/ list$/, "s")}</h1>}
+                {children}
+            </section>
         </div>
     )
 }

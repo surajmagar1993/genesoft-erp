@@ -157,7 +157,7 @@ export default function QuoteDetailsClient({ quote, listQuery }: { quote: Invoic
                 </div>
             )}
 
-            <div className="overflow-x-auto rounded-lg border bg-muted/30 p-3 sm:p-6">
+            <div className="overflow-x-auto rounded-lg border bg-muted/30 p-3 sm:p-6" tabIndex={0} role="region" aria-label="Quote preview">
                 <InvoiceTemplateRenderer invoice={quote} templateId="CLASSIC" />
             </div>
         </div>

@@ -173,7 +173,7 @@ export default function OrderDetailsClient({ order, invoice, listQuery }: { orde
                 </div>
             ) : null}
 
-            <div className="overflow-x-auto rounded-lg border bg-muted/30 p-3 sm:p-6">
+            <div className="overflow-x-auto rounded-lg border bg-muted/30 p-3 sm:p-6" tabIndex={0} role="region" aria-label="Sales order preview">
                 <InvoiceTemplateRenderer invoice={order} templateId="CLASSIC" />
             </div>
         </div>
