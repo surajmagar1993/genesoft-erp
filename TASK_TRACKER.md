@@ -266,5 +266,6 @@ Details in `git log`, `BUG_REPORT.md` and `REMAINING_TASKS.md`.
 - [x] Phase 2 Step 4: attendance week views with payable days, breaks, corrections, today's team board (migration 10) **(2026-11-30)**
 - [x] Phase 2 Step 5: shifts with late/early/half-day marks, assignments from a date (migrations 11–12) **(2026-11-30)**
 - [x] Phase 2 Step 6: payroll loss of pay from leave types, absences and joining date; LOP shown per person on the pay run **(2026-11-30)**
-- [ ] Phase 2 Steps 7–10 (`PHASE2_PLAN.md`)
+- [x] Phase 2 Step 7: My Space (upcoming holidays, manager's waiting list) and Organization (directory, departments, birthdays, new joiners, holidays) **(2026-11-30)**
+- [ ] Phase 2 Steps 8–10 (`PHASE2_PLAN.md`)
 - [ ] Open: see `REMAINING_TASKS.md` → "Open items"

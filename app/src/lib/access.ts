@@ -81,6 +81,8 @@ export function levelFor(access: ModuleAccess, module: ModuleKey | readonly Modu
 export function moduleForPath(pathname: string): ModuleKey | null {
     const p = pathname.replace(/\/+$/, "") || "/"
     if (p === "/hr/portal" || p.startsWith("/hr/portal/")) return null
+    // Organization (directory, departments, birthdays, holidays) is for every member, like the portal
+    if (p === "/hr/organization" || p.startsWith("/hr/organization/")) return null
     if (p === "/hr/payroll" || p.startsWith("/hr/payroll/")) return "payroll"
     if (p === "/reports/builder" || p.startsWith("/reports/builder/")) return "reports"
     const first = p.split("/")[1]

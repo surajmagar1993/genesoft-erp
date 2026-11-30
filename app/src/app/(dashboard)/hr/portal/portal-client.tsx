@@ -2,6 +2,7 @@
 
 import { useTaxRegime } from "@/hooks/use-tax-regime"
 import React, { useState, useEffect, useTransition } from "react"
+import Link from "next/link"
 import {
     EmployeePortalData,
     clockInEmployee,
@@ -15,6 +16,7 @@ import { ProjectTaskStatus } from "@prisma/client"
 import { format } from "date-fns"
 import { countLeaveDays, parseLeaveDate } from "@/lib/leave-days"
 import { CompOffCard } from "./comp-off-card"
+import { formatDocDate } from "../../sales/invoices/invoice-status"
 import { MyAttendanceWeek } from "./my-attendance-week"
 import {
     Clock,
@@ -324,6 +326,38 @@ export function PortalClient({ initialData }: PortalClientProps) {
                     </CardContent>
                 </Card>
             </div>
+
+            {/* My Space: upcoming holidays, and for managers what's waiting for them */}
+            {(data.upcomingHolidays.length > 0 || data.approvals) && (
+                <div className="grid gap-4 md:grid-cols-2">
+                    {data.upcomingHolidays.length > 0 && (
+                        <section aria-labelledby="uh-h" className="rounded-lg border bg-card p-4">
+                            <h2 id="uh-h" className="text-sm font-semibold">Upcoming holidays</h2>
+                            <ul className="mt-2 divide-y text-sm">
+                                {data.upcomingHolidays.map((h) => (
+                                    <li key={h.date} className="flex justify-between gap-2 py-1.5">
+                                        <span>{h.name}{h.optional ? <span className="text-muted-foreground"> · optional</span> : null}</span>
+                                        <span className="tabular-nums text-muted-foreground">{formatDocDate(h.date)}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
+                    {data.approvals && (
+                        <section aria-labelledby="wa-h" className="rounded-lg border bg-card p-4">
+                            <h2 id="wa-h" className="text-sm font-semibold">Waiting for you</h2>
+                            <ul className="mt-2 divide-y text-sm">
+                                {([["Leave requests", data.approvals.leaves, "/hr"], ["Comp-off requests", data.approvals.compOff, "/hr/comp-off"], ["Attendance corrections", data.approvals.corrections, "/hr/attendance"]] as const).map(([label, n, href]) => (
+                                    <li key={label} className="flex justify-between gap-2 py-1.5">
+                                        <Link href={href} className="text-primary underline-offset-4 hover:underline">{label}</Link>
+                                        <span className={n ? "font-semibold tabular-nums" : "tabular-nums text-muted-foreground"}>{n}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
+                </div>
+            )}
 
             {/* Navigation Workspace Tabs */}
             <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">

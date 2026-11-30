@@ -2,7 +2,7 @@
 
 import { getTenantDefaults } from "@/lib/tenant-defaults"
 import { prisma } from "@/lib/prisma"
-import { getTenantId } from "@/lib/get-tenant-id"
+import { getTenantId, getTenantManagerId } from "@/lib/get-tenant-id"
 import { canActForAnyEmployee, assertCanActForEmployee, findOwnEmployeeId } from "@/lib/employee-access"
 import { compOffLeaveType, createLeaveRequest, employeeLeaveBalances, hasLeavePolicies, workCalendar, type LeaveBalance } from "@/lib/leave-types"
 import { actionErrorMessage } from "@/lib/safe-action"
@@ -149,6 +149,10 @@ export interface EmployeePortalData {
     leaveTypes: { id: string; allowHalfDay: boolean }[]
     /** Weekend days and holidays from 90 days ago to a year ahead (for counting leave days on screen) */
     workCalendar: { weekend: number[]; holidays: string[]; from: string; to: string }
+    /** The next holidays (within 60 days) */
+    upcomingHolidays: { date: string; name: string; optional: boolean }[]
+    /** For managers (Edit access to HR): what's waiting for a decision */
+    approvals: { leaves: number; compOff: number; corrections: number } | null
     /** Comp-off: whether it is set up, and this employee's requests */
     compOff: { enabled: boolean; requests: { id: string; workedOn: string; days: number; reason: string; status: string }[] }
     leaveRequests: LeaveRequestRecord[]
@@ -499,16 +503,33 @@ export async function toggleBreak(employeeId: string): Promise<{ success: boolea
 /** The work calendar for the leave form, and comp-off (set up? this employee's requests) */
 async function portalCalendarAndCompOff(tenantId: string, employeeId: string) {
     const now = Date.now()
-    const [cal, type, requests] = await Promise.all([
+    const [cal, type, requests, { today }, policies, canDecide] = await Promise.all([
         workCalendar(tenantId, new Date(now - 90 * 86_400_000), new Date(now + 400 * 86_400_000)),
         compOffLeaveType(tenantId),
         prisma.compOffRequest.findMany({ where: { tenantId, employeeId }, orderBy: { workedOn: "desc" }, take: 20 }),
+        businessToday(tenantId),
+        hasLeavePolicies(tenantId),
+        // Same check as deciding leave, comp-off and corrections (manager with Full HR access)
+        getTenantManagerId("hr").then(() => true, () => false),
     ])
+    const upcoming = policies
+        ? await prisma.holiday.findMany({ where: { tenantId, date: { gte: dayDate(today), lte: new Date(dayDate(today).getTime() + 60 * 86_400_000) } }, orderBy: { date: "asc" }, take: 6, select: { date: true, name: true, isOptional: true } })
+        : []
+    // Those who can decide see what's waiting (leave, comp-off, attendance corrections)
+    const approvals = canDecide
+        ? await Promise.all([
+              prisma.leave.count({ where: { tenantId, status: "PENDING" } }),
+              prisma.compOffRequest.count({ where: { tenantId, status: "PENDING" } }),
+              prisma.attendanceCorrection.count({ where: { tenantId, status: "PENDING" } }),
+          ]).then(([leaves, compOff, corrections]) => ({ leaves, compOff, corrections }))
+        : null
     return {
+        upcomingHolidays: upcoming.map((h) => ({ date: h.date.toISOString().slice(0, 10), name: h.name, optional: h.isOptional })),
+        approvals,
         // The leave form keeps its dates within from..to, the range the calendar covers
         workCalendar: { weekend: cal.weekend, holidays: [...cal.holidays], from: new Date(now - 90 * 86_400_000).toISOString().slice(0, 10), to: new Date(now + 365 * 86_400_000).toISOString().slice(0, 10) },
         compOff: {
-            enabled: !!type && (await hasLeavePolicies(tenantId)),
+            enabled: !!type && policies,
             requests: requests.map((r) => ({ id: r.id, workedOn: r.workedOn.toISOString().slice(0, 10), days: Number(r.days), reason: r.reason, status: r.status })),
         },
     }
