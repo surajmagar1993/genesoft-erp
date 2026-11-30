@@ -16,7 +16,7 @@ export function LeaveYearForm({ mode, fiscalYearStart, policies, canEdit }: { mo
     const [pending, start] = useTransition()
     const options: { v: LeaveYearMode; title: string; text: string }[] = [
         { v: "CALENDAR", title: "Calendar year", text: "January to December" },
-        { v: "FINANCIAL", title: "Financial year", text: `${MONTHS[fiscalYearStart - 1]} to ${MONTHS[(fiscalYearStart + 10) % 12]}, as set in your company profile` },
+        { v: "FINANCIAL", title: "Financial year", text: `${MONTHS[fiscalYearStart - 1]} to ${MONTHS[(fiscalYearStart + 10) % 12]} (your business's financial year)` },
     ]
     return (
         <form

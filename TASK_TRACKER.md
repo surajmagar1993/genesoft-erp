@@ -1,6 +1,6 @@
 # ERP & CRM Multi-Platform SaaS — Master Task Tracker
 
-> **Last Updated:** 2026-11-30 (v19) — history up to September 2026 is kept below as written; see "October–November 2026" at the end for what changed since, and `REMAINING_TASKS.md` → "Open items" for pending work.
+> **Last Updated:** 2026-12-01 (v20) — history up to September 2026 is kept below as written; see "October–November 2026" at the end for what changed since, and `REMAINING_TASKS.md` → "Open items" for pending work.
 >
 > **Was (2026-09-17, v14):** **Branch:** `main` | **P2 Progress:** 100% COMPLETE ✅ | **P3 in Progress:** Project Management & Invoice Features 100% COMPLETE ✅ | Payroll, Manufacturing, Budgets & RFQ COMPLETE ✅
 
@@ -269,5 +269,5 @@ Details in `git log`, `BUG_REPORT.md` and `REMAINING_TASKS.md`.
 - [x] Phase 2 Step 7: My Space (upcoming holidays, manager's waiting list) and Organization (directory, departments, birthdays, new joiners, holidays) **(2026-11-30)**
 - [x] Phase 2 Step 8: Performance & training rebuilt and switched back on (cycles, reviews, goals, self-review in the portal, training) **(2026-11-30)**
 - [x] Phase 2 Step 9: Recruitment rebuilt and switched back on (jobs, pipeline, private CVs, interviews, Make employee, delete) **(2026-11-30)**
-- [ ] Phase 2 Step 10: check everything (`PHASE2_PLAN.md`)
+- [x] Phase 2 Step 10: checks (414 tests; axe 23 pages × 6 runs clean; Chrome as Fixo) **(2026-12-01)** — Phase 2 done
 - [ ] Open: see `REMAINING_TASKS.md` → "Open items"
