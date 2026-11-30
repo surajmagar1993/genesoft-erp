@@ -489,7 +489,7 @@ async function _generatePayRun(
         if (attendances.length > 0) {
             let actualPresent = 0
             attendances.forEach((att) => {
-                if (att.status === "PRESENT") actualPresent += 1
+                if (att.status === "PRESENT" || att.status === "LATE") actualPresent += 1
                 else if (att.status === "HALF_DAY") actualPresent += 0.5
             })
             presentDays = actualPresent

@@ -8,6 +8,8 @@ import { assertCanActForEmployee } from "@/lib/employee-access"
 import { createLeaveRequest } from "@/lib/leave-types"
 import { parseLeaveDate } from "@/lib/leave-days"
 import { businessToday, runningBreak, workedHours } from "@/lib/attendance"
+import { shiftFor } from "@/lib/shifts"
+import { shiftMarks } from "@/lib/shift-rules"
 import { dayDate } from "@/lib/attendance-days"
 import { fireWorkflowEvent } from "@/lib/workflow-engine"
 import { isDemoSeedEnabled } from "@/lib/demo-seed"
@@ -659,6 +661,10 @@ export async function recordAttendance(data: {
     const now = new Date()
     const breakMinutes = (existing?.breakMinutes ?? 0) + (checkOut && existing?.breakStartedAt ? runningBreak(existing.breakStartedAt, now) : 0)
     workingHours = checkIn && checkOut ? workedHours(checkIn, checkOut, breakMinutes) : null
+    // Late / early minutes against the shift (the manager's chosen status stays)
+    const shift = await shiftFor(tenantId, data.employeeId, data.date)
+    const marks = shiftMarks(shift, data.date, await tenantTimeZone(tenantId), { checkIn, checkOut, hours: workingHours })
+    const shiftData = { shiftId: shift?.id ?? null, lateMinutes: marks.lateMinutes, earlyMinutes: marks.earlyMinutes }
 
     const attendance = await prisma.attendance.upsert({
         where: {
@@ -676,6 +682,7 @@ export async function recordAttendance(data: {
             checkIn: checkInDate,
             checkOut: checkOutDate,
             workingHours,
+            ...shiftData,
             notes: data.notes?.trim() || null
         },
         update: {
@@ -684,6 +691,7 @@ export async function recordAttendance(data: {
             checkOut,
             workingHours,
             breakMinutes,
+            ...shiftData,
             ...(checkOut ? { breakStartedAt: null } : {}),
             notes: data.notes?.trim() || existing?.notes || null
         }

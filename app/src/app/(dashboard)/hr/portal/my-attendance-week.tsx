@@ -44,7 +44,7 @@ export function MyAttendanceWeek({ employeeId, refreshKey }: { employeeId: strin
     return (
         <section aria-labelledby="my-week-h" className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 id="my-week-h" className="text-base font-semibold">My week</h3>
+                <h3 id="my-week-h" className="text-base font-semibold">My week{week.shift && <span className="ml-2 text-xs font-normal text-muted-foreground">{week.shift.name} shift, {week.shift.startTime}–{week.shift.endTime}</span>}</h3>
                 <nav aria-label="Week" className="flex items-center gap-1 text-sm">
                     <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Previous week" onClick={() => setStart(shift(week.from, -7))}><ChevronLeft className="h-4 w-4" /></Button>
                     <span className="font-medium tabular-nums">{formatDocDate(week.from)} – {formatDocDate(week.to)}</span>

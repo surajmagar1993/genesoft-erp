@@ -47,6 +47,8 @@ export function AttendanceWeekView({ days, summary, today, action }: { days: Att
                                     {KIND[d.kind].label}
                                     {d.label && <span className="text-muted-foreground"> · {d.label}</span>}
                                     {d.leave?.half && <span className="text-muted-foreground"> · half-day leave</span>}
+                                    {!!d.lateMinutes && <span className="text-amber-700 dark:text-amber-400"> · {d.lateMinutes} min late</span>}
+                                    {!!d.earlyMinutes && <span className="text-amber-700 dark:text-amber-400"> · left {d.earlyMinutes} min early</span>}
                                 </TableCell>
                                 <TableCell className="tabular-nums">{d.checkIn ?? "—"}</TableCell>
                                 <TableCell className="tabular-nums">{d.checkOut ?? "—"}</TableCell>

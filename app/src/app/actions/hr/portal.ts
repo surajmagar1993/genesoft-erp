@@ -19,6 +19,8 @@ import {
     PayslipStatus
 } from "@prisma/client"
 import { businessToday, employeeAttendance, runningBreak, workedHours } from "@/lib/attendance"
+import { shiftFor } from "@/lib/shifts"
+import { shiftDayFor, shiftMarks } from "@/lib/shift-rules"
 import { dayDate } from "@/lib/attendance-days"
 import { errorMessage } from "@/lib/utils";
 import type { Prisma } from "@prisma/client"
@@ -390,8 +392,8 @@ async function todayRow(tenantId: string, employeeId: string) {
 async function openRow(tenantId: string, employeeId: string) {
     const { date, row } = await todayRow(tenantId, employeeId)
     if (row?.checkIn && !row.checkOut) return row
-    if (row) return null
-    return prisma.attendance.findFirst({ where: { tenantId, employeeId, date: { gte: new Date(date.getTime() - 86_400_000), lt: date }, checkIn: { not: null }, checkOut: null } })
+    // Yesterday's night shift, or tomorrow's shift clocked in just before midnight
+    return prisma.attendance.findFirst({ where: { tenantId, employeeId, date: { in: [new Date(date.getTime() - 86_400_000), new Date(date.getTime() + 86_400_000)] }, checkIn: { not: null }, checkOut: null } })
 }
 
 /**
@@ -401,14 +403,29 @@ export async function clockInEmployee(employeeId: string, notes?: string): Promi
     try {
         const tenantId = await getTenantId()
         await assertCanActForEmployee(tenantId, employeeId)
-        const { date, row } = await todayRow(tenantId, employeeId)
-        if (row?.checkIn && !row.checkOut) return { success: false, error: "You're already clocked in" }
-        if (row?.checkOut) return { success: false, error: "You've already clocked out today. Ask for a correction if the times are wrong." }
+        if (await openRow(tenantId, employeeId)) return { success: false, error: "You're already clocked in" }
         const now = new Date()
+        const { today, timeZone } = await businessToday(tenantId)
+        // The day is the shift's: a night-shift check-in after midnight counts for the night before
+        let day = today
+        let shift = await shiftFor(tenantId, employeeId, today)
+        if (shift) {
+            const d = shiftDayFor(shift, today, now, timeZone)
+            if (d !== today) {
+                const other = await shiftFor(tenantId, employeeId, d)
+                if (other && shiftDayFor(other, today, now, timeZone) === d) { day = d; shift = other }
+            }
+        }
+        const date = dayDate(day)
+        const row = await prisma.attendance.findUnique({ where: { tenantId_employeeId_date: { tenantId, employeeId, date } } })
+        if (row?.checkOut) return { success: false, error: "You've already clocked out for this shift. Ask for a correction if the times are wrong." }
+        // Late against the employee's shift (if they have one)
+        const marks = shiftMarks(shift, day, timeZone, { checkIn: now, checkOut: null, hours: null })
+        const data = { checkIn: now, status: marks.status, shiftId: shift?.id ?? null, lateMinutes: marks.lateMinutes }
         await prisma.attendance.upsert({
             where: { tenantId_employeeId_date: { tenantId, employeeId, date } },
-            create: { tenantId, employeeId, date, checkIn: now, status: AttendanceStatus.PRESENT, notes: notes || null },
-            update: { checkIn: now, status: AttendanceStatus.PRESENT, notes: notes || row?.notes || null },
+            create: { tenantId, employeeId, date, ...data, notes: notes || null },
+            update: { ...data, notes: notes || row?.notes || null },
         })
         revalidatePath("/hr/portal")
         revalidatePath("/hr")
@@ -434,13 +451,17 @@ export async function clockOutEmployee(employeeId: string, notes?: string): Prom
         const now = new Date()
         const breakMinutes = row.breakMinutes + runningBreak(row.breakStartedAt, now)
         const hours = workedHours(row.checkIn, now, breakMinutes)
+        // The shift of the day the work started (a night shift ends the next morning)
+        const day = row.date.toISOString().slice(0, 10)
+        const { timeZone } = await businessToday(tenantId)
+        const shift = await shiftFor(tenantId, employeeId, day)
+        const marks = shiftMarks(shift, day, timeZone, { checkIn: row.checkIn, checkOut: now, hours })
         // Only once, even from two tabs
         const { count } = await prisma.attendance.updateMany({
             where: { id: row.id, tenantId, checkOut: null },
             data: {
                 checkOut: now, breakMinutes, breakStartedAt: null, workingHours: hours,
-                // shortcut: under 5 hours counts as a half day; Phase 2 Step 5 takes the rule from the employee's shift
-                status: hours >= 5 ? AttendanceStatus.PRESENT : AttendanceStatus.HALF_DAY,
+                status: marks.status, shiftId: shift?.id ?? null, lateMinutes: marks.lateMinutes, earlyMinutes: marks.earlyMinutes,
                 notes: notes || row.notes,
             },
         })

@@ -13,19 +13,22 @@ import { parseLeaveDate } from "@/lib/leave-days"
 import { workCalendar } from "@/lib/leave-types"
 import { dayDate, weekStart, type AttendanceDay, type AttendanceSummary } from "@/lib/attendance-days"
 import { businessToday, employeeAttendance, runningBreak, workedHours } from "@/lib/attendance"
+import { shiftFor } from "@/lib/shifts"
+import { shiftMarks } from "@/lib/shift-rules"
 
 const MODULE = "hr" as const
 const DAY = 86_400_000
 const plusDays = (day: string, n: number) => new Date(dayDate(day).getTime() + n * DAY).toISOString().slice(0, 10)
 
-export interface AttendanceWeek { from: string; to: string; today: string; days: AttendanceDay[]; summary: AttendanceSummary }
+export interface AttendanceWeek { from: string; to: string; today: string; days: AttendanceDay[]; summary: AttendanceSummary; shift: { name: string; startTime: string; endTime: string } | null }
 
 async function week(tenantId: string, employeeId: string, start?: string): Promise<AttendanceWeek> {
     const { today } = await businessToday(tenantId)
     const from = weekStart(start && parseLeaveDate(start) ? start : today)
     const to = plusDays(from, 6)
-    const { days, summary } = await employeeAttendance(tenantId, employeeId, from, to)
-    return { from, to, today, days, summary }
+    // The shift of the week on screen (its last day, or today for the current week)
+    const [{ days, summary }, shift] = await Promise.all([employeeAttendance(tenantId, employeeId, from, to), shiftFor(tenantId, employeeId, to < today ? to : today)])
+    return { from, to, today, days, summary, shift: shift ? { name: shift.name, startTime: shift.startTime, endTime: shift.endTime } : null }
 }
 
 /** Employee Portal: one week of the employee's own attendance (managers: anyone's) */
@@ -107,6 +110,7 @@ async function _decideAttendanceCorrection(id: string, approve: boolean) {
     if (c.status !== "PENDING") throw new Error("This correction has already been decided")
     const user = await getCurrentUser()
     if (user && c.employee.userId === user.id && !["ADMIN", "SUPER_ADMIN"].includes(await getTenantRole())) throw new Error("Ask another manager or an admin to decide on your own correction")
+    const [{ timeZone }, shift] = await Promise.all([businessToday(tenantId), approve ? shiftFor(tenantId, c.employeeId, c.date.toISOString().slice(0, 10)) : null])
     await prisma.$transaction(async (tx) => {
         const { count } = await tx.attendanceCorrection.updateMany({ where: { id: c.id, tenantId, status: "PENDING" }, data: { status: approve ? "APPROVED" : "REJECTED", decidedById: user?.id ?? null, decidedAt: new Date() } })
         if (!count) throw new Error("This correction has already been decided")
@@ -120,12 +124,14 @@ async function _decideAttendanceCorrection(id: string, approve: boolean) {
         const running = checkOut && row?.breakStartedAt ? runningBreak(row.breakStartedAt, new Date()) : 0
         const breakMinutes = (row?.breakMinutes ?? 0) + running
         const hours = checkIn && checkOut ? workedHours(checkIn, checkOut, breakMinutes) : null
-        // shortcut: under 5 hours counts as a half day; Phase 2 Step 5 takes the rule from the employee's shift
-        const status = hours === null ? "PRESENT" : hours >= 5 ? "PRESENT" : "HALF_DAY"
+        // Late / early / half day against the employee's shift for that day (none: present, no marks)
+        const day = c.date.toISOString().slice(0, 10)
+        const marks = shiftMarks(shift, day, timeZone, { checkIn, checkOut, hours })
+        const status = marks.status
         await tx.attendance.upsert({
             where: key,
-            create: { tenantId, employeeId: c.employeeId, date: c.date, checkIn, checkOut, workingHours: hours, status, notes: `Corrected: ${c.reason}`.slice(0, 500) },
-            update: { checkIn, checkOut, workingHours: hours, status, breakMinutes, ...(checkOut ? { breakStartedAt: null } : {}) },
+            create: { tenantId, employeeId: c.employeeId, date: c.date, checkIn, checkOut, workingHours: hours, status, shiftId: shift?.id ?? null, lateMinutes: marks.lateMinutes, earlyMinutes: marks.earlyMinutes, notes: `Corrected: ${c.reason}`.slice(0, 500) },
+            update: { checkIn, checkOut, workingHours: hours, status, breakMinutes, shiftId: shift?.id ?? null, lateMinutes: marks.lateMinutes, earlyMinutes: marks.earlyMinutes, ...(checkOut ? { breakStartedAt: null } : {}) },
         })
     })
     await logTenantAudit(tenantId, approve ? "ATTENDANCE_CORRECTION_APPROVED" : "ATTENDANCE_CORRECTION_REJECTED", { target: { type: "employee", id: c.employeeId }, metadata: { employee: c.employee.displayName, date: c.date.toISOString().slice(0, 10) } })

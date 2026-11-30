@@ -31,7 +31,7 @@ export async function employeeAttendance(tenantId: string, employeeId: string, f
         rows: rows.map((r) => ({
             date: r.date.toISOString().slice(0, 10), status: r.status,
             checkIn: hhmm(r.checkIn, timeZone), checkOut: hhmm(r.checkOut, timeZone),
-            hours: r.workingHours == null ? null : Number(r.workingHours), breakMinutes: r.breakMinutes,
+            hours: r.workingHours == null ? null : Number(r.workingHours), breakMinutes: r.breakMinutes, lateMinutes: r.lateMinutes, earlyMinutes: r.earlyMinutes,
         })),
         leaves: leaves.map((l) => ({
             start: l.startDate.toISOString().slice(0, 10), end: l.endDate.toISOString().slice(0, 10), days: Number(l.days),

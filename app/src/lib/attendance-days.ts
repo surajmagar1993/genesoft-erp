@@ -29,6 +29,9 @@ export interface AttendanceDay {
     checkOut: string | null
     hours: number | null
     breakMinutes: number
+    /** Against the shift: minutes late in, minutes early out (null when no shift applied) */
+    lateMinutes: number | null
+    earlyMinutes: number | null
     /** Leave covering the day: paid or not, and whether it is a half day */
     leave: { paid: boolean; half: boolean } | null
 }
@@ -47,7 +50,7 @@ export interface AttendanceSummary {
 }
 
 export interface AttendanceInputs {
-    rows: { date: string; status: string; checkIn: string | null; checkOut: string | null; hours: number | null; breakMinutes: number }[]
+    rows: { date: string; status: string; checkIn: string | null; checkOut: string | null; hours: number | null; breakMinutes: number; lateMinutes?: number | null; earlyMinutes?: number | null }[]
     /** Approved leaves overlapping the period */
     leaves: { start: string; end: string; days: number; paid: boolean; name: string | null }[]
     calendar: WorkCalendar
@@ -79,6 +82,7 @@ export function attendancePeriod(from: string, to: string, i: AttendanceInputs):
             date, kind,
             label: kind === "HOLIDAY" ? holiday : lv ? lv.name : null,
             checkIn: row?.checkIn ?? null, checkOut: row?.checkOut ?? null, hours: row?.hours ?? null, breakMinutes: row?.breakMinutes ?? 0,
+            lateMinutes: row?.lateMinutes ?? null, earlyMinutes: row?.earlyMinutes ?? null,
             leave: lv ? { paid: lv.paid, half } : null,
         })
         s.days++

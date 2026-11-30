@@ -56,11 +56,11 @@ describe("attendance (Phase 2 Step 4)", () => {
 
         unwrap(await decideAttendanceCorrection(id, true))
         const r = await prisma.attendance.findFirstOrThrow({ where: { tenantId: tenant.id, employeeId: emp.id } })
-        expect([Number(r.workingHours), r.status]).toEqual([4, "HALF_DAY"])
+        expect([Number(r.workingHours), r.status]).toEqual([4, "PRESENT"]) // no shift: no half-day rule is made up
         await expect(decideAttendanceCorrection(id, false).then(unwrap)).rejects.toThrow(/already been decided/)
         const week = (await getEmployeeAttendanceWeek(emp.id, day))!.week
-        expect(week.days.find((d) => d.date === day)).toMatchObject({ kind: "HALF_DAY", checkIn: "09:00", checkOut: "13:00", hours: 4 })
-        expect(week.summary.absent).toBe(0.5)
+        expect(week.days.find((d) => d.date === day)).toMatchObject({ kind: "PRESENT", checkIn: "09:00", checkOut: "13:00", hours: 4 })
+        expect(week.summary.absent).toBe(0)
 
         const mgr = await addUser(tenant.id, "MANAGER")
         const mine = await prisma.employee.create({ data: { tenantId: tenant.id, employeeNumber: "E2", firstName: "Om", displayName: "Om", email: "om@example.test", userId: mgr.id } as never })

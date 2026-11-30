@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { CalendarClock, CalendarDays, CalendarRange, ChevronRight, Sun } from "lucide-react"
+import { CalendarClock, CalendarDays, CalendarRange, ChevronRight, Clock, Sun } from "lucide-react"
 
 export const metadata = { title: "HR Settings | Genesoft ERP" }
 
@@ -10,6 +10,7 @@ export default function HRSettingsPage() {
         { href: "/hr/settings/leave-year", icon: CalendarClock, title: "Leave year", text: "When allowances start again: the calendar year or your financial year." },
         { href: "/hr/settings/work-week", icon: Sun, title: "Work week and comp-off", text: "Your weekend days (not counted as leave) and the leave type comp-off is added to." },
         { href: "/hr/settings/holidays", icon: CalendarDays, title: "Holidays", text: "Public and company holidays for each year; leave doesn't count them." },
+        { href: "/hr/settings/shifts", icon: Clock, title: "Shifts", text: "Working hours, grace time and breaks, and who works which shift: late and early marks come from them." },
     ]
     return (
         <div className="mx-auto max-w-3xl space-y-4">

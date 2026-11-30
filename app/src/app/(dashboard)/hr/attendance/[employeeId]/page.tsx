@@ -27,7 +27,7 @@ export default async function EmployeeAttendancePage({ params, searchParams }: {
                     </Button>
                     <div>
                         <h1 className="text-xl font-semibold">{data.employee.name}</h1>
-                        <p className="text-xs text-muted-foreground">{data.employee.number}</p>
+                        <p className="text-xs text-muted-foreground">{data.employee.number}{w.shift ? ` · ${w.shift.name} shift, ${w.shift.startTime}–${w.shift.endTime}` : ""}</p>
                     </div>
                 </div>
                 <nav aria-label="Week" className="flex items-center gap-1 text-sm">
