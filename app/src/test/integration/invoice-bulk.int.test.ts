@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { prisma } from "@/lib/prisma"
 import { unwrap } from "@/lib/action-result"
-import { createInvoice, deleteDraftInvoices, getInvoices, markInvoicesSent, type CreateInvoicePayload } from "@/app/actions/sales/invoices"
+import { createInvoice, deleteDraftInvoices, getInvoiceDueSummary, getInvoices, markInvoicesSent, type CreateInvoicePayload } from "@/app/actions/sales/invoices"
+import { createPayment } from "@/app/actions/finance/payments"
 import { actAs, createCustomer, createTestTenant } from "./helpers"
 
 const line = { cgst_percent: 0, sgst_percent: 0, igst_percent: 0, cgst_amount: 0, sgst_amount: 0, igst_amount: 0, hsn_sac: "", description: "" }
@@ -66,5 +67,26 @@ describe("invoice list bulk actions", () => {
         await createInvoice(payload(customer.id, "DRAFT", "2020-01-31"))
         const { data } = await getInvoices(1, 20, { statuses: ["SENT", "VIEWED", "PARTIALLY_PAID", "OVERDUE"], overdue: true })
         expect(data.map((i) => i.id)).toEqual([late])
+    })
+
+    it("the Payment due strip sums balances after payments, in the business currency, without drafts or proformas", async () => {
+        const { tenant, customer } = await setup()
+        const today = new Date().toISOString().slice(0, 10)
+        const in10 = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10)
+        // overdue 1180, part paid 180 → 1000 owed
+        const late = (await createInvoice(payload(customer.id, "SENT", "2020-01-31"))).id!
+        const paid = await createPayment({ invoice_id: late, contact_id: customer.id, amount: 180, payment_date: today, payment_method: "CASH" })
+        expect(paid.error ?? null).toBeNull()
+        // overdue foreign invoice at its locked rate: 1180 × 2
+        const usd = (await createInvoice(payload(customer.id, "SENT", "2020-02-29"))).id!
+        await prisma.invoice.update({ where: { id: usd }, data: { currencyCode: "USD", exchangeRate: 2 } })
+        await createInvoice(payload(customer.id, "SENT", today))
+        await createInvoice(payload(customer.id, "SENT", in10))
+        await createInvoice(payload(customer.id, "SENT", "2099-01-31"))
+        await createInvoice(payload(customer.id, "DRAFT", "2020-01-31"))
+        const proforma = (await createInvoice(payload(customer.id, "SENT", "2020-01-31"))).id!
+        await prisma.invoice.update({ where: { id: proforma }, data: { type: "PROFORMA" } })
+
+        expect(await getInvoiceDueSummary()).toEqual({ overdue: 1000 + 2360, dueToday: 1180, dueSoon: 1180, currency: tenant.currencyCode })
     })
 })

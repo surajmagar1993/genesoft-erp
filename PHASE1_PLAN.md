@@ -49,7 +49,7 @@ Every sales and purchase document works the way invoices do now: the list on the
 > Built: list + detail (views All / Goods / Services / Low on stock / Inactive, search by name, SKU, code or category, Import/Export), item page with selling price, last purchase price (from the newest supplier bill; there's no stored purchase price), stock on hand and units sold, details with the tax rate, stock by warehouse, and the latest 20 lines sold on invoices and bought on bills. Menu renamed Products → Items. Left for later: a stored purchase price and account fields (needs a migration).
 - List + detail: sales and purchase price, description and account side by side, stock on hand per warehouse, HSN/unit, and transactions (where the item was sold or bought).
 
-### Step 7: Invoices list polish
+### Step 7: Invoices list polish ✅ done 2026-11-30 ("Payment due" strip from `getInvoiceDueSummary`, balance due in rows and CSV, "What's next?" on drafts)
 - **Summary strip:** overdue, due today, due within 30 days, worked out on the server from the saved balances.
 - **Balance due** and **"Overdue by N days"** in the rows.
 - A "What's next?" banner on draft invoices, with **Mark as sent** (no email).

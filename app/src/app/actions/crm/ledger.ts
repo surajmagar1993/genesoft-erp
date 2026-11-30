@@ -5,7 +5,7 @@ import { getTenantId } from "@/lib/get-tenant-id"
 import { isUuid } from "@/lib/utils"
 import { reportCaught } from "@/lib/error-reporting"
 import { roundMoney } from "@/lib/gst-engine"
-import { getExchangeRate } from "@/lib/exchange-rates"
+import { toBaseRate } from "@/lib/exchange-rates"
 
 /** Module access checked by the tenant helpers (src/lib/access.ts) */
 const MODULE = ["crm", "sales", "finance"] as const
@@ -42,17 +42,6 @@ export interface CustomerLedgerData {
 
 const allowed = (modules: Parameters<typeof getTenantId>[0]) => getTenantId(modules).then((id) => id, () => null)
 
-/** Rate from a document's currency to the business's: the one locked when it was posted, else today's; null if neither is known */
-async function toBaseRate(currency: string, base: string, stored: unknown): Promise<number | null> {
-  if (currency === base) return 1
-  if (stored != null) return Number(stored)
-  try {
-    return await getExchangeRate(currency, base)
-  } catch (error) {
-    await reportCaught(error, "customer page: exchange rate", { currency, base })
-    return null
-  }
-}
 
 /**
  * Fetches the ledger history for a specific customer, structured for the UI.

@@ -12,7 +12,9 @@ import { Resend } from "resend"
 import { emailDetailsTable, wrapBusinessEmailHtml } from "@/lib/email-template-engine"
 import { renderInvoicePdf } from "@/lib/pdf/renderInvoicePdf"
 import { COMPANY } from "@/lib/constants/company"
-import { computeInvoiceGstSummary, invoiceDiscountFraction } from "@/lib/gst-engine"
+import { computeInvoiceGstSummary, invoiceDiscountFraction, roundMoney } from "@/lib/gst-engine"
+import { toBaseRate } from "@/lib/exchange-rates"
+import { dueBucket, type DueBucket, type InvoiceDueSummary } from "@/lib/invoice-due-summary"
 import { documentDateError, documentDiscountError, documentLinesError, resolveInvoiceStatus } from "@/lib/invoice-input"
 import { formatCurrency, errorMessage, isRecordId } from "@/lib/utils"
 import { cleanTaxRate, getTenantTaxContext, invoiceItemTaxColumns, supplyTypeFor } from "@/lib/tenant-tax"
@@ -206,6 +208,8 @@ export async function getInvoices(
           items: true,
           contact: true,
           tenant: true,
+          // Balance due in the list rows
+          payments: { where: { tenantId }, select: { amount: true } },
         },
         orderBy: { createdAt: "desc" },
         skip: offset,
@@ -222,6 +226,45 @@ export async function getInvoices(
     // Shown to the user as an empty list: make sure the fault reaches System Logs
     await reportCaught(error, "getInvoices")
     return { data: [], total: 0 }
+  }
+}
+
+/** The invoices list's summary strip: balances still owed (after payments), overdue / due today / due within 30 days */
+export async function getInvoiceDueSummary(): Promise<InvoiceDueSummary> {
+  const tenantId = await getTenantId(MODULE)
+  const today = new Date()
+  try {
+    const [tenant, unpaid] = await Promise.all([
+      prisma.tenant.findUnique({ where: { id: tenantId }, select: { currencyCode: true } }),
+      // Proformas aren't owed; invoices due more than 30 days out don't count
+      prisma.invoice.findMany({
+        where: { tenantId, type: { not: "PROFORMA" }, status: { in: ["SENT", "VIEWED", "PARTIALLY_PAID", "OVERDUE"] }, dueDate: { lte: new Date(today.getTime() + 31 * 86_400_000) } },
+        select: { dueDate: true, total: true, currencyCode: true, exchangeRate: true, payments: { where: { tenantId }, select: { amount: true } } },
+      }),
+    ])
+    const base = tenant?.currencyCode ?? ""
+    const sums: Record<DueBucket, number | null> = { overdue: 0, today: 0, soon: 0 }
+    // Today's rate looked up once per currency (only for invoices without a locked rate)
+    const liveRates = new Map<string, Promise<number | null>>()
+    for (const inv of unpaid) {
+      const bucket = dueBucket(inv.dueDate, today)
+      if (!bucket || sums[bucket] === null) continue
+      const due = Math.max(0, Number(inv.total) - inv.payments.reduce((s, p) => s + Number(p.amount), 0))
+      if (!due) continue
+      let rate: number | null
+      if (inv.currencyCode === base || inv.exchangeRate != null) rate = await toBaseRate(inv.currencyCode, base, inv.exchangeRate)
+      else {
+        if (!liveRates.has(inv.currencyCode)) liveRates.set(inv.currencyCode, toBaseRate(inv.currencyCode, base, null))
+        rate = await liveRates.get(inv.currencyCode)!
+      }
+      sums[bucket] = rate === null ? null : sums[bucket] + due * rate
+    }
+    const r = (n: number | null) => (n === null ? null : roundMoney(n))
+    return { overdue: r(sums.overdue), dueToday: r(sums.today), dueSoon: r(sums.soon), currency: base }
+  } catch (error) {
+    // The strip shows dashes; the list still loads
+    await reportCaught(error, "getInvoiceDueSummary")
+    return { overdue: null, dueToday: null, dueSoon: null, currency: "" }
   }
 }
 

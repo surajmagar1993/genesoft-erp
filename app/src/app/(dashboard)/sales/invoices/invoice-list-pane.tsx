@@ -5,9 +5,10 @@ import { Palette } from "lucide-react"
 import type { InvoiceDB } from "@/app/actions/sales/invoices"
 import { deleteDraftInvoices, markInvoicesSent } from "@/app/actions/sales/invoices"
 import { Button } from "@/components/ui/button"
+import { roundMoney } from "@/lib/gst-engine"
 import { DocumentListPane, type DocRow } from "@/components/documents/document-list-pane"
 import { INVOICE_STATUS, INVOICE_TONE, daysOverdue, formatDocDate, formatMoney } from "./invoice-status"
-import { INVOICE_VIEWS } from "./invoice-list-data"
+import { INVOICE_VIEWS, UNPAID } from "./invoice-list-data"
 
 interface Props {
     invoices: InvoiceDB[]
@@ -22,15 +23,21 @@ interface Props {
 export function InvoiceListPane({ invoices, total, page, pageSize, selectedId }: Props) {
     const rows: DocRow[] = invoices.map((inv) => {
         const status = INVOICE_STATUS[inv.status] ?? INVOICE_STATUS.DRAFT
-        const late = daysOverdue(inv.valid_until, inv.status)
+        // Proformas aren't owed: no balance or overdue note (as the summary strip)
+        const owed = inv.type !== "PROFORMA" && UNPAID.includes(inv.status)
+        const late = owed ? daysOverdue(inv.valid_until, inv.status) : 0
         const amount = formatMoney(Number(inv.total || 0), inv.currency_code)
+        const balance = owed ? Math.max(0, roundMoney(Number(inv.total || 0) - (inv.amount_paid ?? 0))) : 0
+        const due = formatMoney(balance, inv.currency_code)
         return {
             id: inv.id,
             title: inv.customer_name,
             amount,
             subtitle: `${inv.invoice_number} · ${formatDocDate(inv.invoice_date)}${inv.type === "PROFORMA" ? " · Proforma" : ""}`,
             status: { label: late ? "Overdue" : status.label, tone: late ? "danger" : INVOICE_TONE[inv.status] ?? "muted" },
-            note: late ? { text: `Overdue by ${late} day${late === 1 ? "" : "s"}`, tone: "danger" } : undefined,
+            note: late
+                ? { text: `Overdue by ${late} day${late === 1 ? "" : "s"} · ${due} due`, tone: "danger" }
+                : inv.status === "PARTIALLY_PAID" ? { text: `${due} due`, tone: "warning" } : undefined,
             csv: {
                 "Invoice #": inv.invoice_number,
                 Date: inv.invoice_date?.slice(0, 10) ?? "",
@@ -39,6 +46,7 @@ export function InvoiceListPane({ invoices, total, page, pageSize, selectedId }:
                 Status: status.label,
                 Currency: inv.currency_code,
                 Total: Number(inv.total || 0),
+                "Balance due": balance,
             },
         }
     })

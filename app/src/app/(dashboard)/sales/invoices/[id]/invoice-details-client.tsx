@@ -23,7 +23,8 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 
-import { InvoiceDB, InvoiceTemplateId, deleteInvoice, convertProformaToInvoice, sendInvoiceEmail } from "@/app/actions/sales/invoices"
+import { InvoiceDB, InvoiceTemplateId, deleteInvoice, convertProformaToInvoice, sendInvoiceEmail, markInvoicesSent } from "@/app/actions/sales/invoices"
+import { unwrap } from "@/lib/action-result"
 import { PaymentDB, createPayment, deletePayment, CreatePaymentPayload, PaymentMethod } from "@/app/actions/finance/payments"
 import { sendInvoiceViaWhatsApp } from "@/app/actions/crm/whatsapp"
 import { generateWhatsAppDirectLink } from "@/lib/whatsapp-engine"
@@ -182,6 +183,23 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
         })
     }
 
+    const handleMarkSent = async () => {
+        if (!(await confirmAction(invoice.type === "PROFORMA"
+            ? "Mark this proforma as sent? No email goes out. A proforma isn't added to the customer's statement or your books."
+            : "Mark this invoice as sent? No email goes out: it is added to the customer's statement and to your books."))) return
+        startTransition(async () => {
+            try {
+                const res = unwrap(await markInvoicesSent([invoice.id]))
+                if (res.done) {
+                    toast.success(`${invoice.invoice_number} marked as sent`)
+                    router.refresh()
+                } else toast.error(res.problems[0] ?? "This invoice is no longer a draft.")
+            } catch (err) {
+                toast.error(errorMessage(err))
+            }
+        })
+    }
+
     const handleConvertToInvoice = async () => {
         if (!(await confirmAction(`Convert Proforma Invoice ${invoice.invoice_number} to a tax invoice? This will generate the next official INV- sequence number.`))) {
             return
@@ -199,7 +217,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
 
     const status = INVOICE_STATUS[invoice.status] ?? INVOICE_STATUS.DRAFT
     const money = (n: number) => formatCurrency(n, invoice.currency_code)
-    const isOverdue = invoice.status !== "PAID" && invoice.status !== "CANCELLED" && !!invoice.valid_until && new Date(invoice.valid_until) < new Date(new Date().toDateString())
+    const isOverdue = !["PAID", "CANCELLED", "DRAFT"].includes(invoice.status) && !!invoice.valid_until && new Date(invoice.valid_until) < new Date(new Date().toDateString())
 
     return (
         <div className="space-y-4 pb-12">
@@ -281,6 +299,25 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                     <div><dt className="text-xs text-muted-foreground">Due date</dt><dd className={`text-base font-semibold ${isOverdue ? "text-red-700 dark:text-red-400" : ""}`}>{formatDate(invoice.valid_until)}{isOverdue && <span className="ml-1 text-xs font-medium">(overdue)</span>}</dd></div>
                 </dl>
             </div>
+
+            {/* What's next for a draft (Zoho Books style) */}
+            {invoice.status === "DRAFT" && (
+                <RequireRole min="USER">
+                    <section aria-labelledby="next-step-heading" className="flex flex-col gap-3 rounded-lg border border-primary/30 bg-primary/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h3 id="next-step-heading" className="text-sm font-semibold">What&apos;s next?</h3>
+                            <p className="text-sm text-muted-foreground">This invoice is a draft. Send it to your customer by email, or mark it as sent if you delivered it another way.</p>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                            <Button size="sm" disabled={isPending || !invoice.customer_email} onClick={handleSendEmail}
+                                title={invoice.customer_email ? `Email to ${invoice.customer_email}` : "Add the customer's email first"}>
+                                <Send className="mr-1.5 h-4 w-4" aria-hidden="true" /> Send invoice
+                            </Button>
+                            <Button size="sm" variant="outline" disabled={isPending} onClick={handleMarkSent}>Mark as sent</Button>
+                        </div>
+                    </section>
+                </RequireRole>
+            )}
 
             {/* Rule 138 E-Way Bill Requirement Notice */}
             {COMPLIANCE_MODULES_ENABLED && invoice.currency_code === "INR" && invoice.type === "TAX_INVOICE" && totalInvoiceAmount >= 50000 && !ewayBillNo && (

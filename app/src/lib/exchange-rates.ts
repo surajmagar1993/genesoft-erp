@@ -1,5 +1,6 @@
 import { prisma } from "./prisma"
 import { Prisma } from "@prisma/client"
+import { reportCaught } from "./error-reporting"
 
 type Db = Prisma.TransactionClient | typeof prisma
 
@@ -89,4 +90,16 @@ export async function convertAmount(
   const rate = await getExchangeRate(fromCurrency, toCurrency, db)
   const decimalAmount = new Prisma.Decimal(amount)
   return decimalAmount.mul(new Prisma.Decimal(rate))
+}
+
+/** Rate from a document's currency to the business's: the one locked when it was posted, else today's; null if neither is known */
+export async function toBaseRate(currency: string, base: string, stored: unknown): Promise<number | null> {
+  if (currency === base) return 1
+  if (stored != null) return Number(stored)
+  try {
+    return await getExchangeRate(currency, base)
+  } catch (error) {
+    await reportCaught(error, "exchange rate to the business currency", { currency, base })
+    return null
+  }
 }
