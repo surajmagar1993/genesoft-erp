@@ -1,11 +1,14 @@
 import Link from "next/link"
-import { CalendarRange, ChevronRight } from "lucide-react"
+import { CalendarClock, CalendarRange, ChevronRight } from "lucide-react"
 
 export const metadata = { title: "HR Settings | Genesoft ERP" }
 
 /** HR Settings: one entry per area (holidays and shifts join in later Phase 2 steps) */
 export default function HRSettingsPage() {
-    const areas = [{ href: "/hr/settings/leave-types", icon: CalendarRange, title: "Leave types", text: "The kinds of leave your people can ask for, with yearly allowances and carry forward." }]
+    const areas = [
+        { href: "/hr/settings/leave-types", icon: CalendarRange, title: "Leave types", text: "The kinds of leave your people can ask for, with yearly allowances and carry forward." },
+        { href: "/hr/settings/leave-year", icon: CalendarClock, title: "Leave year", text: "When allowances start again: the calendar year or your financial year." },
+    ]
     return (
         <div className="mx-auto max-w-3xl space-y-4">
             <h1 className="text-xl font-semibold">HR settings</h1>

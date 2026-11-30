@@ -311,8 +311,8 @@ export async function getEmployeePortalData(overrideEmployeeId?: string): Promis
             createdAt: l.createdAt
         }))
 
-        // Each of the business's leave types: its allowance this year, approved and pending days
-        const leaveBalances = await employeeLeaveBalances(tenantId, employeeId, new Date().getUTCFullYear())
+        // Each of the business's leave types in the current leave year: carried, given, adjusted, approved, pending
+        const leaveBalances = await employeeLeaveBalances(tenantId, employeeId)
 
         // 4. Payslips
         const rawPayslips = await prisma.payslip.findMany({

@@ -1,6 +1,6 @@
 import type { LeavePolicy } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
-import { allowanceSoFar, countLeaveDays, legacyTypeFor, parseLeaveDate } from "@/lib/leave-days"
+import { countLeaveDays, leaveBalance, leaveYearOf, leaveYearRange, legacyTypeFor, parseLeaveDate } from "@/lib/leave-days"
 import { fireLeaveRequested } from "@/lib/employee-access"
 import { getEffectivePlan, planAllows } from "@/lib/plan-limits"
 import { getPlanConfig } from "@/lib/plan-config"
@@ -80,9 +80,11 @@ export async function createLeaveRequest(
     const days = countLeaveDays(start, end, !!input.halfDay)
     if (days <= 0) throw new Error("A half day must be a single day")
 
-    // Not more than is left of a paid allowance (pending requests count), in the year the leave starts
-    if (type.isPaid && Number(type.yearlyDays) > 0 && (await hasLeavePolicies(tenantId))) {
-        const balance = (await employeeLeaveBalances(tenantId, input.employeeId, start.getUTCFullYear(), true)).find((b) => b.leaveTypeId === type.id)
+    // Not more than is left of a paid allowance (pending requests count), in the leave year the leave starts in
+    if (type.isPaid && (await hasLeavePolicies(tenantId))) {
+        const startMonth = await leaveYearStartMonth(tenantId)
+        const { balances } = await leaveBalancesFor(tenantId, [input.employeeId], { year: leaveYearOf(start, startMonth), policies: true, startMonth })
+        const balance = balances.get(input.employeeId)?.find((b) => b.leaveTypeId === type.id)
         if (balance?.available != null && days > balance.available) {
             throw new Error(`Only ${balance.available} day${balance.available === 1 ? "" : "s"} of ${type.name} left${balance.pending ? ` (${balance.pending} waiting for approval)` : ""}`)
         }
@@ -110,37 +112,65 @@ export interface LeaveBalance {
     name: string
     code: string
     isPaid: boolean
-    /** Days given this year (null for types without an allowance, e.g. unpaid leave) */
+    /** Carried + given + adjusted this leave year (null for types without an allowance, e.g. unpaid leave) */
     total: number | null
+    carried: number
+    given: number
+    adjusted: number
     used: number
     pending: number
     /** null when there is no allowance to count down from */
     available: number | null
 }
 
+/** Month the leave year starts in: January, or the business's financial year (HR Settings → Leave year) */
+export async function leaveYearStartMonth(tenantId: string): Promise<number> {
+    const t = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { settings: true, fiscalYearStart: true } })
+    const hr = (t?.settings as { hr?: { leaveYear?: string } } | null)?.hr
+    return hr?.leaveYear === "FINANCIAL" ? Math.min(12, Math.max(1, t?.fiscalYearStart ?? 1)) : 1
+}
+
 /**
- * Each active leave type's days for one employee in a calendar year: allowance so far, approved, pending.
- * Allowances only when the plan includes leave policies (`policies`, looked up when not given).
- * shortcut: calendar year, no carry forward or adjustments yet; Phase 2 Step 2 adds the leave year, carry forward and adjustments.
+ * Each active leave type's balance for the given employees in a leave year (default: the current one):
+ * carried from last year, given so far, adjusted by hand, approved, pending. Allowances only when the plan
+ * includes leave policies (`policies`, looked up when not given); otherwise days taken only.
  */
-export async function employeeLeaveBalances(tenantId: string, employeeId: string, year: number, policies?: boolean): Promise<LeaveBalance[]> {
-    const withAllowances = policies ?? (await hasLeavePolicies(tenantId))
+export async function leaveBalancesFor(
+    tenantId: string,
+    employeeIds: string[],
+    opts: { year?: number; policies?: boolean; startMonth?: number } = {},
+): Promise<{ year: number; startMonth: number; balances: Map<string, LeaveBalance[]> }> {
     const today = new Date()
-    const from = new Date(Date.UTC(year, 0, 1))
-    const to = new Date(Date.UTC(year + 1, 0, 1))
-    const [types, leaves] = await Promise.all([
+    const [withAllowances, startMonth] = await Promise.all([opts.policies ?? hasLeavePolicies(tenantId), opts.startMonth ?? leaveYearStartMonth(tenantId)])
+    const year = opts.year ?? leaveYearOf(today, startMonth)
+    const [types, employees, leaves, adjustments] = await Promise.all([
         prisma.leavePolicy.findMany({ where: { tenantId, isActive: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
+        prisma.employee.findMany({ where: { tenantId, id: { in: employeeIds } }, select: { id: true, joiningDate: true } }),
+        // Up to the end of this leave year; earlier years feed carry forward
         prisma.leave.findMany({
-            where: { tenantId, employeeId, status: { in: ["APPROVED", "PENDING"] }, startDate: { gte: from, lt: to } },
-            select: { leaveTypeId: true, status: true, days: true },
+            where: { tenantId, employeeId: { in: employeeIds }, leaveTypeId: { not: null }, status: { in: ["APPROVED", "PENDING"] }, startDate: { gte: leaveYearRange(year - 10, startMonth).start, lt: leaveYearRange(year, startMonth).end } },
+            select: { employeeId: true, leaveTypeId: true, status: true, days: true, startDate: true },
         }),
+        withAllowances
+            ? prisma.leaveAdjustment.findMany({ where: { tenantId, employeeId: { in: employeeIds }, leaveYear: { gte: year - 10, lte: year } }, select: { employeeId: true, leaveTypeId: true, leaveYear: true, days: true } })
+            : Promise.resolve([]),
     ])
-    return types.map((t) => {
-        const mine = leaves.filter((l) => l.leaveTypeId === t.id)
-        const sum = (s: string) => mine.filter((l) => l.status === s).reduce((a, l) => a + Number(l.days), 0)
-        const used = sum("APPROVED")
-        const pending = sum("PENDING")
-        const total = withAllowances && t.isPaid && Number(t.yearlyDays) > 0 ? allowanceSoFar({ yearlyDays: Number(t.yearlyDays), accrual: t.accrual }, year, today) : null
-        return { leaveTypeId: t.id, name: t.name, code: t.code, isPaid: t.isPaid, total, used, pending, available: total === null ? null : Math.max(0, total - used - pending) }
-    })
+    const balances = new Map<string, LeaveBalance[]>()
+    for (const emp of employees) {
+        balances.set(emp.id, types.map((t) => {
+            const taken = leaves.filter((l) => l.employeeId === emp.id && l.leaveTypeId === t.id).map((l) => ({ year: leaveYearOf(l.startDate, startMonth), status: l.status, days: Number(l.days) }))
+            const adj = adjustments.filter((x) => x.employeeId === emp.id && x.leaveTypeId === t.id).map((x) => ({ year: x.leaveYear, days: Number(x.days) }))
+            const f = leaveBalance({ yearlyDays: Number(t.yearlyDays), accrual: t.accrual, carryForwardDays: Number(t.carryForwardDays) }, year, { startMonth, joined: emp.joiningDate, today, trackedFrom: leaveYearOf(t.createdAt, startMonth), taken, adjustments: adj })
+            // A count-down only for paid types that give days (by allowance or by hand)
+            const counts = withAllowances && t.isPaid && (Number(t.yearlyDays) > 0 || adj.length > 0 || f.carried > 0)
+            const total = counts ? Math.max(0, f.carried + f.given + f.adjusted) : null
+            return { leaveTypeId: t.id, name: t.name, code: t.code, isPaid: t.isPaid, total, carried: f.carried, given: f.given, adjusted: f.adjusted, used: f.used, pending: f.pending, available: counts ? Math.max(0, f.available) : null }
+        }))
+    }
+    return { year, startMonth, balances }
+}
+
+/** One employee's balances in the current leave year (employee portal, leave requests) */
+export async function employeeLeaveBalances(tenantId: string, employeeId: string, year?: number, policies?: boolean): Promise<LeaveBalance[]> {
+    return (await leaveBalancesFor(tenantId, [employeeId], { year, policies })).balances.get(employeeId) ?? []
 }

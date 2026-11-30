@@ -125,9 +125,13 @@ async function _deleteLeaveType(id: string) {
     const inUse = (n: number) => new Error(`${t.name} is used by ${n} leave request${n === 1 ? "" : "s"}. Switch it off instead, so those requests keep it.`)
     const used = await prisma.leave.count({ where: { tenantId, leaveTypeId: id } })
     if (used) throw inUse(used)
-    // Only if still unused (a request may have arrived since the count)
-    const { count } = await prisma.leavePolicy.deleteMany({ where: { id: t.id, tenantId, leaves: { none: {} } } })
-    if (!count) throw inUse(await prisma.leave.count({ where: { tenantId, leaveTypeId: id } }))
+    if (await prisma.leaveAdjustment.count({ where: { tenantId, leaveTypeId: id } })) throw new Error(`${t.name} has balance adjustments. Switch it off instead, so they are kept.`)
+    // Only if still unused (a request or adjustment may have arrived since the counts)
+    const { count } = await prisma.leavePolicy.deleteMany({ where: { id: t.id, tenantId, leaves: { none: {} }, adjustments: { none: {} } } })
+    if (!count) {
+        const n = await prisma.leave.count({ where: { tenantId, leaveTypeId: id } })
+        throw n ? inUse(n) : new Error(`${t.name} has balance adjustments. Switch it off instead, so they are kept.`)
+    }
     await logTenantAudit(tenantId, "LEAVE_TYPE_DELETED", { metadata: { name: t.name } })
     revalidatePath("/hr/settings/leave-types")
     return { deleted: true }

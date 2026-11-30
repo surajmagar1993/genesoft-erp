@@ -30,9 +30,70 @@ export function legacyTypeFor(t: Pick<LeavePolicy, "legacyType" | "isPaid">): Le
     return t.legacyType && t.legacyType !== "UNPAID" ? t.legacyType : "CASUAL"
 }
 
-/** Days given so far in a leave year: all of them (YEARLY), or a twelfth for each month started (MONTHLY) */
-export function allowanceSoFar(t: { yearlyDays: number; accrual: "YEARLY" | "MONTHLY" }, year: number, today: Date): number {
-    if (t.accrual === "YEARLY" || year < today.getUTCFullYear()) return t.yearlyDays
-    if (year > today.getUTCFullYear()) return 0
-    return Math.floor((t.yearlyDays * (today.getUTCMonth() + 1)) / 12 * 2) / 2
+/** The leave year a date falls in, named by the calendar year it starts in (startMonth 1–12; 1 = calendar year) */
+export function leaveYearOf(date: Date, startMonth: number): number {
+    const y = date.getUTCFullYear()
+    return date.getUTCMonth() + 1 < startMonth ? y - 1 : y
+}
+
+/** First day of a leave year and of the next one (UTC) */
+export function leaveYearRange(year: number, startMonth: number): { start: Date; end: Date } {
+    return { start: new Date(Date.UTC(year, startMonth - 1, 1)), end: new Date(Date.UTC(year + 1, startMonth - 1, 1)) }
+}
+
+const halfDown = (n: number) => Math.floor(n * 2 + 1e-9) / 2
+const monthIndex = (d: Date) => d.getUTCFullYear() * 12 + d.getUTCMonth()
+
+/**
+ * Days given in a leave year: all of them (YEARLY) or a twelfth for each month started so far (MONTHLY),
+ * counted from the joining month in the year someone joins. Whole leave years in the past get everything they earned.
+ */
+export function allowanceFor(t: { yearlyDays: number; accrual: "YEARLY" | "MONTHLY" }, year: number, startMonth: number, joined: Date | null, today: Date): number {
+    const { start, end } = leaveYearRange(year, startMonth)
+    if (start > today || (joined && joined >= end)) return 0
+    const from = Math.max(monthIndex(start), joined ? monthIndex(joined) : -Infinity)
+    const to = t.accrual === "MONTHLY" ? Math.min(monthIndex(end) - 1, monthIndex(today)) : monthIndex(end) - 1
+    const months = Math.max(0, to - from + 1)
+    return halfDown((t.yearlyDays * months) / 12)
+}
+
+export interface BalanceFigures {
+    /** Unused days brought from the previous leave year (up to the type's carry forward) */
+    carried: number
+    /** Days given this leave year so far */
+    given: number
+    /** Adjustments by hand this leave year (+/-) */
+    adjusted: number
+    used: number
+    pending: number
+    available: number
+}
+
+/**
+ * One leave type's balance for one employee in a leave year. `taken` and `adjustments` are the employee's, each tagged
+ * with its leave year; earlier years are walked through for carry forward, but never before `trackedFrom` (the leave year
+ * the type was set up in: earlier balances come in as OPENING adjustments) and at most 10 years back. Pending days
+ * count against the carry, so the same days can't be booked in two years.
+ */
+export function leaveBalance(
+    t: { yearlyDays: number; accrual: "YEARLY" | "MONTHLY"; carryForwardDays: number },
+    year: number,
+    o: { startMonth: number; joined: Date | null; today: Date; trackedFrom: number; taken: { year: number; status: string; days: number }[]; adjustments: { year: number; days: number }[] },
+): BalanceFigures {
+    const sum = (xs: { days: number }[]) => xs.reduce((a, x) => a + x.days, 0)
+    const first = Math.min(year, Math.max(o.trackedFrom, o.joined ? leaveYearOf(o.joined, o.startMonth) : o.trackedFrom, year - 10))
+    let carried = 0
+    for (let y = first; ; y++) {
+        const given = allowanceFor(t, y, o.startMonth, o.joined, o.today)
+        const adjusted = sum(o.adjustments.filter((a) => a.year === y))
+        const used = sum(o.taken.filter((x) => x.year === y && x.status === "APPROVED"))
+        const pending = sum(o.taken.filter((x) => x.year === y && x.status === "PENDING"))
+        if (y === year) return { carried, given, adjusted, used, pending, available: halfDown(carried + given + adjusted - used - pending) }
+        carried = Math.min(Math.max(0, carried + given + adjusted - used - pending), t.carryForwardDays)
+    }
+}
+
+/** "2026", or "2026–27" when the leave year doesn't start in January */
+export function leaveYearLabel(year: number, startMonth: number): string {
+    return startMonth === 1 ? String(year) : `${year}–${String(year + 1).slice(2)}`
 }

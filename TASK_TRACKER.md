@@ -261,5 +261,6 @@ Details in `git log`, `BUG_REPORT.md` and `REMAINING_TASKS.md`.
 - [x] Phase 1 Step 8: checks (tests for the invoice list loader, due summary and statement range; axe sweep light/dark at 1366/1024/768/390 clean; Super Admin pages clean) **(2026-11-30)** — Phase 1 done
 - [x] Phase 2 Step 0: HR plan parts (leave, shifts, performance, recruitment) and audit **(2026-11-30)**
 - [x] Phase 2 Step 1: business leave types (migration 7), HR Settings, one leave request path, real portal balances **(2026-11-30)**
-- [ ] Phase 2 Steps 2–10 (`PHASE2_PLAN.md`)
+- [x] Phase 2 Step 2: leave year, carry forward, balance adjustments (migration 8), Leave balances pages **(2026-11-30)**
+- [ ] Phase 2 Steps 3–10 (`PHASE2_PLAN.md`)
 - [ ] Open: see `REMAINING_TASKS.md` → "Open items"

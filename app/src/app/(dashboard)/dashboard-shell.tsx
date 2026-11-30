@@ -57,6 +57,7 @@ import {
     Zap,
     BookOpen,
     SlidersHorizontal,
+    CalendarCheck,
 } from "lucide-react"
 import {
     Sidebar,
@@ -160,6 +161,7 @@ const navigation = [
             { name: "Manufacturing", href: "/manufacturing", icon: Factory },
             { name: "HR", href: "/hr", icon: UserCog },
             { name: "Employee Portal", href: "/hr/portal", icon: UserCheck },
+            { name: "Leave Balances", href: "/hr/leave-balances", icon: CalendarCheck },
             { name: "HR Settings", href: "/hr/settings", icon: SlidersHorizontal },
             { name: "Performance & Training", href: "/hr/performance", icon: Award },
             { name: "Projects", href: "/projects", icon: FolderKanban },

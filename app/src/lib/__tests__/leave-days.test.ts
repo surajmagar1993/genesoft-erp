@@ -20,16 +20,45 @@ describe("leave days", () => {
     })
 })
 
-import { allowanceSoFar, legacyTypeFor } from "../leave-days"
+import { allowanceFor, leaveBalance, leaveYearOf, legacyTypeFor } from "../leave-days"
+
+describe("leave year and balances", () => {
+    const d = (s: string) => new Date(`${s}T00:00:00Z`)
+    it("names a leave year by the year it starts in", () => {
+        expect(leaveYearOf(d("2026-03-31"), 4)).toBe(2025)
+        expect(leaveYearOf(d("2026-04-01"), 4)).toBe(2026)
+        expect(leaveYearOf(d("2026-12-31"), 1)).toBe(2026)
+    })
+    it("gives yearly days at once, monthly ones a twelfth per month started, pro-rated from the joining month", () => {
+        const today = d("2026-03-15")
+        expect(allowanceFor({ yearlyDays: 12, accrual: "YEARLY" }, 2026, 1, null, today)).toBe(12)
+        expect(allowanceFor({ yearlyDays: 12, accrual: "MONTHLY" }, 2026, 1, null, today)).toBe(3)
+        expect(allowanceFor({ yearlyDays: 15, accrual: "MONTHLY" }, 2026, 1, null, today)).toBe(3.5)
+        expect(allowanceFor({ yearlyDays: 12, accrual: "YEARLY" }, 2026, 1, d("2026-07-10"), d("2026-08-01"))).toBe(6) // Jul–Dec
+        expect(allowanceFor({ yearlyDays: 12, accrual: "MONTHLY" }, 2025, 1, null, today)).toBe(12) // a past year: all of it
+        expect(allowanceFor({ yearlyDays: 12, accrual: "YEARLY" }, 2027, 1, null, today)).toBe(0) // not started
+        // financial year Apr–Mar: in March 2026 we're in leave year 2025, 12 months started
+        expect(allowanceFor({ yearlyDays: 12, accrual: "MONTHLY" }, 2025, 4, null, today)).toBe(12)
+    })
+    it("carries unused days forward up to the limit, year after year, and counts adjustments and pending", () => {
+        const t = { yearlyDays: 10, accrual: "YEARLY" as const, carryForwardDays: 5 }
+        const o = {
+            startMonth: 1, joined: d("2024-01-01"), today: d("2026-06-01"), trackedFrom: 2023,
+            taken: [{ year: 2024, status: "APPROVED", days: 2 }, { year: 2025, status: "APPROVED", days: 12 }, { year: 2026, status: "APPROVED", days: 1 }, { year: 2026, status: "PENDING", days: 2 }, { year: 2026, status: "REJECTED", days: 9 }],
+            adjustments: [{ year: 2026, days: 1.5 }],
+        }
+        // 2024: 10 - 2 = 8 left, carry 5 → 2025: 5 + 10 - 12 = 3 left, carry 3 → 2026
+        expect(leaveBalance(t, 2026, o)).toEqual({ carried: 3, given: 10, adjusted: 1.5, used: 1, pending: 2, available: 11.5 })
+        expect(leaveBalance({ ...t, carryForwardDays: 0 }, 2026, o).carried).toBe(0)
+        // no carry from years before the type was set up
+        expect(leaveBalance(t, 2026, { ...o, trackedFrom: 2026 }).carried).toBe(0)
+        // pending days last year reduce what carries
+        expect(leaveBalance(t, 2026, { ...o, taken: [...o.taken, { year: 2025, status: "PENDING", days: 2 }] }).carried).toBe(1)
+    })
+})
+
 
 describe("leave type rules", () => {
-    it("monthly allowances build up a twelfth per month started, in half days; yearly ones are all there", () => {
-        const today = new Date("2026-03-15T00:00:00Z")
-        expect(allowanceSoFar({ yearlyDays: 12, accrual: "MONTHLY" }, 2026, today)).toBe(3)
-        expect(allowanceSoFar({ yearlyDays: 15, accrual: "MONTHLY" }, 2026, today)).toBe(3.5)
-        expect(allowanceSoFar({ yearlyDays: 15, accrual: "MONTHLY" }, 2025, today)).toBe(15)
-        expect(allowanceSoFar({ yearlyDays: 12, accrual: "YEARLY" }, 2026, today)).toBe(12)
-    })
     it("payroll's marker follows paid/unpaid first", () => {
         expect(legacyTypeFor({ legacyType: "UNPAID", isPaid: true })).toBe("CASUAL")
         expect(legacyTypeFor({ legacyType: "SICK", isPaid: false })).toBe("UNPAID")
