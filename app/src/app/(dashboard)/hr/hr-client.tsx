@@ -69,7 +69,6 @@ import { formatCurrency, errorMessage } from "@/lib/utils"
 import {
     EmployeeStatus,
     AttendanceStatus,
-    LeaveType,
     LeaveStatus,
 } from "@prisma/client"
 import { RequireRole } from "@/components/auth/role-context"
@@ -125,7 +124,8 @@ export function HRClient({ initialData, payrollData, recruitmentData }: HRClient
 
     // Form state: Leave
     const [leaveEmployeeId, setLeaveEmployeeId] = useState("")
-    const [leaveType, setLeaveType] = useState<LeaveType>("CASUAL")
+    const [leaveTypeId, setLeaveTypeId] = useState("")
+    const [leaveHalfDay, setLeaveHalfDay] = useState(false)
     const [leaveStartDate, setLeaveStartDate] = useState(format(new Date(), "yyyy-MM-dd"))
     const [leaveEndDate, setLeaveEndDate] = useState(format(new Date(), "yyyy-MM-dd"))
     const [leaveReason, setLeaveReason] = useState("")
@@ -257,16 +257,19 @@ export function HRClient({ initialData, payrollData, recruitmentData }: HRClient
         try {
             const res = unwrap(await submitLeaveRequest({
                 employeeId: leaveEmployeeId,
-                type: leaveType,
+                leaveTypeId,
                 startDate: leaveStartDate,
-                endDate: leaveEndDate,
+                endDate: leaveHalfDay ? leaveStartDate : leaveEndDate,
                 reason: leaveReason.trim(),
+                halfDay: leaveHalfDay,
             }))
 
             if (res.success) {
                 toast.success("Leave request submitted for approval")
                 setIsLeaveDialogOpen(false)
                 setLeaveReason("")
+                setLeaveTypeId("")
+                setLeaveHalfDay(false)
                 startTransition(() => {
                     router.refresh()
                 })
@@ -1108,7 +1111,7 @@ export function HRClient({ initialData, payrollData, recruitmentData }: HRClient
                                                     </TableCell>
                                                     <TableCell>
                                                         <Badge variant="outline" className="text-xs">
-                                                            {leave.type}
+                                                            {leave.leaveTypeName ?? leave.type}
                                                         </Badge>
                                                     </TableCell>
                                                     <TableCell className="text-xs text-muted-foreground">
@@ -1447,24 +1450,31 @@ export function HRClient({ initialData, payrollData, recruitmentData }: HRClient
                         </div>
 
                         <div className="space-y-1">
-                            <Label htmlFor="lv-tp">Leave Type</Label>
-                            <Select
-                                value={leaveType}
-                                onValueChange={(val) => setLeaveType(val as LeaveType)}
-                            >
-                                <SelectTrigger id="lv-tp">
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="CASUAL">Casual Leave</SelectItem>
-                                    <SelectItem value="SICK">Sick / Medical Leave</SelectItem>
-                                    <SelectItem value="ANNUAL">Annual Vacation</SelectItem>
-                                    <SelectItem value="MATERNITY">Maternity Leave</SelectItem>
-                                    <SelectItem value="PATERNITY">Paternity Leave</SelectItem>
-                                    <SelectItem value="UNPAID">Unpaid Time Off</SelectItem>
-                                </SelectContent>
-                            </Select>
+                            <Label htmlFor="lv-tp">Leave type</Label>
+                            {initialData.leaveTypes.length === 0 ? (
+                                <p className="text-sm text-muted-foreground">
+                                    No leave types yet. A manager adds them in <Link href="/hr/settings/leave-types" className="font-medium text-primary underline-offset-4 hover:underline">HR settings → Leave types</Link>.
+                                </p>
+                            ) : (
+                                <Select value={leaveTypeId} onValueChange={(v) => { setLeaveTypeId(v); if (!initialData.leaveTypes.find((t) => t.id === v)?.allowHalfDay) setLeaveHalfDay(false) }}>
+                                    <SelectTrigger id="lv-tp">
+                                        <SelectValue placeholder="Choose a leave type" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {initialData.leaveTypes.map((t) => (
+                                            <SelectItem key={t.id} value={t.id}>{t.name} ({t.code})</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            )}
                         </div>
+
+                        {initialData.leaveTypes.find((t) => t.id === leaveTypeId)?.allowHalfDay && (
+                            <label className="flex items-center gap-2 text-sm">
+                                <input type="checkbox" className="h-4 w-4 accent-primary" checked={leaveHalfDay} onChange={(e) => setLeaveHalfDay(e.target.checked)} />
+                                Half day (one working day)
+                            </label>
+                        )}
 
                         <div className="grid gap-3 sm:grid-cols-2">
                             <div className="space-y-1">
@@ -1482,7 +1492,8 @@ export function HRClient({ initialData, payrollData, recruitmentData }: HRClient
                                 <Input
                                     id="lv-ed"
                                     type="date"
-                                    value={leaveEndDate}
+                                    value={leaveHalfDay ? leaveStartDate : leaveEndDate}
+                                    disabled={leaveHalfDay}
                                     onChange={(e) => setLeaveEndDate(e.target.value)}
                                     required
                                 />

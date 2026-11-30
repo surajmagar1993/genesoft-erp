@@ -4,6 +4,7 @@ import { getTenantDefaults } from "@/lib/tenant-defaults"
 import type { Prisma } from "@prisma/client"
 import { nextSequence } from "@/lib/sequence"
 import { prisma } from "@/lib/prisma"
+import { assertPlanFeature } from "@/lib/plan-limits"
 import { getTenantId, getTenantManagerId, getTenantWriterId } from "@/lib/get-tenant-id"
 import { revalidatePath } from "next/cache"
 import { safeAction } from "@/lib/safe-action"
@@ -307,6 +308,7 @@ export interface CreateJobOpeningInput {
  */
 export async function createJobOpening(input: CreateJobOpeningInput) {
     const tenantId = await getTenantWriterId(MODULE)
+    await assertPlanFeature(tenantId, "recruitment")
 
     const currentYear = new Date().getFullYear()
     const jobCode = await nextSequence(prisma, "jobOpening", tenantId, `JOB-${currentYear}-`, 3)
@@ -341,6 +343,7 @@ export async function createJobOpening(input: CreateJobOpeningInput) {
  */
 export async function updateJobOpeningStatus(id: string, status: JobStatus) {
     const tenantId = await getTenantWriterId(MODULE)
+    await assertPlanFeature(tenantId, "recruitment")
 
     await prisma.jobOpening.update({
         where: { id, tenantId },
@@ -373,6 +376,7 @@ export interface CreateApplicantInput {
  */
 export async function createApplicant(input: CreateApplicantInput) {
     const tenantId = await getTenantWriterId(MODULE)
+    await assertPlanFeature(tenantId, "recruitment")
 
     const currentYear = new Date().getFullYear()
     const applicantNumber = await nextSequence(prisma, "jobApplicant", tenantId, `APP-${currentYear}-`, 4)
@@ -413,6 +417,7 @@ export async function updateApplicantStage(
     rejectionReason?: string
 ) {
     const tenantId = await getTenantWriterId(MODULE)
+    await assertPlanFeature(tenantId, "recruitment")
 
     const updateData: {
         stage: ApplicantStage
@@ -454,6 +459,7 @@ export interface ScheduleInterviewInput {
  */
 async function _scheduleInterview(input: ScheduleInterviewInput) {
     const tenantId = await getTenantWriterId(MODULE)
+    await assertPlanFeature(tenantId, "recruitment")
 
     const applicant = await prisma.jobApplicant.findUnique({
         where: { id: input.applicantId, tenantId },
@@ -502,6 +508,7 @@ export async function recordInterviewFeedback(
     status: InterviewStatus = InterviewStatus.COMPLETED
 ) {
     const tenantId = await getTenantWriterId(MODULE)
+    await assertPlanFeature(tenantId, "recruitment")
 
     await prisma.applicantInterview.update({
         where: { id, tenantId },
@@ -536,6 +543,7 @@ export interface HireApplicantInput {
  */
 async function _hireApplicant(applicantId: string, employeeData: HireApplicantInput) {
     const tenantId = await getTenantManagerId(MODULE)
+    await assertPlanFeature(tenantId, "recruitment")
 
     const businessCurrency = (await getTenantDefaults(tenantId)).currencyCode
     return await prisma.$transaction(async (tx: Prisma.TransactionClient) => {

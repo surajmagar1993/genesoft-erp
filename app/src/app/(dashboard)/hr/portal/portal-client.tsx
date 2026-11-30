@@ -10,8 +10,9 @@ import {
     updatePortalTaskStatus,
     getEmployeePortalData
 } from "@/app/actions/hr/portal"
-import { LeaveType, ProjectTaskStatus } from "@prisma/client"
-import { format, differenceInBusinessDays } from "date-fns"
+import { ProjectTaskStatus } from "@prisma/client"
+import { format } from "date-fns"
+import { countLeaveDays, parseLeaveDate } from "@/lib/leave-days"
 import {
     Clock,
     CalendarDays,
@@ -116,17 +117,17 @@ export function PortalClient({ initialData }: PortalClientProps) {
 
     // Apply Leave Modal State
     const [openLeaveModal, setOpenLeaveModal] = useState(false)
-    const [leaveForm, setLeaveForm] = useState({
-        type: "CASUAL" as LeaveType,
+    const emptyLeaveForm = () => ({
+        leaveTypeId: "",
+        halfDay: false,
         startDate: format(new Date(), "yyyy-MM-dd"),
         endDate: format(new Date(), "yyyy-MM-dd"),
         reason: ""
     })
-
-    const calculatedLeaveDays = Math.max(
-        differenceInBusinessDays(new Date(leaveForm.endDate), new Date(leaveForm.startDate)) + 1,
-        1
-    )
+    const [leaveForm, setLeaveForm] = useState(emptyLeaveForm)
+    const leaveStart = parseLeaveDate(leaveForm.startDate)
+    const leaveEnd = parseLeaveDate(leaveForm.halfDay ? leaveForm.startDate : leaveForm.endDate)
+    const calculatedLeaveDays = leaveStart && leaveEnd && leaveEnd >= leaveStart ? countLeaveDays(leaveStart, leaveEnd, leaveForm.halfDay) : 0
 
     const handleApplyLeave = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -138,21 +139,17 @@ export function PortalClient({ initialData }: PortalClientProps) {
         startTransition(async () => {
             const res = await applyEmployeeLeave({
                 employeeId: data.employee.id,
-                type: leaveForm.type,
+                leaveTypeId: leaveForm.leaveTypeId,
                 startDate: leaveForm.startDate,
-                endDate: leaveForm.endDate,
-                reason: leaveForm.reason
+                endDate: leaveForm.halfDay ? leaveForm.startDate : leaveForm.endDate,
+                reason: leaveForm.reason,
+                halfDay: leaveForm.halfDay
             })
 
             if (res.success) {
                 toast.success("Leave request submitted successfully!")
                 setOpenLeaveModal(false)
-                setLeaveForm({
-                    type: "CASUAL",
-                    startDate: format(new Date(), "yyyy-MM-dd"),
-                    endDate: format(new Date(), "yyyy-MM-dd"),
-                    reason: ""
-                })
+                setLeaveForm(emptyLeaveForm())
                 const updated = await getEmployeePortalData(data.employee.id)
                 if (updated) setData(updated)
             } else {
@@ -270,11 +267,11 @@ export function PortalClient({ initialData }: PortalClientProps) {
                             <CalendarDays className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" /> Available Leaves
                         </CardDescription>
                         <CardTitle className="text-2xl font-bold font-mono text-emerald-700 dark:text-emerald-400">
-                            {leaveBalances.casual.available + leaveBalances.sick.available + leaveBalances.earned.available} days
+                            {leaveBalances.reduce((a, b) => a + (b.available ?? 0), 0)} days
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="p-4 pt-0 text-xs text-muted-foreground">
-                        Casual, Sick &amp; Earned pool
+                        Across your paid leave types this year
                     </CardContent>
                 </Card>
 
@@ -426,7 +423,7 @@ export function PortalClient({ initialData }: PortalClientProps) {
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent className="p-0">
-                                    <div className="overflow-x-auto">
+                                    <div>
                                         <table className="w-full text-xs text-left">
                                             <thead className="bg-muted/40 border-b text-muted-foreground uppercase text-xs tracking-wider">
                                                 <tr>
@@ -489,74 +486,32 @@ export function PortalClient({ initialData }: PortalClientProps) {
                 {/* TAB 2: LEAVE MANAGEMENT & BALANCES */}
                 {/* ========================================================================= */}
                 <TabsContent value="leaves" className="space-y-6">
-                    {/* Leave Balances Grid */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        {/* Casual Leave */}
-                        <Card className="border-blue-200 dark:border-blue-900 bg-blue-50/40 dark:bg-blue-950/20">
-                            <CardHeader className="p-4 pb-2">
-                                <CardDescription className="text-xs text-blue-700 dark:text-blue-300 font-semibold">
-                                    Casual Leave (CL)
-                                </CardDescription>
-                                <CardTitle className="text-2xl font-bold font-mono text-blue-950 dark:text-blue-100">
-                                    {leaveBalances.casual.available} / {leaveBalances.casual.total} Days
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent className="p-4 pt-1 space-y-2">
-                                <Progress
-                                    value={(leaveBalances.casual.used / leaveBalances.casual.total) * 100}
-                                    className="h-2 bg-blue-200 dark:bg-blue-900"
-                                />
-                                <div className="flex justify-between text-xs text-muted-foreground">
-                                    <span>Used: {leaveBalances.casual.used}d</span>
-                                    <span>Pending: {leaveBalances.casual.pending}d</span>
-                                </div>
-                            </CardContent>
-                        </Card>
-
-                        {/* Sick Leave */}
-                        <Card className="border-rose-200 dark:border-rose-900 bg-rose-50/40 dark:bg-rose-950/20">
-                            <CardHeader className="p-4 pb-2">
-                                <CardDescription className="text-xs text-rose-700 dark:text-rose-300 font-semibold">
-                                    Sick / Medical Leave (SL)
-                                </CardDescription>
-                                <CardTitle className="text-2xl font-bold font-mono text-rose-950 dark:text-rose-100">
-                                    {leaveBalances.sick.available} / {leaveBalances.sick.total} Days
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent className="p-4 pt-1 space-y-2">
-                                <Progress
-                                    value={(leaveBalances.sick.used / leaveBalances.sick.total) * 100}
-                                    className="h-2 bg-rose-200 dark:bg-rose-900"
-                                />
-                                <div className="flex justify-between text-xs text-muted-foreground">
-                                    <span>Used: {leaveBalances.sick.used}d</span>
-                                    <span>Pending: {leaveBalances.sick.pending}d</span>
-                                </div>
-                            </CardContent>
-                        </Card>
-
-                        {/* Earned / Privilege Leave */}
-                        <Card className="border-purple-200 dark:border-purple-900 bg-purple-50/40 dark:bg-purple-950/20">
-                            <CardHeader className="p-4 pb-2">
-                                <CardDescription className="text-xs text-purple-700 dark:text-purple-300 font-semibold">
-                                    Paid / Earned Leave (PL)
-                                </CardDescription>
-                                <CardTitle className="text-2xl font-bold font-mono text-purple-950 dark:text-purple-100">
-                                    {leaveBalances.earned.available} / {leaveBalances.earned.total} Days
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent className="p-4 pt-1 space-y-2">
-                                <Progress
-                                    value={(leaveBalances.earned.used / leaveBalances.earned.total) * 100}
-                                    className="h-2 bg-purple-200 dark:bg-purple-900"
-                                />
-                                <div className="flex justify-between text-xs text-muted-foreground">
-                                    <span>Used: {leaveBalances.earned.used}d</span>
-                                    <span>Pending: {leaveBalances.earned.pending}d</span>
-                                </div>
-                            </CardContent>
-                        </Card>
-                    </div>
+                    {/* Leave balances: one card per leave type the business has set up */}
+                    {leaveBalances.length === 0 ? (
+                        <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+                            Your business hasn&apos;t set up leave types yet. Ask your HR manager to add them.
+                        </p>
+                    ) : (
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                            {leaveBalances.map((b) => (
+                                <Card key={b.leaveTypeId}>
+                                    <CardHeader className="p-4 pb-2">
+                                        <CardDescription className="text-xs font-semibold">{b.name} ({b.code})</CardDescription>
+                                        <CardTitle className="text-2xl font-bold tabular-nums">
+                                            {b.available === null ? `${b.used} days taken` : `${b.available} / ${b.total} days`}
+                                        </CardTitle>
+                                    </CardHeader>
+                                    <CardContent className="space-y-2 p-4 pt-1">
+                                        {b.total !== null && <Progress value={Math.min(100, (b.used / b.total) * 100)} className="h-2" aria-label={`${b.name} used`} />}
+                                        <div className="flex justify-between text-xs text-muted-foreground">
+                                            <span>Used: {b.used}d</span>
+                                            <span>Pending: {b.pending}d</span>
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            ))}
+                        </div>
+                    )}
 
                     {/* Leave History with Apply Button */}
                     <Card>
@@ -576,7 +531,7 @@ export function PortalClient({ initialData }: PortalClientProps) {
                             </Button>
                         </CardHeader>
                         <CardContent className="p-0">
-                            <div className="overflow-x-auto">
+                            <div>
                                 <table className="w-full text-xs text-left">
                                     <thead className="bg-muted/40 border-b text-muted-foreground uppercase text-xs tracking-wider">
                                         <tr>
@@ -599,7 +554,7 @@ export function PortalClient({ initialData }: PortalClientProps) {
                                             leaveRequests.map((req) => (
                                                 <tr key={req.id} className="hover:bg-muted/30 transition-colors">
                                                     <td className="py-2.5 px-4 font-semibold text-foreground">
-                                                        {req.type}
+                                                        {req.leaveTypeName ?? req.type}
                                                     </td>
                                                     <td className="py-2.5 px-4 font-medium">
                                                         {format(new Date(req.startDate), "dd MMM yyyy")}
@@ -655,7 +610,7 @@ export function PortalClient({ initialData }: PortalClientProps) {
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="p-0">
-                            <div className="overflow-x-auto">
+                            <div>
                                 <table className="w-full text-xs text-left">
                                     <thead className="bg-muted/40 border-b text-muted-foreground uppercase text-xs tracking-wider">
                                         <tr>
@@ -735,7 +690,7 @@ export function PortalClient({ initialData }: PortalClientProps) {
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="p-0">
-                            <div className="overflow-x-auto">
+                            <div>
                                 <table className="w-full text-xs text-left">
                                     <thead className="bg-muted/40 border-b text-muted-foreground uppercase text-xs tracking-wider">
                                         <tr>
@@ -827,22 +782,30 @@ export function PortalClient({ initialData }: PortalClientProps) {
 
                     <form onSubmit={handleApplyLeave} className="space-y-4 py-2">
                         <div className="space-y-1.5">
-                            <Label className="text-xs font-semibold">Leave Type</Label>
+                            <Label htmlFor="pl-type" className="text-xs font-semibold">Leave type</Label>
                             <Select
-                                value={leaveForm.type}
-                                onValueChange={(val: LeaveType) => setLeaveForm({ ...leaveForm, type: val })}
+                                value={leaveForm.leaveTypeId}
+                                onValueChange={(val) => setLeaveForm({ ...leaveForm, leaveTypeId: val, halfDay: leaveForm.halfDay && !!data.leaveTypes.find((t) => t.id === val)?.allowHalfDay })}
                             >
-                                <SelectTrigger aria-label="Leave Type" className="text-xs h-9">
-                                    <SelectValue />
+                                <SelectTrigger id="pl-type" className="text-xs h-9">
+                                    <SelectValue placeholder="Choose a leave type" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="CASUAL">Casual Leave (CL) — {leaveBalances.casual.available}d remaining</SelectItem>
-                                    <SelectItem value="SICK">Sick Leave (SL) — {leaveBalances.sick.available}d remaining</SelectItem>
-                                    <SelectItem value="ANNUAL">Earned / Annual Leave (EL) — {leaveBalances.earned.available}d remaining</SelectItem>
-                                    <SelectItem value="UNPAID">Leave Without Pay (LWP)</SelectItem>
+                                    {leaveBalances.map((b) => (
+                                        <SelectItem key={b.leaveTypeId} value={b.leaveTypeId}>
+                                            {b.name} ({b.code}){b.available !== null ? ` — ${b.available}d left` : ""}
+                                        </SelectItem>
+                                    ))}
                                 </SelectContent>
                             </Select>
                         </div>
+
+                        {data.leaveTypes.find((t) => t.id === leaveForm.leaveTypeId)?.allowHalfDay && (
+                            <label className="flex items-center gap-2 text-xs">
+                                <input type="checkbox" className="h-4 w-4 accent-primary" checked={leaveForm.halfDay} onChange={(e) => setLeaveForm({ ...leaveForm, halfDay: e.target.checked })} />
+                                Half day (one working day)
+                            </label>
+                        )}
 
                         <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1.5">
@@ -859,7 +822,8 @@ export function PortalClient({ initialData }: PortalClientProps) {
                                 <Label className="text-xs font-semibold">End Date</Label>
                                 <Input aria-label="End Date"
                                     type="date"
-                                    value={leaveForm.endDate}
+                                    value={leaveForm.halfDay ? leaveForm.startDate : leaveForm.endDate}
+                                    disabled={leaveForm.halfDay}
                                     onChange={(e) => setLeaveForm({ ...leaveForm, endDate: e.target.value })}
                                     className="text-xs h-9"
                                     required

@@ -81,9 +81,10 @@ describe("team invitations and module access", () => {
         const member = await inviteAndJoin(email, uniformAccess("NONE"))
         const own = await prisma.employee.create({ data: { tenantId: tenant.id, employeeNumber: "E-1", firstName: "Staff", displayName: "Staff", email, userId: member.id } as never })
         const other = await prisma.employee.create({ data: { tenantId: tenant.id, employeeNumber: "E-2", firstName: "Other", displayName: "Other", email: "o@example.test" } as never })
+        const cl = await prisma.leavePolicy.create({ data: { tenantId: tenant.id, name: "Casual leave", code: "CL" } })
         actAs({ id: member.id, email })
-        expect((unwrap(await submitLeaveRequest({ employeeId: own.id, type: "CASUAL" as never, startDate: "2026-11-02", endDate: "2026-11-03", reason: "Trip" }))).leave).toBeTruthy()
-        await expect(submitLeaveRequest({ employeeId: other.id, type: "CASUAL" as never, startDate: "2026-11-02", endDate: "2026-11-03", reason: "x" }).then(unwrap)).rejects.toThrow(/your own/)
+        expect((unwrap(await submitLeaveRequest({ employeeId: own.id, leaveTypeId: cl.id, startDate: "2026-11-02", endDate: "2026-11-03", reason: "Trip" }))).leave).toBeTruthy()
+        await expect(submitLeaveRequest({ employeeId: other.id, leaveTypeId: cl.id, startDate: "2026-11-02", endDate: "2026-11-03", reason: "x" }).then(unwrap)).rejects.toThrow(/your own/)
     })
 
     it("cancelled invites stop working; admins edit access; the last admin is protected", async () => {

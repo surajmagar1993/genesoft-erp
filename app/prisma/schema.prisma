@@ -73,6 +73,7 @@ model Tenant {
   employees             Employee[]
   attendances           Attendance[]
   leaves                Leave[]
+  leavePolicies         LeavePolicy[]
   projects              Project[]
   projectMembers        ProjectMember[]
   projectMilestones     ProjectMilestone[]
@@ -224,9 +225,9 @@ model Contact {
   balance      Decimal  @default(0) @db.Decimal(15, 2)
 
   // Portal Access
-  portalEnabled    Boolean   @default(false) @map("portal_enabled")
-  portalToken      String?   @unique @map("portal_token")
-  portalLastAccess DateTime? @map("portal_last_access")
+  portalEnabled       Boolean   @default(false) @map("portal_enabled")
+  portalToken         String?   @unique @map("portal_token")
+  portalLastAccess    DateTime? @map("portal_last_access")
   /// When the current portal link was issued; it works for 30 days (src/lib/portal-link.ts)
   portalTokenIssuedAt DateTime? @map("portal_token_issued_at") @db.Timestamptz(6)
 
@@ -1496,17 +1497,58 @@ model Leave {
   approvedById    String?     @map("approved_by_id") @db.Uuid
   approvedAt      DateTime?   @map("approved_at")
   rejectionReason String?     @map("rejection_reason")
+  /// The business's own leave type (Phase 2); `type` is the old fixed list, kept read-only for now
+  leaveTypeId     String?     @map("leave_type_id") @db.Uuid
   createdAt       DateTime    @default(now()) @map("created_at")
   updatedAt       DateTime    @updatedAt @map("updated_at")
 
   // Relations
-  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  tenant    Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  employee  Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  leaveType LeavePolicy? @relation(fields: [leaveTypeId], references: [id], onDelete: Restrict)
 
   @@index([tenantId])
   @@index([employeeId])
   @@index([status])
+  @@index([leaveTypeId])
   @@map("leaves")
+}
+
+/// A business's own leave type and its rules (Settings → HR → Leave types)
+model LeavePolicy {
+  id                String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId          String       @map("tenant_id") @db.Uuid
+  name              String
+  /// Short code shown in lists and calendars (CL, SL…)
+  code              String
+  color             String?
+  isPaid            Boolean      @default(true) @map("is_paid")
+  /// Days given each leave year (0 = no yearly allowance, e.g. unpaid leave)
+  yearlyDays        Decimal      @default(0) @map("yearly_days") @db.Decimal(5, 1)
+  accrual           LeaveAccrual @default(YEARLY)
+  /// Unused days that move to the next leave year (0 = none)
+  carryForwardDays  Decimal      @default(0) @map("carry_forward_days") @db.Decimal(5, 1)
+  allowHalfDay      Boolean      @default(true) @map("allow_half_day")
+  /// A supporting document is asked for when a request is longer than this (null = never)
+  documentAfterDays Int?         @map("document_after_days")
+  isActive          Boolean      @default(true) @map("is_active")
+  sortOrder         Int          @default(0) @map("sort_order")
+  /// Which of the old fixed types it was made from, if any
+  legacyType        LeaveType?   @map("legacy_type")
+  createdAt         DateTime     @default(now()) @map("created_at")
+  updatedAt         DateTime     @updatedAt @map("updated_at")
+
+  tenant Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  leaves Leave[]
+
+  @@unique([tenantId, code])
+  @@unique([tenantId, name])
+  @@map("leave_types")
+}
+
+enum LeaveAccrual {
+  YEARLY
+  MONTHLY
 }
 
 enum EmployeeStatus {

@@ -1,6 +1,7 @@
 "use server"
 
 import { prisma } from "@/lib/prisma"
+import { assertPlanFeature } from "@/lib/plan-limits"
 import { nextSequence } from "@/lib/sequence"
 import { getTenantId, getTenantManagerId, getTenantWriterId } from "@/lib/get-tenant-id"
 import { revalidatePath } from "next/cache"
@@ -390,6 +391,7 @@ export async function createAppraisalCycle(input: {
 }): Promise<{ success: boolean; error?: string }> {
     try {
         const tenantId = await getTenantManagerId(MODULE)
+        await assertPlanFeature(tenantId, "performance")
         const cycleCode = await nextSequence(prisma, "appraisalCycle", tenantId, `CYC-${new Date().getFullYear()}-`, 3)
 
         await prisma.appraisalCycle.create({
@@ -422,6 +424,7 @@ export async function updateAppraisalCycleStatus(
 ): Promise<{ success: boolean; error?: string }> {
     try {
         const tenantId = await getTenantManagerId(MODULE)
+        await assertPlanFeature(tenantId, "performance")
         await prisma.appraisalCycle.update({
             where: { id, tenantId },
             data: { status }
@@ -446,6 +449,7 @@ export async function createPerformanceReview(input: {
 }): Promise<{ success: boolean; error?: string }> {
     try {
         const tenantId = await getTenantManagerId(MODULE)
+        await assertPlanFeature(tenantId, "performance")
 
         // Check if review already exists for employee in this cycle
         const existing = await prisma.performanceReview.findFirst({
@@ -505,6 +509,7 @@ export async function submitReviewSelfEvaluation(input: {
 }): Promise<{ success: boolean; error?: string }> {
     try {
         const tenantId = await getTenantWriterId(MODULE)
+        await assertPlanFeature(tenantId, "performance")
 
         await prisma.performanceReview.update({
             where: { id: input.reviewId, tenantId },
@@ -539,6 +544,7 @@ export async function submitReviewManagerEvaluation(input: {
 }): Promise<{ success: boolean; error?: string }> {
     try {
         const tenantId = await getTenantManagerId(MODULE)
+        await assertPlanFeature(tenantId, "performance")
 
         await prisma.performanceReview.update({
             where: { id: input.reviewId, tenantId },
@@ -579,6 +585,7 @@ export async function createEmployeeGoal(input: {
 }): Promise<{ success: boolean; error?: string }> {
     try {
         const tenantId = await getTenantWriterId(MODULE)
+        await assertPlanFeature(tenantId, "performance")
         const goalCode = await nextSequence(prisma, "employeeGoal", tenantId, `GOL-${new Date().getFullYear()}-`, 3)
 
         await prisma.employeeGoal.create({
@@ -617,6 +624,7 @@ export async function updateGoalProgress(
 ): Promise<{ success: boolean; error?: string }> {
     try {
         const tenantId = await getTenantWriterId(MODULE)
+        await assertPlanFeature(tenantId, "performance")
         const boundedProgress = Math.min(100, Math.max(0, progress))
 
         let targetStatus = status
@@ -660,6 +668,7 @@ export async function createTrainingProgram(input: {
 }): Promise<{ success: boolean; error?: string }> {
     try {
         const tenantId = await getTenantManagerId(MODULE)
+        await assertPlanFeature(tenantId, "performance")
         const programCode = await nextSequence(prisma, "trainingProgram", tenantId, `TRN-${new Date().getFullYear()}-`, 3)
 
         await prisma.trainingProgram.create({
@@ -698,6 +707,7 @@ export async function updateTrainingProgramStatus(
 ): Promise<{ success: boolean; error?: string }> {
     try {
         const tenantId = await getTenantManagerId(MODULE)
+        await assertPlanFeature(tenantId, "performance")
         await prisma.trainingProgram.update({
             where: { id, tenantId },
             data: { status }
@@ -721,6 +731,7 @@ export async function enrollEmployeeInTraining(
 ): Promise<{ success: boolean; error?: string }> {
     try {
         const tenantId = await getTenantManagerId(MODULE)
+        await assertPlanFeature(tenantId, "performance")
 
         // Check if already enrolled
         const existing = await prisma.trainingEnrollment.findUnique({
@@ -789,6 +800,7 @@ export async function updateEnrollmentStatus(input: {
 }): Promise<{ success: boolean; error?: string }> {
     try {
         const tenantId = await getTenantManagerId(MODULE)
+        await assertPlanFeature(tenantId, "performance")
 
         await prisma.trainingEnrollment.update({
             where: { id: input.enrollmentId, tenantId },

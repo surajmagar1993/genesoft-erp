@@ -43,12 +43,14 @@ export async function fireLeaveRequested(
     leaveId: string,
     employeeId: string,
     leaveType: string,
-    daysCount: number
+    daysCount: number,
+    leaveTypeName?: string
 ): Promise<void> {
     const employee = await prisma.employee.findFirst({ where: { id: employeeId, tenantId }, select: { displayName: true } })
     fireWorkflowEvent(tenantId, "LEAVE_REQUESTED", {
         employeeName: employee?.displayName ?? null,
         leaveType,
+        leaveTypeName: leaveTypeName ?? null,
         daysCount,
     }, leaveId)
 }

@@ -33,10 +33,12 @@ HR that a small business can run payroll on: its own leave types with balances, 
 - **Payroll** (`actions/payroll.ts`): LOP = approved `UNPAID` leave + `ABSENT`/`HALF_DAY` attendance not covered by leave + days before joining; daily rate = monthly CTC ÷ calendar days; weekends, holidays and leave balances aren't considered. Replaced in Step 6 (payable days from the calendar); keep PF/ESI/PT/TDS as they are.
 - **Performance** (`actions/hr/performance.ts`, 811 lines, client 1,871) and **Recruitment** (`actions/recruitment.ts`, 627 lines, client 1,901): one big tabbed client each, modals for every form (against the "forms are full pages" rule). Audited in detail at Steps 8–9.
 
-### Step 1: Leave types and policies (migration 1)
+### Step 1: Leave types and policies (migration 1) ✅ done 2026-11-30 (migration `7_leave_types` applied to the shared DB with the owner's OK)
 - New `leave_types` table per business: name, code, colour, paid or unpaid, yearly entitlement, how it builds up (all at the start of the year / monthly), carry forward (none / up to N days), half days allowed, needs a document after N days, active.
 - `leaves.leave_type_id` replaces the enum: the migration creates each business's types from the six it already uses and points every existing leave at its type. The old column stays read-only until a later clean-up.
 - Settings → HR → Leave types: list + edit page; suggested starter set by country.
+
+**Done:** `leave_types` (model `LeavePolicy`) and `leaves.leave_type_id`; HR Settings (`/hr/settings`, menu "HR Settings") → Leave types list + full-page form; "Add suggested types" (names only, allowances 0). One `createLeaveRequest` (`src/lib/leave-types.ts`) for the HR screen and the portal (the portal had no overlap check). Requests write `leaves.type` from `legacyTypeFor` (paid/unpaid first) so payroll's loss of pay still works; switching a type paid ↔ unpaid rewrites its open requests. Portal balances come from the business's types (the old 12/12/18 days were made up); allowances only with the plan's leave policies; monthly types build up a twelfth a month; requests can't exceed what's left. Leave days stay calendar days (as payroll) until Step 3. Workflow `LEAVE_REQUESTED` keeps `leaveType` = old code, adds `leaveTypeName`. "Ask for a document" is stored but not shown until attachments exist (Phase 3). Performance/recruitment write actions call `assertPlanFeature`.
 
 ### Step 2: Balances and the leave year
 - Balance per employee, type and leave year = built up − taken (approved) − booked (pending) + adjustments. A `leave_adjustments` table (migration 2) holds opening balances, manual grants and comp-off credits, each with who and why (logged).

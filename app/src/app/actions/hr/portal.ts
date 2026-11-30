@@ -3,7 +3,9 @@
 import { getTenantDefaults } from "@/lib/tenant-defaults"
 import { prisma } from "@/lib/prisma"
 import { getTenantId } from "@/lib/get-tenant-id"
-import { canActForAnyEmployee, assertCanActForEmployee, findOwnEmployeeId, fireLeaveRequested } from "@/lib/employee-access"
+import { canActForAnyEmployee, assertCanActForEmployee, findOwnEmployeeId } from "@/lib/employee-access"
+import { createLeaveRequest, employeeLeaveBalances, type LeaveBalance } from "@/lib/leave-types"
+import { actionErrorMessage } from "@/lib/safe-action"
 import { createClient } from "@/lib/supabase/server"
 import { revalidatePath } from "next/cache"
 import {
@@ -16,7 +18,7 @@ import {
     ProjectPriority,
     PayslipStatus
 } from "@prisma/client"
-import { differenceInBusinessDays, startOfDay, endOfDay, subDays } from "date-fns"
+import { startOfDay, endOfDay, subDays } from "date-fns"
 import { errorMessage } from "@/lib/utils";
 import type { Prisma } from "@prisma/client"
 
@@ -68,15 +70,13 @@ export interface LeaveBalanceCategory {
     available: number
 }
 
-export interface LeaveBalancesRecord {
-    casual: LeaveBalanceCategory
-    sick: LeaveBalanceCategory
-    earned: LeaveBalanceCategory
-}
+export type LeaveBalancesRecord = LeaveBalance[]
 
 export interface LeaveRequestRecord {
     id: string
     type: LeaveType
+    /** The business's own leave type (null on requests made before it) */
+    leaveTypeName: string | null
     startDate: Date
     endDate: Date
     days: number
@@ -140,6 +140,8 @@ export interface EmployeePortalData {
     }
     attendanceHistory: AttendanceHistoryRecord[]
     leaveBalances: LeaveBalancesRecord
+    /** Active leave types to ask for (whether each allows half days) */
+    leaveTypes: { id: string; allowHalfDay: boolean }[]
     leaveRequests: LeaveRequestRecord[]
     payslips: PortalPayslipRecord[]
     tasks: PortalTaskRecord[]
@@ -292,12 +294,14 @@ export async function getEmployeePortalData(overrideEmployeeId?: string): Promis
         // 3. Leave Requests & Balances
         const allLeaves = await prisma.leave.findMany({
             where: { tenantId, employeeId },
+            include: { leaveType: { select: { name: true } } },
             orderBy: { createdAt: "desc" }
         })
 
         const leaveRequests: LeaveRequestRecord[] = allLeaves.map((l) => ({
             id: l.id,
             type: l.type,
+            leaveTypeName: l.leaveType?.name ?? null,
             startDate: l.startDate,
             endDate: l.endDate,
             days: Number(l.days),
@@ -307,25 +311,8 @@ export async function getEmployeePortalData(overrideEmployeeId?: string): Promis
             createdAt: l.createdAt
         }))
 
-        // Leave Balances calculation (Standard annual quotas: Casual 12, Sick 12, Earned 18)
-        const calculateCategory = (type: LeaveType, entitlement: number): LeaveBalanceCategory => {
-            const used = allLeaves
-                .filter((l) => l.type === type && l.status === LeaveStatus.APPROVED)
-                .reduce((acc: number, l) => acc + Number(l.days), 0)
-
-            const pending = allLeaves
-                .filter((l) => l.type === type && l.status === LeaveStatus.PENDING)
-                .reduce((acc: number, l) => acc + Number(l.days), 0)
-
-            const available = Math.max(0, entitlement - used - pending)
-            return { total: entitlement, used, pending, available }
-        }
-
-        const leaveBalances: LeaveBalancesRecord = {
-            casual: calculateCategory(LeaveType.CASUAL, 12),
-            sick: calculateCategory(LeaveType.SICK, 12),
-            earned: calculateCategory(LeaveType.ANNUAL, 18)
-        }
+        // Each of the business's leave types: its allowance this year, approved and pending days
+        const leaveBalances = await employeeLeaveBalances(tenantId, employeeId, new Date().getUTCFullYear())
 
         // 4. Payslips
         const rawPayslips = await prisma.payslip.findMany({
@@ -411,6 +398,7 @@ export async function getEmployeePortalData(overrideEmployeeId?: string): Promis
             },
             attendanceHistory,
             leaveBalances,
+            leaveTypes: await prisma.leavePolicy.findMany({ where: { tenantId, isActive: true }, select: { id: true, allowHalfDay: true } }),
             leaveRequests,
             payslips,
             tasks
@@ -542,50 +530,21 @@ export async function clockOutEmployee(
  */
 export async function applyEmployeeLeave(input: {
     employeeId: string
-    type: LeaveType
+    leaveTypeId: string
     startDate: string
     endDate: string
     reason: string
+    halfDay?: boolean
 }): Promise<{ success: boolean; error?: string }> {
     try {
         const tenantId = await getTenantId()
         await assertCanActForEmployee(tenantId, input.employeeId)
-
-        if (!input.reason.trim()) {
-            return { success: false, error: "Please provide a reason for leave" }
-        }
-
-        const start = new Date(input.startDate)
-        const end = new Date(input.endDate)
-
-        if (end < start) {
-            return { success: false, error: "End date cannot be prior to start date" }
-        }
-
-        // Calculate business days inclusive
-        const diff = Math.max(differenceInBusinessDays(end, start) + 1, 1)
-
-        const newLeave = await prisma.leave.create({
-            data: {
-                tenantId,
-                employeeId: input.employeeId,
-                type: input.type,
-                startDate: start,
-                endDate: end,
-                days: diff,
-                reason: input.reason.trim(),
-                status: LeaveStatus.PENDING
-            }
-        })
-
-        await fireLeaveRequested(tenantId, newLeave.id, input.employeeId, input.type, diff)
-
+        await createLeaveRequest(tenantId, input)
         revalidatePath("/hr/portal")
         revalidatePath("/hr")
         return { success: true }
     } catch (err) {
-        console.error("Failed to apply for leave:", err)
-        return { success: false, error: errorMessage(err) || "Failed to submit leave request" }
+        return { success: false, error: await actionErrorMessage(err, "Your leave request couldn't be sent. Please try again.") }
     }
 }
 

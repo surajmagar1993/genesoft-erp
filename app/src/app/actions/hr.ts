@@ -4,7 +4,8 @@ import { getTenantDefaults } from "@/lib/tenant-defaults"
 import { prisma } from "@/lib/prisma"
 import { tenantTimeZone, zonedDateTime } from "@/lib/timezone"
 import { nextSequence } from "@/lib/sequence"
-import { assertCanActForEmployee, fireLeaveRequested } from "@/lib/employee-access"
+import { assertCanActForEmployee } from "@/lib/employee-access"
+import { createLeaveRequest } from "@/lib/leave-types"
 import { fireWorkflowEvent } from "@/lib/workflow-engine"
 import { isDemoSeedEnabled } from "@/lib/demo-seed"
 import { getTenantRole, getTenantId, getTenantManagerId, getTenantWriterId } from "@/lib/get-tenant-id"
@@ -94,6 +95,8 @@ export interface LeaveRecord {
     employeeNumber: string
     departmentName: string | null
     type: LeaveType
+    /** The business's own leave type (Phase 2); null on requests made before it */
+    leaveTypeName: string | null
     startDate: Date
     endDate: Date
     days: number
@@ -118,6 +121,8 @@ export interface HROverviewData {
     designations: DesignationRecord[]
     todayAttendance: AttendanceRecord[]
     allLeaves: LeaveRecord[]
+    /** The business's active leave types (HR Settings → Leave types) */
+    leaveTypes: { id: string; name: string; code: string; allowHalfDay: boolean }[]
 }
 
 export interface CreateEmployeeInput {
@@ -363,6 +368,7 @@ export async function getHROverview(selectedDateStr?: string): Promise<HROvervie
     const rawLeaves = await prisma.leave.findMany({
         where: { tenantId },
         include: {
+            leaveType: { select: { name: true } },
             employee: {
                 select: {
                     displayName: true,
@@ -381,6 +387,7 @@ export async function getHROverview(selectedDateStr?: string): Promise<HROvervie
         employeeNumber: l.employee.employeeNumber,
         departmentName: l.employee.department?.name || null,
         type: l.type,
+        leaveTypeName: l.leaveType?.name ?? null,
         startDate: l.startDate,
         endDate: l.endDate,
         days: Number(l.days),
@@ -412,7 +419,12 @@ export async function getHROverview(selectedDateStr?: string): Promise<HROvervie
         departments,
         designations,
         todayAttendance,
-        allLeaves
+        allLeaves,
+        leaveTypes: await prisma.leavePolicy.findMany({
+            where: { tenantId, isActive: true },
+            orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+            select: { id: true, name: true, code: true, allowHalfDay: true },
+        }),
     }
 }
 
@@ -676,53 +688,18 @@ export async function recordAttendance(data: {
  */
 async function _submitLeaveRequest(data: {
     employeeId: string
-    type: LeaveType
+    leaveTypeId: string
     startDate: string
     endDate: string
     reason: string
+    halfDay?: boolean
 }) {
     // Self-service: anyone may request their own leave (HR access is checked for others)
     const tenantId = await getTenantWriterId()
     await assertCanActForEmployee(tenantId, data.employeeId)
-
-    if (!data.employeeId) throw new Error("Employee is required")
-    if (!data.startDate || !data.endDate) throw new Error("Start and end dates are required")
-    if (!data.reason?.trim()) throw new Error("Reason for leave is required")
-
-    const start = new Date(data.startDate)
-    const end = new Date(data.endDate)
-
-    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) throw new Error("Choose valid dates")
-    if (end < start) throw new Error("End date cannot be before start date")
-
-    // No overlapping requests for the same person
-    const overlapping = await prisma.leave.findFirst({
-        where: { tenantId, employeeId: data.employeeId, status: { in: ["PENDING", "APPROVED"] }, startDate: { lte: end }, endDate: { gte: start } },
-        select: { startDate: true, endDate: true },
-    })
-    if (overlapping) {
-        throw new Error(`There's already a leave request from ${overlapping.startDate.toISOString().slice(0, 10)} to ${overlapping.endDate.toISOString().slice(0, 10)}`)
-    }
-
-    const diffDays = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1
-
-    const newLeave = await prisma.leave.create({
-        data: {
-            tenantId,
-            employeeId: data.employeeId,
-            type: data.type,
-            startDate: start,
-            endDate: end,
-            days: diffDays,
-            reason: data.reason.trim(),
-            status: "PENDING"
-        }
-    })
-
-    await fireLeaveRequested(tenantId, newLeave.id, data.employeeId, data.type, diffDays)
-
+    const leave = await createLeaveRequest(tenantId, data)
     revalidatePath("/hr")
-    return { success: true, leave: newLeave }
+    return { success: true, leave }
 }
 
 /**

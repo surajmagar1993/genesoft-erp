@@ -70,9 +70,10 @@ describe("M12 leave", () => {
         const { tenant, user } = await createTestTenant()
         const manager = await addUser(tenant.id, "MANAGER")
         const emp = await prisma.employee.create({ data: { tenantId: tenant.id, employeeNumber: `E-${uid()}`, firstName: "Mo", displayName: "Mo Manager", email: `mo-${uid()}@example.test`, userId: manager.id } as never })
+        const cl = await prisma.leavePolicy.create({ data: { tenantId: tenant.id, name: "Casual leave", code: "CL" } })
         actAs(manager)
-        const lv = unwrap(await submitLeaveRequest({ employeeId: emp.id, type: "CASUAL" as never, startDate: "2026-11-02", endDate: "2026-11-04", reason: "Trip" }))
-        await expect(submitLeaveRequest({ employeeId: emp.id, type: "CASUAL" as never, startDate: "2026-11-04", endDate: "2026-11-05", reason: "Again" }).then(unwrap)).rejects.toThrow(/already a leave request/)
+        const lv = unwrap(await submitLeaveRequest({ employeeId: emp.id, leaveTypeId: cl.id, startDate: "2026-11-02", endDate: "2026-11-04", reason: "Trip" }))
+        await expect(submitLeaveRequest({ employeeId: emp.id, leaveTypeId: cl.id, startDate: "2026-11-04", endDate: "2026-11-05", reason: "Again" }).then(unwrap)).rejects.toThrow(/already a leave request/)
         await expect(updateLeaveStatus({ leaveId: lv.leave.id, status: "APPROVED" as never }).then(unwrap)).rejects.toThrow(/your own leave/)
         actAs(user) // the workspace admin can
         expect((unwrap(await updateLeaveStatus({ leaveId: lv.leave.id, status: "APPROVED" as never }))).success).toBe(true)

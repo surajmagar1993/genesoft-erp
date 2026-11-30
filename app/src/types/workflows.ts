@@ -208,7 +208,8 @@ export const TRIGGER_CATALOG: TriggerMeta[] = [
         description: "Fires when an employee submits vacation, sick, or casual leave.",
         fields: [
             { key: "daysCount", label: "Duration (Days)", type: "number" },
-            { key: "leaveType", label: "Leave Type", type: "string" },
+            { key: "leaveType", label: "Leave Type (code: CASUAL, SICK, ANNUAL, MATERNITY, PATERNITY, UNPAID)", type: "string" },
+            { key: "leaveTypeName", label: "Leave Type Name (the business's own)", type: "string" },
             { key: "employeeName", label: "Applicant Name", type: "string" }
         ]
     },
