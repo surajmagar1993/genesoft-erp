@@ -27,6 +27,8 @@ interface SalesDocument {
     customerEmail: string
     contactId: string | null
     contact: Contact | null
+    salespersonId?: string | null
+    salesperson?: { fullName: string | null; email: string } | null
     tenant: Tenant
     items: { productName: string; description: string | null; qty: Prisma.Decimal | number; unitPrice: Prisma.Decimal | number; taxPercent: Prisma.Decimal | number }[]
     createdAt: Date
@@ -70,6 +72,8 @@ async function salesDocumentView(tenantId: string, kind: "quote" | "order", d: S
         billTo: { name: d.customerName, email: d.customerEmail, gstin: d.contact?.gstin || "", reference: d.reference || "", quotationNumber: d.quotationNumber || "" },
         items: built.items.map((it, i) => ({ ...it, id: `${d.id}-${i}`, invoiceId: d.id })),
         contact: d.contact,
+        salespersonId: d.salespersonId ?? null,
+        salesperson: d.salesperson ?? null,
         tenant: d.tenant,
         createdAt: d.createdAt,
         updatedAt: d.updatedAt,
@@ -90,7 +94,7 @@ async function salesDocumentView(tenantId: string, kind: "quote" | "order", d: S
 
 /** A quotation in the Standard layout (titled "Quotation") */
 export async function quoteAsInvoiceView(tenantId: string, id: string): Promise<InvoiceDB | null> {
-    const q = await prisma.quote.findFirst({ where: { id, tenantId }, include: { items: true, contact: true, tenant: true } })
+    const q = await prisma.quote.findFirst({ where: { id, tenantId }, include: { items: true, contact: true, tenant: true, salesperson: { select: { fullName: true, email: true } } } })
     if (!q) return null
     return salesDocumentView(tenantId, "quote", {
         ...q, number: q.quoteNumber, date: q.quoteDate, due: q.validUntil, terms: q.termsAndConditions,
@@ -99,7 +103,7 @@ export async function quoteAsInvoiceView(tenantId: string, id: string): Promise<
 
 /** A sales order in the Standard layout (titled "Sales Order"; its expected date as the due date) */
 export async function orderAsInvoiceView(tenantId: string, id: string): Promise<InvoiceDB | null> {
-    const o = await prisma.salesOrder.findFirst({ where: { id, tenantId }, include: { items: true, contact: true, tenant: true, quote: { select: { quoteNumber: true } } } })
+    const o = await prisma.salesOrder.findFirst({ where: { id, tenantId }, include: { items: true, contact: true, tenant: true, quote: { select: { quoteNumber: true } }, salesperson: { select: { fullName: true, email: true } } } })
     if (!o) return null
     const quotationNumber = o.quote?.quoteNumber || ""
     return salesDocumentView(tenantId, "order", {

@@ -18,6 +18,7 @@ import type {
 /* ── Helper: Map Prisma Model to InvoiceDB ── */
 /** An invoice row with whichever relations the caller loaded */
 export type InvoiceWithRelations = Invoice & {
+  salesperson?: { fullName: string | null; email: string } | null
   items?: (InvoiceItem & { product?: { unit?: string | null } | null })[]
   contact?: (Pick<Contact, "displayName" | "email" | "taxNumber"> & {
     vatNumberKsa?: string | null
@@ -117,6 +118,8 @@ export function mapPrismaInvoiceToDB(inv: InvoiceWithRelations): InvoiceDB & { t
     quotation_number: billTo.quotationNumber || "",
     payment_terms: paymentTermsLabel(inv.invoiceDate, inv.dueDate, inv.paymentTerms),
     payment_terms_code: parsePaymentTerms(inv.paymentTerms),
+    salesperson_id: inv.salespersonId,
+    salesperson_name: inv.salesperson ? inv.salesperson.fullName?.trim() || inv.salesperson.email : null,
     amount_paid: inv.payments ? Math.round(inv.payments.reduce((sum, p) => sum + Number(p.amount || 0), 0) * 100) / 100 : undefined,
     eway_bill_no: ewayBillNoFor(inv) || billTo.ewayBillNo || "",
     invoice_date: inv.invoiceDate ? new Date(inv.invoiceDate).toISOString() : new Date().toISOString(),

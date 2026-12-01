@@ -1,4 +1,5 @@
 "use client"
+import { SalespersonSelect } from "@/components/sales/salesperson-select"
 import { invoiceDiscountFraction, roundMoney } from "@/lib/gst-engine"
 import { getCurrencySymbol } from "@/lib/utils"
 import { useTaxRegime } from "@/hooks/use-tax-regime"
@@ -35,6 +36,8 @@ export interface OrderFormData {
     orderDate: string
     expectedDate: string
     reference: string
+    /** Team member credited with the sale; "" = none */
+    salespersonId?: string
     status: SalesOrderStatus
     lineItems: OrderLineItem[]
     notes: string
@@ -264,6 +267,7 @@ export function OrderForm({ initialData, onSave }: OrderFormProps) {
                                     placeholder="Enter PO number"
                                 />
                             </div>
+                            <SalespersonSelect value={form.salespersonId ?? ""} onChange={(v) => update("salespersonId", v)} />
                         </div>
                     </section>
 

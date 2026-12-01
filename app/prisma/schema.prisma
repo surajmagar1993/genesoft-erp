@@ -159,8 +159,11 @@ model User {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   // Relations
-  tenant   Tenant?   @relation(fields: [tenantId], references: [id])
-  employee Employee?
+  tenant        Tenant?      @relation(fields: [tenantId], references: [id])
+  employee      Employee?
+  salesInvoices Invoice[]    @relation("InvoiceSalesperson")
+  salesQuotes   Quote[]      @relation("QuoteSalesperson")
+  salesOrders   SalesOrder[] @relation("SalesOrderSalesperson")
 
   @@index([tenantId], map: "idx_profiles_tenant_id")
   @@map("profiles")
@@ -545,6 +548,8 @@ model Invoice {
   id            String        @id @default(cuid())
   tenantId      String        @map("tenant_id") @db.Uuid
   contactId     String        @map("contact_id") @db.Uuid
+  /// Team member credited with the sale (profiles.id); cleared if they are removed
+  salespersonId String?       @map("salesperson_id") @db.Uuid
   invoiceNumber String        @map("invoice_number")
   type          InvoiceType   @default(TAX_INVOICE)
   status        InvoiceStatus @default(DRAFT)
@@ -591,6 +596,7 @@ model Invoice {
   // Relations
   tenant              Tenant               @relation(fields: [tenantId], references: [id])
   contact             Contact              @relation(fields: [contactId], references: [id])
+  salesperson         User?                @relation("InvoiceSalesperson", fields: [salespersonId], references: [id], onDelete: SetNull)
   items               InvoiceItem[]
   payments            Payment[]
   creditNotes         CreditNote[]
@@ -605,6 +611,7 @@ model Invoice {
   @@index([tenantId, invoiceDate])
   @@index([tenantId, createdAt])
   @@index([contactId], map: "idx_invoices_contact_id")
+  @@index([tenantId, salespersonId])
   @@map("invoices")
 }
 
@@ -663,11 +670,12 @@ model InvoiceItem {
 // ============================================
 
 model Quote {
-  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  tenantId    String      @map("tenant_id") @db.Uuid
-  contactId   String?     @map("contact_id") @db.Uuid // Optional link to contact
-  quoteNumber String      @map("quote_number")
-  status      QuoteStatus @default(DRAFT)
+  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId      String      @map("tenant_id") @db.Uuid
+  contactId     String?     @map("contact_id") @db.Uuid // Optional link to contact
+  salespersonId String?     @map("salesperson_id") @db.Uuid
+  quoteNumber   String      @map("quote_number")
+  status        QuoteStatus @default(DRAFT)
 
   // Basic Info
   customerName  String    @map("customer_name")
@@ -695,12 +703,14 @@ model Quote {
   // Relations
   tenant      Tenant       @relation(fields: [tenantId], references: [id])
   contact     Contact?     @relation(fields: [contactId], references: [id])
+  salesperson User?        @relation("QuoteSalesperson", fields: [salespersonId], references: [id], onDelete: SetNull)
   items       QuoteItem[]
   salesOrders SalesOrder[]
 
   @@unique([tenantId, quoteNumber])
   @@index([tenantId, status])
   @@index([contactId], map: "idx_quotes_contact_id")
+  @@index([tenantId, salespersonId])
   @@map("quotes")
 }
 
@@ -787,11 +797,12 @@ enum TaskPriority {
 // ============================================
 
 model SalesOrder {
-  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  tenantId    String           @map("tenant_id") @db.Uuid
-  contactId   String?          @map("contact_id") @db.Uuid
-  orderNumber String           @map("order_number")
-  status      SalesOrderStatus @default(DRAFT)
+  id            String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId      String           @map("tenant_id") @db.Uuid
+  contactId     String?          @map("contact_id") @db.Uuid
+  salespersonId String?          @map("salesperson_id") @db.Uuid
+  orderNumber   String           @map("order_number")
+  status        SalesOrderStatus @default(DRAFT)
 
   // Basic Info
   customerName  String    @map("customer_name")
@@ -822,6 +833,7 @@ model SalesOrder {
   // Relations
   tenant           Tenant            @relation(fields: [tenantId], references: [id])
   contact          Contact?          @relation(fields: [contactId], references: [id])
+  salesperson      User?             @relation("SalesOrderSalesperson", fields: [salespersonId], references: [id], onDelete: SetNull)
   quote            Quote?            @relation(fields: [quoteId], references: [id])
   items            SalesOrderItem[]
   deliveryChallans DeliveryChallan[]
@@ -830,6 +842,7 @@ model SalesOrder {
   @@index([tenantId, status])
   @@index([contactId], map: "idx_sales_orders_contact_id")
   @@index([quoteId], map: "idx_sales_orders_quote_id")
+  @@index([tenantId, salespersonId])
   @@map("sales_orders")
 }
 

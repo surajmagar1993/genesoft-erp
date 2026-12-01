@@ -65,6 +65,7 @@ export interface SalesOrderDB {
   terms_and_conditions: string | null
   tenant_id: string
   contact_id: string | null
+  salesperson_id?: string | null
   quote_id: string | null
   currency_code: string
   created_at: string
@@ -124,6 +125,8 @@ export interface CreateOrderPayload {
   notes?: string
   terms_and_conditions?: string
   contact_id?: string | null
+  /** Team member credited with the sale */
+  salesperson_id?: string | null
   quote_id?: string | null
   currency_code: string
   line_items: Array<{
@@ -155,7 +158,7 @@ async function orderData(tenantId: string, payload: Omit<CreateOrderPayload, "cu
     currency_code: await tenantCurrency(tenantId),
     expected_date: headerFields.expected_date || null,
   }) as Omit<Prisma.SalesOrderUncheckedCreateInput, "tenantId">
-  await assertTenantRefs(tenantId, { contact: header.contactId, quote: header.quoteId })
+  await assertTenantRefs(tenantId, { contact: header.contactId, quote: header.quoteId, user: header.salespersonId })
   return { header, items: items.map((li) => fromRow("SalesOrderItem", li) as Omit<Prisma.SalesOrderItemCreateManyInput, "orderId">) }
 }
 
@@ -291,6 +294,7 @@ export async function convertQuoteToOrder(quoteId: string): Promise<{ orderId: s
     notes: quote.notes ?? undefined,
     terms_and_conditions: quote.termsAndConditions ?? undefined,
     contact_id: quote.contactId,
+    salesperson_id: quote.salespersonId,
     quote_id: quote.id,
     currency_code: quote.currencyCode || (await tenantCurrency(tenantId)),
     line_items: quote.items.map((item) => ({
@@ -362,6 +366,7 @@ export async function convertOrderToInvoice(orderId: string): Promise<{ invoiceI
         data: {
           tenantId,
           contactId,
+          salespersonId: order.salespersonId,
           invoiceNumber,
           type: "TAX_INVOICE",
           status: "DRAFT",

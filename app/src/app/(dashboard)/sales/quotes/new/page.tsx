@@ -42,6 +42,7 @@ export default function NewQuotePage() {
             customer_name: data.customerName,
             customer_email: data.customerEmail,
             contact_id: data.contactId,
+            salesperson_id: data.salespersonId || null,
             quote_date: data.quoteDate,
             valid_until: data.validUntil,
             reference: data.reference,

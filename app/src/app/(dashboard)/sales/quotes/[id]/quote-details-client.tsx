@@ -132,6 +132,7 @@ export default function QuoteDetailsClient({ quote, listQuery }: { quote: Invoic
                     </div>
                     <div><dt className="text-xs text-muted-foreground">Reference</dt><dd className="text-base font-semibold">{quote.reference || "—"}</dd></div>
                 </dl>
+                {quote.salesperson_name && <p className="text-xs text-muted-foreground">Salesperson: <span className="font-medium text-foreground">{quote.salesperson_name}</span></p>}
             </div>
 
             {/* What's next: a draft hasn't reached the customer yet */}

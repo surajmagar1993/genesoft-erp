@@ -36,7 +36,8 @@ Making a document is fast and safe: terms set the due date, the salesperson and 
 - Invoice form: Terms select next to the dates; picking a customer fills their terms; changing the date or terms moves the due date; typing a due date switches to Custom. `invoices.payment_terms` saved; `paymentTermsLabel` prefers the saved terms.
 - Customer form: default terms.
 
-### Step 3: Salesperson (migration)
+### Step 3: Salesperson (migration) — code done 2026-12-01, migration `14_document_salesperson` waiting for the owner's OK
+> Built: `salesperson_id` (profiles, `ON DELETE SET NULL`, indexed with tenant) on invoices, quotes and sales orders; checked with `assertTenantRefs({ user })` (a member of this business). `getSalespeople(keepId)` (`actions/sales/salespeople.ts`) lists active members plus the one already on a document; `SalespersonSelect` on the three forms; carried by quote → order → invoice and quote → invoice; shown under the amounts on the invoice, quote and order pages (`salesperson_name`), not printed. Integration test `salesperson.int.test.ts`. The list filter by salesperson moves to Phase 4 (sales by salesperson report).
 - `salesperson_id` (profile uuid) on invoices, quotes and sales orders; checked on the server as an active member of the business.
 - Picker on the three forms; carried by quote → order → invoice; shown on the document and as a list filter.
 

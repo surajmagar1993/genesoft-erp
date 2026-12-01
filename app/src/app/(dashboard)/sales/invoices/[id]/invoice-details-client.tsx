@@ -298,6 +298,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                     <div><dt className="text-xs text-muted-foreground">Balance due</dt><dd className={`text-base font-semibold tabular-nums ${balanceDue > 0 ? "text-orange-700 dark:text-orange-400" : ""}`}>{money(balanceDue)}</dd></div>
                     <div><dt className="text-xs text-muted-foreground">Due date</dt><dd className={`text-base font-semibold ${isOverdue ? "text-red-700 dark:text-red-400" : ""}`}>{formatDate(invoice.valid_until)}{isOverdue && <span className="ml-1 text-xs font-medium">(overdue)</span>}</dd></div>
                 </dl>
+                {invoice.salesperson_name && <p className="text-xs text-muted-foreground">Salesperson: <span className="font-medium text-foreground">{invoice.salesperson_name}</span></p>}
             </div>
 
             {/* What's next for a draft (Zoho Books style) */}

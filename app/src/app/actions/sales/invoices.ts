@@ -1,5 +1,6 @@
 "use server"
 
+import { assertTenantRefs } from "@/lib/tenant-refs"
 import { parsePaymentTerms } from "@/lib/payment-terms"
 import { actionErrorMessage } from "@/lib/safe-action"
 import { isOwnStorageUrl } from "@/lib/storage"
@@ -118,6 +119,9 @@ export interface InvoiceDB {
   payment_terms?: string
   /** The terms chosen on the form (PaymentTerms code), null when none was saved */
   payment_terms_code?: string | null
+  /** Team member credited with the sale */
+  salesperson_id?: string | null
+  salesperson_name?: string | null
   /** Payments recorded against this invoice so far (when the caller loaded them) */
   amount_paid?: number
   /** Draft e-way bill number for this invoice, if one was made */
@@ -280,6 +284,7 @@ export async function getInvoiceById(id: string): Promise<(InvoiceDB & { tenants
       where: { id, tenantId },
       include: {
         items: { include: { product: { select: { unit: true } } } },
+        salesperson: { select: { fullName: true, email: true } },
         contact: true,
         tenant: true,
         payments: { where: { tenantId }, select: { amount: true } },
@@ -311,6 +316,8 @@ export interface CreateInvoicePayload {
   valid_until: string
   /** PaymentTerms code chosen on the form */
   payment_terms?: string
+  /** Team member credited with the sale (checked to be in this business) */
+  salesperson_id?: string | null
   reference: string
   /** The quotation this invoice follows, printed on the invoice */
   quotation_number?: string
@@ -412,6 +419,7 @@ export async function createInvoice(
       return { id: null, error: "Customer not found" }
     }
     await assertLineProducts(tenantId, payload.line_items)
+    await assertTenantRefs(tenantId, { user: payload.salesperson_id })
 
     const isProforma = payload.type === "PROFORMA"
     const finalType: InvoiceTypeEnum = isProforma ? "PROFORMA" : "TAX_INVOICE"
@@ -487,6 +495,7 @@ export async function createInvoice(
       data: {
         tenantId,
         contactId: payload.contact_id,
+        salespersonId: payload.salesperson_id || null,
         invoiceNumber,
         type: finalType as InvoiceType,
         status: (payload.status as DbInvoiceStatus) || "DRAFT",
@@ -588,6 +597,7 @@ export async function updateInvoice(
       documentDateError(payload.valid_until, "due date", false)
     if (inputError) return { error: inputError }
     await assertLineProducts(tenantId, payload.line_items)
+    await assertTenantRefs(tenantId, { user: payload.salesperson_id })
     const isProforma = payload.type === "PROFORMA"
     const finalType: InvoiceTypeEnum = isProforma ? "PROFORMA" : "TAX_INVOICE"
 
@@ -661,6 +671,7 @@ export async function updateInvoice(
           invoiceDate: new Date(payload.invoice_date || Date.now()),
           dueDate: payload.valid_until ? new Date(payload.valid_until) : null,
           ...(payload.payment_terms === undefined ? {} : { paymentTerms: parsePaymentTerms(payload.payment_terms) }),
+          ...(payload.salesperson_id === undefined ? {} : { salespersonId: payload.salesperson_id || null }),
           billTo: { ...keptBillTo, ...billToPayload },
           placeOfSupply: payload.place_of_supply || null,
           subtotal: summary.subtotal,

@@ -151,6 +151,7 @@ export default function OrderDetailsClient({ order, invoice, listQuery }: { orde
                     </div>
                     <div><dt className="text-xs text-muted-foreground">Invoice</dt><dd className="text-base font-semibold">{invoice ? <Link className="text-primary underline-offset-4 hover:underline" href={`/sales/invoices/${invoice.id}`}>{invoice.invoiceNumber}</Link> : "Not invoiced yet"}</dd></div>
                 </dl>
+                {order.salesperson_name && <p className="text-xs text-muted-foreground">Salesperson: <span className="font-medium text-foreground">{order.salesperson_name}</span></p>}
             </div>
 
             {/* What's next */}

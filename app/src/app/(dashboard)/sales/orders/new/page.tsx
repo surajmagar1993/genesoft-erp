@@ -33,6 +33,7 @@ export default function NewOrderPage() {
             notes: rest.notes,
             terms_and_conditions: rest.termsAndConditions,
             contact_id: rest.contactId,
+            salesperson_id: rest.salespersonId || null,
             quote_id: rest.quoteId,
             currency_code: "", // set on the server from the business's currency
             line_items: rest.lineItems.map(li => ({

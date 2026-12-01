@@ -65,6 +65,7 @@ export interface QuoteDB {
   terms_and_conditions: string | null
   tenant_id: string
   contact_id: string | null
+  salesperson_id?: string | null
   currency_code: string
   created_at: string
   updated_at: string
@@ -122,6 +123,8 @@ export interface CreateQuotePayload {
   notes?: string
   terms_and_conditions?: string
   contact_id?: string | null
+  /** Team member credited with the sale */
+  salesperson_id?: string | null
   currency_code: string
   line_items: Array<{
     product_name: string
@@ -152,7 +155,7 @@ async function quoteData(tenantId: string, payload: Omit<CreateQuotePayload, "cu
     currency_code: await tenantCurrency(tenantId),
     valid_until: headerFields.valid_until || null,
   }) as Omit<Prisma.QuoteUncheckedCreateInput, "tenantId">
-  await assertTenantRefs(tenantId, { contact: header.contactId })
+  await assertTenantRefs(tenantId, { contact: header.contactId, user: header.salespersonId })
   return { header, items: items.map((li) => fromRow("QuoteItem", li) as Omit<Prisma.QuoteItemCreateManyInput, "quoteId">) }
 }
 
@@ -322,6 +325,7 @@ async function _convertQuoteToInvoice(id: string) {
       data: {
         tenantId,
         contactId,
+        salespersonId: quote.salespersonId,
         invoiceNumber,
         type: "TAX_INVOICE",
         status: "DRAFT",

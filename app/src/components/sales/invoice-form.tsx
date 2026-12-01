@@ -1,5 +1,6 @@
 "use client"
 
+import { SalespersonSelect } from "@/components/sales/salesperson-select"
 import { PAYMENT_TERMS, dueDateFor, parseDefaultTerms, paymentTermsName, termsForDates, type PaymentTerms } from "@/lib/payment-terms"
 import Link from "next/link"
 import { invoiceFormStatuses } from "@/lib/invoice-input"
@@ -90,6 +91,8 @@ export interface InvoiceFormData {
   paymentTerms: PaymentTerms
   reference: string
   quotationNumber?: string
+  /** Team member credited with the sale; "" = none */
+  salespersonId?: string
   status: InvoiceStatus
   lineItems: InvoiceLineItem[]
   notes: string
@@ -591,6 +594,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                   placeholder="Enter quotation number, if any"
                 />
               </div>
+              <SalespersonSelect value={form.salespersonId ?? ""} onChange={(v) => update("salespersonId", v)} />
             </div>
 
             {/* ── GST Section ────────────────────────────────────────────── */}
