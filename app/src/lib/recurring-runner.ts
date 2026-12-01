@@ -1,4 +1,5 @@
 import { reportCaught } from "@/lib/error-reporting"
+import { dueDateFor, parseDefaultTerms } from "@/lib/payment-terms"
 import { contactPlaceOfSupply } from "@/lib/invoice-lines"
 import { invoiceDiscountFraction, roundMoney } from "@/lib/gst-engine"
 import type { Prisma } from "@prisma/client"
@@ -80,12 +81,7 @@ if (!profile) return { error: "Recurring profile not found" }
     const invoiceNumber = await nextInvoiceNumber(tenantId, "TAX_INVOICE", now)
 
     // Calculate due date based on payment terms
-    const dueDate = new Date(now)
-    let termsDays = 30
-    if (profile.paymentTerms === "NET_15") termsDays = 15
-    if (profile.paymentTerms === "NET_60") termsDays = 60
-    if (profile.paymentTerms === "DUE_ON_RECEIPT") termsDays = 0
-    dueDate.setDate(dueDate.getDate() + termsDays)
+    const dueDate = new Date(dueDateFor(parseDefaultTerms(profile.paymentTerms) ?? "NET_30", now.toISOString().slice(0, 10))!)
 
     // Contact bill to
     const billTo = {

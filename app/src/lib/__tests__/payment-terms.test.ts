@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { dueDateFor, parsePaymentTerms, termsForDates } from "../payment-terms"
+import { dueDateFor, parseDefaultTerms, parsePaymentTerms, termsForDates } from "../payment-terms"
 
 describe("dueDateFor", () => {
     it("adds net days across months and years", () => {
@@ -36,5 +36,12 @@ describe("parsePaymentTerms", () => {
         expect(parsePaymentTerms("NET_30")).toBe("NET_30")
         expect(parsePaymentTerms("Net 30")).toBeNull()
         expect(parsePaymentTerms(null)).toBeNull()
+    })
+})
+
+describe("parseDefaultTerms", () => {
+    it("never gives Custom: a typed date can't be a customer's or the business's default", () => {
+        expect(parseDefaultTerms("NET_45")).toBe("NET_45")
+        expect(parseDefaultTerms("CUSTOM")).toBeNull()
     })
 })

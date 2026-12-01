@@ -50,13 +50,13 @@ function addressOf(raw: unknown): InvoiceAddress | null {
 
 /** Payment terms as printed: the saved terms while they still match the dates, else worked out from the two dates */
 export function paymentTermsLabel(invoiceDate: Date | null | undefined, dueDate: Date | null | undefined, saved?: string | null): string {
-  if (!invoiceDate || !dueDate) return "Due on Receipt"
+  if (!invoiceDate || !dueDate) return paymentTermsName("DUE_ON_RECEIPT")
   const terms = parsePaymentTerms(saved)
   if (terms && terms !== "CUSTOM" && dueDateFor(terms, new Date(invoiceDate).toISOString().slice(0, 10)) === new Date(dueDate).toISOString().slice(0, 10)) {
     return paymentTermsName(terms)
   }
   const days = Math.round((new Date(dueDate).getTime() - new Date(invoiceDate).getTime()) / 86_400_000)
-  if (days <= 0) return "Due on Receipt"
+  if (days <= 0) return paymentTermsName("DUE_ON_RECEIPT")
   return [15, 30, 45, 60, 90].includes(days) ? `Net ${days}` : "Custom"
 }
 
@@ -116,6 +116,7 @@ export function mapPrismaInvoiceToDB(inv: InvoiceWithRelations): InvoiceDB & { t
     customer_cr_number: inv.contact?.crNumber || "",
     quotation_number: billTo.quotationNumber || "",
     payment_terms: paymentTermsLabel(inv.invoiceDate, inv.dueDate, inv.paymentTerms),
+    payment_terms_code: parsePaymentTerms(inv.paymentTerms),
     amount_paid: inv.payments ? Math.round(inv.payments.reduce((sum, p) => sum + Number(p.amount || 0), 0) * 100) / 100 : undefined,
     eway_bill_no: ewayBillNoFor(inv) || billTo.ewayBillNo || "",
     invoice_date: inv.invoiceDate ? new Date(inv.invoiceDate).toISOString() : new Date().toISOString(),

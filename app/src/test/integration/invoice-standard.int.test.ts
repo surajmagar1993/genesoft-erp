@@ -50,6 +50,7 @@ describe("Standard invoice layout data", () => {
         const id = created.id!
         expect((await prisma.invoice.findUnique({ where: { id } }))!.paymentTerms).toBe("END_OF_MONTH")
         expect((await getInvoiceById(id))!.payment_terms).toBe("Due end of month")
+        expect((await getInvoiceById(id))!.payment_terms_code).toBe("END_OF_MONTH")
 
         // A due date typed by hand no longer matches the saved terms
         const first = await getInvoiceById(id)

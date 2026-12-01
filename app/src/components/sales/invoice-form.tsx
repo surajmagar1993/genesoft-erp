@@ -1,6 +1,6 @@
 "use client"
 
-import { PAYMENT_TERMS, dueDateFor, parsePaymentTerms, termsForDates, type PaymentTerms } from "@/lib/payment-terms"
+import { PAYMENT_TERMS, dueDateFor, parseDefaultTerms, paymentTermsName, termsForDates, type PaymentTerms } from "@/lib/payment-terms"
 import Link from "next/link"
 import { invoiceFormStatuses } from "@/lib/invoice-input"
 import { getCurrencySymbol } from "@/lib/utils"
@@ -214,7 +214,8 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
       notes: regime.defaultNotes || "",
       termsAndConditions: regime.defaultTerms || "",
       invoiceNumber: nextInvoiceNumber || "",
-      ...(regime.defaultPaymentTerms ? withTerms(defaultInvoiceForm, regime.defaultPaymentTerms) : {}),
+      // Only the two fields: spreading a whole form here would wipe the defaults above
+      ...(regime.defaultPaymentTerms ? { paymentTerms: regime.defaultPaymentTerms, validUntil: dueDateFor(regime.defaultPaymentTerms, defaultInvoiceForm.invoiceDate) ?? "" } : {}),
     }
   )
 
@@ -222,10 +223,13 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
   const pickContact = (val: string) => {
     const selected = contacts?.find((c) => c.id === val)
     if (!selected) return
-    const terms = parsePaymentTerms(selected.payment_terms) ?? regime.defaultPaymentTerms
-    setForm((prev) => ({
+    const own = parseDefaultTerms(selected.payment_terms)
+    setForm((prev) => {
+      // The customer's own terms win; the business default never replaces a due date typed by hand
+      const terms = own ?? (prev.paymentTerms === "CUSTOM" && prev.validUntil ? null : regime.defaultPaymentTerms)
+      return {
       ...prev,
-      ...(terms && terms !== "CUSTOM" ? withTerms(prev, terms) : {}),
+      ...(terms ? withTerms(prev, terms) : {}),
       contactId: val,
       customerName: selected.display_name,
       customerEmail: selected.email || "",
@@ -234,7 +238,8 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
       isTaxExempt: Boolean(selected.is_tax_exempt),
       taxExemptionReason: selected.tax_exemption_reason || "",
       taxExemptionCertificate: selected.tax_exemption_certificate || "",
-    }))
+      }
+    })
   }
 
   // A new invoice started from a customer's page: pick that customer once the list has loaded
@@ -547,7 +552,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
               <div className="space-y-2">
                 <Label htmlFor="paymentTerms">Terms</Label>
                 <Select value={form.paymentTerms} onValueChange={(v) => setForm((prev) => withTerms(prev, v as PaymentTerms))}>
-                  <SelectTrigger id="paymentTerms" className="w-full"><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="paymentTerms" className="w-full"><SelectValue>{paymentTermsName(form.paymentTerms)}</SelectValue></SelectTrigger>
                   <SelectContent>
                     {PAYMENT_TERMS.map((t) => <SelectItem key={t.code} value={t.code}>{t.label}</SelectItem>)}
                   </SelectContent>

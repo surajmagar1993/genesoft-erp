@@ -114,8 +114,10 @@ export interface InvoiceDB {
   customer_cr_number?: string
   /** The quotation this invoice follows, if any */
   quotation_number?: string
-  /** Payment terms worked out from the invoice and due dates (Due on Receipt, Net 30, Custom) */
+  /** Payment terms worked out from the invoice and due dates (Due on receipt, Net 30, Custom) */
   payment_terms?: string
+  /** The terms chosen on the form (PaymentTerms code), null when none was saved */
+  payment_terms_code?: string | null
   /** Payments recorded against this invoice so far (when the caller loaded them) */
   amount_paid?: number
   /** Draft e-way bill number for this invoice, if one was made */

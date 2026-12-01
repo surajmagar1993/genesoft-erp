@@ -49,8 +49,8 @@ const saudi = {
 describe("standard invoice layout", () => {
     it("payment terms come from the dates", () => {
         const d = (s: string) => new Date(s)
-        expect(paymentTermsLabel(d("2026-07-30"), null)).toBe("Due on Receipt")
-        expect(paymentTermsLabel(d("2026-07-30"), d("2026-07-30"))).toBe("Due on Receipt")
+        expect(paymentTermsLabel(d("2026-07-30"), null)).toBe("Due on receipt")
+        expect(paymentTermsLabel(d("2026-07-30"), d("2026-07-30"))).toBe("Due on receipt")
         expect(paymentTermsLabel(d("2026-07-01"), d("2026-07-31"))).toBe("Net 30")
         expect(paymentTermsLabel(d("2026-07-30"), d("2026-08-19"))).toBe("Custom")
         // Saved terms win while they still match the dates (31 Jul is both Net 30 and end of month)

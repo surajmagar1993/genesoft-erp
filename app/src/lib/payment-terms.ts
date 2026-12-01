@@ -20,6 +20,12 @@ export function parsePaymentTerms(raw: unknown): PaymentTerms | null {
     return typeof raw === "string" && CODES.has(raw) ? (raw as PaymentTerms) : null
 }
 
+/** Terms usable as a customer's or the business's default: Custom (a typed date) can't be one */
+export function parseDefaultTerms(raw: unknown): Exclude<PaymentTerms, "CUSTOM"> | null {
+    const t = parsePaymentTerms(raw)
+    return t === "CUSTOM" ? null : t
+}
+
 export function paymentTermsName(code: PaymentTerms): string {
     return PAYMENT_TERMS.find((t) => t.code === code)!.label
 }

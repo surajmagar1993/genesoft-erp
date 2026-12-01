@@ -1,6 +1,6 @@
 "use server"
 
-import { parsePaymentTerms } from "@/lib/payment-terms"
+import { parseDefaultTerms } from "@/lib/payment-terms"
 import { prisma } from "@/lib/prisma"
 import { recordContactTransaction } from "@/lib/contact-ledger"
 import { getTenantId, getTenantManagerId, getTenantWriterId, hasModuleAccess } from "@/lib/get-tenant-id"
@@ -250,7 +250,7 @@ export async function createContact(
         mobile: formData.mobile || null,
         website: formData.website || null,
         customerGroup: formData.customer_group || "retail",
-        paymentTerms: parsePaymentTerms(formData.payment_terms),
+        paymentTerms: parseDefaultTerms(formData.payment_terms),
         // Left blank on the form → the business's own country and currency
         countryCode: formData.country_code || defaults.countryCode,
         currencyCode: formData.currency_code || defaults.currencyCode,
@@ -328,7 +328,7 @@ export async function updateContact(
         website: formData.website,
         customerGroup: formData.customer_group,
         // Blank = back to the business default; left out = unchanged
-        paymentTerms: formData.payment_terms === undefined ? undefined : parsePaymentTerms(formData.payment_terms),
+        paymentTerms: formData.payment_terms === undefined ? undefined : parseDefaultTerms(formData.payment_terms),
         // A blank country or currency on the form leaves the saved one as it is
         countryCode: formData.country_code || undefined,
         currencyCode: formData.currency_code || undefined,

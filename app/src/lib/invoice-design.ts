@@ -2,7 +2,7 @@
  * How a business wants its invoices to look, saved once in tenants.settings.invoice_design
  * (Sales → Invoices → Templates). Pure data: used by the server, the on-screen templates and the PDF.
  */
-import { parsePaymentTerms, type PaymentTerms } from "./payment-terms"
+import { parseDefaultTerms, type PaymentTerms } from "./payment-terms"
 
 export const INVOICE_SECTIONS = [
     { key: "logo", label: "Business logo" },
@@ -89,7 +89,6 @@ function text(v: unknown, max: number): string {
 export function parseInvoiceDesign(raw: unknown): InvoiceDesign {
     const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>
     const show = (r.show && typeof r.show === "object" ? r.show : {}) as Record<string, unknown>
-    const terms = parsePaymentTerms(r.defaultPaymentTerms)
     const accent = typeof r.accentColor === "string" && HEX.test(r.accentColor) ? r.accentColor.toLowerCase() : null
     return {
         accentColor: accent && contrastOnWhite(accent) >= MIN_ACCENT_CONTRAST ? accent : null,
@@ -100,7 +99,7 @@ export function parseInvoiceDesign(raw: unknown): InvoiceDesign {
         footer: text(r.footer, DESIGN_LIMITS.footer),
         defaultNotes: text(r.defaultNotes, DESIGN_LIMITS.defaultNotes),
         defaultTerms: text(r.defaultTerms, DESIGN_LIMITS.defaultTerms),
-        defaultPaymentTerms: terms === "CUSTOM" ? null : terms,
+        defaultPaymentTerms: parseDefaultTerms(r.defaultPaymentTerms),
     }
 }
 
