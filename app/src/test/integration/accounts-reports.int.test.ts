@@ -42,8 +42,14 @@ describe("accounts reports", () => {
         expect((await updateExpenseStatus(cleaning.id, "PAID" as never)).error).toBeUndefined()
         expect((await dayBook(tenant.id, "2026-11-20", "2026-11-20")).lines.some((l) => l.reference.startsWith("EXP"))).toBe(true)
 
+        // Two "Mark paid" at once post one journal
+        await createExpense({ title: "Twice", category: "Misc", accountId: rent.id, paymentAccountId: cash.id, amount: 10, expenseDate: "2026-11-21", status: "PENDING_APPROVAL", autoPostJournal: true })
+        const twice = await prisma.expense.findFirstOrThrow({ where: { tenantId: tenant.id, title: "Twice" } })
+        await Promise.all([updateExpenseStatus(twice.id, "PAID" as never), updateExpenseStatus(twice.id, "PAID" as never)])
+        expect(await prisma.journalEntry.count({ where: { tenantId: tenant.id, reference: twice.expenseNumber } })).toBe(1)
+
         const ex = await expensesByCategory(tenant.id, "2026-11-01", "2026-11-30")
-        expect(ex.rows).toEqual([{ category: "Rent & Facilities", count: 3, amount: 840, tax: 25, total: 865 }])
+        expect(ex.rows).toEqual([{ category: "Rent & Facilities", count: 3, amount: 840, tax: 25, total: 865 }, { category: "Misc", count: 1, amount: 10, tax: 0, total: 10 }])
 
         const other = await createTestTenant()
         expect((await dayBook(other.tenant.id, "2026-11-10", "2026-11-10")).lines).toEqual([])

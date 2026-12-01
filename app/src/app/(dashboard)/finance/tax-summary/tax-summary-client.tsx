@@ -13,10 +13,10 @@ import { getTaxSummary, type TaxSummaryReport } from "@/app/actions/finance/tax-
 const pad = (n: number) => String(n).padStart(2, "0")
 const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 
-function presetRange(preset: "this-month" | "last-month" | "this-quarter" | "this-year") {
-    const now = new Date()
-    const y = now.getFullYear()
-    const m = now.getMonth()
+/** Periods around the business's today (YYYY-MM-DD from the server), not the browser's calendar */
+function presetRange(preset: "this-month" | "last-month" | "this-quarter" | "this-year", today: string) {
+    const [y, mm] = today.split("-").map(Number)
+    const m = mm - 1
     switch (preset) {
         case "this-month": return { from: iso(new Date(y, m, 1)), to: iso(new Date(y, m + 1, 0)) }
         case "last-month": return { from: iso(new Date(y, m - 1, 1)), to: iso(new Date(y, m, 0)) }
@@ -28,7 +28,7 @@ function presetRange(preset: "this-month" | "last-month" | "this-quarter" | "thi
     }
 }
 
-export function TaxSummaryClient({ initial }: { initial: TaxSummaryReport }) {
+export function TaxSummaryClient({ initial, today }: { initial: TaxSummaryReport; today: string }) {
     const [report, setReport] = useState(initial)
     const [from, setFrom] = useState(initial.from)
     const [to, setTo] = useState(initial.to)
@@ -79,7 +79,7 @@ export function TaxSummaryClient({ initial }: { initial: TaxSummaryReport }) {
                     <Button onClick={() => load({ from, to })} disabled={isPending}>Show</Button>
                     <div className="flex flex-wrap gap-2">
                         {([["this-month", "This month"], ["last-month", "Last month"], ["this-quarter", "This quarter"], ["this-year", "This year"]] as const).map(([key, text]) => (
-                            <Button key={key} variant="outline" size="sm" disabled={isPending} onClick={() => load(presetRange(key))}>{text}</Button>
+                            <Button key={key} variant="outline" size="sm" disabled={isPending} onClick={() => load(presetRange(key, today))}>{text}</Button>
                         ))}
                     </div>
                 </CardContent>

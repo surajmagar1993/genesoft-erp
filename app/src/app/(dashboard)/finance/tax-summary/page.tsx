@@ -16,7 +16,8 @@ function monthRange(today: string) {
 }
 
 export default async function TaxSummaryPage() {
-    const range = monthRange((await businessToday(await getTenantId("finance"))).today)
+    const { today } = await businessToday(await getTenantId("finance"))
+    const range = monthRange(today)
     const initial = await getTaxSummary(range)
-    return <TaxSummaryClient initial={initial} />
+    return <TaxSummaryClient initial={initial} today={today} />
 }

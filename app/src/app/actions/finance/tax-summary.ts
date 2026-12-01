@@ -89,7 +89,9 @@ export async function getTaxSummary(params: { from: string; to: string }): Promi
             select: { billDate: true, currencyCode: true, exchangeRate: true, subtotal: true, taxAmount: true },
         }),
         prisma.expense.findMany({
-            where: { tenantId, status: { in: ["APPROVED", "PAID"] }, expenseDate: window },
+            where: { tenantId, status: { in: ["APPROVED", "PAID"] }, expenseDate: window,
+                // Only expenses in the books (an approved one gets its journal when paid), so this agrees with the ledger
+                journalEntryId: { not: null } },
             select: { expenseDate: true, currencyCode: true, amount: true, taxAmount: true },
         }),
     ])

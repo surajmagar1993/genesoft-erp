@@ -835,7 +835,9 @@ export async function updateExpenseStatus(
         // Read before the transaction: a lookup on the main client inside it would wait for a second connection
         const taxLabel = Number(expense.taxAmount || 0) > 0 ? inputTaxLabel((await getTenantTaxContext(tenantId)).regime) : ""
         await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
-            let journalEntryId = expense.journalEntryId
+            // Lock the row and re-read its journal, so a double click on "Mark paid" can't post it twice
+            await tx.$queryRaw`select id from expenses where id = ${id}::uuid and tenant_id = ${tenantId}::uuid for update`
+            let journalEntryId = (await tx.expense.findFirstOrThrow({ where: { id, tenantId }, select: { journalEntryId: true } })).journalEntryId
 
             // If transitioning to PAID and had no journal voucher, auto-create one
             if (
