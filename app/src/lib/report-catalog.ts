@@ -43,6 +43,8 @@ export const REPORT_GROUPS: { group: string; reports: ReportEntry[] }[] = [
         reports: [
             { title: "Profit and loss, by month, cash flow", description: "Income and costs for a period, month by month, and money in and out.", href: "/finance/reports", module: "finance", min: "VIEW" },
             { title: "Balance sheet, trial balance, account ledger", description: "From the posted journals, as of a date.", href: "/finance/ledger", module: "finance", min: "VIEW" },
+            { title: "Day book", description: "Every posted journal line for a day or a period, with debits and credits.", href: "/finance/reports/day-book", module: "finance", min: "VIEW" },
+            { title: "Expenses by category", description: "Approved and paid expenses per category for a period, before tax, tax and total.", href: "/finance/reports/expenses-by-category", module: "finance", min: "VIEW" },
             { title: "Tax summary", description: "Tax charged on sales and paid on purchases for a period.", href: "/finance/tax-summary", module: "finance", min: "VIEW" },
         ],
     },

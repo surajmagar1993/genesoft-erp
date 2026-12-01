@@ -684,6 +684,8 @@ export async function createExpense(data: CreateExpenseInput): Promise<{
 
         // Interactive transaction
         const businessCurrency = (await getTenantDefaults(tenantId)).currencyCode
+        // Read before the transaction: a lookup on the main client inside it would wait for a second connection
+        const taxLabel = inputTaxLabel((await getTenantTaxContext(tenantId)).regime)
         const result = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
             // If PAID or APPROVED and autoPostJournal is true, post a balanced Journal Entry
             if (
@@ -716,7 +718,7 @@ export async function createExpense(data: CreateExpenseInput): Promise<{
                         accountId: taxAccId,
                         debit: taxAmount,
                         credit: 0,
-                        description: `${inputTaxLabel((await getTenantTaxContext(tenantId)).regime)} (${data.title})`,
+                        description: `${taxLabel} (${data.title})`,
                         contactId: data.vendorId || null,
                     })
                 }
@@ -830,6 +832,8 @@ export async function updateExpenseStatus(
 
         if (!expense) return { error: "Expense voucher not found" }
 
+        // Read before the transaction: a lookup on the main client inside it would wait for a second connection
+        const taxLabel = inputTaxLabel((await getTenantTaxContext(tenantId)).regime)
         await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
             let journalEntryId = expense.journalEntryId
 
@@ -864,7 +868,7 @@ export async function updateExpenseStatus(
                         accountId: taxAccId,
                         debit: expense.taxAmount,
                         credit: 0,
-                        description: `${inputTaxLabel((await getTenantTaxContext(tenantId)).regime)} (${expense.title})`,
+                        description: `${taxLabel} (${expense.title})`,
                         contactId: expense.vendorId,
                     })
                 }
