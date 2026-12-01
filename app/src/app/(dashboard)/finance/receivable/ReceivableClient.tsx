@@ -26,12 +26,9 @@ interface ReceivableClientProps {
 
 export default function ReceivableClient({ summary, debtors }: ReceivableClientProps) {
 
-  const agingBuckets = [
-    { label: "0-30 Days", value: summary.agingBuckets.current, color: "bg-blue-500" },
-    { label: "31-60 Days", value: summary.agingBuckets.thirtyToSixty, color: "bg-amber-400" },
-    { label: "61-90 Days", value: summary.agingBuckets.sixtyToNinety, color: "bg-orange-500" },
-    { label: "90+ Days", value: summary.agingBuckets.ninetyPlus, color: "bg-red-600" },
-  ]
+  // Current (not due yet), 1–30, 31–60, 61–90, Over 90 days past due
+  const colors = ["bg-emerald-600", "bg-blue-500", "bg-amber-400", "bg-orange-500", "bg-red-600"]
+  const agingBuckets = summary.agingBuckets.map((b, i) => ({ label: i === 0 ? "Not due yet" : `${b.label} days overdue`, value: b.value, color: colors[i] }))
 
   const maxBucketValue = Math.max(...agingBuckets.map(b => b.value), 1)
 
@@ -112,11 +109,11 @@ export default function ReceivableClient({ summary, debtors }: ReceivableClientP
 
         <Card className="hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Aging Bucket (90+)</CardTitle>
+            <CardTitle className="text-sm font-medium">Over 90 days overdue</CardTitle>
             <Clock className="h-4 w-4 text-amber-700 dark:text-amber-400" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatCurrency(summary.agingBuckets.ninetyPlus, summary.currency)}</div>
+            <div className="text-2xl font-bold">{formatCurrency(summary.agingBuckets[4]?.value ?? 0, summary.currency)}</div>
             <p className="text-xs text-muted-foreground mt-1">
               High risk collection
             </p>
@@ -125,11 +122,11 @@ export default function ReceivableClient({ summary, debtors }: ReceivableClientP
 
         <Card className="hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Healthy Bucket (0-30)</CardTitle>
+            <CardTitle className="text-sm font-medium">Not due yet</CardTitle>
             <ArrowUpRight className="h-4 w-4 text-green-700 dark:text-green-400" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatCurrency(summary.agingBuckets.current, summary.currency)}</div>
+            <div className="text-2xl font-bold">{formatCurrency(summary.agingBuckets[0]?.value ?? 0, summary.currency)}</div>
             <p className="text-xs text-green-700 dark:text-green-400 mt-1">
               Current receivables
             </p>

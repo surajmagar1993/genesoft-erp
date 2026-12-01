@@ -1,6 +1,6 @@
 # Phase 4 plan: Reports (from ZOHO_COMPARISON.md)
 
-> **Written:** 2026-12-01 | **Status:** Step 0 done 2026-12-01; Step 1 next | Comparison: `ZOHO_COMPARISON.md` Part 3 (Phase 4) | Phases 1–3: `PHASE1_PLAN.md`, `PHASE2_PLAN.md`, `PHASE3_PLAN.md` (done)
+> **Written:** 2026-12-01 | **Status:** Steps 0–1 done 2026-12-01; Step 2 next | Comparison: `ZOHO_COMPARISON.md` Part 3 (Phase 4) | Phases 1–3: `PHASE1_PLAN.md`, `PHASE2_PLAN.md`, `PHASE3_PLAN.md` (done)
 
 ## Owner decisions (2026-12-01)
 - **Ageing:** by days past the due date; each business picks 15-day steps (Current, 1–15, 16–30, 31–45, over 45) or 30-day steps (Current, 1–30, 31–60, 61–90, over 90) on the report, kept in the link.
@@ -26,7 +26,8 @@ One Reports area that answers the questions a small business asks every week —
 - Read Finance → Reports, Receivables, Payables, General Ledger, Tax Summary, HR data (employees, attendance, leave balances) and note what each report can reuse (notes here).
 - Reports home (`/reports/all` or the Finance → Reports page reorganised): groups Sales, Receivables, Payables, Accounts, HR, each report one click away; a shared report layout (title, period/as-of picker, filters, table, totals row, CSV, Print).
 
-### Step 1: Receivables
+### Step 1: Receivables ✅ done 2026-12-01
+> Built: `openInvoicesAsOf` (`src/lib/report-receivables.ts`: issued tax invoices dated by the day, balance after payments dated by the day, locked rate to the business currency, unknown rates left out and counted) and `ageingByCustomer`; `customerBalances` (`src/lib/report-customer-balances.ts`). Pages `/finance/reports/receivables-ageing` (as of, 15/30-day steps, by customer or each invoice) and `/finance/reports/customer-balances` (period). The Receivables page (`getReceivableSummary`, `getTopDebtors`) now uses the same source (drafts/proformas no longer counted, one currency, business's today, 30-day steps with "Not due yet"). Integration test: payments after the day ignored, drafts/proformas/later invoices left out, buckets at the edges, ageing total = customer balances total, other tenant sees nothing, locked foreign rate.
 - **AR ageing summary** (one row per customer, buckets by the chosen steps) and **AR ageing details** (each unpaid invoice with days overdue), as of a date.
 - **Customer balances** (invoiced, received, credits, balance) for a period.
 

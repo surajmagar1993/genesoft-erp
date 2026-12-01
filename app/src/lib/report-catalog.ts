@@ -15,6 +15,14 @@ export interface ReportEntry {
 
 export const REPORT_GROUPS: { group: string; reports: ReportEntry[] }[] = [
     {
+        group: "Receivables",
+        reports: [
+            { title: "Receivables ageing", description: "What each customer owes, by days past the due date (15- or 30-day steps), as of a day.", href: "/finance/reports/receivables-ageing", module: "finance", min: "VIEW" },
+            { title: "Receivables ageing: each invoice", description: "Every unpaid invoice with its days overdue.", href: "/finance/reports/receivables-ageing?view=details", module: "finance", min: "VIEW" },
+            { title: "Customer balances", description: "Invoiced, received, credit notes and balance due per customer for a period.", href: "/finance/reports/customer-balances", module: "finance", min: "VIEW" },
+        ],
+    },
+    {
         group: "Accounts",
         reports: [
             { title: "Profit and loss, by month, cash flow", description: "Income and costs for a period, month by month, and money in and out.", href: "/finance/reports", module: "finance", min: "VIEW" },
