@@ -47,6 +47,7 @@ export function EmployeeForm({
         phone: employee?.phone ?? "",
         joiningDate: employee?.joiningDate ? format(new Date(employee.joiningDate), "yyyy-MM-dd") : format(new Date(), "yyyy-MM-dd"),
         status: (employee?.status ?? "ACTIVE") as EmployeeStatus,
+        exitDate: employee?.exitDate ? format(new Date(employee.exitDate), "yyyy-MM-dd") : "",
         employmentType: (employee?.employmentType ?? "FULL_TIME") as EmploymentType,
         departmentId: employee?.departmentId ?? "",
         designationId: employee?.designationId ?? "",
@@ -80,6 +81,8 @@ export function EmployeeForm({
                 phone: f.phone.trim() || undefined,
                 joiningDate: f.joiningDate || undefined,
                 status: f.status,
+                // Asked for (and kept) only while the person has left
+                exitDate: f.status === "RESIGNED" || f.status === "TERMINATED" ? f.exitDate || undefined : undefined,
                 employmentType: f.employmentType,
                 country: f.country.trim() || undefined,
                 state: f.state.trim() || undefined,
@@ -247,6 +250,13 @@ export function EmployeeForm({
                             <Label htmlFor="emp-join">Joining date</Label>
                             <Input id="emp-join" type="date" value={f.joiningDate} onChange={(e) => set({ joiningDate: e.target.value })} />
                         </div>
+                        {(f.status === "RESIGNED" || f.status === "TERMINATED") && (
+                            <div className="space-y-1.5">
+                                <Label htmlFor="emp-exit">Last working day</Label>
+                                <Input id="emp-exit" type="date" required min={f.joiningDate || undefined} value={f.exitDate} onChange={(e) => set({ exitDate: e.target.value })} />
+                                <p className="text-xs text-muted-foreground">Used for headcount and staff turnover reports.</p>
+                            </div>
+                        )}
                         <div className="space-y-1.5">
                             <Label htmlFor="emp-sal">Monthly basic salary{regime?.currency ? ` (${regime.currency})` : ""}</Label>
                             <Input id="emp-sal" type="number" min="0" step="0.01" placeholder="Enter monthly basic salary" value={f.salary} onChange={(e) => set({ salary: e.target.value })} />

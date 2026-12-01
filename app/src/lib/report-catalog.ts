@@ -39,6 +39,16 @@ export const REPORT_GROUPS: { group: string; reports: ReportEntry[] }[] = [
         ],
     },
     {
+        group: "HR",
+        reports: [
+            { title: "Headcount", description: "People employed on a day, by department or designation.", href: "/hr/reports/headcount", module: "hr", min: "FULL" },
+            { title: "Joiners and leavers", description: "Who joined and who left each month, with the month-end headcount.", href: "/hr/reports/turnover", module: "hr", min: "FULL" },
+            { title: "Leave balances", description: "Every current employee and leave type: allowance, taken, waiting, left.", href: "/hr/reports/leave-balances", module: "hr", min: "FULL" },
+            { title: "Attendance register", description: "A month's muster roll: one mark per person per day, with payable days.", href: "/hr/reports/attendance-register", module: "hr", min: "FULL" },
+            { title: "Late check-ins", description: "Check-ins after the shift start for a period.", href: "/hr/reports/late-check-ins", module: "hr", min: "FULL" },
+        ],
+    },
+    {
         group: "Accounts",
         reports: [
             { title: "Profit and loss, by month, cash flow", description: "Income and costs for a period, month by month, and money in and out.", href: "/finance/reports", module: "finance", min: "VIEW" },

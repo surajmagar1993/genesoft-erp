@@ -1441,6 +1441,8 @@ model Employee {
   dateOfBirth    DateTime?      @map("date_of_birth")
   gender         String?
   joiningDate    DateTime       @default(now()) @map("joining_date")
+  /// Last working day, set when the status becomes Resigned or Terminated (staff turnover, past headcount); calendar day at UTC midnight
+  exitDate       DateTime?      @map("exit_date")
   status         EmployeeStatus @default(ACTIVE)
   employmentType EmploymentType @default(FULL_TIME) @map("employment_type")
 

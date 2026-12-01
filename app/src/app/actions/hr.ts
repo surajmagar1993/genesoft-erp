@@ -63,6 +63,7 @@ export interface EmployeeRecord {
     dateOfBirth: Date | null
     gender: string | null
     joiningDate: Date
+    exitDate: Date | null
     status: EmployeeStatus
     employmentType: EmploymentType
     departmentId: string | null
@@ -137,6 +138,8 @@ export interface CreateEmployeeInput {
     phone?: string
     joiningDate?: string
     status?: EmployeeStatus
+    /** Last working day (YYYY-MM-DD), needed when the status is Resigned or Terminated */
+    exitDate?: string
     employmentType?: EmploymentType
     departmentId?: string
     designationId?: string
@@ -157,6 +160,8 @@ export interface UpdateEmployeeInput {
     phone?: string
     joiningDate?: string
     status?: EmployeeStatus
+    /** Last working day (YYYY-MM-DD), needed when the status is Resigned or Terminated */
+    exitDate?: string
     employmentType?: EmploymentType
     /** null clears it */
     departmentId?: string | null
@@ -279,6 +284,7 @@ export async function getHROverview(selectedDateStr?: string): Promise<HROvervie
         dateOfBirth: e.dateOfBirth,
         gender: e.gender,
         joiningDate: e.joiningDate,
+        exitDate: e.exitDate,
         status: e.status,
         employmentType: e.employmentType,
         departmentId: e.departmentId,
@@ -436,6 +442,21 @@ export async function getHROverview(selectedDateStr?: string): Promise<HROvervie
 /**
  * Creates a new employee with an auto-generated sequential ID (EMP-0001).
  */
+const hasLeft = (s: string | null | undefined) => s === "RESIGNED" || s === "TERMINATED"
+
+/**
+ * The last working day to save: required when someone is newly set to Resigned or Terminated, kept for
+ * people who already left (older records may have none), cleared when they are active again.
+ */
+function exitDateFor(status: string, raw: string | undefined, saved: Date | null, required: boolean, joining: Date | null | undefined): Date | null {
+    if (!hasLeft(status)) return null
+    const day = raw ? parseLeaveDate(raw) : saved
+    if (raw && !day) throw new Error("Choose a valid last working day")
+    if (!day && required) throw new Error("Enter the last working day for someone who resigned or was terminated")
+    if (day && joining && day < joining) throw new Error("The last working day can't be before the joining date")
+    return day ?? null
+}
+
 async function _createEmployee(data: CreateEmployeeInput) {
     const tenantId = await getTenantManagerId(MODULE)
     await assertTenantRefs(tenantId, { department: data.departmentId, designation: data.designationId, employee: data.managerId })
@@ -468,6 +489,7 @@ async function _createEmployee(data: CreateEmployeeInput) {
             // A calendar day at UTC midnight (as attendance and leave): the chosen day, else today where the business is
             joiningDate: parseLeaveDate(data.joiningDate ?? "") ?? dayDate((await businessToday(tenantId)).today),
             status: data.status || "ACTIVE",
+            exitDate: exitDateFor(data.status || "ACTIVE", data.exitDate, null, true, parseLeaveDate(data.joiningDate ?? "")),
             employmentType: data.employmentType || "FULL_TIME",
             departmentId: data.departmentId || null,
             designationId: data.designationId || null,
@@ -522,6 +544,7 @@ async function _updateEmployee(employeeId: string, data: UpdateEmployeeInput) {
         }
     }
     if (data.joiningDate !== undefined && data.joiningDate && !parseLeaveDate(data.joiningDate)) throw new Error("Choose a valid joining date")
+    const exitDate = exitDateFor(data.status ?? existing.status, data.exitDate, existing.exitDate, data.status !== undefined && !hasLeft(existing.status), data.joiningDate ? parseLeaveDate(data.joiningDate) : existing.joiningDate)
     const existingEmergency = (existing.emergencyContact || {}) as { name?: string; phone?: string }
 
     const firstName = data.firstName !== undefined ? data.firstName.trim() : existing.firstName
@@ -539,6 +562,7 @@ async function _updateEmployee(employeeId: string, data: UpdateEmployeeInput) {
             phone: data.phone !== undefined ? data.phone.trim() : undefined,
             joiningDate: data.joiningDate ? parseLeaveDate(data.joiningDate) ?? undefined : undefined,
             status: data.status,
+            exitDate,
             employmentType: data.employmentType,
             departmentId: data.departmentId === null ? null : data.departmentId,
             designationId: data.designationId === null ? null : data.designationId,
