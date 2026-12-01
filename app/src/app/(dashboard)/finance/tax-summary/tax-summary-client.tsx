@@ -85,6 +85,13 @@ export function TaxSummaryClient({ initial }: { initial: TaxSummaryReport }) {
                 </CardContent>
             </Card>
 
+            {(report.converted > 0 || report.unconverted > 0) && (
+                <p role="status" className="text-sm text-amber-800 dark:text-amber-300">
+                    {report.converted > 0 && `${report.converted} document${report.converted === 1 ? "" : "s"} in another currency converted to ${report.currency} at the rate locked on each (expenses at today's rate). `}
+                    {report.unconverted > 0 && `${report.unconverted} left out: no exchange rate was found.`}
+                </p>
+            )}
+
             <div className="grid gap-4 sm:grid-cols-3">
                 <Card>
                     <CardContent className="p-4">

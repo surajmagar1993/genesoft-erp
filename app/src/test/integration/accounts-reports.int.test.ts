@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { prisma } from "@/lib/prisma"
 import { createInvoice, type CreateInvoicePayload } from "@/app/actions/sales/invoices"
-import { createExpense } from "@/app/actions/finance/expenses"
+import { createExpense, updateExpenseStatus } from "@/app/actions/finance/expenses"
 import { dayBook, expensesByCategory } from "@/lib/report-accounts"
 import { actAs, createCustomer, createTestTenant } from "./helpers"
 
@@ -35,8 +35,15 @@ describe("accounts reports", () => {
         expect(new Set(day.map((l) => l.source))).toEqual(new Set(["Invoice", "Expense"]))
         expect((await dayBook(tenant.id, "2026-11-11", "2026-11-11")).lines).toEqual([])
 
+        // Paid later: its journal keeps the expense date (20 Nov), not the day it was marked paid
+        const later = await createExpense({ title: "Cleaning", category: "Rent & Facilities", accountId: rent.id, paymentAccountId: cash.id, amount: 40, expenseDate: "2026-11-20", status: "PENDING_APPROVAL", autoPostJournal: true })
+        expect(later.error).toBeUndefined()
+        const cleaning = await prisma.expense.findFirstOrThrow({ where: { tenantId: tenant.id, title: "Cleaning" } })
+        expect((await updateExpenseStatus(cleaning.id, "PAID" as never)).error).toBeUndefined()
+        expect((await dayBook(tenant.id, "2026-11-20", "2026-11-20")).lines.some((l) => l.reference.startsWith("EXP"))).toBe(true)
+
         const ex = await expensesByCategory(tenant.id, "2026-11-01", "2026-11-30")
-        expect(ex.rows).toEqual([{ category: "Rent & Facilities", count: 2, amount: 800, tax: 25, total: 825 }])
+        expect(ex.rows).toEqual([{ category: "Rent & Facilities", count: 3, amount: 840, tax: 25, total: 865 }])
 
         const other = await createTestTenant()
         expect((await dayBook(other.tenant.id, "2026-11-10", "2026-11-10")).lines).toEqual([])

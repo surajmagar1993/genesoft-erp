@@ -1,6 +1,9 @@
 "use server"
 
-import { lineNetAmount } from "@/lib/gst-engine"
+import { lineNetAmount, roundMoney } from "@/lib/gst-engine"
+import { toBaseRate } from "@/lib/exchange-rates"
+import { tenantTimeZone } from "@/lib/timezone"
+import { docDay, isYmd, widenedRange } from "@/lib/ageing"
 import { prisma } from "@/lib/prisma"
 import { getTenantId } from "@/lib/get-tenant-id"
 import { getTenantTaxContext } from "@/lib/tenant-tax"
@@ -31,9 +34,12 @@ export interface TaxSummaryReport {
     creditNotes: { count: number; taxable: number; tax: number }
     purchases: { billCount: number; expenseCount: number; taxable: number; tax: number }
     netTaxPayable: number
+    /** Documents in another currency: converted to the business's (locked rate; expenses at today's rate), or left out with no rate */
+    converted: number
+    unconverted: number
 }
 
-const round = (n: number) => Math.round(n * 100) / 100
+const round = roundMoney
 
 /**
  * Basic tax summary for a period: tax charged on sales invoices, less credit
@@ -44,21 +50,24 @@ export async function getTaxSummary(params: { from: string; to: string }): Promi
     const tenantId = await getTenantId(MODULE)
     const ctx = await getTenantTaxContext(tenantId)
 
-    const from = new Date(`${params.from}T00:00:00`)
-    const to = new Date(`${params.to}T23:59:59.999`)
-    if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime()) || from > to) {
+    if (!isYmd(params.from) || !isYmd(params.to) || params.from > params.to) {
         throw new Error("Choose a valid date range")
     }
+    // The business's calendar days (not the server's): query a widened window, then keep documents dated in the period
+    const window = widenedRange(params.from, params.to)
+    const timeZone = await tenantTimeZone(tenantId)
+    const inPeriod = (d: Date) => { const day = docDay(d, timeZone); return day >= params.from && day <= params.to }
 
-    const [invoices, creditNotes, bills, expenses] = await Promise.all([
+    const [invoicesAll, creditNotesAll, billsAll, expensesAll] = await Promise.all([
         prisma.invoice.findMany({
             where: {
                 tenantId,
                 type: "TAX_INVOICE",
                 status: { notIn: ["DRAFT", "CANCELLED"] },
-                invoiceDate: { gte: from, lte: to },
+                invoiceDate: window,
             },
             select: {
+                invoiceDate: true, currencyCode: true, exchangeRate: true,
                 discount: true,
                 items: {
                     select: {
@@ -70,30 +79,56 @@ export async function getTaxSummary(params: { from: string; to: string }): Promi
             },
         }),
         prisma.creditNote.findMany({
-            where: { tenantId, status: { notIn: ["DRAFT", "VOID"] }, issueDate: { gte: from, lte: to } },
-            select: { subtotal: true, taxAmount: true },
+            where: { tenantId, status: { notIn: ["DRAFT", "VOID"] }, issueDate: window },
+            select: { issueDate: true, currencyCode: true, exchangeRate: true, subtotal: true, taxAmount: true },
         }),
         prisma.bill.findMany({
-            where: { tenantId, status: { notIn: ["DRAFT", "VOID"] }, billDate: { gte: from, lte: to } },
-            select: { subtotal: true, taxAmount: true },
+            where: { tenantId, status: { notIn: ["DRAFT", "VOID"] }, billDate: window },
+            select: { billDate: true, currencyCode: true, exchangeRate: true, subtotal: true, taxAmount: true },
         }),
         prisma.expense.findMany({
-            where: { tenantId, status: { in: ["APPROVED", "PAID"] }, expenseDate: { gte: from, lte: to } },
-            select: { amount: true, taxAmount: true },
+            where: { tenantId, status: { in: ["APPROVED", "PAID"] }, expenseDate: window },
+            select: { expenseDate: true, currencyCode: true, amount: true, taxAmount: true },
         }),
     ])
 
+    // Each document in the business's currency at its locked rate (expenses have none: today's rate); none found = left out
+    const base = ctx.currency
+    const live = new Map<string, Promise<number | null>>()
+    let converted = 0
+    let unconverted = 0
+    const rateOf = async (currency: string, stored: unknown): Promise<number | null> => {
+        if (!currency || currency === base) return 1
+        const rate = stored != null ? await toBaseRate(currency, base, stored) : await (live.get(currency) ?? live.set(currency, toBaseRate(currency, base, null)).get(currency)!)
+        if (rate === null) unconverted++
+        else converted++
+        return rate
+    }
+    const withRate = async <T extends { currencyCode: string; exchangeRate?: unknown }>(rows: T[], date: (r: T) => Date) => {
+        const out: (T & { rate: number })[] = []
+        for (const r of rows) {
+            if (!inPeriod(date(r))) continue
+            const rate = await rateOf(r.currencyCode, r.exchangeRate ?? null)
+            if (rate !== null) out.push({ ...r, rate })
+        }
+        return out
+    }
+    const invoices = await withRate(invoicesAll, (r) => r.invoiceDate)
+    const creditNotes = await withRate(creditNotesAll, (r) => r.issueDate)
+    const bills = await withRate(billsAll, (r) => r.billDate)
+    const expenses = await withRate(expensesAll, (r) => r.expenseDate)
+
     const byRate = new Map<number, TaxRateRow>()
     let cgst = 0, sgst = 0, igst = 0, taxable = 0, tax = 0
-    for (const inv of invoices as { discount: unknown; items: Record<string, unknown>[] }[]) {
+    for (const inv of invoices as unknown as { rate: number; discount: unknown; items: Record<string, unknown>[] }[]) {
         // Tax is charged after the document discount, so the taxable value is too
         // Each line after its own discount, then the document discount (invoice.discount is its amount)
         const net = (it: Record<string, unknown>) => lineNetAmount(Number(it.quantity || 0), Number(it.unitPrice || 0), Number(it.discount || 0), it.discountType === "FIXED" ? "FIXED" : "PERCENT")
         const gross = inv.items.reduce((s, it) => s + net(it), 0)
         const kept = gross > 0 ? 1 - Math.min(Math.max(Number(inv.discount || 0), 0), gross) / gross : 1
         for (const item of inv.items) {
-            const n = (k: string) => Number(item[k] || 0)
-            const lineTaxable = net(item) * kept
+            const n = (k: string) => (k.endsWith("Rate") ? Number(item[k] || 0) : Number(item[k] || 0) * inv.rate)
+            const lineTaxable = net(item) * kept * inv.rate
             const rate = n("cgstRate") + n("sgstRate") + n("igstRate") + n("vatRate")
             const lineTax = n("cgstAmount") + n("sgstAmount") + n("igstAmount") + n("vatAmount")
             const row = byRate.get(rate) || { rate, taxable: 0, tax: 0, cgst: 0, sgst: 0, igst: 0 }
@@ -111,7 +146,7 @@ export async function getTaxSummary(params: { from: string; to: string }): Promi
         }
     }
 
-    const sum = <T,>(rows: T[], key: keyof T) => rows.reduce((total, row) => total + Number(row[key] || 0), 0)
+    const sum = <T extends { rate: number }>(rows: T[], key: keyof T) => rows.reduce((total, row) => total + Number(row[key] || 0) * row.rate, 0)
     const cnTax = sum(creditNotes, "taxAmount")
     const purchaseTax = sum(bills, "taxAmount") + sum(expenses, "taxAmount")
 
@@ -144,5 +179,7 @@ export async function getTaxSummary(params: { from: string; to: string }): Promi
             tax: round(purchaseTax),
         },
         netTaxPayable: round(tax - cnTax - purchaseTax),
+        converted,
+        unconverted,
     }
 }

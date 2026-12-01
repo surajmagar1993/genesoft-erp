@@ -76,6 +76,17 @@ describe("sales reports", () => {
         expect(groupSales(later, "item").find((r) => r.name === "Setup service")).toMatchObject({ sales: 190, returns: 50, net: 140 })
         expect(groupSales(later, "salesperson").find((r) => r.name === "Returns without an invoice")).toMatchObject({ sales: 0, returns: 50 })
 
+        // Tax Summary in the business's currency: a USD invoice at its locked rate counts in AED; a document with no rate is left out and counted
+        const usd = await createInvoice({ ...base(b.id, "2026-11-26"), line_items: [{ ...blank, product_name: "Export", qty: 1, unit_price: 100, tax_percent: 5 }] })
+        await prisma.invoice.update({ where: { id: usd.id! }, data: { currencyCode: "USD", exchangeRate: 3.6725 } })
+        const vendor = await createCustomer(tenant.id, "Vendor")
+        await prisma.bill.create({ data: { tenantId: tenant.id, contactId: vendor.id, billNumber: "B-XXX", status: "OPEN", billDate: new Date("2026-11-26T00:00:00Z"), dueDate: new Date("2026-11-26T00:00:00Z"), subtotal: 10, taxAmount: 1, total: 11, currencyCode: "XXX" } as never })
+        const ts2 = await getTaxSummary({ from: "2026-11-01", to: "2026-11-30" })
+        expect(ts2.sales.taxable).toBeCloseTo(2900 + 367.25, 2)
+        expect(ts2.sales.tax).toBeCloseTo(ts.sales.tax + 18.36, 1)
+        expect(ts2.purchases.billCount).toBe(0)
+        expect([ts2.converted, ts2.unconverted]).toEqual([1, 1])
+
         const other = await createTestTenant()
         expect((await salesForPeriod(other.tenant.id, "2026-11-01", "2026-11-30")).sales).toEqual([])
     })

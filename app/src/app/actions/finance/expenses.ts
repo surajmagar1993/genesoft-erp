@@ -886,7 +886,8 @@ export async function updateExpenseStatus(
                     data: {
                         tenantId,
                         entryNumber,
-                        date: new Date(),
+                        // The expense's own date, not the approval day, so the books and Expenses by category agree
+                        date: expense.expenseDate,
                         reference: expense.expenseNumber,
                         sourceType: JournalSourceType.EXPENSE,
                         narration: `${expense.title} (${expense.vendorName || "Payee"})`,

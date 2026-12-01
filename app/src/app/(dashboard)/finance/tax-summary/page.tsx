@@ -1,3 +1,5 @@
+import { businessToday } from "@/lib/attendance"
+import { getTenantId } from "@/lib/get-tenant-id"
 import { getTaxSummary } from "@/app/actions/finance/tax-summary"
 import { TaxSummaryClient } from "./tax-summary-client"
 
@@ -7,16 +9,14 @@ export const metadata = {
     title: "Tax Summary | Genesoft ERP",
 }
 
-function monthRange(date = new Date()) {
-    const y = date.getFullYear()
-    const m = date.getMonth()
-    const pad = (n: number) => String(n).padStart(2, "0")
-    const last = new Date(y, m + 1, 0).getDate()
-    return { from: `${y}-${pad(m + 1)}-01`, to: `${y}-${pad(m + 1)}-${pad(last)}` }
+/** This month in the business's calendar (not the server's) */
+function monthRange(today: string) {
+    const [y, m] = today.split("-").map(Number)
+    return { from: `${today.slice(0, 7)}-01`, to: new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10) }
 }
 
 export default async function TaxSummaryPage() {
-    const range = monthRange()
+    const range = monthRange((await businessToday(await getTenantId("finance"))).today)
     const initial = await getTaxSummary(range)
     return <TaxSummaryClient initial={initial} />
 }
