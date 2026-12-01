@@ -18,7 +18,10 @@ export default async function SalesReportPage({ searchParams }: { searchParams: 
     const by: By = sp.by === "item" || sp.by === "salesperson" ? sp.by : "customer"
     const { today } = await businessToday(tenantId)
     const to = isYmd(sp.to) ? sp.to : today
-    const from = isYmd(sp.from) && sp.from <= to ? sp.from : `${to.slice(0, 8)}01`
+    const wanted = isYmd(sp.from) && sp.from <= to ? sp.from : `${to.slice(0, 8)}01`
+    // At most 3 years in one view (every line is read)
+    const earliest = `${Number(to.slice(0, 4)) - 3}${to.slice(4)}`
+    const from = wanted < earliest ? earliest : wanted
     const data = await salesForPeriod(tenantId, from, to)
     const rows = groupSales(data, by)
     const label = GROUPS[by]
@@ -42,10 +45,10 @@ export default async function SalesReportPage({ searchParams }: { searchParams: 
                     <DateFilter name="to" label="To" value={to} />
                 </ReportFilters>
             }
-            note={data.unconverted > 0 ? <p role="status" className="text-sm text-amber-800 dark:text-amber-300">{data.unconverted} foreign-currency document{data.unconverted > 1 ? "s were" : " was"} left out: no exchange rate was found.</p> : null}
+            note={wanted < earliest ? <p role="status" className="text-sm text-amber-800 dark:text-amber-300">Shown from {from}: a report covers at most 3 years.</p> : data.unconverted > 0 ? <p role="status" className="text-sm text-amber-800 dark:text-amber-300">{data.unconverted} foreign-currency document{data.unconverted > 1 ? "s were" : " was"} left out: no exchange rate was found.</p> : null}
             columns={columns}
             rows={rows.map((r) => ({ name: r.name, count: r.count, qty: r.qty, sales: r.sales, returnsQty: r.returnsQty, returns: r.returns, net: r.net }))}
-            totals={{ name: "Total", sales: sum("sales"), returns: sum("returns"), net: sum("net") }}
+            totals={{ name: "Total", count: rows.reduce((s, r) => s + r.count, 0), qty: roundMoney(rows.reduce((s, r) => s + r.qty, 0)), returnsQty: roundMoney(rows.reduce((s, r) => s + r.returnsQty, 0)), sales: sum("sales"), returns: sum("returns"), net: sum("net") }}
             currency={data.base}
             csvName={`sales-by-${by}-${from}-to-${to}`}
             empty="No sales in this period."

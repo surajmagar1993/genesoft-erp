@@ -32,9 +32,10 @@ describe("sales reports", () => {
         // Beta, no salesperson: 1 laptop at 1,000
         expect((await createInvoice({ ...base(b.id, "2026-11-10"), line_items: [{ ...blank, product_id: laptop.id, product_name: "Laptop", qty: 1, unit_price: 1000, tax_percent: 5 }] })).error).toBeNull()
         // Not sales: a draft, a proforma, and an invoice after the period
-        await createInvoice({ ...base(b.id, "2026-11-12"), status: "DRAFT", line_items: [{ ...blank, product_name: "x", qty: 1, unit_price: 999, tax_percent: 5 }] })
-        await createInvoice({ ...base(b.id, "2026-11-12"), type: "PROFORMA", line_items: [{ ...blank, product_name: "x", qty: 1, unit_price: 777, tax_percent: 5 }] } as never)
-        await createInvoice({ ...base(b.id, "2026-12-02"), line_items: [{ ...blank, product_name: "x", qty: 1, unit_price: 555, tax_percent: 5 }] })
+        expect((await createInvoice({ ...base(b.id, "2026-11-12"), status: "DRAFT", line_items: [{ ...blank, product_name: "x", qty: 1, unit_price: 999, tax_percent: 5 }] })).error).toBeNull()
+        expect((await createInvoice({ ...base(b.id, "2026-11-12"), type: "PROFORMA", line_items: [{ ...blank, product_name: "x", qty: 1, unit_price: 777, tax_percent: 5 }] } as never)).error).toBeNull()
+        expect((await createInvoice({ ...base(b.id, "2026-12-02"), line_items: [{ ...blank, product_name: "x", qty: 1, unit_price: 555, tax_percent: 5 }] })).error).toBeNull()
+        expect(await prisma.invoice.count({ where: { tenantId: tenant.id } })).toBe(5)
         // Alpha returns one laptop (900) on the rep's invoice
         expect(await createCreditNote({ contactId: a.id, invoiceId: i1.id!, issueDate: "2026-11-20", reason: "GOODS_RETURN", items: [{ productId: laptop.id, description: "Laptop", quantity: 1, unitPrice: 900, taxRate: 5 }] } as never)).toMatchObject({ success: true })
 
@@ -68,6 +69,12 @@ describe("sales reports", () => {
         const withOld = await salesForPeriod(tenant.id, "2026-11-01", "2026-11-30")
         expect(groupSales(withOld, "item").find((r) => r.name === "Without item lines")).toMatchObject({ qty: 0, sales: 400 })
         expect(total(groupSales(withOld, "item"))).toEqual(total(groupSales(withOld, "customer")))
+
+        // A free-text return meets its sale on one row; an unlinked credit note is its own salesperson row
+        expect(await createCreditNote({ contactId: b.id, issueDate: "2026-11-25", reason: "GOODS_RETURN", items: [{ description: "Setup service — refund", quantity: 1, unitPrice: 50, taxRate: 5 }] } as never)).toMatchObject({ success: true })
+        const later = await salesForPeriod(tenant.id, "2026-11-01", "2026-11-30")
+        expect(groupSales(later, "item").find((r) => r.name === "Setup service")).toMatchObject({ sales: 190, returns: 50, net: 140 })
+        expect(groupSales(later, "salesperson").find((r) => r.name === "Returns without an invoice")).toMatchObject({ sales: 0, returns: 50 })
 
         const other = await createTestTenant()
         expect((await salesForPeriod(other.tenant.id, "2026-11-01", "2026-11-30")).sales).toEqual([])

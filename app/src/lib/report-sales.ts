@@ -7,13 +7,14 @@ import { docDay, widenedRange } from "@/lib/ageing"
 /**
  * Sales for a period (Phase 4 Step 3): issued tax invoices dated in it (no drafts, proformas or cancelled) and
  * credit notes issued in it as returns. Amounts are before tax, after line and document discounts, in the
- * business's currency at each document's locked rate. Same documents as the Tax Summary, so its taxable sales
- * equal the sales here and its credit notes the returns.
+ * business's currency at each document's locked rate. Same documents as the Tax Summary, so for a business in one
+ * currency its taxable sales equal the sales here (the Tax Summary doesn't convert other currencies yet).
  */
 export interface SaleItem { key: string; name: string; qty: number; amount: number }
 export interface SaleDoc { contactId: string; customer: string; salespersonId: string | null; salesperson: string; amount: number; items: SaleItem[] }
 
 const NO_SALESPERSON = "No salesperson"
+const UNLINKED_RETURN = "Returns without an invoice"
 const memberName = (u: { fullName: string | null } | null) => (u ? u.fullName?.trim() || "Unnamed member" : NO_SALESPERSON)
 /** Items from the catalogue group by product; free-text lines by their name */
 const itemKey = (productId: string | null, name: string) => (productId ? `p:${productId}` : `t:${name.trim().toLowerCase()}`)
@@ -32,7 +33,8 @@ export async function salesForPeriod(tenantId: string, from: string, to: string)
             },
         }),
         prisma.creditNote.findMany({
-            where: { tenantId, status: { notIn: ["DRAFT", "VOID"] }, issueDate: window },
+            // A credit note on a cancelled invoice isn't a return of anything still counted as sold
+            where: { tenantId, status: { notIn: ["DRAFT", "VOID"] }, issueDate: window, OR: [{ invoiceId: null }, { invoice: { status: { not: "CANCELLED" } } }] },
             select: {
                 id: true, issueDate: true, subtotal: true, currencyCode: true, exchangeRate: true, contactId: true,
                 contact: { select: { displayName: true } },
@@ -93,12 +95,15 @@ export async function salesForPeriod(tenantId: string, from: string, to: string)
         if (rate === null) { unconverted++; continue }
         const amount = roundMoney(Number(cn.subtotal) * rate)
         const lines = cn.items.map((li) => {
-            const name = li.product?.name || li.description || "Item"
+            // Named like invoice lines ("Name — details"), so a free-text return meets its sale on one row
+            const name = li.product?.name || li.description.split(" — ")[0].trim() || "Item"
             return { key: itemKey(li.productId, name), name, qty: Number(li.quantity), net: Number(li.quantity) * Number(li.unitPrice) }
         })
         const sp = cn.invoice?.salespersonId ?? null
         returns.push({
-            contactId: cn.contactId, customer: cn.contact?.displayName || "Customer", salespersonId: sp, salesperson: memberName(sp ? cn.invoice!.salesperson : null),
+            contactId: cn.contactId, customer: cn.contact?.displayName || "Customer",
+            // Who sold it is known only through the invoice; an unlinked credit note gets its own row
+            salespersonId: cn.invoice ? sp : "unlinked", salesperson: cn.invoice ? memberName(sp ? cn.invoice.salesperson : null) : UNLINKED_RETURN,
             amount, items: itemsOf(amount, lines),
         })
     }
