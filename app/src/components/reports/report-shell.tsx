@@ -32,7 +32,8 @@ export function ReportShell({ title, description, filters, columns, rows, totals
     empty?: string
     note?: ReactNode
 }) {
-    const show = (c: ReportColumn, v: ReportCell) => (v === null || v === "" ? "—" : c.kind === "money" ? formatCurrency(Number(v), currency) : c.kind === "number" ? Number(v).toLocaleString() : String(v))
+    // null = no value ("—"); "" = deliberately blank (e.g. days still to come on the attendance register)
+    const show = (c: ReportColumn, v: ReportCell) => (v === null ? "—" : v === "" ? "" : c.kind === "money" ? formatCurrency(Number(v), currency) : c.kind === "number" ? Number(v).toLocaleString() : String(v))
     const right = (c: ReportColumn) => c.kind === "money" || c.kind === "number"
 
     const downloadCsv = () => {
