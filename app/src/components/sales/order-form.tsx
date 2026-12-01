@@ -1,6 +1,7 @@
 "use client"
+import { LineDiscountInput } from "@/components/sales/line-discount-input"
 import { SalespersonSelect } from "@/components/sales/salesperson-select"
-import { invoiceDiscountFraction, roundMoney } from "@/lib/gst-engine"
+import { invoiceDiscountFraction, lineNetAmount, roundMoney } from "@/lib/gst-engine"
 import { getCurrencySymbol } from "@/lib/utils"
 import { useTaxRegime } from "@/hooks/use-tax-regime"
 import { getNextOrderNumber } from "@/app/actions/sales/orders"
@@ -24,6 +25,9 @@ export interface OrderLineItem {
     qty: number
     unitPrice: number
     taxPercent: number
+    /** The line's own discount, before the document discount and tax */
+    discount?: number
+    discountType?: "PERCENT" | "FIXED"
 }
 
 export type SalesOrderStatus = "DRAFT" | "CONFIRMED" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED"
@@ -75,8 +79,9 @@ const emptyLineItem: OrderLineItem = {
 }
 
 /* ── Helpers ── */
+/** After the line's own discount, as the server works it out (document-totals.ts) */
 function lineTotal(item: OrderLineItem) {
-    return item.qty * item.unitPrice
+    return lineNetAmount(Number(item.qty) || 0, Number(item.unitPrice) || 0, item.discount, item.discountType)
 }
 function lineTax(item: OrderLineItem) {
     return lineTotal(item) * (item.taxPercent / 100)
@@ -133,7 +138,7 @@ export function OrderForm({ initialData, onSave }: OrderFormProps) {
     // Same maths as the server (discount before tax): src/lib/document-totals.ts
     const subtotal = form.lineItems.reduce((sum, li) => sum + lineTotal(li), 0)
     const discountFraction = invoiceDiscountFraction(
-        form.lineItems.map((li) => ({ qty: Number(li.qty) || 0, unitPrice: Number(li.unitPrice) || 0 })),
+        form.lineItems.map((li) => ({ qty: Number(li.qty) || 0, unitPrice: Number(li.unitPrice) || 0, discount: li.discount, discountType: li.discountType })),
         Number(form.discount) || 0,
         form.discountType
     )
@@ -336,6 +341,13 @@ export function OrderForm({ initialData, onSave }: OrderFormProps) {
                                                 className="text-sm"
                                             />
                                         </div>
+                                        <LineDiscountInput
+                                            id={`disc-${item.id}`}
+                                            value={item.discount}
+                                            type={item.discountType}
+                                            currencySymbol={regime?.currency ? getCurrencySymbol(regime.currency) : "Amt"}
+                                            onChange={(discount, discountType) => update("lineItems", form.lineItems.map((li) => (li.id === item.id ? { ...li, discount, discountType } : li)))}
+                                        />
                                         <div className="space-y-1">
                                             <Label htmlFor={`tax-${item.id}`} className="text-xs text-muted-foreground">{taxLabel} %</Label>
                                             <Input
@@ -348,7 +360,7 @@ export function OrderForm({ initialData, onSave }: OrderFormProps) {
                                                 className="text-sm"
                                             />
                                         </div>
-                                        <div className="space-y-1 sm:col-span-2">
+                                        <div className="space-y-1">
                                             <p className="text-xs text-muted-foreground">Amount</p>
                                             <p className="h-9 flex items-center text-sm font-semibold tabular-nums">{formatCurrency(lineTotal(item) + lineTax(item))}</p>
                                         </div>

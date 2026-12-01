@@ -1,5 +1,6 @@
 "use client"
 
+import { LineDiscountInput } from "@/components/sales/line-discount-input"
 import { SalespersonSelect } from "@/components/sales/salesperson-select"
 import { PAYMENT_TERMS, dueDateFor, parseDefaultTerms, paymentTermsName, termsForDates, type PaymentTerms } from "@/lib/payment-terms"
 import Link from "next/link"
@@ -49,6 +50,9 @@ export interface InvoiceLineItem {
   unitPrice: number
   gstRate: GstRate
   hsnSac: string
+  /** The line's own discount, before the invoice discount and tax */
+  discount?: number
+  discountType?: "PERCENT" | "FIXED"
 }
 
 export type InvoiceStatus = "DRAFT" | "SENT" | "ACCEPTED" | "REJECTED" | "EXPIRED" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "CANCELLED"
@@ -317,6 +321,8 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
         form.lineItems.map((li) => ({
           qty: li.qty,
           unitPrice: li.unitPrice,
+          discount: li.discount,
+          discountType: li.discountType,
           gstRate: form.isTaxExempt ? 0 : li.gstRate,
           isExempt: form.isTaxExempt,
         })),
@@ -742,7 +748,9 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                     item.unitPrice,
                     form.isTaxExempt ? 0 : item.gstRate,
                     supplyType,
-                    invoiceDiscountFraction(form.lineItems, form.discount, form.discountType)
+                    invoiceDiscountFraction(form.lineItems, form.discount, form.discountType),
+                    item.discount,
+                    item.discountType
                   )
                   return (
                     <div
@@ -771,7 +779,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                         </div>
                       )}
                       {/* Two lines: what it is, then the numbers. Each field has its own label. */}
-                      <div className="grid grid-cols-2 sm:grid-cols-6 gap-x-2 gap-y-2 items-end">
+                      <div className="grid grid-cols-2 sm:grid-cols-7 gap-x-2 gap-y-2 items-end">
                         <div className="col-span-2 sm:col-span-3 space-y-1">
                           <Label htmlFor={`name-${item.id}`} className="text-xs text-muted-foreground">Product / service</Label>
                           <Input
@@ -782,7 +790,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                             className="text-sm"
                           />
                         </div>
-                        <div className="col-span-2 sm:col-span-3 space-y-1">
+                        <div className="col-span-2 sm:col-span-4 space-y-1">
                           <Label htmlFor={`desc-${item.id}`} className="text-xs text-muted-foreground">Description</Label>
                           <Input
                             id={`desc-${item.id}`}
@@ -824,6 +832,13 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                             className="text-sm"
                           />
                         </div>
+                        <LineDiscountInput
+                          id={`disc-${item.id}`}
+                          value={item.discount}
+                          type={item.discountType}
+                          currencySymbol={getCurrencySymbol(regime.currency)}
+                          onChange={(discount, discountType) => update("lineItems", form.lineItems.map((li) => (li.id === item.id ? { ...li, discount, discountType } : li)))}
+                        />
                         <div className="space-y-1">
                           <Label htmlFor={`tax-${item.id}`} className="text-xs text-muted-foreground">{taxLabel} %</Label>
                           <Select

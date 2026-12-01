@@ -38,7 +38,9 @@ export default function EditOrderPage() {
                     description: li.description || "",
                     qty: li.qty,
                     unitPrice: li.unit_price,
-                    taxPercent: li.tax_percent
+                    taxPercent: li.tax_percent,
+                    discount: Number(li.discount || 0),
+                    discountType: li.discount_type === "FIXED" ? "FIXED" as const : "PERCENT" as const,
                 })) || [],
                 notes: data.notes || "",
                 termsAndConditions: data.terms_and_conditions || "",
@@ -77,7 +79,9 @@ export default function EditOrderPage() {
                 description: li.description,
                 qty: li.qty,
                 unit_price: li.unitPrice,
-                tax_percent: li.taxPercent
+                tax_percent: li.taxPercent,
+                discount: li.discount || 0,
+                discount_type: li.discountType || "PERCENT",
             }))
         })
 

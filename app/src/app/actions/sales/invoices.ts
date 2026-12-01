@@ -49,6 +49,9 @@ export interface InvoiceLineItemDB {
   qty: number
   unit_price: number
   tax_percent: number  // legacy — kept for backwards-compat
+  /** The line's own discount as entered (lineNetAmount gives the line's value after it) */
+  discount?: number
+  discount_type?: "PERCENT" | "FIXED"
   hsn_sac: string
   cgst_percent: number
   sgst_percent: number
@@ -348,6 +351,9 @@ export interface CreateInvoicePayload {
     qty: number
     unit_price: number
     tax_percent: number
+    /** The line's own discount: a % (default) or a fixed amount, before the document discount and tax */
+    discount?: number
+    discount_type?: "PERCENT" | "FIXED"
     hsn_sac: string
     cgst_percent: number
     sgst_percent: number
@@ -379,6 +385,10 @@ async function assertCreditLimit(tenantId: string, contactId: string | null | un
 }
 
 /** An invoice line keeps one text field: "Product — details" (the mapper splits it back). */
+/** A line's own discount as sent (checked by documentLinesError first) */
+const lineDiscountOf = (li: { discount?: number }) => Number(li.discount) || 0
+const lineDiscountTypeOf = (li: { discount_type?: string }): "PERCENT" | "FIXED" => (li.discount_type === "FIXED" ? "FIXED" : "PERCENT")
+
 function lineDescription(li: { product_name?: string; description?: string }): string {
   const name = (li.product_name || "").trim()
   const details = (li.description || "").trim()
@@ -452,6 +462,8 @@ export async function createInvoice(
     const items = payload.line_items.map((li) => ({
       qty: li.qty,
       unitPrice: li.unit_price,
+      discount: lineDiscountOf(li),
+      discountType: lineDiscountTypeOf(li),
       gstRate: isTaxExempt ? 0 : cleanTaxRate(li.tax_percent),
       isExempt: isTaxExempt,
     }))
@@ -524,7 +536,9 @@ export async function createInvoice(
               hsnSacCode: li.hsn_sac || null,
               quantity: li.qty,
               unitPrice: li.unit_price,
-              ...invoiceItemTaxColumns(li.qty, li.unit_price, isTaxExempt ? 0 : cleanTaxRate(li.tax_percent), supplyType, discountFraction),
+              discount: lineDiscountOf(li),
+              discountType: lineDiscountTypeOf(li),
+              ...invoiceItemTaxColumns(li.qty, li.unit_price, isTaxExempt ? 0 : cleanTaxRate(li.tax_percent), supplyType, discountFraction, lineDiscountOf(li), lineDiscountTypeOf(li)),
             }
           }),
         },
@@ -612,6 +626,8 @@ export async function updateInvoice(
     const items = payload.line_items.map((li) => ({
       qty: li.qty,
       unitPrice: li.unit_price,
+      discount: lineDiscountOf(li),
+      discountType: lineDiscountTypeOf(li),
       gstRate: isTaxExempt ? 0 : cleanTaxRate(li.tax_percent),
       isExempt: isTaxExempt,
     }))
@@ -694,7 +710,9 @@ export async function updateInvoice(
                 hsnSacCode: li.hsn_sac || null,
                 quantity: li.qty,
                 unitPrice: li.unit_price,
-                ...invoiceItemTaxColumns(li.qty, li.unit_price, isTaxExempt ? 0 : cleanTaxRate(li.tax_percent), supplyType, discountFraction),
+                discount: lineDiscountOf(li),
+                discountType: lineDiscountTypeOf(li),
+                ...invoiceItemTaxColumns(li.qty, li.unit_price, isTaxExempt ? 0 : cleanTaxRate(li.tax_percent), supplyType, discountFraction, lineDiscountOf(li), lineDiscountTypeOf(li)),
               }
             }),
           },

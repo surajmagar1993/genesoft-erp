@@ -45,6 +45,9 @@ export interface QuoteLineItemDB {
   qty: number
   unit_price: number
   tax_percent: number
+  /** The line's own discount as entered; line_total is after it */
+  discount?: number
+  discount_type?: "PERCENT" | "FIXED"
   line_total: number
 }
 
@@ -309,6 +312,8 @@ async function _convertQuoteToInvoice(id: string) {
       quantity: Number(li.qty),
       unitPrice: Number(li.unitPrice),
       taxRate: Number(li.taxPercent ?? 0),
+      discount: Number(li.discount || 0),
+      discountType: li.discountType,
     })),
     placeOfSupply,
     { discount: Number(quote.discount || 0), discountType: quote.discountType }

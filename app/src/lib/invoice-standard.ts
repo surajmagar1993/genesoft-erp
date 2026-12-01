@@ -6,7 +6,7 @@
  */
 import type { InvoiceAddress, InvoiceDB, InvoiceLegalIds } from "@/app/actions/sales/invoices"
 import { amountInWords } from "@/lib/amount-words"
-import { invoiceDiscountFraction, roundMoney } from "@/lib/gst-engine"
+import { invoiceDiscountFraction, lineDiscountAmount, lineNetAmount, roundMoney } from "@/lib/gst-engine"
 import { DEFAULT_INVOICE_DESIGN } from "@/lib/invoice-design"
 import { getStateCodeFromName } from "@/lib/gst-returns-engine"
 import { localeForCurrency } from "@/lib/utils"
@@ -72,8 +72,10 @@ export interface StandardLine {
     rate: number
     /** Before tax, after the invoice discount's share */
     taxable: number
-    /** Qty × rate, as the India sample's Amount column */
+    /** Qty × rate less the line's own discount (the India sample's Amount column) */
     amount: number
+    /** "Discount: 10% (50.00)" when the line has its own discount, else "" */
+    discountNote: string
     cgstRate: number; cgstAmount: number
     sgstRate: number; sgstAmount: number
     igstRate: number; igstAmount: number
@@ -107,13 +109,15 @@ export function standardInvoiceData(invoice: InvoiceDB) {
     const isInter = supplyType === "inter"
     const items = invoice.invoice_line_items ?? []
     const discountFraction = invoiceDiscountFraction(
-        items.map((li) => ({ qty: num(li.qty), unitPrice: num(li.unit_price) })),
+        items.map((li) => ({ qty: num(li.qty), unitPrice: num(li.unit_price), discount: num(li.discount), discountType: li.discount_type })),
         num(invoice.discount),
         invoice.discount_type || "FIXED"
     )
 
     const lines: StandardLine[] = items.map((li, i) => {
-        const amount = roundMoney(num(li.qty) * num(li.unit_price))
+        // After the line's own discount (shown as a note under the item)
+        const amount = lineNetAmount(num(li.qty), num(li.unit_price), num(li.discount), li.discount_type)
+        const lineDiscount = lineDiscountAmount(num(li.qty), num(li.unit_price), num(li.discount), li.discount_type)
         const taxable = roundMoney(amount * (1 - discountFraction))
         const taxRate = num(li.vat_percent) || num(li.tax_percent)
         // Saved tax amounts (what was posted to the ledger); a preview without them works them out
@@ -123,6 +127,7 @@ export function standardInvoiceData(invoice: InvoiceDB) {
             n: i + 1,
             name: li.product_name,
             description: li.description,
+            discountNote: lineDiscount > 0 ? (li.discount_type === "FIXED" ? `Discount: ${fmtAmount(lineDiscount, currency)}` : `Discount: ${fmtRate(num(li.discount))}% (${fmtAmount(lineDiscount, currency)})`) : "",
             hsn: li.hsn_sac || "",
             qty: num(li.qty),
             unit: li.unit || "",

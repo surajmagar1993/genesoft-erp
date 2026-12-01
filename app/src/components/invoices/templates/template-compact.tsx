@@ -1,5 +1,6 @@
 "use client"
 
+import { lineNetAmount } from "@/lib/gst-engine"
 import React from "react"
 import { PoweredBy, TemplateExtras } from "./template-extras"
 import { TemplateProps, formatCurrency, formatDate, getInvoiceSummary } from "./template-common"
@@ -75,7 +76,7 @@ export function TemplateCompact({ invoice }: TemplateProps) {
                     <p className="text-center py-2 text-slate-500">No items on slip</p>
                 ) : (
                     items.map((li, idx) => {
-                        const rowTotal = li.qty * li.unit_price
+                        const rowTotal = lineNetAmount(li.qty, li.unit_price, li.discount, li.discount_type) // after the line's own discount
                         return (
                             <div key={li.id || idx} className="space-y-0.5">
                                 <div className="flex justify-between font-semibold text-slate-900">

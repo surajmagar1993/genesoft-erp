@@ -41,7 +41,9 @@ export default function NewOrderPage() {
                 description: li.description,
                 qty: li.qty,
                 unit_price: li.unitPrice,
-                tax_percent: li.taxPercent
+                tax_percent: li.taxPercent,
+                discount: li.discount || 0,
+                discount_type: li.discountType || "PERCENT",
             }))
         })
 

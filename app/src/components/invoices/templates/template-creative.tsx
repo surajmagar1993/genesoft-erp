@@ -1,5 +1,6 @@
 "use client"
 
+import { lineNetAmount } from "@/lib/gst-engine"
 import React from "react"
 import { PoweredBy, TemplateExtras } from "./template-extras"
 import { TemplateProps, formatCurrency, formatDate, getInvoiceSummary } from "./template-common"
@@ -94,7 +95,7 @@ export function TemplateCreative({ invoice }: TemplateProps) {
                             ) : (
                                 items.map((li, idx) => {
                                     const rate = (li.cgst_percent || 0) + (li.sgst_percent || 0) + (li.igst_percent || 0) + (li.vat_percent || 0) || li.tax_percent || 0
-                                    const rowTotal = li.qty * li.unit_price
+                                    const rowTotal = lineNetAmount(li.qty, li.unit_price, li.discount, li.discount_type) // after the line's own discount
                                     return (
                                         <tr key={li.id || idx} className={idx % 2 === 1 ? "bg-[var(--inv-accent-tint)]" : "bg-white"}>
                                             <td className="py-3 px-3 text-center text-slate-500">{idx + 1}</td>

@@ -45,6 +45,9 @@ export interface SalesOrderLineItemDB {
   qty: number
   unit_price: number
   tax_percent: number
+  /** The line's own discount as entered; line_total is after it */
+  discount?: number
+  discount_type?: "PERCENT" | "FIXED"
   line_total: number
 }
 
@@ -306,6 +309,8 @@ export async function convertQuoteToOrder(quoteId: string): Promise<{ orderId: s
       qty: Number(item.qty),
       unit_price: Number(item.unitPrice),
       tax_percent: Number(item.taxPercent),
+      discount: Number(item.discount || 0),
+      discount_type: item.discountType,
     })),
   }
 
@@ -342,11 +347,13 @@ export async function convertOrderToInvoice(orderId: string): Promise<{ invoiceI
 
     const built = await buildInvoiceLines(
       tenantId,
-      (order.items as { productName: string; description: string | null; qty: unknown; unitPrice: unknown; taxPercent: unknown }[]).map((li) => ({
+      (order.items as { productName: string; description: string | null; qty: unknown; unitPrice: unknown; taxPercent: unknown; discount: unknown; discountType: string }[]).map((li) => ({
         description: li.description?.trim() ? `${li.productName} — ${li.description}` : li.productName,
         quantity: Number(li.qty),
         unitPrice: Number(li.unitPrice),
         taxRate: Number(li.taxPercent ?? 0),
+        discount: Number(li.discount || 0),
+        discountType: li.discountType,
       })),
       contactPlaceOfSupply(order.contact),
       { discount: Number(order.discount || 0), discountType: order.discountType }

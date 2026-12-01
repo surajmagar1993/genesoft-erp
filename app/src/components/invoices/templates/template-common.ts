@@ -37,6 +37,8 @@ export function getInvoiceSummary(invoice: InvoiceDB) {
     const lineItemsForGst = items.map((li) => ({
         qty: li.qty,
         unitPrice: li.unit_price,
+        discount: li.discount,
+        discountType: li.discount_type,
         gstRate: li.cgst_percent + li.sgst_percent + li.igst_percent + (li.vat_percent || 0) || li.tax_percent || 0,
         isExempt: li.is_exempt || false,
         hsnSac: li.hsn_sac || "—"

@@ -648,13 +648,15 @@ model InvoiceItem {
   sgstAmount Decimal? @map("sgst_amount") @db.Decimal(15, 2)
   igstRate   Decimal? @map("igst_rate") @db.Decimal(5, 2)
   igstAmount Decimal? @map("igst_amount") @db.Decimal(15, 2)
-  vatRate    Decimal? @map("vat_rate") @db.Decimal(5, 2)
+  vatRate    Decimal? @map("vat_rate") @db.Decimal(6, 3)
   vatAmount  Decimal? @map("vat_amount") @db.Decimal(15, 2)
 
   // Totals & Exemption
-  isExempt  Boolean @default(false) @map("is_exempt")
-  discount  Decimal @default(0) @db.Decimal(15, 2)
-  lineTotal Decimal @map("line_total") @db.Decimal(15, 2)
+  isExempt     Boolean      @default(false) @map("is_exempt")
+  /// The line's own discount as entered: a % (discountType PERCENT) or an amount (FIXED)
+  discount     Decimal      @default(0) @db.Decimal(15, 2)
+  discountType DiscountType @default(PERCENT) @map("discount_type")
+  lineTotal    Decimal      @map("line_total") @db.Decimal(15, 2)
 
   // Relations
   invoice Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
@@ -728,14 +730,17 @@ enum DiscountType {
 }
 
 model QuoteItem {
-  id          String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  quoteId     String  @map("quote_id") @db.Uuid
-  productName String  @map("product_name")
-  description String?
-  qty         Decimal @db.Decimal(15, 2)
-  unitPrice   Decimal @map("unit_price") @db.Decimal(15, 2)
-  taxPercent  Decimal @default(18) @map("tax_percent") @db.Decimal(5, 2)
-  lineTotal   Decimal @map("line_total") @db.Decimal(15, 2)
+  id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  quoteId      String       @map("quote_id") @db.Uuid
+  productName  String       @map("product_name")
+  description  String?
+  qty          Decimal      @db.Decimal(15, 2)
+  unitPrice    Decimal      @map("unit_price") @db.Decimal(15, 2)
+  taxPercent   Decimal      @default(18) @map("tax_percent") @db.Decimal(6, 3) // 3 decimals: rates like 8.875% (US sales tax)
+  /// The line's own discount as entered (see InvoiceItem); line_total is after it
+  discount     Decimal      @default(0) @db.Decimal(15, 2)
+  discountType DiscountType @default(PERCENT) @map("discount_type")
+  lineTotal    Decimal      @map("line_total") @db.Decimal(15, 2)
 
   // Relations
   quote Quote @relation(fields: [quoteId], references: [id], onDelete: Cascade)
@@ -856,14 +861,17 @@ enum SalesOrderStatus {
 }
 
 model SalesOrderItem {
-  id          String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  orderId     String  @map("order_id") @db.Uuid
-  productName String  @map("product_name")
-  description String?
-  qty         Decimal @db.Decimal(15, 2)
-  unitPrice   Decimal @map("unit_price") @db.Decimal(15, 2)
-  taxPercent  Decimal @default(18) @map("tax_percent") @db.Decimal(5, 2)
-  lineTotal   Decimal @map("line_total") @db.Decimal(15, 2)
+  id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId      String       @map("order_id") @db.Uuid
+  productName  String       @map("product_name")
+  description  String?
+  qty          Decimal      @db.Decimal(15, 2)
+  unitPrice    Decimal      @map("unit_price") @db.Decimal(15, 2)
+  taxPercent   Decimal      @default(18) @map("tax_percent") @db.Decimal(6, 3) // 3 decimals: rates like 8.875% (US sales tax)
+  /// The line's own discount as entered (see InvoiceItem); line_total is after it
+  discount     Decimal      @default(0) @db.Decimal(15, 2)
+  discountType DiscountType @default(PERCENT) @map("discount_type")
+  lineTotal    Decimal      @map("line_total") @db.Decimal(15, 2)
 
   // Relations
   order SalesOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)

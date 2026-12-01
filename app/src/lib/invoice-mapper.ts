@@ -171,6 +171,8 @@ export function mapPrismaInvoiceToDB(inv: InvoiceWithRelations): InvoiceDB & { t
       description: sep > 0 ? text.slice(sep + 3) : "",
       qty: Number(li.quantity),
       unit_price: Number(li.unitPrice),
+      discount: Number(li.discount || 0),
+      discount_type: li.discountType === "FIXED" ? "FIXED" : "PERCENT",
       tax_percent:
         Number(li.cgstRate || 0) +
         Number(li.sgstRate || 0) +

@@ -1,5 +1,6 @@
 "use client"
 
+import { lineNetAmount } from "@/lib/gst-engine"
 import React from "react"
 import { PoweredBy, TemplateExtras } from "./template-extras"
 import { TemplateProps, formatCurrency, formatDate, getInvoiceSummary } from "./template-common"
@@ -80,7 +81,7 @@ export function TemplateMinimalist({ invoice }: TemplateProps) {
                         ) : (
                             items.map((li, idx) => {
                                 const rate = (li.cgst_percent || 0) + (li.sgst_percent || 0) + (li.igst_percent || 0) + (li.vat_percent || 0) || li.tax_percent || 0
-                                const rowTotal = li.qty * li.unit_price
+                                const rowTotal = lineNetAmount(li.qty, li.unit_price, li.discount, li.discount_type) // after the line's own discount
                                 return (
                                     <tr key={li.id || idx}>
                                         <td className="py-4 pr-4">

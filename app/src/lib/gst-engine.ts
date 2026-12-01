@@ -129,16 +129,43 @@ export interface LineItemGst extends GstSplit {
   lineTotal: number // taxable + total tax
 }
 
+export type DiscountKind = "PERCENT" | "FIXED"
+
+/**
+ * What a line's own discount takes off qty × price: a percentage (capped at 100%) or a
+ * fixed amount (never more than the line). Zero, negative or missing = nothing.
+ */
+export function lineDiscountAmount(qty: number, unitPrice: number, discount: number = 0, discountType: DiscountKind = "PERCENT"): number {
+  const gross = qty * unitPrice
+  const d = Number(discount) || 0
+  if (!(gross > 0) || !(d > 0)) return 0
+  return roundMoney(discountType === "FIXED" ? Math.min(d, gross) : (gross * Math.min(d, 100)) / 100)
+}
+
+/** A line's value after its own discount, before the document discount and tax */
+export function lineNetAmount(qty: number, unitPrice: number, discount: number = 0, discountType: DiscountKind = "PERCENT"): number {
+  return roundMoney(qty * unitPrice - lineDiscountAmount(qty, unitPrice, discount, discountType))
+}
+
+/** A line as the totals see it; `discount`/`discountType` are its own discount */
+export interface PricedLine {
+  qty: number
+  unitPrice: number
+  discount?: number
+  discountType?: DiscountKind
+}
+
 /**
  * The share of every line that a document-level discount takes off (0 to 1).
  * A discount is never negative and never more than the lines add up to.
  */
 export function invoiceDiscountFraction(
-  lineItems: { qty: number; unitPrice: number }[],
+  lineItems: PricedLine[],
   discount: number,
   discountType: "PERCENT" | "FIXED"
 ): number {
-  const subtotal = lineItems.reduce((sum, l) => sum + l.qty * l.unitPrice, 0)
+  // After each line's own discount: the document discount is shared over what the lines come to
+  const subtotal = lineItems.reduce((sum, l) => sum + lineNetAmount(l.qty, l.unitPrice, l.discount, l.discountType), 0)
   if (!(subtotal > 0) || !Number.isFinite(discount) || discount <= 0) return 0
   if (discountType === "PERCENT") return Math.min(discount, 100) / 100
   return Math.min(discount, subtotal) / subtotal
@@ -146,18 +173,20 @@ export function invoiceDiscountFraction(
 
 /**
  * Compute all GST amounts for a single line item. Tax is charged on the value
- * after the document's discount (`discountFraction`, from
- * invoiceDiscountFraction); `taxableAmount` stays the line's value before it,
- * so the document reads: lines, less discount, plus tax.
+ * after the line's own discount and the document's discount (`discountFraction`,
+ * from invoiceDiscountFraction); `taxableAmount` is the line's value after its own
+ * discount but before the document's, so the document reads: lines, less discount, plus tax.
  */
 export function computeLineItemGst(
   qty: number,
   unitPrice: number,
   gstRate: number,
   supplyType: SupplyType,
-  discountFraction: number = 0
+  discountFraction: number = 0,
+  lineDiscount: number = 0,
+  lineDiscountType: DiscountKind = "PERCENT"
 ): LineItemGst {
-  const taxableAmount = qty * unitPrice
+  const taxableAmount = lineNetAmount(qty, unitPrice, lineDiscount, lineDiscountType)
   const taxBase = taxableAmount * (1 - Math.min(Math.max(discountFraction, 0), 1))
   const split = computeGstSplit(gstRate, supplyType)
 
@@ -211,9 +240,7 @@ export interface InvoiceGstSummary {
   exemptSubtotal?: number
 }
 
-export interface SummaryLineItem {
-  qty: number
-  unitPrice: number
+export interface SummaryLineItem extends PricedLine {
   gstRate: number
   isExempt?: boolean
 }
@@ -246,7 +273,7 @@ export function computeInvoiceGstSummary(
   for (const item of lineItems) {
     const itemIsExempt = invoiceIsExempt || Boolean(item.isExempt)
     const effectiveRate = itemIsExempt ? 0 : item.gstRate
-    const gst = computeLineItemGst(item.qty, item.unitPrice, effectiveRate, supplyType, discountFraction)
+    const gst = computeLineItemGst(item.qty, item.unitPrice, effectiveRate, supplyType, discountFraction, item.discount, item.discountType)
     subtotal += gst.taxableAmount
     if (itemIsExempt) {
       exemptSubtotal += gst.taxableAmount
@@ -314,7 +341,7 @@ export function computeHsnSummary(
   for (const item of lineItems) {
     const hsn = item.hsnSac || "Unspecified"
     const effectiveRate = item.isExempt ? 0 : item.gstRate
-    const gross = computeLineItemGst(item.qty, item.unitPrice, effectiveRate, supplyType, discountFraction)
+    const gross = computeLineItemGst(item.qty, item.unitPrice, effectiveRate, supplyType, discountFraction, item.discount, item.discountType)
     const gst = { ...gross, taxableAmount: roundMoney(gross.taxableAmount * (1 - discountFraction)) }
 
     const existing = map.get(hsn)

@@ -13,7 +13,7 @@ import {
   Image,
 } from "@react-pdf/renderer"
 import type { InvoiceDB, InvoiceLineItemDB } from "@/app/actions/sales/invoices"
-import { computeInvoiceGstSummary, computeHsnSummary, invoiceDiscountFraction } from "@/lib/gst-engine"
+import { computeInvoiceGstSummary, computeHsnSummary, invoiceDiscountFraction, lineNetAmount } from "@/lib/gst-engine"
 import { COMPANY } from "@/lib/constants/company"
 import { getCurrencySymbol } from "@/lib/utils"
 import { accentShades, DEFAULT_INVOICE_DESIGN } from "@/lib/invoice-design"
@@ -430,6 +430,8 @@ export function TaxInvoice({ invoice, templateId, zatcaQrDataUrl }: TaxInvoicePr
     items.map((li) => ({
       qty: li.qty,
       unitPrice: li.unit_price,
+      discount: li.discount,
+      discountType: li.discount_type,
       gstRate: isTaxExempt ? 0 : li.tax_percent,
       isExempt: isTaxExempt,
     })),
@@ -449,12 +451,14 @@ export function TaxInvoice({ invoice, templateId, zatcaQrDataUrl }: TaxInvoicePr
     items.map((li) => ({
       qty: li.qty,
       unitPrice: li.unit_price,
+      discount: li.discount,
+      discountType: li.discount_type,
       gstRate: isTaxExempt ? 0 : li.tax_percent,
       hsnSac: li.hsn_sac,
       isExempt: isTaxExempt,
     })),
     supplyType,
-    invoiceDiscountFraction(items.map((li) => ({ qty: li.qty, unitPrice: li.unit_price })), invoice.discount ?? 0, invoice.discount_type ?? "PERCENT")
+    invoiceDiscountFraction(items.map((li) => ({ qty: li.qty, unitPrice: li.unit_price, discount: li.discount, discountType: li.discount_type })), invoice.discount ?? 0, invoice.discount_type ?? "PERCENT")
   )
 
   // Bank Info from tenant.settings
@@ -588,7 +592,7 @@ export function TaxInvoice({ invoice, templateId, zatcaQrDataUrl }: TaxInvoicePr
 
           {/* Rows */}
           {items.map((item, idx) => {
-            const taxable = item.qty * item.unit_price
+            const taxable = lineNetAmount(item.qty, item.unit_price, item.discount, item.discount_type) // after the line's own discount
             const rowTotal = taxable + item.cgst_amount + item.sgst_amount + item.igst_amount + (item.vat_amount || 0)
             return (
               <View

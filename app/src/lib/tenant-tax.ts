@@ -45,8 +45,8 @@ export function cleanTaxRate(rate: unknown): number {
  * Prisma InvoiceItem tax columns for one line, computed on the server.
  * `discountFraction` is the document discount's share (invoiceDiscountFraction).
  */
-export function invoiceItemTaxColumns(qty: number, unitPrice: number, rate: number, supplyType: SupplyType, discountFraction: number = 0) {
-    const t = computeLineItemGst(qty, unitPrice, rate, supplyType, discountFraction)
+export function invoiceItemTaxColumns(qty: number, unitPrice: number, rate: number, supplyType: SupplyType, discountFraction: number = 0, lineDiscount: number = 0, lineDiscountType: "PERCENT" | "FIXED" = "PERCENT") {
+    const t = computeLineItemGst(qty, unitPrice, rate, supplyType, discountFraction, lineDiscount, lineDiscountType)
     return {
         cgstRate: t.cgstPercent,
         cgstAmount: t.cgstAmount,

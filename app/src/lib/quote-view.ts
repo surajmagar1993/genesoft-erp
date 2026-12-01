@@ -30,7 +30,7 @@ interface SalesDocument {
     salespersonId?: string | null
     salesperson?: { fullName: string | null; email: string } | null
     tenant: Tenant
-    items: { productName: string; description: string | null; qty: Prisma.Decimal | number; unitPrice: Prisma.Decimal | number; taxPercent: Prisma.Decimal | number }[]
+    items: { productName: string; description: string | null; qty: Prisma.Decimal | number; unitPrice: Prisma.Decimal | number; taxPercent: Prisma.Decimal | number; discount?: Prisma.Decimal | number; discountType?: string }[]
     createdAt: Date
     updatedAt: Date
 }
@@ -47,6 +47,8 @@ async function salesDocumentView(tenantId: string, kind: "quote" | "order", d: S
         quantity: Number(i.qty),
         unitPrice: Number(i.unitPrice),
         taxRate: Number(i.taxPercent),
+        discount: Number(i.discount || 0),
+        discountType: i.discountType,
     }))
     const built = lines.length
         ? await buildInvoiceLines(tenantId, lines, placeOfSupply, { discount: Number(d.discount || 0), discountType: d.discountType })

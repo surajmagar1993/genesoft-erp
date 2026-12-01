@@ -84,6 +84,8 @@ function NewInvoiceFormWrapper() {
                     qty: li.qty,
                     unit_price: li.unitPrice,
                     tax_percent: li.gstRate,
+                    discount: li.discount || 0,
+                    discount_type: li.discountType || "PERCENT",
                     hsn_sac: li.hsnSac,
                     cgst_percent: gst.cgstPercent,
                     sgst_percent: gst.sgstPercent,

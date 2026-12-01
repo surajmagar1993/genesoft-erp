@@ -1,6 +1,6 @@
 import { getTenantTaxContext, invoiceItemTaxColumns, supplyTypeFor, type TenantTaxContext } from "@/lib/tenant-tax"
 import { getStateNameFromCode } from "@/lib/gst-returns-engine"
-import { invoiceDiscountFraction, isValidGstin, roundMoney } from "@/lib/gst-engine"
+import { invoiceDiscountFraction, isValidGstin, lineNetAmount, roundMoney, type DiscountKind } from "@/lib/gst-engine"
 
 /**
  * Builds invoice line items and totals with the business's own tax rules
@@ -15,6 +15,9 @@ export interface InvoiceLineInput {
     taxRate?: number
     hsnSacCode?: string | null
     productId?: string | null
+    /** The line's own discount, carried from a quote or order */
+    discount?: number
+    discountType?: DiscountKind | string | null
 }
 
 export async function buildInvoiceLines(
@@ -31,14 +34,15 @@ export async function buildInvoiceLines(
         const unitPrice = Number(l.unitPrice)
         if (!(qty > 0)) throw new Error(`Quantity must be greater than zero (${l.description})`)
         if (!(unitPrice >= 0)) throw new Error(`Price can't be negative (${l.description})`)
-        return { l, qty, unitPrice }
+        const discountType: DiscountKind = l.discountType === "FIXED" ? "FIXED" : "PERCENT"
+        return { l, qty, unitPrice, discount: Number(l.discount) || 0, discountType }
     })
     const fraction = invoiceDiscountFraction(
-        parsed.map((p) => ({ qty: p.qty, unitPrice: p.unitPrice })),
+        parsed.map((p) => ({ qty: p.qty, unitPrice: p.unitPrice, discount: p.discount, discountType: p.discountType })),
         Number(docDiscount?.discount || 0),
         docDiscount?.discountType === "PERCENT" ? "PERCENT" : "FIXED"
     )
-    const items = parsed.map(({ l, qty, unitPrice }) => {
+    const items = parsed.map(({ l, qty, unitPrice, discount, discountType }) => {
         const rate = l.taxRate ?? ctx.regime.defaultRate
         return {
             productId: l.productId || null,
@@ -46,10 +50,12 @@ export async function buildInvoiceLines(
             hsnSacCode: l.hsnSacCode || null,
             quantity: qty,
             unitPrice,
-            ...invoiceItemTaxColumns(qty, unitPrice, rate, supplyType, fraction),
+            discount,
+            discountType,
+            ...invoiceItemTaxColumns(qty, unitPrice, rate, supplyType, fraction, discount, discountType),
         }
     })
-    const subtotal = roundMoney(items.reduce((s, i) => s + i.quantity * i.unitPrice, 0))
+    const subtotal = roundMoney(items.reduce((s, i) => s + lineNetAmount(i.quantity, i.unitPrice, i.discount, i.discountType), 0))
     const taxAmount = roundMoney(items.reduce((s, i) => s + i.cgstAmount + i.sgstAmount + i.igstAmount + i.vatAmount, 0))
     const discount = roundMoney(subtotal * fraction)
     const total = roundMoney(subtotal - discount + taxAmount)

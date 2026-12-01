@@ -68,6 +68,8 @@ export default function EditInvoiceClient({ invoice }: Props) {
             unitPrice: li.unit_price,
             gstRate: (li.tax_percent ?? 18) as GstRate,
             hsnSac: li.hsn_sac ?? "",
+            discount: li.discount || 0,
+            discountType: li.discount_type ?? "PERCENT",
         })),
     }), [invoice])
 
@@ -115,6 +117,8 @@ export default function EditInvoiceClient({ invoice }: Props) {
                     qty: li.qty,
                     unit_price: li.unitPrice,
                     tax_percent: li.gstRate,
+                    discount: li.discount || 0,
+                    discount_type: li.discountType || "PERCENT",
                     hsn_sac: li.hsnSac,
                     cgst_percent: gst.cgstPercent,
                     sgst_percent: gst.sgstPercent,

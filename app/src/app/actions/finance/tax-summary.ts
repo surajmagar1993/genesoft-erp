@@ -1,5 +1,6 @@
 "use server"
 
+import { lineNetAmount } from "@/lib/gst-engine"
 import { prisma } from "@/lib/prisma"
 import { getTenantId } from "@/lib/get-tenant-id"
 import { getTenantTaxContext } from "@/lib/tenant-tax"
@@ -61,7 +62,7 @@ export async function getTaxSummary(params: { from: string; to: string }): Promi
                 discount: true,
                 items: {
                     select: {
-                        quantity: true, unitPrice: true,
+                        quantity: true, unitPrice: true, discount: true, discountType: true,
                         cgstRate: true, sgstRate: true, igstRate: true, vatRate: true,
                         cgstAmount: true, sgstAmount: true, igstAmount: true, vatAmount: true,
                     },
@@ -86,11 +87,13 @@ export async function getTaxSummary(params: { from: string; to: string }): Promi
     let cgst = 0, sgst = 0, igst = 0, taxable = 0, tax = 0
     for (const inv of invoices as { discount: unknown; items: Record<string, unknown>[] }[]) {
         // Tax is charged after the document discount, so the taxable value is too
-        const gross = inv.items.reduce((s, it) => s + Number(it.quantity || 0) * Number(it.unitPrice || 0), 0)
+        // Each line after its own discount, then the document discount (invoice.discount is its amount)
+        const net = (it: Record<string, unknown>) => lineNetAmount(Number(it.quantity || 0), Number(it.unitPrice || 0), Number(it.discount || 0), it.discountType === "FIXED" ? "FIXED" : "PERCENT")
+        const gross = inv.items.reduce((s, it) => s + net(it), 0)
         const kept = gross > 0 ? 1 - Math.min(Math.max(Number(inv.discount || 0), 0), gross) / gross : 1
         for (const item of inv.items) {
             const n = (k: string) => Number(item[k] || 0)
-            const lineTaxable = n("quantity") * n("unitPrice") * kept
+            const lineTaxable = net(item) * kept
             const rate = n("cgstRate") + n("sgstRate") + n("igstRate") + n("vatRate")
             const lineTax = n("cgstAmount") + n("sgstAmount") + n("igstAmount") + n("vatAmount")
             const row = byRate.get(rate) || { rate, taxable: 0, tax: 0, cgst: 0, sgst: 0, igst: 0 }

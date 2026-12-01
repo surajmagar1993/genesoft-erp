@@ -114,6 +114,7 @@ function IndiaLayout({ invoice, d }: { invoice: InvoiceDB; d: StandardInvoiceDat
                             <td className={`border-r ${B} px-1.5 py-1`}>
                                 <p>{l.name}</p>
                                 {l.description && <p className="whitespace-pre-line">{l.description}</p>}
+                                {l.discountNote && <p>{l.discountNote}</p>}
                             </td>
                             {showHsn && <td className={`border-r ${B} px-1 py-1`}>{l.hsn}</td>}
                             <td className={`border-r ${B} px-1 py-1 text-right`}>{fmtAmount(l.qty, cur)}{l.unit && <><br />{l.unit}</>}</td>
@@ -362,7 +363,7 @@ function SaudiLayout({ invoice, d }: { invoice: InvoiceDB; d: StandardInvoiceDat
                 <tbody>
                     {d.lines.map((l) => (
                         <tr key={l.n} className={`border-t ${G} align-top`}>
-                            <td className={`border-r ${G} px-1.5 py-1.5`}>{l.name}{l.description && <p className="whitespace-pre-line">{l.description}</p>}</td>
+                            <td className={`border-r ${G} px-1.5 py-1.5`}>{l.name}{l.description && <p className="whitespace-pre-line">{l.description}</p>}{l.discountNote && <p>{l.discountNote}</p>}</td>
                             <td className={`border-r ${G} px-1 py-1.5 text-right`}>{money(l.rate)}</td>
                             <td className={`border-r ${G} px-1 py-1.5 text-right`}>{fmtAmount(l.qty, cur)}</td>
                             <td className={`border-r ${G} px-1 py-1.5 text-right`}>{l.unit}</td>

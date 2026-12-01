@@ -4,12 +4,17 @@
  * or null when the input is usable.
  */
 
+import { lineNetAmount } from "@/lib/gst-engine"
+
 const MAX_LINES = 500
 const MAX_AMOUNT = 1e12
 
 export interface DocumentLineInput {
     qty: unknown
     unit_price: unknown
+    /** The line's own discount: a % (default) or a fixed amount */
+    discount?: unknown
+    discount_type?: unknown
 }
 
 export function documentLinesError(lines: DocumentLineInput[] | undefined | null): string | null {
@@ -21,6 +26,11 @@ export function documentLinesError(lines: DocumentLineInput[] | undefined | null
         if (typeof line.qty !== "number" || !Number.isFinite(qty) || qty <= 0) return `Line ${i + 1}: enter a quantity above zero.`
         if (typeof line.unit_price !== "number" || !Number.isFinite(price) || price < 0) return `Line ${i + 1}: enter a price of zero or more.`
         if (qty * price > MAX_AMOUNT) return `Line ${i + 1}: the amount is too large.`
+        if (line.discount !== undefined && line.discount !== null && line.discount !== 0) {
+            const d = Number(line.discount)
+            if (typeof line.discount !== "number" || !Number.isFinite(d) || d < 0) return `Line ${i + 1}: enter a discount of zero or more.`
+            if (line.discount_type === "FIXED" ? d > qty * price + 0.005 : d > 100) return `Line ${i + 1}: the discount can't be more than the line.`
+        }
     }
     return null
 }
@@ -37,7 +47,8 @@ export function documentDiscountError(
         if (value > 100) return "A discount can't be more than 100%."
         return null
     }
-    const subtotal = lines.reduce((sum, l) => sum + Number(l.qty) * Number(l.unit_price), 0)
+    // What the lines come to after their own discounts
+    const subtotal = lines.reduce((sum, l) => sum + lineNetAmount(Number(l.qty), Number(l.unit_price), Number(l.discount) || 0, l.discount_type === "FIXED" ? "FIXED" : "PERCENT"), 0)
     if (value > subtotal + 0.005) return "The discount can't be more than the total of the lines."
     return null
 }
