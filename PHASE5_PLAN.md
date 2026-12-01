@@ -1,6 +1,6 @@
 # Phase 5 plan: HR lifecycle (from ZOHO_COMPARISON.md)
 
-> **Written:** 2026-12-02 | **Status:** Steps 0–1 done 2026-12-02 (migration 19), Step 2 next | Comparison: `ZOHO_COMPARISON.md` Part 3 (Phase 5) | Phases 1–4: `PHASE1_PLAN.md` … `PHASE4_PLAN.md` (done)
+> **Written:** 2026-12-02 | **Status:** Steps 0–2 done 2026-12-02 (migrations 19–20), Step 3 next | Comparison: `ZOHO_COMPARISON.md` Part 3 (Phase 5) | Phases 1–4: `PHASE1_PLAN.md` … `PHASE4_PLAN.md` (done)
 
 ## Owner decisions (2026-12-02)
 - **Letters:** each business edits its own letter templates with fill-in fields (`{name}`, `{joiningDate}`, `{salary}`…) on its letterhead; a letter opens as a print-friendly page the browser saves as PDF (like the Phase 4 reports). Every issued letter is saved to the employee's file.
@@ -31,7 +31,8 @@
 - `employee_files` (employee, name, category: ID proof / certificate / letter / contract / other, `hrOnly`, uploaded by, size, storage path `site-private/tenant-hr/<tenantId>/<employeeId>/`); migration.
 - Files tab on the employee page (HR: upload, mark HR-only, delete); My Space → My files (own, not HR-only; upload own). 4 MB, PDF/images/Word; workspace purge removes the folder; export includes the rows.
 
-### Step 2: Letter templates and issued letters
+### Step 2: Letter templates and issued letters ✅ done 2026-12-02 (migration `20_hr_letters` applied)
+> Built: `letter_templates` + `employee_letters` (filled text kept as issued; deleting a template keeps its letters). Rules and text format in `src/lib/letters.ts` (headings, bullets, bold, `{field}` tokens filled in one pass, own keys only; six starter templates with no company facts), actions `actions/hr/letters.ts`. HR Settings → Letter templates (`/hr/settings/letters`, editor with live preview and field buttons, "Add starter templates" once per name under a lock). Employee page → Letters: Issue letter (`/hr/employees/[id]/letters/new`: fields pre-filled from saved details and editable, any still empty blocks issuing; `{employeeAddress}` is always typed in, since employees keep only city/state/country; `{basicSalary}` is the monthly basic). Print page `/hr/portal/letters/[id]` on the letterhead (name, address, phone/email, own-storage logo), module-free and checked in the action: Full HR any letter, the employee their own, also after leaving. My Space shows My letters. Files: former employees now read their own files too, but only current staff upload or delete. Tests `letters.test.ts`, `hr-letters.int.test.ts`.
 - `letter_templates` (kind: offer, appointment, salary revision, relieving, experience, address proof, other; title, body in the legal-page markdown format with `{field}` tokens) and `employee_letters` (employee, template, kind, filled body as issued, issued by/at); migration. Starter templates the business edits (plain wording, no invented company facts).
 - HR Settings → Letter templates; employee page → Letters: pick template → preview with fields filled (missing fields listed, issue blocked) → Issue → print page on the business letterhead (logo, name, address, legal IDs). Issued letters are kept as issued (later template edits don't change them) and appear in the employee's files.
 

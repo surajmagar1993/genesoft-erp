@@ -61,9 +61,10 @@ describe("employee files", () => {
 
         // Files sit flat in the business's folder (a workspace purge removes them all)
         expect([...files.keys()].every((k) => k.startsWith(`site-private/tenant-hr/${tenant.id}/`) && k.split("/").length === 4)).toBe(true)
-        // Once they've left, self-service stops
+        // Once they've left they still read their files, but can't upload or delete
         await prisma.employee.update({ where: { id: own.id }, data: { status: "RESIGNED", exitDate: new Date() } })
-        expect(await listEmployeeFiles()).toMatchObject({ success: false })
+        expect(unwrap(await listEmployeeFiles()).map((f) => [f.name, f.canDelete])).toEqual([["offer.pdf", false]])
+        expect(await uploadEmployeeFile(form({ category: "OTHER", file: pdf("late.pdf") }))).toMatchObject({ success: false })
 
         // Another business sees nothing
         const outsider = await createTestTenant()

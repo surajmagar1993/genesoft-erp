@@ -46,6 +46,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Progress } from "@/components/ui/progress"
 import { EmployeeFilesCard } from "@/components/hr/employee-files-card"
+import { EmployeeLettersCard } from "@/components/hr/employee-letters-card"
 import {
     Dialog,
     DialogContent,
@@ -689,6 +690,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
 
                 {showFiles && (
                     <TabsContent value="files" className="space-y-4">
+                        <EmployeeLettersCard key={`l-${data.employee.id}`} employeeId={files?.manager ? data.employee.id : undefined} manager={files?.manager} />
                         <EmployeeFilesCard key={data.employee.id} employeeId={files?.manager ? data.employee.id : undefined} manager={files?.manager} />
                     </TabsContent>
                 )}

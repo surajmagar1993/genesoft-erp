@@ -8,6 +8,7 @@ import { getPlanConfig } from "@/lib/plan-config"
 import { isUuid } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { EmployeeFilesCard } from "@/components/hr/employee-files-card"
+import { EmployeeLettersCard } from "@/components/hr/employee-letters-card"
 import { formatDocDate } from "../../../sales/invoices/invoice-status"
 import { canManageHR } from "../../settings/leave-types/can-manage"
 
@@ -59,7 +60,12 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
                 </dl>
             </section>
 
-            {manager && lifecycle && <EmployeeFilesCard employeeId={e.id} manager />}
+            {manager && lifecycle && (
+                <>
+                    <EmployeeLettersCard employeeId={e.id} manager />
+                    <EmployeeFilesCard employeeId={e.id} manager />
+                </>
+            )}
         </div>
     )
 }

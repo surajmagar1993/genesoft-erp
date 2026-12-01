@@ -43,10 +43,10 @@ async function caller() {
     } catch (error) {
         unstable_rethrow(error)
     }
-    const [ownId, user] = await Promise.all([findOwnEmployeeId(tenantId), getCurrentUser()])
-    // Self-service only while employed: someone who has left keeps no access through My Space
-    const current = ownId ? await prisma.employee.count({ where: { id: ownId, tenantId, status: { notIn: ["RESIGNED", "TERMINATED"] } } }) : 0
-    return { tenantId, manager, ownEmployeeId: current ? ownId : null, userId: user?.id ?? null }
+    const [ownEmployeeId, user] = await Promise.all([findOwnEmployeeId(tenantId), getCurrentUser()])
+    // Someone who has left still reads their own files, but uploads and deletes are for current staff
+    const employed = ownEmployeeId ? (await prisma.employee.count({ where: { id: ownEmployeeId, tenantId, status: { notIn: ["RESIGNED", "TERMINATED"] } } })) > 0 : false
+    return { tenantId, manager, ownEmployeeId, employed, userId: user?.id ?? null }
 }
 
 /** The employee whose files are asked for: anyone's for Full HR, otherwise only the caller's own */
@@ -60,13 +60,15 @@ async function employeeFor(who: Awaited<ReturnType<typeof caller>>, employeeId?:
 
 async function _listEmployeeFiles(employeeId?: string): Promise<EmployeeFileRow[]> {
     const who = await caller()
+    if (!employeeId && !who.ownEmployeeId) return [] // no employee record linked to this account
     const id = await employeeFor(who, employeeId)
     const rows = await prisma.employeeFile.findMany({ where: { tenantId: who.tenantId, employeeId: id, ...(who.manager ? {} : { hrOnly: false }) }, orderBy: { createdAt: "desc" } })
-    return rows.map((r) => ({ id: r.id, name: r.fileName, category: r.category, size: r.sizeBytes, type: r.contentType, hrOnly: r.hrOnly, uploadedAt: r.createdAt.toISOString(), canDelete: canDeleteFile(r, who) }))
+    return rows.map((r) => ({ id: r.id, name: r.fileName, category: r.category, size: r.sizeBytes, type: r.contentType, hrOnly: r.hrOnly, uploadedAt: r.createdAt.toISOString(), canDelete: (who.manager || who.employed) && canDeleteFile(r, who) }))
 }
 
 async function _uploadEmployeeFile(form: FormData): Promise<{ id: string }> {
     const who = await caller()
+    if (!who.manager && !who.employed) throw new Error("Only current employees can upload files")
     const employeeId = await employeeFor(who, String(form.get("employeeId") || "") || null)
     const category = form.get("category")
     if (!isEmployeeFileCategory(category)) throw new Error("Choose what kind of file this is")
@@ -110,7 +112,7 @@ async function visibleFile(id: string) {
 
 async function _deleteEmployeeFile(id: string): Promise<{ done: true }> {
     const { row, who } = await visibleFile(id)
-    if (!canDeleteFile(row, who)) throw new Error("Only HR can delete this file")
+    if (!canDeleteFile(row, who) || (!who.manager && !who.employed)) throw new Error("Only HR can delete this file")
     const { count } = await prisma.employeeFile.deleteMany({ where: { id: row.id, tenantId: who.tenantId } })
     if (count) {
         if (!(await removeFiles(EMPLOYEE_FILE_BUCKET, [row.filePath]))) {

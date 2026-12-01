@@ -112,6 +112,8 @@ model Tenant {
   portalTickets         PortalTicket[]
   salaryStructures      SalaryStructure[]
   employeeFiles         EmployeeFile[]
+  letterTemplates       LetterTemplate[]
+  employeeLetters       EmployeeLetter[]
   payrollRuns           PayrollRun[]
   payslips              Payslip[]
   boms                  BillOfMaterials[]
@@ -1489,6 +1491,7 @@ model Employee {
   goals                 EmployeeGoal[]
   trainingEnrollments   TrainingEnrollment[]
   files                 EmployeeFile[]
+  letters               EmployeeLetter[]
 
   @@unique([tenantId, employeeNumber])
   @@unique([tenantId, email])
@@ -4309,4 +4312,45 @@ model EmployeeFile {
 
   @@index([tenantId, employeeId])
   @@map("employee_files")
+}
+
+/// A business's own letter wording (Phase 5 Step 2): {field} tokens filled when a letter is issued (src/lib/letters.ts)
+model LetterTemplate {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  /// OFFER | APPOINTMENT | SALARY_REVISION | RELIEVING | EXPERIENCE | ADDRESS_PROOF | OTHER
+  kind      String
+  title     String
+  body      String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  tenant  Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  letters EmployeeLetter[]
+
+  @@index([tenantId])
+  @@map("letter_templates")
+}
+
+/// A letter as issued to an employee: the filled text is kept, so later template edits don't change it
+model EmployeeLetter {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId   String   @map("tenant_id") @db.Uuid
+  employeeId String   @map("employee_id") @db.Uuid
+  templateId String?  @map("template_id") @db.Uuid
+  kind       String
+  title      String
+  body       String
+  /// Date printed on the letter (calendar day at UTC midnight)
+  letterDate DateTime @map("letter_date")
+  issuedBy   String?  @map("issued_by") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  tenant   Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  employee Employee        @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  template LetterTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, employeeId])
+  @@index([templateId])
+  @@map("employee_letters")
 }
