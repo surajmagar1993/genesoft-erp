@@ -1,4 +1,5 @@
 "use client"
+import { Textarea } from "@/components/ui/textarea"
 import { useTaxRegime } from "@/hooks/use-tax-regime"
 
 import { useState } from "react"
@@ -69,6 +70,7 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
     const [udyam, setUdyam] = useState(savedIds.msme_udyam || "")
     const [crNumber, setCrNumber] = useState(savedIds.cr_number || "")
     const [nameAr, setNameAr] = useState(savedIds.name_ar || "")
+    const [addressAr, setAddressAr] = useState(savedIds.address_ar || "")
     const [countryCode, setCountryCode] = useState(initialSettings?.country_code || "IN")
 
     const { regime } = useTaxRegime()
@@ -160,7 +162,7 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
                     district: address.district || "",
                     additionalNo: address.additionalNo || "",
                 },
-                legal_ids: { msme_udyam: udyam.trim(), cr_number: crNumber.trim(), name_ar: nameAr.trim() },
+                legal_ids: { msme_udyam: udyam.trim(), cr_number: crNumber.trim(), name_ar: nameAr.trim(), address_ar: addressAr.trim() },
             }
 
             const res = await updateTenantSettings(payload)
@@ -252,6 +254,11 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
                                 <div className="space-y-2">
                                     <Label htmlFor="crNumber">CR Number</Label>
                                     <Input id="crNumber" value={crNumber} onChange={(e) => setCrNumber(e.target.value)} placeholder="Enter commercial registration number" className="font-mono" />
+                                </div>
+                                <div className="space-y-2 md:col-span-2">
+                                    <Label htmlFor="addressAr">Address in Arabic</Label>
+                                    <Textarea id="addressAr" dir="rtl" lang="ar" rows={4} maxLength={300} value={addressAr} onChange={(e) => setAddressAr(e.target.value)} placeholder="Enter your address in Arabic, one line per row" />
+                                    <p className="text-xs text-muted-foreground">Printed under your Arabic name on invoices, quotes and orders.</p>
                                 </div>
                             </div>
                         )}

@@ -25,7 +25,7 @@ export interface TenantAddress {
 }
 
 /** Registration details printed on invoices */
-export type TenantLegalIds = { msme_udyam?: string; cr_number?: string; name_ar?: string }
+export type TenantLegalIds = { msme_udyam?: string; cr_number?: string; name_ar?: string; address_ar?: string }
 
 /** The parts of tenants.settings the settings screens read */
 export type TenantSettingsJson = {
@@ -123,7 +123,7 @@ export async function updateTenantSettings(data: Partial<TenantSettings>): Promi
       if (data.legal_ids !== undefined) {
         const ids = data.legal_ids || {}
         const clean = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "") || undefined
-        settingsPatch.legal_ids = { msme_udyam: clean(ids.msme_udyam, 40), cr_number: clean(ids.cr_number, 40), name_ar: clean(ids.name_ar, 120) }
+        settingsPatch.legal_ids = { msme_udyam: clean(ids.msme_udyam, 40), cr_number: clean(ids.cr_number, 40), name_ar: clean(ids.name_ar, 120), address_ar: clean(ids.address_ar, 300) }
       }
       if (data.tax_settings !== undefined) {
         const t = data.tax_settings || {}

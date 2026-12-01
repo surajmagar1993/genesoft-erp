@@ -305,7 +305,7 @@ function SaudiLayout({ invoice, d }: { invoice: InvoiceDB; d: StandardInvoiceDat
                 </div>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <div className="flex justify-center">{s.logo && <img src={s.logo} alt={s.name} className="h-20 max-w-[160px] object-contain" />}</div>
-                <div className="text-right">{s.nameAr && <p className="font-bold"><Ar>{s.nameAr}</Ar></p>}</div>
+                <div className="text-right">{s.nameAr && <p className="font-bold"><Ar>{s.nameAr}</Ar></p>}{s.addressArLines.map((l, i) => <p key={i}><Ar>{l}</Ar></p>)}</div>
             </div>
             <div className={`mt-1 grid grid-cols-2 border ${G}`}>
                 <div className={`grid grid-cols-3 border-r ${G} px-1.5 py-0.5`}><span>CR No. :</span><span className="text-center">{s.crNumber}</span><Ar className="text-right">{AR.crNo}</Ar></div>

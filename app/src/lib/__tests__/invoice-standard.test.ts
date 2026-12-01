@@ -42,7 +42,7 @@ const saudi = {
     tenant: {
         id: "t-sa", name: "Sample Inspections Est", countryCode: "SA", phone: "+966 10 000 0000", email: "info@example.com", website: "https://example.com",
         address: { street: "Al Amir Street", city: "Dammam", country: "Saudi Arabia", postalCode: "32241", buildingNo: "5484", district: "Eastern Region", additionalNo: "7361" },
-        settings: { vat_number: "310000000000003", legal_ids: { cr_number: "2050000001", name_ar: "مؤسسة العينة للفحص" }, bank_details: { bank_name: "Sample National Bank", account_number: "SA0000000000000000000000" } },
+        settings: { vat_number: "310000000000003", legal_ids: { cr_number: "2050000001", name_ar: "مؤسسة العينة للفحص", address_ar: "شارع الأمير\n\nالدمام " }, bank_details: { bank_name: "Sample National Bank", account_number: "SA0000000000000000000000" } },
     },
 } as unknown as InvoiceWithRelations
 
@@ -83,6 +83,7 @@ describe("standard invoice layout", () => {
         expect(d.isSaudi).toBe(true)
         expect(d.titleAr).toBe("فاتورة ضريبية")
         expect(d.seller).toMatchObject({ nameAr: "مؤسسة العينة للفحص", crNumber: "2050000001", taxId: "310000000000003" })
+        expect(d.seller.addressArLines).toEqual(["شارع الأمير", "الدمام"]) // blank lines and spaces dropped
         expect(d.buyer).toMatchObject({ taxId: "300000000000003", crNumber: "2050000000" })
         expect(d.buyer.address).toMatchObject({ buildingNo: "8048", district: "Eastern Region", additionalNo: "4750" })
         expect(d.lines[0]).toMatchObject({ taxable: 1380, taxRate: 15, taxAmount: 207, totalWithTax: 1587, unit: "Ea" })

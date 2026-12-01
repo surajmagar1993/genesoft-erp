@@ -385,6 +385,7 @@ function SaudiPdf({ invoice, d, logo, qr }: { invoice: InvoiceDB; d: StandardInv
                 </View>
                 <View style={{ width: "40%" }}>
                     {sl.nameAr ? <Bx text={sl.nameAr} font={s.bold} align="right" /> : null}
+                    {sl.addressArLines.map((l, i) => <Bx key={i} text={l} align="right" />)}
                 </View>
             </View>
             <View style={[s.row, { marginTop: 3, borderWidth: 0.6, ...g }]}>

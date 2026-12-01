@@ -32,13 +32,13 @@ export type InvoiceWithRelations = Invoice & {
   payments?: { amount: unknown }[]
 }
 
-/** Registration details printed on invoices (only these three text keys) */
+/** Registration details printed on invoices (only these text keys) */
 function legalIdsOf(raw: unknown): InvoiceLegalIds | null {
   if (!raw || typeof raw !== "object") return null
   const r = raw as Record<string, unknown>
   const pick = (k: string) => (typeof r[k] === "string" && (r[k] as string).trim() ? (r[k] as string).trim() : undefined)
-  const out: InvoiceLegalIds = { msme_udyam: pick("msme_udyam"), cr_number: pick("cr_number"), name_ar: pick("name_ar") }
-  return out.msme_udyam || out.cr_number || out.name_ar ? out : null
+  const out: InvoiceLegalIds = { msme_udyam: pick("msme_udyam"), cr_number: pick("cr_number"), name_ar: pick("name_ar"), address_ar: pick("address_ar") }
+  return out.msme_udyam || out.cr_number || out.name_ar || out.address_ar ? out : null
 }
 
 /** An address JSON as stored, with only its text parts kept */

@@ -202,6 +202,8 @@ export function standardInvoiceData(invoice: InvoiceDB) {
     const seller = {
         name: tenant?.name || "",
         nameAr: ids.name_ar || "",
+        /** Up to 5 lines, each drawn on its own (right to left) */
+        addressArLines: (ids.address_ar || "").split(/\n+/).map((l) => l.trim()).filter(Boolean).slice(0, 5),
         address: tAddr,
         addressLines: addressLines(tAddr),
         taxId: invoice.supplier_gstin || "",

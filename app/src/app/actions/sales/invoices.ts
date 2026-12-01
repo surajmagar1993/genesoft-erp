@@ -89,6 +89,8 @@ export interface InvoiceLegalIds {
   cr_number?: string
   /** Saudi Arabia: the business's name in Arabic */
   name_ar?: string
+  /** Saudi Arabia: the business's address in Arabic, one line per row (printed under the Arabic name) */
+  address_ar?: string
 }
 
 export interface TenantDB {
