@@ -1,6 +1,6 @@
 "use server"
 
-import { assertTenantRefs } from "@/lib/tenant-refs"
+import { assertSalesperson } from "@/lib/salesperson"
 import { parsePaymentTerms } from "@/lib/payment-terms"
 import { actionErrorMessage } from "@/lib/safe-action"
 import { isOwnStorageUrl } from "@/lib/storage"
@@ -419,7 +419,7 @@ export async function createInvoice(
       return { id: null, error: "Customer not found" }
     }
     await assertLineProducts(tenantId, payload.line_items)
-    await assertTenantRefs(tenantId, { user: payload.salesperson_id })
+    await assertSalesperson(tenantId, payload.salesperson_id)
 
     const isProforma = payload.type === "PROFORMA"
     const finalType: InvoiceTypeEnum = isProforma ? "PROFORMA" : "TAX_INVOICE"
@@ -597,7 +597,8 @@ export async function updateInvoice(
       documentDateError(payload.valid_until, "due date", false)
     if (inputError) return { error: inputError }
     await assertLineProducts(tenantId, payload.line_items)
-    await assertTenantRefs(tenantId, { user: payload.salesperson_id })
+    const saved = await prisma.invoice.findFirst({ where: { id: payload.id, tenantId }, select: { salespersonId: true } })
+    await assertSalesperson(tenantId, payload.salesperson_id, saved?.salespersonId)
     const isProforma = payload.type === "PROFORMA"
     const finalType: InvoiceTypeEnum = isProforma ? "PROFORMA" : "TAX_INVOICE"
 

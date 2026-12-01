@@ -21,9 +21,10 @@ export async function getSalespeople(keepId?: string | null): Promise<Salesperso
     const keep = keepId && isUuid(keepId) ? keepId : null
     const rows = await prisma.user.findMany({
         where: { tenantId, OR: [{ isActive: true }, ...(keep ? [{ id: keep }] : [])] },
-        select: { id: true, fullName: true, email: true, isActive: true },
-        orderBy: [{ fullName: "asc" }, { email: "asc" }],
+        select: { id: true, fullName: true, isActive: true },
+        orderBy: { fullName: "asc" },
         take: 500,
     })
-    return rows.map((u) => ({ id: u.id, name: u.fullName?.trim() || u.email, active: u.isActive }))
+    // Names only: logins (emails) aren't shown to everyone with Sales access
+    return rows.map((u) => ({ id: u.id, name: u.fullName?.trim() || "Unnamed member", active: u.isActive }))
 }

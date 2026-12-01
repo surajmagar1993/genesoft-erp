@@ -40,7 +40,7 @@ export default function EditInvoiceClient({ invoice }: Props) {
         validUntil: invoice.valid_until?.slice(0, 10) ?? "",
         paymentTerms: termsForDates(invoice.invoice_date.slice(0, 10), invoice.valid_until?.slice(0, 10) ?? "", parsePaymentTerms(invoice.payment_terms_code)),
         reference: invoice.reference,
-        salespersonId: invoice.salesperson_id ?? "",
+        salespersonId: invoice.salesperson_id ?? undefined,
         quotationNumber: invoice.quotation_number ?? "",
         status: invoice.status,
         discount: invoice.discount,

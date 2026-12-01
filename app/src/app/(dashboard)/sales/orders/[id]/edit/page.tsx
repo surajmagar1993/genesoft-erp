@@ -45,7 +45,7 @@ export default function EditOrderPage() {
                 discount: Number(data.discount),
                 discountType: data.discount_type,
                 contactId: data.contact_id,
-                salespersonId: data.salesperson_id ?? "",
+                salespersonId: data.salesperson_id ?? undefined,
             })
             setLoading(false)
         }

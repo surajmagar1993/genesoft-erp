@@ -28,8 +28,6 @@ const REF_MODELS = {
     productBatch: "Batch",
     rentalAsset: "Rental asset",
     billOfMaterials: "Bill of materials",
-    /** A member of the business (profiles), e.g. a salesperson */
-    user: "Team member",
 } as const
 
 type RefModel = keyof typeof REF_MODELS

@@ -1,5 +1,6 @@
 "use server"
 
+import { assertSalesperson } from "@/lib/salesperson"
 import { getTenantTaxContext, supplyTypeFor } from "@/lib/tenant-tax"
 import { actionErrorMessage } from "@/lib/safe-action"
 import { reportCaught } from "@/lib/error-reporting"
@@ -147,7 +148,7 @@ async function documentSupplyType(tenantId: string, contactId: string | null | u
 }
 
 /** Header fields and line items, with totals worked out on the server. */
-async function orderData(tenantId: string, payload: Omit<CreateOrderPayload, "currency_code"> & { currency_code?: string }) {
+async function orderData(tenantId: string, payload: Omit<CreateOrderPayload, "currency_code"> & { currency_code?: string }, savedSalespersonId?: string | null) {
   const { line_items, ...headerFields } = payload
   const { items, subtotal, taxAmount, total } = documentTotals(line_items, headerFields.discount, headerFields.discount_type, await documentSupplyType(tenantId, headerFields.contact_id))
   const header = fromRow("SalesOrder", {
@@ -158,7 +159,8 @@ async function orderData(tenantId: string, payload: Omit<CreateOrderPayload, "cu
     currency_code: await tenantCurrency(tenantId),
     expected_date: headerFields.expected_date || null,
   }) as Omit<Prisma.SalesOrderUncheckedCreateInput, "tenantId">
-  await assertTenantRefs(tenantId, { contact: header.contactId, quote: header.quoteId, user: header.salespersonId })
+  await assertTenantRefs(tenantId, { contact: header.contactId, quote: header.quoteId })
+  await assertSalesperson(tenantId, header.salespersonId, savedSalespersonId)
   return { header, items: items.map((li) => fromRow("SalesOrderItem", li) as Omit<Prisma.SalesOrderItemCreateManyInput, "orderId">) }
 }
 
@@ -216,7 +218,8 @@ export async function updateOrder(
     // Cancelling is a void: managers only (as the Cancel button)
     const tenantId = payload.status === "CANCELLED" ? await getTenantManagerId(MODULE) : await getTenantWriterId(MODULE)
     const { id, ...fields } = payload
-    const { header, items } = await orderData(tenantId, fields)
+    const saved = isUuid(id) ? await prisma.salesOrder.findFirst({ where: { id, tenantId }, select: { salespersonId: true } }) : null
+    const { header, items } = await orderData(tenantId, fields, saved?.salespersonId)
 
     // Header and lines together; nothing changes unless the order is this business's
     let cancelled = false

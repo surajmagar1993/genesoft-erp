@@ -594,7 +594,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                   placeholder="Enter quotation number, if any"
                 />
               </div>
-              <SalespersonSelect value={form.salespersonId ?? ""} onChange={(v) => update("salespersonId", v)} />
+              <SalespersonSelect value={form.salespersonId ?? ""} onChange={(v) => update("salespersonId", v || undefined)} />
             </div>
 
             {/* ── GST Section ────────────────────────────────────────────── */}

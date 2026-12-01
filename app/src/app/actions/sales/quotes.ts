@@ -1,5 +1,6 @@
 "use server"
 
+import { assertSalesperson } from "@/lib/salesperson"
 import { contactPlaceOfSupply } from "@/lib/invoice-lines"
 import { getTenantTaxContext, supplyTypeFor } from "@/lib/tenant-tax"
 import { actionErrorMessage } from "@/lib/safe-action"
@@ -144,7 +145,7 @@ async function documentSupplyType(tenantId: string, contactId: string | null | u
 }
 
 /** Header fields and line items, with totals worked out on the server. */
-async function quoteData(tenantId: string, payload: Omit<CreateQuotePayload, "currency_code"> & { currency_code?: string }) {
+async function quoteData(tenantId: string, payload: Omit<CreateQuotePayload, "currency_code"> & { currency_code?: string }, savedSalespersonId?: string | null) {
   const { line_items, ...headerFields } = payload
   const { items, subtotal, taxAmount, total } = documentTotals(line_items, headerFields.discount, headerFields.discount_type, await documentSupplyType(tenantId, headerFields.contact_id))
   const header = fromRow("Quote", {
@@ -155,7 +156,8 @@ async function quoteData(tenantId: string, payload: Omit<CreateQuotePayload, "cu
     currency_code: await tenantCurrency(tenantId),
     valid_until: headerFields.valid_until || null,
   }) as Omit<Prisma.QuoteUncheckedCreateInput, "tenantId">
-  await assertTenantRefs(tenantId, { contact: header.contactId, user: header.salespersonId })
+  await assertTenantRefs(tenantId, { contact: header.contactId })
+  await assertSalesperson(tenantId, header.salespersonId, savedSalespersonId)
   return { header, items: items.map((li) => fromRow("QuoteItem", li) as Omit<Prisma.QuoteItemCreateManyInput, "quoteId">) }
 }
 
@@ -185,7 +187,8 @@ export async function updateQuote(
   try {
     const tenantId = await getTenantWriterId(MODULE)
     const { id, ...fields } = payload
-    const { header, items } = await quoteData(tenantId, fields)
+    const saved = isUuid(id) ? await prisma.quote.findFirst({ where: { id, tenantId }, select: { salespersonId: true } }) : null
+    const { header, items } = await quoteData(tenantId, fields, saved?.salespersonId)
 
     // Header and lines together; nothing changes unless the quote is this business's
     await prisma.$transaction(async (tx) => {

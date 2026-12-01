@@ -39,8 +39,17 @@ describe("salesperson on sales documents", () => {
         await updateInvoice({ ...invoicePayload(customer.id, null), id: id!, invoice_number: inv.invoice_number } as never)
         expect((await getInvoiceById(id!))!.salesperson_id).toBeNull()
 
-        // The picker lists active members only, plus one already on a document
+        // A member who has left: kept on a document that already has them, refused as a new choice
         await prisma.user.update({ where: { id: rep.id }, data: { isActive: false } })
+        const kept = await createInvoice(invoicePayload(customer.id, null))
+        expect((await createInvoice(invoicePayload(customer.id, rep.id))).error).toMatch(/no longer active/)
+        const keptInv = (await getInvoiceById(kept.id!))!
+        expect((await updateInvoice({ ...invoicePayload(customer.id, rep.id), id: kept.id!, invoice_number: keptInv.invoice_number } as never)).error).toMatch(/no longer active/)
+        await prisma.invoice.update({ where: { id: kept.id! }, data: { salespersonId: rep.id } })
+        expect((await updateInvoice({ ...invoicePayload(customer.id, rep.id), id: kept.id!, invoice_number: keptInv.invoice_number } as never)).error).toBeNull()
+        expect((await createInvoice(invoicePayload(customer.id, "not-a-uuid"))).error).toMatch(/Team member not found/)
+
+        // The picker lists active members only, plus one already on a document
         expect((await getSalespeople()).map((p) => p.id)).not.toContain(rep.id)
         expect((await getSalespeople(rep.id)).find((p) => p.id === rep.id)).toMatchObject({ active: false })
         expect((await getSalespeople(other.user.id)).map((p) => p.id)).not.toContain(other.user.id)

@@ -265,7 +265,7 @@ export function QuoteForm({ initialData, onSave }: QuoteFormProps) {
                                     placeholder="Enter PO number"
                                 />
                             </div>
-                            <SalespersonSelect value={form.salespersonId ?? ""} onChange={(v) => update("salespersonId", v)} />
+                            <SalespersonSelect value={form.salespersonId ?? ""} onChange={(v) => update("salespersonId", v || undefined)} />
                         </div>
                     </section>
 

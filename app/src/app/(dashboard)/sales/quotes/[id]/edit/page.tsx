@@ -31,7 +31,7 @@ export default function EditQuotePage() {
                 customerName: data.customer_name,
                 customerEmail: data.customer_email,
                 contactId: data.contact_id,
-                salespersonId: data.salesperson_id ?? "",
+                salespersonId: data.salesperson_id ?? undefined,
                 quoteDate: data.quote_date,
                 validUntil: data.valid_until || "",
                 reference: data.reference || "",

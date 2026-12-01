@@ -1,5 +1,6 @@
 "use client"
 
+import { toast } from "sonner"
 import { useEffect, useState } from "react"
 import { getSalespeople, type Salesperson } from "@/app/actions/sales/salespeople"
 import { Label } from "@/components/ui/label"
@@ -18,7 +19,7 @@ export function SalespersonSelect({ value, onChange }: { value: string; onChange
         if (loadedFor !== null && (!value || people.some((p) => p.id === value))) return
         getSalespeople(value || null)
             .then((rows) => { setPeople(rows); setLoadedFor(value) })
-            .catch(() => { setPeople([]); setLoadedFor(value) })
+            .catch(() => { setPeople([]); setLoadedFor(value); toast.error("Couldn't load your team for the Salesperson list. Reload the page to try again.") })
     }, [value, loadedFor, people])
 
     const current = people.find((p) => p.id === value)

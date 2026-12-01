@@ -119,7 +119,7 @@ export function mapPrismaInvoiceToDB(inv: InvoiceWithRelations): InvoiceDB & { t
     payment_terms: paymentTermsLabel(inv.invoiceDate, inv.dueDate, inv.paymentTerms),
     payment_terms_code: parsePaymentTerms(inv.paymentTerms),
     salesperson_id: inv.salespersonId,
-    salesperson_name: inv.salesperson ? inv.salesperson.fullName?.trim() || inv.salesperson.email : null,
+    salesperson_name: inv.salesperson ? inv.salesperson.fullName?.trim() || "Unnamed member" : null,
     amount_paid: inv.payments ? Math.round(inv.payments.reduce((sum, p) => sum + Number(p.amount || 0), 0) * 100) / 100 : undefined,
     eway_bill_no: ewayBillNoFor(inv) || billTo.ewayBillNo || "",
     invoice_date: inv.invoiceDate ? new Date(inv.invoiceDate).toISOString() : new Date().toISOString(),

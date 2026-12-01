@@ -267,7 +267,7 @@ export function OrderForm({ initialData, onSave }: OrderFormProps) {
                                     placeholder="Enter PO number"
                                 />
                             </div>
-                            <SalespersonSelect value={form.salespersonId ?? ""} onChange={(v) => update("salespersonId", v)} />
+                            <SalespersonSelect value={form.salespersonId ?? ""} onChange={(v) => update("salespersonId", v || undefined)} />
                         </div>
                     </section>
 
