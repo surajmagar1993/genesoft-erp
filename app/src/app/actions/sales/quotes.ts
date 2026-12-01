@@ -1,5 +1,6 @@
 "use server"
 
+import { dueOnReceipt } from "@/lib/payment-terms"
 import { emailAttachmentsFor, removeDocumentAttachments } from "@/lib/attachments-server"
 import { documentDiscountError, documentLinesError } from "@/lib/invoice-input"
 import { assertSalesperson } from "@/lib/salesperson"
@@ -343,7 +344,7 @@ async function _convertQuoteToInvoice(id: string) {
         invoiceNumber,
         type: "TAX_INVOICE",
         status: "DRAFT",
-        invoiceDate: new Date(),
+        ...dueOnReceipt(new Date()),
         billTo: {
           name: quote.contact?.displayName || quote.customerName,
           email: quote.contact?.email || quote.customerEmail || "",

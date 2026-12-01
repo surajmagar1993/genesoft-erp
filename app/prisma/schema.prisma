@@ -557,7 +557,8 @@ model Invoice {
 
   // Dates
   invoiceDate DateTime  @default(now()) @map("invoice_date")
-  dueDate     DateTime? @map("due_date")
+  /// Always set: no terms = due on the invoice date ("Due on receipt"), migration 17
+  dueDate     DateTime  @map("due_date")
 
   // Addresses
   billTo        Json    @map("bill_to")

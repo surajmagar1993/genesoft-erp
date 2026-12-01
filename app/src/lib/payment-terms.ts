@@ -57,3 +57,6 @@ export function termsForDates(docDate: string, dueDate: string, preferred?: Paym
     const hit = PAYMENT_TERMS.find((t) => t.code !== "CUSTOM" && dueDateFor(t.code, docDate) === dueDate)
     return hit ? hit.code : "CUSTOM"
 }
+
+/** An invoice with no terms is due when issued ("Due on receipt"): the due date is always saved (migration 17) */
+export const dueOnReceipt = (issued: Date) => ({ invoiceDate: issued, dueDate: issued })

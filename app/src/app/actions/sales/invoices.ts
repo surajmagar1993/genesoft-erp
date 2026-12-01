@@ -516,7 +516,7 @@ export async function createInvoice(
         type: finalType as InvoiceType,
         status: (payload.status as DbInvoiceStatus) || "DRAFT",
         invoiceDate: new Date(payload.invoice_date || Date.now()),
-        dueDate: payload.valid_until ? new Date(payload.valid_until) : null,
+        dueDate: new Date(payload.valid_until || payload.invoice_date || Date.now()), // no due date typed: due on the invoice date
         billTo: billToPayload,
         placeOfSupply: payload.place_of_supply || null,
         subtotal: summary.subtotal,
@@ -690,7 +690,7 @@ export async function updateInvoice(
           type: finalType as InvoiceType,
           status: (payload.status as DbInvoiceStatus) || "DRAFT",
           invoiceDate: new Date(payload.invoice_date || Date.now()),
-          dueDate: payload.valid_until ? new Date(payload.valid_until) : null,
+          dueDate: new Date(payload.valid_until || payload.invoice_date || Date.now()), // no due date typed: due on the invoice date
           ...(payload.payment_terms === undefined ? {} : { paymentTerms: parsePaymentTerms(payload.payment_terms) }),
           ...(payload.salesperson_id === undefined ? {} : { salespersonId: payload.salesperson_id || null }),
           billTo: { ...keptBillTo, ...billToPayload },

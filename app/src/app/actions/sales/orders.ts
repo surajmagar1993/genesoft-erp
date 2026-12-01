@@ -1,5 +1,6 @@
 "use server"
 
+import { dueOnReceipt } from "@/lib/payment-terms"
 import { emailAttachmentsFor, removeDocumentAttachments } from "@/lib/attachments-server"
 import { documentDiscountError, documentLinesError } from "@/lib/invoice-input"
 import { assertSalesperson } from "@/lib/salesperson"
@@ -386,7 +387,7 @@ export async function convertOrderToInvoice(orderId: string): Promise<{ invoiceI
           invoiceNumber,
           type: "TAX_INVOICE",
           status: "DRAFT",
-          invoiceDate: new Date(),
+          ...dueOnReceipt(new Date()),
           billTo: {
             name: order.contact?.displayName || order.customerName,
             email: order.contact?.email || order.customerEmail || "",

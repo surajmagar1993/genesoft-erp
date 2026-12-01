@@ -24,7 +24,7 @@ describe("profit and loss", () => {
 
         const invoice = (n: string, status: string, total: number, tax: number, type = "TAX_INVOICE") =>
             prisma.invoice.create({
-                data: { tenantId: t, contactId: customer.id, invoiceNumber: n, type: type as never, status: status as never, invoiceDate: d(5), billTo: {}, subtotal: total - tax, taxAmount: tax, total, currencyCode: "INR" },
+                data: { tenantId: t, contactId: customer.id, invoiceNumber: n, type: type as never, status: status as never, invoiceDate: d(5), dueDate: d(5), billTo: {}, subtotal: total - tax, taxAmount: tax, total, currencyCode: "INR" },
             })
         await invoice("A1", "SENT", 11800, 1800)
         await invoice("A2", "OVERDUE", 2360, 360)

@@ -1,5 +1,6 @@
 "use server"
 
+import { dueOnReceipt } from "@/lib/payment-terms"
 import { getTenantDefaults } from "@/lib/tenant-defaults"
 import { actionErrorMessage } from "@/lib/safe-action"
 import { planLimitError } from "@/lib/plan-limits"
@@ -1308,7 +1309,7 @@ export async function createProjectInvoice(input: ProjectInvoiceInput): Promise<
                     invoiceNumber,
                     type: "TAX_INVOICE",
                     status: "DRAFT",
-                    invoiceDate: new Date(),
+                    ...dueOnReceipt(new Date()),
                     billTo: { name: project.client!.displayName, email: project.client!.email || "", gstin: project.client!.gstin || null, address: (project.client!.billingAddress ?? null) as never, reference: project.projectCode || project.name, projectId: project.id },
                     placeOfSupply: contactPlaceOfSupply(project.client),
                     subtotal: built.subtotal,

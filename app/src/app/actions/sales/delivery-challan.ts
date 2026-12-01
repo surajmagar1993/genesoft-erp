@@ -1,5 +1,6 @@
 "use server"
 
+import { dueOnReceipt } from "@/lib/payment-terms"
 import { lineNetAmount, roundMoney } from "@/lib/gst-engine"
 import { reportCaught } from "@/lib/error-reporting"
 import { toActionResult } from "@/lib/action-result"
@@ -542,7 +543,7 @@ async function _convertChallanToInvoice(challanId: string) {
                 invoiceNumber,
                 type: InvoiceType.TAX_INVOICE,
                 status: InvoiceStatus.SENT,
-                invoiceDate: new Date(),
+                ...dueOnReceipt(new Date()),
                 billTo: {
                     name: contact.displayName,
                     email: contact.email || "",

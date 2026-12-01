@@ -35,6 +35,9 @@ One Reports area that answers the questions a small business asks every week —
 > Built: the receivables loader made generic (`openAsOf` → `openInvoicesAsOf` / `openBillsAsOf`, `party` = customer or vendor, `ageingByParty`); shared `AgeingReport` component for both ageing pages; `/finance/reports/payables-ageing` (as of, 15/30-day steps, by vendor or each bill) and `/finance/reports/vendor-balances` (billed, paid, balance due). The Payables page (`getPayablesOverview`, one read) had the same bugs as Receivables (drafts counted, currencies mixed) plus an invented "Coming due (next 7 days)" = half of everything not due; it now shows the real bills due today to 7 days ahead. Integration test: payments after the day ignored, drafts left out, AP ageing total = vendor balances total, other tenant sees nothing.
 - **AP ageing summary and details** for bills; **vendor balances**.
 
+### Due dates always saved (owner decision 2026-12-01, migration `17_invoice_due_date_required`)
+> An invoice without a due date was "Due on receipt" on the printed invoice and in the ageing reports, but never overdue on the dashboard, the invoice list's Overdue view and the "Payment due" strip. Now `invoices.due_date` is required: migration 17 fills the 4 empty ones with the invoice date; the invoice form saves the invoice date when no due date is typed, and quote/order/challan/project invoices use `dueOnReceipt` (`payment-terms.ts`). Bills keep an optional due date (ageing treats none as due on the bill date).
+
 ### Step 3: Sales
 - **Sales by customer**, **by item** (quantity and amount after discounts), **by salesperson** (Phase 3 Step 3), for a period; drafts, proformas and cancelled left out, credit notes shown as returns.
 
