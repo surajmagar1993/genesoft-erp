@@ -79,3 +79,6 @@
 - **Light/dark**: follows the device in the app and on the website; no toggle, never call `setTheme`.
 - **Database grants**: never `GRANT` tables to `anon`/`authenticated`; the browser never queries tables (only `SELECT` on `profiles` and `support_messages`, under RLS).
 - **Tests**: unit `*.test.ts`, whole flows `*.int.test.ts` on PGlite; add one when a money or data flow changes.
+- **Period lock**: before creating, editing, deleting, voiding or changing the status of a dated money document call `assertOpenPeriod(tenantId, newDate, oldDate…)` (`src/lib/period-lock.ts`); typed dates are their UTC-midnight day, timestamps the business's own day.
+- **Self-service vs Full HR**: HR lifecycle actions are Full HR (`getTenantManagerId("hr")` + plan part `lifecycle`); My Space actions find the caller's own record with `findOwnEmployeeId` and also check the plan includes `hr`.
+- **No main client inside a transaction**: read tenant settings, currency, time zone before `$transaction` (or with `tx`); the one-connection test database hangs otherwise.

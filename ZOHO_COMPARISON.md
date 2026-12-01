@@ -1,6 +1,6 @@
 # Genesoft ERP vs Zoho Books + Zoho People
 
-> **Written:** 2026-11-29 | **Status:** owner picked Phase 1; plan in `PHASE1_PLAN.md` | Built since: Standard Tax Invoice (India + Saudi samples), Powered-by footer, Phase 1 Steps 0–2 (look, shared list-and-detail screen with saved views and bulk actions, quotes)
+> **Written:** 2026-11-29 | **Status:** Phases 1–5 done (`PHASE1_PLAN.md` … `PHASE5_PLAN.md`); Phase 6 in progress (`PHASE6_PLAN.md`, scope chosen 2026-12-02) | Built since: Standard Tax Invoice (India + Saudi samples), Powered-by footer, Phase 1 Steps 0–2 (look, shared list-and-detail screen with saved views and bulk actions, quotes)
 
 ## How this was done
 - Zoho Books and Zoho People were opened in the owner's own Zoho account in a full-screen Chrome window (ECC chrome-devtools). Everything was read-only: nothing was saved, sent or changed in Books.

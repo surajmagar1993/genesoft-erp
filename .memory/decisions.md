@@ -161,3 +161,11 @@
 - **Decision**: A penetration test found that any signed-in member could insert, update and delete their own business's rows through Supabase's REST API with their login token, skipping the app's role/module checks, ledger, plan limits and audit. The app only uses Prisma, so `anon`/`authenticated` lost all table, sequence and function rights (migration `6_no_direct_table_access`), keeping `SELECT` on `profiles` (proxy role check) and `support_messages` (Realtime chat), both still under RLS.
 - **Status**: ✅ Applied to the shared database 2026-11-16; attacks re-run and refused; pages and all tests pass.
 
+
+## [2026-12-02] Phase 5 HR lifecycle; salary is the monthly gross; payroll covers everyone employed
+- **Decision**: Owner chose: letters from each business's own templates, printed by the browser on the letterhead; a salary history that payroll follows (each month at the salary in force on its last day); each business's own onboarding/offboarding checklists; employees see and upload their own files. The employee salary figure is the **monthly gross** (payroll already split it into basic/HRA/…; the form now says so). Payroll includes Active, Probation and On leave staff, and leavers in their last month up to their last working day.
+- **Status**: ✅ Live (c72d21b), migrations 19–24.
+
+## [2026-12-02] Phase 6 scope and transaction locking
+- **Decision**: Owner chose locking, vendor credits, recurring bills/expenses (as drafts), approval chains (expenses, bills, POs, timesheets), timesheets and a lean bank reconciliation rebuild; HR extras later. Locking: `settings.books.lockDate`, admins reopen with a reason; checked in every dated money action and in the ledger (locked journals are never voided or re-posted).
+- **Status**: ✅ Step 1 live (b591f6d); Steps 2–7 in `PHASE6_PLAN.md`.

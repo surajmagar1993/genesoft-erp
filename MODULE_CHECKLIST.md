@@ -136,6 +136,8 @@
 - [x] **General Ledger** 🟡 ✅ (`/finance/expenses`)
 - [x] **Bank Reconciliation** 🟡 ✅ (`/finance/bank-reconciliation`) — ⏸ switched off 2026-11-12
 - [x] **Expense Management** 🟡 ✅ (`/finance/expenses`)
+- [x] **Transaction locking** 🟢 — lock the books up to a day; admins reopen with a reason (`/finance/lock`, Phase 6 Step 1) ✅ **(2026-12-02)**
+- [ ] **Vendor credits**, **recurring bills and expenses**, **approval chains**, **timesheets**, **bank reconciliation (rebuild)** — Phase 6 Steps 2–6 (`PHASE6_PLAN.md`)
 - [x] **Budgeting** 🟢 — Departmental/cost-center budget planning, fiscal year targets, line-item expense caps, dynamic GL actuals aggregation, variance analysis (favorable vs unfavorable), spend threshold watchdog, and CSV reporting (`/finance/budgets`, `/app/actions/finance/budgets.ts`) ✅ **(2026-09-17)** (ALL FINANCE & ACCOUNTING COMPLETE 📊)
 
 ---
@@ -220,6 +222,7 @@
 - [x] **Employee Directory** 🟡 ✅ **(2026-09-10)**
 - [x] **Attendance Tracking** 🟡 ✅ **(2026-09-10)**
 - [x] **Payroll Processing** 🟢 — Salary structures, allowances, statutory deductions (PF, ESI, PT, TDS), attendance sync, monthly pay runs, and printable payslip slips (`/hr?tab=payroll` & `/hr/payroll`) ✅ **(2026-09-14)**
+- [x] **Employee lifecycle** 🟢 — employee page, files, letter templates and issued letters (also offer letters to candidates), salary revisions (payroll pays the salary in force), onboarding and offboarding checklists, exits with exit interview, letter requests (`/hr/employees/[id]`, `/hr/onboarding`, `/hr/exits`, `/hr/letter-requests`; Phase 5) ✅ **(2026-12-02)**
 - [x] **Recruitment / Hiring** 🟢 — Applicant Tracking System (ATS), job requisition publishing (`JOB-YYYY-XXX`), visual candidate pipeline (Kanban & Table), multi-round interview scheduling with video links & scorecards, and 1-click hire conversion to Employee Directory (`/hr?tab=recruitment` & `/hr/recruitment`) ✅ **(2026-09-14)**
 - [x] **Employee Self-Service Portal** 🟢 — Personal profile hub, manager perspective switcher, live IST clock-in/out desk, leave quota trackers (Casual, Sick, Annual) with leave application modal, payslip breakdown with printable view, and deliverables task management (`/hr/portal`, `/app/actions/hr/portal.ts`) ✅ **(2026-09-17)**
 - [x] **Performance Reviews** 🟢 — 360 appraisal cycles, employee self-reviews, manager evaluation scorecards, competency scoring radar, and promotion recommendations (`/hr/performance`, `/app/actions/hr/performance.ts`) ✅ **(2026-09-17)**
