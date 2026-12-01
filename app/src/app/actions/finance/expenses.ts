@@ -685,7 +685,7 @@ export async function createExpense(data: CreateExpenseInput): Promise<{
         // Interactive transaction
         const businessCurrency = (await getTenantDefaults(tenantId)).currencyCode
         // Read before the transaction: a lookup on the main client inside it would wait for a second connection
-        const taxLabel = inputTaxLabel((await getTenantTaxContext(tenantId)).regime)
+        const taxLabel = Number(data.taxAmount || 0) > 0 ? inputTaxLabel((await getTenantTaxContext(tenantId)).regime) : ""
         const result = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
             // If PAID or APPROVED and autoPostJournal is true, post a balanced Journal Entry
             if (
@@ -833,7 +833,7 @@ export async function updateExpenseStatus(
         if (!expense) return { error: "Expense voucher not found" }
 
         // Read before the transaction: a lookup on the main client inside it would wait for a second connection
-        const taxLabel = inputTaxLabel((await getTenantTaxContext(tenantId)).regime)
+        const taxLabel = Number(expense.taxAmount || 0) > 0 ? inputTaxLabel((await getTenantTaxContext(tenantId)).regime) : ""
         await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
             let journalEntryId = expense.journalEntryId
 

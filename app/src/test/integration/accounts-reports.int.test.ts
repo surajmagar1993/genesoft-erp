@@ -27,18 +27,18 @@ describe("accounts reports", () => {
         await createExpense({ title: "Rent deposit", category: "Rent & Facilities", accountId: rent.id, paymentAccountId: cash.id, amount: 300, expenseDate: "2026-11-20", status: "APPROVED", autoPostJournal: false })
         await createExpense({ title: "Waiting", category: "Travel", accountId: rent.id, paymentAccountId: cash.id, amount: 999, expenseDate: "2026-11-20", status: "PENDING_APPROVAL", autoPostJournal: false })
 
-        const day = await dayBook(tenant.id, "2026-11-10", "2026-11-10")
+        const day = (await dayBook(tenant.id, "2026-11-10", "2026-11-10")).lines
         expect(day.length).toBeGreaterThanOrEqual(4)
         const debit = day.reduce((s, l) => s + l.debit, 0)
         const credit = day.reduce((s, l) => s + l.credit, 0)
         expect(debit).toBeCloseTo(credit, 2)
         expect(new Set(day.map((l) => l.source))).toEqual(new Set(["Invoice", "Expense"]))
-        expect(await dayBook(tenant.id, "2026-11-11", "2026-11-11")).toEqual([])
+        expect((await dayBook(tenant.id, "2026-11-11", "2026-11-11")).lines).toEqual([])
 
         const ex = await expensesByCategory(tenant.id, "2026-11-01", "2026-11-30")
         expect(ex.rows).toEqual([{ category: "Rent & Facilities", count: 2, amount: 800, tax: 25, total: 825 }])
 
         const other = await createTestTenant()
-        expect(await dayBook(other.tenant.id, "2026-11-10", "2026-11-10")).toEqual([])
+        expect((await dayBook(other.tenant.id, "2026-11-10", "2026-11-10")).lines).toEqual([])
     })
 })

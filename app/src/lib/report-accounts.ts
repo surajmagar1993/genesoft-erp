@@ -12,33 +12,48 @@ export interface DayBookLine { date: string; entry: string; source: string; refe
 
 /**
  * Day book (Phase 4 Step 4): every POSTED journal line in the period, the business's calendar days, oldest first.
- * Journals are already in the business's currency (the ledger posts at each document's locked rate), so debits
- * and credits balance.
+ * Document journals are in the business's currency (the ledger posts at each document's locked rate); expense
+ * journals keep the expense's own currency, so one in another currency is converted at today's rate (`converted`),
+ * or left out when no rate is found (`unconverted`).
  */
-export async function dayBook(tenantId: string, from: string, to: string): Promise<DayBookLine[]> {
-    const [timeZone, entries] = await Promise.all([
+export async function dayBook(tenantId: string, from: string, to: string): Promise<{ lines: DayBookLine[]; converted: number; unconverted: number }> {
+    const [tenant, timeZone, entries] = await Promise.all([
+        prisma.tenant.findUnique({ where: { id: tenantId }, select: { currencyCode: true } }),
         tenantTimeZone(tenantId),
         prisma.journalEntry.findMany({
             where: { tenantId, status: "POSTED", date: widenedRange(from, to) },
             orderBy: [{ date: "asc" }, { entryNumber: "asc" }],
             select: {
-                date: true, entryNumber: true, sourceType: true, reference: true, narration: true,
+                date: true, entryNumber: true, sourceType: true, reference: true, narration: true, currencyCode: true,
                 lines: { select: { debit: true, credit: true, account: { select: { code: true, name: true } } }, orderBy: { debit: "desc" } },
             },
         }),
     ])
+    const base = tenant?.currencyCode ?? ""
+    const rates = new Map<string, Promise<number | null>>()
     const out: DayBookLine[] = []
+    let converted = 0
+    let unconverted = 0
     for (const e of entries) {
         const date = docDay(e.date, timeZone)
         if (date < from || date > to) continue
+        let rate: number | null = 1
+        if (e.currencyCode && e.currencyCode !== base) {
+            if (!rates.has(e.currencyCode)) rates.set(e.currencyCode, toBaseRate(e.currencyCode, base, null))
+            rate = await rates.get(e.currencyCode)!
+            if (rate === null) { unconverted++; continue }
+            converted++
+        }
         for (const l of e.lines) {
             out.push({
                 date, entry: e.entryNumber, source: SOURCE[e.sourceType] ?? e.sourceType, reference: e.reference ?? "", narration: e.narration,
-                account: `${l.account.code} ${l.account.name}`, debit: roundMoney(Number(l.debit)), credit: roundMoney(Number(l.credit)),
+                account: `${l.account.code} ${l.account.name}`, debit: roundMoney(Number(l.debit) * rate), credit: roundMoney(Number(l.credit) * rate),
             })
         }
     }
-    return out
+    // By the business's day (stored moments can cross midnight in UTC), then entry number
+    out.sort((a, b) => a.date.localeCompare(b.date) || a.entry.localeCompare(b.entry))
+    return { lines: out, converted, unconverted }
 }
 
 export interface ExpenseCategoryRow { category: string; count: number; amount: number; tax: number; total: number }
@@ -73,12 +88,14 @@ export async function expensesByCategory(tenantId: string, from: string, to: str
             converted++
         }
         const name = e.category?.trim() || "Uncategorised"
-        const r = map.get(name) ?? { category: name, count: 0, amount: 0, tax: 0, total: 0 }
+        // "Travel" and "travel" are one category (shown with the first spelling met)
+        const key = name.toLocaleLowerCase()
+        const r = map.get(key) ?? { category: name, count: 0, amount: 0, tax: 0, total: 0 }
         r.count++
         r.amount += Number(e.amount) * rate
         r.tax += Number(e.taxAmount) * rate
         r.total += Number(e.totalAmount) * rate
-        map.set(name, r)
+        map.set(key, r)
     }
     const rows = [...map.values()]
         .map((r) => ({ ...r, amount: roundMoney(r.amount), tax: roundMoney(r.tax), total: roundMoney(r.total) }))

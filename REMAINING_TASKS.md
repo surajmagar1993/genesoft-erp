@@ -174,6 +174,8 @@ These are marked done above but are simulated or not enforced. The UI now says s
 ---
 
 ## 📋 Open items (review 2026-11-13)
+**Expenses (found in Phase 4 review, 2026-12-01):** an expense approved later gets its journal dated on the approval day (`updateExpenseStatus` uses `new Date()`), so the Day book / P&L put it in that month while Expenses by category uses the expense date; and `expenses.currency_code` defaults to INR (older seeded rows too), so a non-INR business's old rows are converted from INR. Date the journal from `expenseDate`; drop the INR default and check old rows.
+
 **Tax Summary (found in Phase 4, 2026-12-01):** adds invoices, bills and credit notes in different currencies together without converting them, and bounds the period with server-time days; the Phase 4 reports convert at locked rates and use the business's calendar days. Fix it the same way.
 
 **Phase 3 (Forms) done 2026-12-01** (`PHASE3_PLAN.md`, migrations 13–16, live): leave warning and Save and send; payment terms; salesperson; discount on each line; attachments. Open from it: an "Address in Arabic" field for the Saudi letterhead (owner to decide); filling Fixo's test company profile (owner to decide); invoice/quote/order emails with attachments not tried against a real mailbox; next phase is the owner's choice (`ZOHO_COMPARISON.md` Part 3: 4 Reports, 5 HR lifecycle, 6 Later).
