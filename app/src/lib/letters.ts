@@ -33,7 +33,7 @@ export const LETTER_FIELDS = {
     managerName: "Reports to",
     joiningDate: "Joining date",
     exitDate: "Last working day",
-    basicSalary: "Monthly basic salary",
+    monthlySalary: "Monthly gross salary",
     employeeAddress: "Employee's address",
     companyName: "Business name",
     letterDate: "Letter date",
@@ -117,7 +117,7 @@ Dear {employeeName},
 We are pleased to offer you the position of **{designation}** in our {department} team at {companyName}.
 
 - Start date: {joiningDate}
-- Monthly basic salary: {basicSalary}
+- Monthly gross salary: {monthlySalary}
 - Probation: {probationPeriod}
 
 Please confirm your acceptance by {acceptBy}.
@@ -135,7 +135,7 @@ Dear {employeeName},
 
 Further to your acceptance of our offer, we confirm your appointment as **{designation}** at {companyName} from {joiningDate}. Your employee number is {employeeNumber}, and you will report to {managerName}.
 
-Your monthly basic salary is {basicSalary}. The notice period on either side is {noticePeriod}.
+Your monthly gross salary is {monthlySalary}. The notice period on either side is {noticePeriod}.
 
 Sincerely,
 {signatoryName}
@@ -148,7 +148,7 @@ Sincerely,
 
 Dear {employeeName},
 
-We are pleased to inform you that your monthly basic salary has been revised to **{newSalary}** from {effectiveDate}.
+We are pleased to inform you that your monthly gross salary has been revised from {previousSalary} to **{newSalary}**, effective {effectiveDate}.
 
 All other terms of your employment remain unchanged.
 

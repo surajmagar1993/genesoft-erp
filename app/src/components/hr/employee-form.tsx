@@ -259,8 +259,8 @@ export function EmployeeForm({
                             </div>
                         )}
                         <div className="space-y-1.5">
-                            <Label htmlFor="emp-sal">Monthly basic salary{regime?.currency ? ` (${regime.currency})` : ""}</Label>
-                            <Input id="emp-sal" type="number" min="0" step="0.01" placeholder="Enter monthly basic salary" value={f.salary} onChange={(e) => set({ salary: e.target.value })} />
+                            <Label htmlFor="emp-sal">Monthly gross salary{regime?.currency ? ` (${regime.currency})` : ""}</Label>
+                            <Input id="emp-sal" type="number" min="0" step="0.01" placeholder="Enter monthly gross salary" value={f.salary} onChange={(e) => set({ salary: e.target.value })} />
                         </div>
                     </CardContent>
                 </Card>

@@ -1727,7 +1727,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                         </span>
                                     </div>
                                     <div className="mt-1">
-                                        Base Salary:{" "}
+                                        Monthly gross salary:{" "}
                                         <span className="font-bold text-primary">
                                             {selectedEmployee.basicSalary
                                                 ? formatCurrency(selectedEmployee.basicSalary, selectedEmployee.currencyCode)

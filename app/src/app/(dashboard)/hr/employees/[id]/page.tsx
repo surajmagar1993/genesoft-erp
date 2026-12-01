@@ -9,6 +9,7 @@ import { isUuid } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { EmployeeFilesCard } from "@/components/hr/employee-files-card"
 import { EmployeeLettersCard } from "@/components/hr/employee-letters-card"
+import { SalaryCard } from "@/components/hr/salary-card"
 import { formatDocDate } from "../../../sales/invoices/invoice-status"
 import { canManageHR } from "../../settings/leave-types/can-manage"
 
@@ -22,7 +23,7 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
     const { id } = await params
     if (!isUuid(id)) notFound()
     const tenantId = await getTenantId("hr")
-    const [e, manager, canEdit, plan, config] = await Promise.all([
+    const [e, manager, canEdit, plan, config, revisionTemplate] = await Promise.all([
         prisma.employee.findFirst({
             where: { id, tenantId },
             select: { id: true, displayName: true, employeeNumber: true, email: true, status: true, joiningDate: true, exitDate: true, employmentType: true, department: { select: { name: true } }, designation: { select: { title: true } }, manager: { select: { id: true, displayName: true } } },
@@ -31,6 +32,7 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
         hasModuleAccess("hr", "EDIT"),
         getEffectivePlan(tenantId),
         getPlanConfig(),
+        prisma.letterTemplate.findFirst({ where: { tenantId, kind: "SALARY_REVISION" }, orderBy: { createdAt: "asc" }, select: { id: true } }),
     ])
     if (!e) notFound()
     const lifecycle = planAllows(config, plan.tier, "hr") && planAllows(config, plan.tier, "lifecycle")
@@ -62,6 +64,7 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
 
             {manager && lifecycle && (
                 <>
+                    <SalaryCard employeeId={e.id} revisionLetterTemplateId={revisionTemplate?.id ?? null} />
                     <EmployeeLettersCard employeeId={e.id} manager />
                     <EmployeeFilesCard employeeId={e.id} manager />
                 </>

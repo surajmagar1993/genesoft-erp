@@ -114,6 +114,7 @@ model Tenant {
   employeeFiles         EmployeeFile[]
   letterTemplates       LetterTemplate[]
   employeeLetters       EmployeeLetter[]
+  salaryRevisions       SalaryRevision[]
   payrollRuns           PayrollRun[]
   payslips              Payslip[]
   boms                  BillOfMaterials[]
@@ -1492,6 +1493,7 @@ model Employee {
   trainingEnrollments   TrainingEnrollment[]
   files                 EmployeeFile[]
   letters               EmployeeLetter[]
+  salaryRevisions       SalaryRevision[]
 
   @@unique([tenantId, employeeNumber])
   @@unique([tenantId, email])
@@ -4353,4 +4355,25 @@ model EmployeeLetter {
   @@index([tenantId, employeeId])
   @@index([templateId])
   @@map("employee_letters")
+}
+
+/// Salary history (Phase 5 Step 3): payroll pays each month at the revision in force on its last day; employees.basic_salary mirrors today's
+model SalaryRevision {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId       String   @map("tenant_id") @db.Uuid
+  employeeId     String   @map("employee_id") @db.Uuid
+  /// First day the salary applies (calendar day at UTC midnight)
+  effectiveDate  DateTime @map("effective_date")
+  monthlySalary  Decimal  @map("monthly_salary") @db.Decimal(15, 2)
+  previousSalary Decimal? @map("previous_salary") @db.Decimal(15, 2)
+  reason         String?
+  createdBy      String?  @map("created_by") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, effectiveDate])
+  @@index([tenantId, employeeId])
+  @@map("salary_revisions")
 }

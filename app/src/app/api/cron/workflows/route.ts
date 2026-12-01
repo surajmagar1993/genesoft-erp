@@ -6,6 +6,7 @@ import { PARKED_MODULES_ENABLED } from "@/lib/features"
 import { generateInvoiceFromProfile } from "@/lib/recurring-runner"
 import { pruneSystemLogs, reportCaught } from "@/lib/error-reporting"
 import { expireLapsedPlans } from "@/lib/plan-expiry"
+import { applyDueSalaryRevisions } from "@/lib/salary"
 import { markOverdueRentals } from "@/lib/rental-overdue"
 
 export const dynamic = "force-dynamic"
@@ -194,6 +195,14 @@ export async function GET(req: Request) {
         await failed(err, "overdue rentals")
     }
 
+    // 4b2. Salary revisions whose day has come become employees' current salary (payroll reads the history itself)
+    let salariesUpdated = 0
+    try {
+        salariesUpdated = await applyDueSalaryRevisions()
+    } catch (err) {
+        await failed(err, "salary revisions")
+    }
+
     // 4c. Keep System Logs to the retention period (SYSTEM_LOG_RETENTION_DAYS, default 30)
     let logsPruned = 0
     try {
@@ -210,6 +219,7 @@ export async function GET(req: Request) {
         ranOutOfTime,
         checked: fired,
         recurringGenerated,
+        salariesUpdated,
         recurringFailed,
         plansDowngraded: plans.downgraded,
         plansExpired: plans.expired,

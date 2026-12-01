@@ -9,6 +9,9 @@ import { getTenantTaxContext } from "@/lib/tenant-tax"
 import { toActionResult, type ActionResult } from "@/lib/action-result"
 import { ESI_GROSS_LIMIT, getPfWageCeiling, pfWage } from "@/lib/payroll-rules"
 import { workCalendar } from "@/lib/leave-types"
+import { getCurrentUser } from "@/lib/current-user"
+import { businessToday } from "@/lib/attendance"
+import { formSalaryDay, recordSalaryRevision, salaryInForce } from "@/lib/salary"
 import { countLeaveDays, isWorkingDay } from "@/lib/leave-days"
 import { getTenantAdminId, getTenantManagerId } from "@/lib/get-tenant-id"
 import { assertTenantRefs } from "@/lib/tenant-refs"
@@ -357,13 +360,19 @@ export async function assignEmployeeSalary(employeeId: string, salaryStructureId
     const tenantId = await getTenantManagerId(MODULE)
     await assertTenantRefs(tenantId, { employee: employeeId, salaryStructure: salaryStructureId })
 
-    await prisma.employee.update({
-        where: { id: employeeId, tenantId },
-        data: {
-            salaryStructureId,
-            ...(basicSalary !== undefined ? { basicSalary } : {})
+    const today = (await businessToday(tenantId)).today
+    const user = await getCurrentUser()
+    const changed = await prisma.$transaction(async (tx) => {
+        const before = await tx.employee.findFirstOrThrow({ where: { id: employeeId, tenantId }, select: { basicSalary: true, joiningDate: true } })
+        await tx.employee.update({ where: { id: employeeId, tenantId }, data: { salaryStructureId } })
+        if (basicSalary !== undefined && Number(basicSalary) > 0 && Number(basicSalary) !== Number(before.basicSalary)) {
+            const effectiveDate = await formSalaryDay(tx, tenantId, employeeId, before.joiningDate, today)
+            await recordSalaryRevision(tx, { tenantId, employeeId, effectiveDate, monthlySalary: Number(basicSalary), reason: "Changed in payroll", createdBy: user?.id ?? null, today })
+            return true
         }
+        return false
     })
+    if (changed) await logTenantAudit(tenantId, "SALARY_REVISED", { target: { type: "employee", id: employeeId }, metadata: { via: "payroll" } })
 
     revalidatePath("/hr")
     return { success: true }
@@ -435,8 +444,14 @@ async function _generatePayRun(
     if (employees.length === 0) {
         throw new Error("No active employees found to generate payroll.")
     }
+    // Each month is paid at the salary in force on its last day (salary history, Phase 5 Step 3)
+    const monthEnd = new Date(Date.UTC(periodYear, periodMonth, 0)).toISOString().slice(0, 10)
+    const inForce = await salaryInForce(prisma, tenantId, employees.map((e) => e.id), monthEnd)
+    // Someone with no salary history at all (added outside the app's forms) is paid their saved salary
+    const withHistory = new Set((await prisma.salaryRevision.findMany({ where: { tenantId, employeeId: { in: employees.map((e) => e.id) } }, distinct: ["employeeId"], select: { employeeId: true } })).map((r) => r.employeeId))
+    const salaries = new Map(employees.map((e) => [e.id, inForce.get(e.id) ?? (withHistory.has(e.id) ? 0 : Number(e.basicSalary ?? 0))]))
     // Never invent a salary: everyone on the run needs one
-    const missingSalary = employees.filter((e: { basicSalary: unknown }) => !(Number(e.basicSalary) > 0))
+    const missingSalary = employees.filter((e) => !((salaries.get(e.id) ?? 0) > 0) && !(e.joiningDate && e.joiningDate.toISOString().slice(0, 10) > monthEnd))
     if (missingSalary.length > 0) {
         const names = missingSalary.slice(0, 5).map((e: { displayName: string }) => e.displayName).join(", ")
         throw new Error(`Set a monthly salary for ${names}${missingSalary.length > 5 ? ` and ${missingSalary.length - 5} more` : ""} before running payroll.`)
@@ -477,8 +492,8 @@ async function _generatePayRun(
         const emp = employees[i]
         const structure = emp.salaryStructure || defaultStructure
 
-        // Monthly compensation CTC (default to ₹35,000 if not specified on employee)
-        const monthlyCtc = Number(emp.basicSalary)
+        // Monthly gross salary in force at the month's end (never a default)
+        const monthlyCtc = salaries.get(emp.id) ?? 0
 
         // Attendance & Leave calculations
         // Not yet joined in this month: not on this pay run

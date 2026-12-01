@@ -1,5 +1,8 @@
 "use server"
 
+import { getCurrentUser } from "@/lib/current-user"
+import { formSalaryDay, moveFirstSalary, recordSalaryRevision } from "@/lib/salary"
+import { logTenantAudit } from "@/lib/tenant-audit"
 import { getTenantDefaults } from "@/lib/tenant-defaults"
 import { prisma } from "@/lib/prisma"
 import { tenantTimeZone, zonedDateTime } from "@/lib/timezone"
@@ -478,8 +481,14 @@ async function _createEmployee(data: CreateEmployeeInput) {
         : data.firstName.trim()
 
     // One joining date for the record and the last-working-day check (none given = today)
-    const joiningDate = parseLeaveDate(data.joiningDate ?? "") ?? dayDate((await businessToday(tenantId)).today)
-    const newEmployee = await prisma.employee.create({
+    const { today } = await businessToday(tenantId)
+    const joiningDate = parseLeaveDate(data.joiningDate ?? "") ?? dayDate(today)
+    const salary = data.basicSalary ? Number(data.basicSalary) : 0
+    const user = await getCurrentUser()
+    // Read before the transaction (the main client inside one waits for a second connection)
+    const currencyCode = data.currencyCode || (await getTenantDefaults(tenantId)).currencyCode
+    // The employee and their first salary entry (from the joining day) together
+    const newEmployee = await prisma.$transaction(async (tx) => { const e = await tx.employee.create({
         data: {
             tenantId,
             employeeNumber,
@@ -497,7 +506,7 @@ async function _createEmployee(data: CreateEmployeeInput) {
             designationId: data.designationId || null,
             managerId: data.managerId || null,
             basicSalary: data.basicSalary ? Number(data.basicSalary) : null,
-            currencyCode: data.currencyCode || (await getTenantDefaults(tenantId)).currencyCode,
+            currencyCode,
             address: {
                 // Never an assumed country: empty until someone enters it
                 country: data.country?.trim() || "",
@@ -509,6 +518,9 @@ async function _createEmployee(data: CreateEmployeeInput) {
                 phone: data.emergencyContactPhone?.trim() || ""
             }
         }
+    })
+        if (salary > 0) await recordSalaryRevision(tx, { tenantId, employeeId: e.id, effectiveDate: joiningDate.toISOString().slice(0, 10), monthlySalary: salary, reason: "Salary when joining", createdBy: user?.id ?? null, today })
+        return tx.employee.findUniqueOrThrow({ where: { id: e.id } })
     })
 
     const [department, designation] = await Promise.all([
@@ -554,7 +566,13 @@ async function _updateEmployee(employeeId: string, data: UpdateEmployeeInput) {
     const displayName = lastName ? `${firstName} ${lastName}` : firstName
     const existingAddress = existing.address as AddressJson
 
-    const updated = await prisma.employee.update({
+    // A salary change is a revision from today (back-dated or future ones: Revise salary on the employee page)
+    const newSalary = data.basicSalary !== undefined ? (data.basicSalary ? Number(data.basicSalary) : null) : undefined
+    const hasHistory = (await prisma.salaryRevision.count({ where: { tenantId, employeeId } })) > 0
+    if (newSalary === null && existing.basicSalary !== null && hasHistory) throw new Error("A salary can't be removed once set. Change it instead.")
+    const { today } = await businessToday(tenantId)
+    const user = await getCurrentUser()
+    const updated = await prisma.$transaction(async (tx) => { await tx.employee.update({
         where: { id: employeeId },
         data: {
             firstName: data.firstName !== undefined ? data.firstName.trim() : undefined,
@@ -569,7 +587,8 @@ async function _updateEmployee(employeeId: string, data: UpdateEmployeeInput) {
             departmentId: data.departmentId === null ? null : data.departmentId,
             designationId: data.designationId === null ? null : data.designationId,
             managerId: data.managerId === null ? null : data.managerId,
-            basicSalary: data.basicSalary !== undefined ? (data.basicSalary ? Number(data.basicSalary) : null) : undefined,
+            // Cleared with no history (never set through the forms): as before
+            basicSalary: newSalary === null && !hasHistory ? null : undefined,
             emergencyContact: data.emergencyContactName !== undefined || data.emergencyContactPhone !== undefined
                 ? {
                       name: data.emergencyContactName !== undefined ? data.emergencyContactName.trim() : existingEmergency.name || "",
@@ -584,6 +603,17 @@ async function _updateEmployee(employeeId: string, data: UpdateEmployeeInput) {
             }
         }
     })
+        const joining = data.joiningDate ? parseLeaveDate(data.joiningDate) ?? existing.joiningDate : existing.joiningDate
+        await moveFirstSalary(tx, tenantId, employeeId, existing.joiningDate, joining)
+        if (newSalary && newSalary > 0 && newSalary !== Number(existing.basicSalary)) {
+            const effectiveDate = await formSalaryDay(tx, tenantId, employeeId, joining, today)
+            await recordSalaryRevision(tx, { tenantId, employeeId, effectiveDate, monthlySalary: newSalary, reason: "Changed on the employee form", createdBy: user?.id ?? null, today })
+        }
+        return tx.employee.findUniqueOrThrow({ where: { id: employeeId } })
+    })
+    if (newSalary && newSalary > 0 && newSalary !== Number(existing.basicSalary)) {
+        await logTenantAudit(tenantId, "SALARY_REVISED", { target: { type: "employee", id: employeeId }, metadata: { via: "employee form" } })
+    }
 
     revalidatePath("/hr")
     return { success: true, employee: updated }

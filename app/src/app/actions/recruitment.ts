@@ -1,5 +1,7 @@
 "use server"
 
+import { getCurrentUser } from "@/lib/current-user"
+import { recordSalaryRevision } from "@/lib/salary"
 import { revalidatePath } from "next/cache"
 import { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
@@ -305,6 +307,8 @@ async function _hireCandidate(id: string, input: HireInput) {
     const joining = parseLeaveDate(input.joiningDate ?? "") ?? dayDate((await businessToday(tenantId)).today)
     const salary = Number(input.basicSalary)
     if (!Number.isFinite(salary) || salary <= 0) throw new Error("Enter the monthly salary")
+    const { today } = await businessToday(tenantId)
+    const hiredBy = (await getCurrentUser())?.id ?? null
     try {
         const employee = await prisma.$transaction(async (tx) => {
             const a = isUuid(id) ? await tx.jobApplicant.findFirst({ where: { id, tenantId }, include: { jobOpening: true } }) : null
@@ -321,6 +325,7 @@ async function _hireCandidate(id: string, input: HireInput) {
                     joiningDate: joining, status: "ACTIVE", basicSalary: salary, currencyCode: a.jobOpening.currencyCode,
                 },
             })
+            await recordSalaryRevision(tx, { tenantId, employeeId: e.id, effectiveDate: joining.toISOString().slice(0, 10), monthlySalary: salary, reason: "Salary when hired", createdBy: hiredBy, today })
             const { count } = await tx.jobApplicant.updateMany({ where: { id: a.id, tenantId, stage: "OFFERED", convertedEmployeeId: null }, data: { stage: "HIRED", hiredDate: joining, convertedEmployeeId: e.id } })
             if (!count) throw new Error("The candidate changed in another window. Refresh and try again.")
             const hired = await tx.jobApplicant.count({ where: { tenantId, jobOpeningId: a.jobOpeningId, stage: "HIRED" } })

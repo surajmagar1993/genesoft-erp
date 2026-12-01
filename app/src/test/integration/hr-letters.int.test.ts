@@ -15,7 +15,7 @@ describe("HR letters", () => {
         actAs(admin)
         expect(unwrap(await addStarterLetterTemplates()).added).toBe(6)
         expect(unwrap(await addStarterLetterTemplates()).added).toBe(0) // not twice
-        const id = unwrap(await saveLetterTemplate(null, { kind: "OTHER", title: "Note", body: "{letterDate}\n\nDear {firstName} of {department}, {companyName}. Salary {basicSalary}. Notice {noticePeriod}. {toString}" })).id
+        const id = unwrap(await saveLetterTemplate(null, { kind: "OTHER", title: "Note", body: "{letterDate}\n\nDear {firstName} of {department}, {companyName}. Salary {monthlySalary}. Notice {noticePeriod}. {toString}" })).id
         expect(await saveLetterTemplate(null, { kind: "NOPE", title: "x", body: "y" })).toMatchObject({ success: false })
 
         const draft = unwrap(await letterDraft(asha.id, id))

@@ -113,6 +113,9 @@ async function knownValues(tenantId: string, employeeId: string, letterDate: str
     ])
     if (!e) throw new Error("Employee not found")
     const salary = Number(e.basicSalary)
+    // The revision saved most recently (the one HR just made), for salary revision letters
+    const last = await prisma.salaryRevision.findFirst({ where: { tenantId, employeeId }, orderBy: { createdAt: "desc" }, select: { effectiveDate: true, monthlySalary: true, previousSalary: true } })
+    const money = (v: unknown) => (Number(v) > 0 ? formatCurrency(Number(v), e.currencyCode) : "")
     return {
         employeeName: e.displayName,
         firstName: e.firstName,
@@ -122,9 +125,14 @@ async function knownValues(tenantId: string, employeeId: string, letterDate: str
         managerName: e.manager?.displayName ?? "",
         joiningDate: longDate(e.joiningDate),
         exitDate: e.exitDate ? longDate(e.exitDate) : "",
+        monthlySalary: salary > 0 ? formatCurrency(salary, e.currencyCode) : "",
+        // Its earlier name (templates saved before 2 Dec 2026 still use it)
         basicSalary: salary > 0 ? formatCurrency(salary, e.currencyCode) : "",
         // Employees keep only city/state/country, not a street: HR types the full address
         employeeAddress: "",
+        newSalary: last?.previousSalary ? money(last.monthlySalary) : "",
+        previousSalary: last?.previousSalary ? money(last.previousSalary) : "",
+        effectiveDate: last?.previousSalary ? longDate(last.effectiveDate) : "",
         companyName: tenant?.name ?? "",
         letterDate: longDate(letterDate),
     }

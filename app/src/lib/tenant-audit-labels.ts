@@ -67,6 +67,8 @@ export const TENANT_ACTION_LABEL: Record<string, string> = {
     LETTER_TEMPLATE_DELETED: "Letter template deleted",
     LETTER_ISSUED: "Letter issued",
     LETTER_DELETED: "Letter deleted",
+    SALARY_REVISED: "Salary revised",
+    SALARY_REVISION_DELETED: "Salary entry deleted",
     INVOICE_DELETED: "Invoice deleted",
     INVOICES_MARKED_SENT: "Invoices marked as sent",
     QUOTE_DELETED: "Quote deleted",
