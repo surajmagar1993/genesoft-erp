@@ -4,7 +4,7 @@ import { useEffect, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { Loader2 } from "lucide-react"
 import { toast } from "sonner"
-import { issueLetter, letterDraft, type LetterDraftField } from "@/app/actions/hr/letters"
+import { issueLetter, letterDraft, type LetterDraftField, type LetterTo } from "@/app/actions/hr/letters"
 import { fillLetter } from "@/lib/letters"
 import { unwrap } from "@/lib/action-result"
 import { LetterBody } from "@/components/hr/letter-body"
@@ -14,7 +14,8 @@ import { Label } from "@/components/ui/label"
 
 const longDate = (ymd: string) => (/^\d{4}-\d{2}-\d{2}$/.test(ymd) ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${ymd}T00:00:00Z`)) : "")
 
-export function IssueLetterForm({ employeeId, templates, initialTemplate }: { employeeId: string; templates: { id: string; title: string; kindLabel: string; body: string }[]; initialTemplate: string }) {
+/** Pick a template, check the filled fields, issue (then open the letter to print). For an employee or a candidate. */
+export function IssueLetterForm({ to, templates, initialTemplate }: { to: LetterTo; templates: { id: string; title: string; kindLabel: string; body: string }[]; initialTemplate: string }) {
     const router = useRouter()
     const [templateId, setTemplateId] = useState(initialTemplate)
     const [fields, setFields] = useState<LetterDraftField[] | null>(null)
@@ -26,7 +27,7 @@ export function IssueLetterForm({ employeeId, templates, initialTemplate }: { em
 
     useEffect(() => {
         let live = true
-        letterDraft(employeeId, templateId)
+        letterDraft(to, templateId)
             .then((res) => {
                 if (!live) return
                 const d = unwrap(res)
@@ -36,7 +37,8 @@ export function IssueLetterForm({ employeeId, templates, initialTemplate }: { em
             })
             .catch((err) => { if (live) setLoadError(err instanceof Error ? err.message : "The fields couldn't be loaded") })
         return () => { live = false }
-    }, [employeeId, templateId])
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- `to` comes from the page and doesn't change
+    }, [to.id, templateId])
 
     const shown = { ...values, letterDate: longDate(letterDate) }
     const { text, missing } = fillLetter(template.body, shown)
@@ -44,7 +46,7 @@ export function IssueLetterForm({ employeeId, templates, initialTemplate }: { em
 
     const issue = () => start(async () => {
         try {
-            const { id } = unwrap(await issueLetter({ employeeId, templateId, letterDate, values }))
+            const { id } = unwrap(await issueLetter({ to, templateId, letterDate, values }))
             toast.success("Letter issued")
             router.push(`/hr/portal/letters/${id}`)
         } catch (err) {

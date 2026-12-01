@@ -18,13 +18,13 @@ describe("HR letters", () => {
         const id = unwrap(await saveLetterTemplate(null, { kind: "OTHER", title: "Note", body: "{letterDate}\n\nDear {firstName} of {department}, {companyName}. Salary {monthlySalary}. Notice {noticePeriod}. {toString}" })).id
         expect(await saveLetterTemplate(null, { kind: "NOPE", title: "x", body: "y" })).toMatchObject({ success: false })
 
-        const draft = unwrap(await letterDraft(asha.id, id))
+        const draft = unwrap(await letterDraft({ kind: "employee", id: asha.id }, id))
         expect(Object.fromEntries(draft.fields.map((f) => [f.name, f.value]))).toMatchObject({ firstName: "Asha", department: "Sales", companyName: "Fixo Test Co", noticePeriod: "" })
         // A field left empty blocks issuing
         expect(draft.fields.find((f) => f.name === "toString")?.value).toBe("") // a field named like an object property is just empty
-        expect(await issueLetter({ employeeId: asha.id, templateId: id, letterDate: "2026-12-02", values: {} })).toMatchObject({ success: false, error: expect.stringMatching(/Notice period/) })
-        expect(await issueLetter({ employeeId: asha.id, templateId: id, letterDate: "2026-02-31", values: { noticePeriod: "30 days", toString: "x" } })).toMatchObject({ success: false, error: expect.stringMatching(/letter date/) })
-        const letter = unwrap(await issueLetter({ employeeId: asha.id, templateId: id, letterDate: "2026-12-02", values: { noticePeriod: "30 days", letterDate: "ignored", toString: "end" } }))
+        expect(await issueLetter({ to: { kind: "employee", id: asha.id }, templateId: id, letterDate: "2026-12-02", values: {} })).toMatchObject({ success: false, error: expect.stringMatching(/Notice period/) })
+        expect(await issueLetter({ to: { kind: "employee", id: asha.id }, templateId: id, letterDate: "2026-02-31", values: { noticePeriod: "30 days", toString: "x" } })).toMatchObject({ success: false, error: expect.stringMatching(/letter date/) })
+        const letter = unwrap(await issueLetter({ to: { kind: "employee", id: asha.id }, templateId: id, letterDate: "2026-12-02", values: { noticePeriod: "30 days", letterDate: "ignored", toString: "end" } }))
         const saved = await prisma.employeeLetter.findUniqueOrThrow({ where: { id: letter.id } })
         expect(saved.body).toBe("2 December 2026\n\nDear Asha of Sales, Fixo Test Co. Salary ₹50,000.00. Notice 30 days. end")
         // Template edits and deletes don't change an issued letter
@@ -36,9 +36,9 @@ describe("HR letters", () => {
         actAs(staff)
         expect(unwrap(await listLetters()).map((l) => l.title)).toEqual(["Note"])
         expect(unwrap(await getLetter(letter.id)).letterhead.name).toBe("Fixo Test Co")
-        expect(await listLetters(ben.id)).toMatchObject({ success: false })
+        expect(await listLetters({ kind: "employee", id: ben.id })).toMatchObject({ success: false })
         expect(await listLetterTemplates()).toMatchObject({ success: false })
-        expect(await issueLetter({ employeeId: asha.id, templateId: id, letterDate: "2026-12-02", values: {} })).toMatchObject({ success: false })
+        expect(await issueLetter({ to: { kind: "employee", id: asha.id }, templateId: id, letterDate: "2026-12-02", values: {} })).toMatchObject({ success: false })
 
         // After leaving, their letters stay readable (relieving, experience)
         await prisma.employee.update({ where: { id: asha.id }, data: { status: "RESIGNED", exitDate: new Date() } })
@@ -48,6 +48,6 @@ describe("HR letters", () => {
         const other = await createTestTenant()
         actAs(other.user)
         expect(await getLetter(letter.id)).toMatchObject({ success: false })
-        expect(await letterDraft(asha.id, (await prisma.letterTemplate.findFirstOrThrow({ where: { tenantId: tenant.id } })).id)).toMatchObject({ success: false })
+        expect(await letterDraft({ kind: "employee", id: asha.id }, (await prisma.letterTemplate.findFirstOrThrow({ where: { tenantId: tenant.id } })).id)).toMatchObject({ success: false })
     })
 })

@@ -62,6 +62,7 @@ import {
     Clock,
     Network,
     Briefcase,
+    ListChecks,
 } from "lucide-react"
 import {
     Sidebar,
@@ -171,6 +172,7 @@ const navigation = [
             { name: "Attendance", href: "/hr/attendance", icon: Clock },
             { name: "Leave Balances", href: "/hr/leave-balances", icon: CalendarCheck },
             { name: "Comp-off", href: "/hr/comp-off", icon: CalendarPlus },
+            { name: "Onboarding", href: "/hr/onboarding", icon: ListChecks },
             { name: "HR Settings", href: "/hr/settings", icon: SlidersHorizontal },
             { name: "Performance & Training", href: "/hr/performance", icon: Award },
             { name: "Recruitment", href: "/hr/recruitment", icon: Briefcase },
@@ -234,7 +236,7 @@ function initialsOf(name: string, email: string): string {
 const DISMISSED_ANNOUNCEMENT_KEY = "genesoft:dismissed-announcement"
 
 /** Parts of Sales a plan can leave out */
-const PLAN_ROUTES: Record<string, string> = { "/sales/rental": "rentals", "/hr/performance": "performance", "/hr/recruitment": "recruitment", "/hr/organization": "hr" }
+const PLAN_ROUTES: Record<string, string> = { "/sales/rental": "rentals", "/hr/performance": "performance", "/hr/recruitment": "recruitment", "/hr/organization": "hr", "/hr/onboarding": "lifecycle" }
 
 /** The menu as this person sees it: modules switched off, not in the plan, or without access are left out */
 function visibleNavigation({ access, accessLoaded, planModules, countryCode, multiJurisdiction }: Pick<AppSidebarProps, "access" | "accessLoaded" | "planModules" | "countryCode" | "multiJurisdiction">) {

@@ -102,21 +102,49 @@ async function _addStarterLetterTemplates(): Promise<{ added: number }> {
 
 // ---- Issuing ----
 
-/** Values for an employee's known fields, from saved details only ("" when not saved) */
-async function knownValues(tenantId: string, employeeId: string, letterDate: string): Promise<Record<string, string>> {
-    const [e, tenant] = await Promise.all([
-        isUuid(employeeId) ? prisma.employee.findFirst({
-            where: { id: employeeId, tenantId },
-            select: { displayName: true, firstName: true, employeeNumber: true, joiningDate: true, exitDate: true, basicSalary: true, currencyCode: true, designation: { select: { title: true } }, department: { select: { name: true } }, manager: { select: { displayName: true } } },
-        }) : null,
-        prisma.tenant.findUnique({ where: { id: tenantId }, select: { name: true } }),
-    ])
+/** Who a letter is for: an employee, or a candidate at the Offered stage (offer letter; it moves to the employee on hire) */
+export type LetterTo = { kind: "employee" | "candidate"; id: string }
+
+const toWhere = (to: LetterTo) => (to.kind === "candidate" ? { applicantId: to.id } : { employeeId: to.id })
+const pathOf = (to: LetterTo) => (to.kind === "candidate" ? `/hr/recruitment/candidates/${to.id}` : `/hr/employees/${to.id}`)
+
+function cleanTo(to: unknown): LetterTo {
+    const t = (to ?? {}) as Partial<LetterTo>
+    if ((t.kind !== "employee" && t.kind !== "candidate") || !isUuid(t.id)) throw new Error("Choose who the letter is for")
+    return { kind: t.kind, id: t.id }
+}
+
+/** Candidates' letters also need Recruitment in the plan */
+async function assertCandidatePlan(tenantId: string, to: LetterTo) {
+    if (to.kind === "candidate") await assertPlanFeature(tenantId, "recruitment")
+}
+
+/** Values for the known fields, from saved details only ("" when not saved: HR types it in) */
+async function knownValues(tenantId: string, to: LetterTo, letterDate: string): Promise<Record<string, string>> {
+    const tenant = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { name: true } })
+    const common = { companyName: tenant?.name ?? "", letterDate: longDate(letterDate), employeeAddress: "" }
+    if (to.kind === "candidate") {
+        const a = await prisma.jobApplicant.findFirst({
+            where: { id: to.id, tenantId },
+            select: { fullName: true, stage: true, convertedEmployeeId: true, jobOpening: { select: { title: true, department: { select: { name: true } }, designation: { select: { title: true } } } } },
+        })
+        if (!a) throw new Error("Candidate not found")
+        if (a.convertedEmployeeId) throw new Error("This candidate is now an employee: issue letters from their employee page")
+        if (a.stage !== "OFFERED") throw new Error("Move the candidate to Offered before issuing their offer letter")
+        // Salary and start date aren't saved for a candidate: HR types the ones offered
+        return { ...common, employeeName: a.fullName, firstName: a.fullName.trim().split(/\s+/)[0] ?? "", designation: a.jobOpening.designation?.title ?? a.jobOpening.title, department: a.jobOpening.department?.name ?? "" }
+    }
+    const e = await prisma.employee.findFirst({
+        where: { id: to.id, tenantId },
+        select: { displayName: true, firstName: true, employeeNumber: true, joiningDate: true, exitDate: true, basicSalary: true, currencyCode: true, designation: { select: { title: true } }, department: { select: { name: true } }, manager: { select: { displayName: true } } },
+    })
     if (!e) throw new Error("Employee not found")
     const salary = Number(e.basicSalary)
     // The revision saved most recently (the one HR just made), for salary revision letters
-    const last = await prisma.salaryRevision.findFirst({ where: { tenantId, employeeId }, orderBy: { createdAt: "desc" }, select: { effectiveDate: true, monthlySalary: true, previousSalary: true } })
+    const last = await prisma.salaryRevision.findFirst({ where: { tenantId, employeeId: to.id }, orderBy: { createdAt: "desc" }, select: { effectiveDate: true, monthlySalary: true, previousSalary: true } })
     const money = (v: unknown) => (Number(v) > 0 ? formatCurrency(Number(v), e.currencyCode) : "")
     return {
+        ...common,
         employeeName: e.displayName,
         firstName: e.firstName,
         employeeNumber: e.employeeNumber,
@@ -125,65 +153,72 @@ async function knownValues(tenantId: string, employeeId: string, letterDate: str
         managerName: e.manager?.displayName ?? "",
         joiningDate: longDate(e.joiningDate),
         exitDate: e.exitDate ? longDate(e.exitDate) : "",
-        monthlySalary: salary > 0 ? formatCurrency(salary, e.currencyCode) : "",
+        monthlySalary: money(salary),
         // Its earlier name (templates saved before 2 Dec 2026 still use it)
-        basicSalary: salary > 0 ? formatCurrency(salary, e.currencyCode) : "",
-        // Employees keep only city/state/country, not a street: HR types the full address
-        employeeAddress: "",
+        basicSalary: money(salary),
         newSalary: last?.previousSalary ? money(last.monthlySalary) : "",
         previousSalary: last?.previousSalary ? money(last.previousSalary) : "",
         effectiveDate: last?.previousSalary ? longDate(last.effectiveDate) : "",
-        companyName: tenant?.name ?? "",
-        letterDate: longDate(letterDate),
     }
 }
 
 export interface LetterDraftField { name: string; label: string; value: string }
 
-/** The template's fields for this employee, filled where details are saved; HR checks and completes them */
-async function _letterDraft(employeeId: string, templateId: string): Promise<{ today: string; fields: LetterDraftField[] }> {
+/** The template's fields for this person, filled where details are saved; HR checks and completes them */
+async function _letterDraft(rawTo: LetterTo, templateId: string): Promise<{ today: string; fields: LetterDraftField[] }> {
     const tenantId = await manager()
+    const to = cleanTo(rawTo)
+    await assertCandidatePlan(tenantId, to)
     const t = isUuid(templateId) ? await prisma.letterTemplate.findFirst({ where: { id: templateId, tenantId } }) : null
     if (!t) throw new Error("Template not found")
     const { today } = await businessToday(tenantId)
-    const known = await knownValues(tenantId, employeeId, today)
+    const known = await knownValues(tenantId, to, today)
     return { today, fields: tokensIn(t.body).map((name) => ({ name, label: fieldLabel(name), value: Object.hasOwn(known, name) ? known[name] : "" })) }
 }
 
-async function _issueLetter(input: { employeeId: string; templateId: string; letterDate: string; values: Record<string, string> }): Promise<{ id: string }> {
+async function _issueLetter(input: { to: LetterTo; templateId: string; letterDate: string; values: Record<string, string> }): Promise<{ id: string }> {
     const tenantId = await manager()
+    const to = cleanTo(input.to)
+    await assertCandidatePlan(tenantId, to)
     const t = isUuid(input.templateId) ? await prisma.letterTemplate.findFirst({ where: { id: input.templateId, tenantId } }) : null
     if (!t) throw new Error("Template not found")
     const letterDate = ymd(input.letterDate)
     if (!letterDate) throw new Error("Enter the letter date")
-    await assertTenantRefs(tenantId, { employee: input.employeeId })
-    const known = await knownValues(tenantId, input.employeeId, letterDate)
+    if (to.kind === "employee") await assertTenantRefs(tenantId, { employee: to.id })
+    const known = await knownValues(tenantId, to, letterDate) // also checks a candidate is this business's and at Offered
     // What HR typed wins (they may correct a detail); the date field always follows the letter date
     const typed = Object.fromEntries(Object.entries(input.values && typeof input.values === "object" ? input.values : {}).map(([k, v]) => [k, String(v ?? "").slice(0, 2000)]))
     const values = { ...known, ...Object.fromEntries(Object.entries(typed).filter(([, v]) => v.trim())), letterDate: known.letterDate }
     const { text, missing } = fillLetter(t.body, values)
     if (missing.length) throw new Error(`Fill in: ${missing.map(fieldLabel).join(", ")}`)
     const user = await getCurrentUser()
-    const row = await prisma.employeeLetter.create({
-        data: { tenantId, employeeId: input.employeeId, templateId: t.id, kind: t.kind, title: t.title, body: text, letterDate: new Date(`${letterDate}T00:00:00Z`), issuedBy: user?.id ?? null },
-        select: { id: true },
-    })
-    await logTenantAudit(tenantId, "LETTER_ISSUED", { target: { type: "employee", id: input.employeeId }, metadata: { letter: t.title, date: letterDate } })
-    revalidatePath(`/hr/employees/${input.employeeId}`)
+    const data = { tenantId, ...toWhere(to), templateId: t.id, kind: t.kind, title: t.title, body: text, letterDate: new Date(`${letterDate}T00:00:00Z`), issuedBy: user?.id ?? null }
+    const row = to.kind === "employee"
+        ? await prisma.employeeLetter.create({ data, select: { id: true } })
+        // A candidate's letter: locked against a hire at the same moment (which moves their letters to the employee)
+        : await prisma.$transaction(async (tx) => {
+            await tx.$queryRaw`SELECT id FROM job_applicants WHERE id = ${to.id}::uuid AND tenant_id = ${tenantId}::uuid FOR UPDATE`
+            const a = await tx.jobApplicant.findFirst({ where: { id: to.id, tenantId }, select: { stage: true, convertedEmployeeId: true } })
+            if (!a || a.stage !== "OFFERED" || a.convertedEmployeeId) throw new Error("The candidate changed in another window. Refresh and try again.")
+            return tx.employeeLetter.create({ data, select: { id: true } })
+        })
+    await logTenantAudit(tenantId, "LETTER_ISSUED", { target: { type: to.kind, id: to.id }, metadata: { letter: t.title, date: letterDate } })
+    revalidatePath(pathOf(to))
     return row
 }
 
 async function _deleteLetter(id: string): Promise<{ done: true }> {
     const tenantId = await manager()
-    const row = isUuid(id) ? await prisma.employeeLetter.findFirst({ where: { id, tenantId }, select: { employeeId: true, title: true } }) : null
+    const row = isUuid(id) ? await prisma.employeeLetter.findFirst({ where: { id, tenantId }, select: { employeeId: true, applicantId: true, title: true } }) : null
     if (!row) throw new Error("Letter not found")
     await prisma.employeeLetter.deleteMany({ where: { id, tenantId } })
-    await logTenantAudit(tenantId, "LETTER_DELETED", { target: { type: "employee", id: row.employeeId }, metadata: { letter: row.title } })
-    revalidatePath(`/hr/employees/${row.employeeId}`)
+    const to: LetterTo = row.employeeId ? { kind: "employee", id: row.employeeId } : { kind: "candidate", id: row.applicantId! }
+    await logTenantAudit(tenantId, "LETTER_DELETED", { target: { type: to.kind, id: to.id }, metadata: { letter: row.title } })
+    revalidatePath(pathOf(to))
     return { done: true }
 }
 
-// ---- Reading (HR: anyone's; employee: their own while employed) ----
+// ---- Reading (HR: anyone's; an employee: their own, also after leaving; candidates' letters: HR only) ----
 
 async function reader() {
     const tenantId = await getTenantId()
@@ -202,12 +237,20 @@ async function reader() {
 
 export interface LetterRow { id: string; title: string; kind: string; letterDate: string; issuedAt: string }
 
-async function _listLetters(employeeId?: string): Promise<LetterRow[]> {
+/** Letters of an employee (none given = the caller's own) or, for HR, of a candidate */
+async function _listLetters(rawTo?: LetterTo): Promise<LetterRow[]> {
     const who = await reader()
-    const id = employeeId || who.ownEmployeeId
-    if (!id) return [] // no employee record linked to this account
-    if (!isUuid(id) || (!who.isManager && id !== who.ownEmployeeId)) throw new Error("You can only see your own letters")
-    const rows = await prisma.employeeLetter.findMany({ where: { tenantId: who.tenantId, employeeId: id }, orderBy: [{ letterDate: "desc" }, { createdAt: "desc" }] })
+    let where: { employeeId: string } | { applicantId: string }
+    if (rawTo) {
+        const to = cleanTo(rawTo)
+        if (!who.isManager && (to.kind === "candidate" || to.id !== who.ownEmployeeId)) throw new Error("You can only see your own letters")
+        await assertCandidatePlan(who.tenantId, to)
+        where = toWhere(to) as typeof where
+    } else {
+        if (!who.ownEmployeeId) return [] // no employee record linked to this account
+        where = { employeeId: who.ownEmployeeId }
+    }
+    const rows = await prisma.employeeLetter.findMany({ where: { tenantId: who.tenantId, ...where }, orderBy: [{ letterDate: "desc" }, { createdAt: "desc" }] })
     return rows.map((r) => ({ id: r.id, title: r.title, kind: r.kind, letterDate: r.letterDate.toISOString().slice(0, 10), issuedAt: r.createdAt.toISOString() }))
 }
 
@@ -215,23 +258,24 @@ export interface LetterView {
     id: string
     title: string
     body: string
-    employeeId: string
-    employeeName: string
+    /** Where "back" goes for HR */
+    backHref: string
+    personName: string
     letterhead: { name: string; logo: string | null; lines: string[]; contact: string }
 }
 
 /** One issued letter with the business's letterhead, for its print page */
 async function _getLetter(id: string): Promise<LetterView> {
     const who = await reader()
-    const r = isUuid(id) ? await prisma.employeeLetter.findFirst({ where: { id, tenantId: who.tenantId }, include: { employee: { select: { displayName: true } } } }) : null
-    if (!r || (!who.isManager && r.employeeId !== who.ownEmployeeId)) throw new Error("Letter not found")
+    const r = isUuid(id) ? await prisma.employeeLetter.findFirst({ where: { id, tenantId: who.tenantId }, include: { employee: { select: { displayName: true } }, applicant: { select: { fullName: true } } } }) : null
+    if (!r || (!who.isManager && (!r.employeeId || r.employeeId !== who.ownEmployeeId))) throw new Error("Letter not found")
     const t = await prisma.tenant.findUnique({ where: { id: who.tenantId }, select: { name: true, logoUrl: true, address: true, phone: true, email: true } })
     return {
         id: r.id,
         title: r.title,
         body: r.body,
-        employeeId: r.employeeId,
-        employeeName: r.employee.displayName,
+        backHref: r.employeeId ? `/hr/employees/${r.employeeId}` : `/hr/recruitment/candidates/${r.applicantId}`,
+        personName: r.employee?.displayName ?? r.applicant?.fullName ?? "",
         letterhead: {
             name: t?.name ?? "",
             logo: t?.logoUrl && isOwnStorageUrl(t.logoUrl, "tenant-logos") ? t.logoUrl : null,

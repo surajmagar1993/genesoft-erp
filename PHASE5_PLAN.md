@@ -1,6 +1,6 @@
 # Phase 5 plan: HR lifecycle (from ZOHO_COMPARISON.md)
 
-> **Written:** 2026-12-02 | **Status:** Steps 0–3 done 2026-12-02 (migrations 19–21), Step 4 next | Comparison: `ZOHO_COMPARISON.md` Part 3 (Phase 5) | Phases 1–4: `PHASE1_PLAN.md` … `PHASE4_PLAN.md` (done)
+> **Written:** 2026-12-02 | **Status:** Steps 0–4 done 2026-12-02 (migrations 19–22), Step 5 next | Comparison: `ZOHO_COMPARISON.md` Part 3 (Phase 5) | Phases 1–4: `PHASE1_PLAN.md` … `PHASE4_PLAN.md` (done)
 
 ## Owner decisions (2026-12-02)
 - **The salary figure is the monthly gross** (asked in Step 3: the form said "Monthly basic salary" while payroll already split it into basic 50%, HRA… as gross). Payroll unchanged; renamed "Monthly gross salary" on the form, the employee dialog, revisions and letters (`{monthlySalary}`; `{basicSalary}` kept as an alias for templates saved earlier).
@@ -43,7 +43,8 @@
 - Employee page → Salary: history, "Revise salary" (effective date, new amount, reason, optional revision letter). `employees.basicSalary` stays the salary in force today (kept by the action), payroll reads `salaryForMonth` (revision in force on the month's last day; a mid-month revision follows the month-end rule, written down here when built). Hiring writes the first revision.
 - Integration test: back-dated revision paid in the right month, future one not yet, other tenant untouched.
 
-### Step 4: Onboarding
+### Step 4: Onboarding ✅ done 2026-12-02 (migration `22_onboarding_checklists` applied)
+> Built: `checklist_templates` (items as JSON: task, owner HR/MANAGER/EMPLOYEE, due days), `employee_checklists` + `employee_checklist_items` (copied when started; done or waived with a reason; complete when every task is done or waived, open again if one is un-ticked). Rules `src/lib/checklists.ts` (`canTick`: HR any, the manager their reports' manager tasks, the person their own; starter onboarding/offboarding lists), actions `actions/hr/checklists.ts`. HR Settings → Checklists (editor with order, owner, due days); employee page → Onboarding (start from a list and day, tick, "Not needed" with a reason, delete); HR → Onboarding page (`/hr/onboarding`, menu, plan part `lifecycle`) with progress and overdue counts; My Space → My tasks (own tasks, and manager tasks for their team; waived ones left out). Offer letters to candidates: `employee_letters.applicant_id` (a letter belongs to an employee or a candidate, checked in the database), issued at the Offered stage from the candidate page (`/hr/recruitment/candidates/[id]/letters/new`, also needs Recruitment in the plan), moved to the employee on hire (both lock the candidate row); a declined candidate's letters stay listed for HR. Hiring now opens the employee page. Tests `checklists.test.ts`, `onboarding.int.test.ts`.
 - `checklist_templates` + items (kind onboarding/offboarding, task, owner HR / manager / employee, due days from start) and `employee_checklists` + items (copied, done by/at, waived with reason); migration. HR Settings → Checklists.
 - Start onboarding from a new employee or from hiring a candidate (offer letter from the Offered stage, appointment letter on hire). Employee page → Onboarding progress; My Space shows the employee's own tasks; HR list of people being onboarded.
 

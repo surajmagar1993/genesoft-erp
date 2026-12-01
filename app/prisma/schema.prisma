@@ -61,85 +61,88 @@ model Tenant {
   notifications     Notification[]
 
   // Platform Support
-  supportTickets        SupportTicket[]
-  systemLogs            SystemLog[]
-  ledgerEntries         LedgerEntry[]
-  warehouses            Warehouse[]
-  warehouseStocks       WarehouseStock[]
-  stockMovements        StockMovement[]
-  purchaseOrders        PurchaseOrder[]
-  departments           Department[]
-  designations          Designation[]
-  employees             Employee[]
-  attendances           Attendance[]
-  leaves                Leave[]
-  leaveAdjustments      LeaveAdjustment[]
-  holidays              Holiday[]
-  compOffRequests       CompOffRequest[]
-  attendanceCorrections AttendanceCorrection[]
-  documentAttachments   DocumentAttachment[]
-  shifts                Shift[]
-  shiftAssignments      ShiftAssignment[]
-  leavePolicies         LeavePolicy[]
-  projects              Project[]
-  projectMembers        ProjectMember[]
-  projectMilestones     ProjectMilestone[]
-  projectTasks          ProjectTask[]
-  projectTimeEntries    ProjectTimeEntry[]
-  rentalAssets          RentalAsset[]
-  rentalAgreements      RentalAgreement[]
-  rentalAgreementItems  RentalAgreementItem[]
-  rentalReturns         RentalReturn[]
-  creditNotes           CreditNote[]
-  creditNoteItems       CreditNoteItem[]
-  creditNoteRefunds     CreditNoteRefund[]
-  expenses              Expense[]
-  journalEntries        JournalEntry[]
-  journalEntryLines     JournalEntryLine[]
-  priceLists            PriceList[]
-  priceListItems        PriceListItem[]
-  bankAccounts          BankAccount[]
-  bankStatements        BankStatement[]
-  bankTransactions      BankTransaction[]
-  recurringProfiles     RecurringProfile[]
-  recurringProfileItems RecurringProfileItem[]
-  recurringExecutions   RecurringExecution[]
-  emailAccounts         EmailAccount[]
-  emailMessages         EmailMessage[]
-  emailTemplates        EmailTemplate[]
-  webForms              WebForm[]
-  formSubmissions       FormSubmission[]
-  portalTickets         PortalTicket[]
-  salaryStructures      SalaryStructure[]
-  employeeFiles         EmployeeFile[]
-  letterTemplates       LetterTemplate[]
-  employeeLetters       EmployeeLetter[]
-  salaryRevisions       SalaryRevision[]
-  payrollRuns           PayrollRun[]
-  payslips              Payslip[]
-  boms                  BillOfMaterials[]
-  workOrders            WorkOrder[]
-  qualityInspections    QualityInspection[]
-  jobOpenings           JobOpening[]
-  jobApplicants         JobApplicant[]
-  applicantInterviews   ApplicantInterview[]
-  deliveryChallans      DeliveryChallan[]
-  rfqs                  RequestForQuotation[]
-  rfqVendorQuotes       RfqVendorQuote[]
-  batches               ProductBatch[]
-  serials               ProductSerial[]
-  budgets               Budget[]
-  budgetItems           BudgetItem[]
-  appraisalCycles       AppraisalCycle[]
-  performanceReviews    PerformanceReview[]
-  employeeGoals         EmployeeGoal[]
-  trainingPrograms      TrainingProgram[]
-  trainingEnrollments   TrainingEnrollment[]
-  customReports         CustomReport[]
-  workflowRules         WorkflowRule[]
-  workflowExecutions    WorkflowExecution[]
-  companies             Company[]
-  documentCounters      DocumentCounter[]
+  supportTickets         SupportTicket[]
+  systemLogs             SystemLog[]
+  ledgerEntries          LedgerEntry[]
+  warehouses             Warehouse[]
+  warehouseStocks        WarehouseStock[]
+  stockMovements         StockMovement[]
+  purchaseOrders         PurchaseOrder[]
+  departments            Department[]
+  designations           Designation[]
+  employees              Employee[]
+  attendances            Attendance[]
+  leaves                 Leave[]
+  leaveAdjustments       LeaveAdjustment[]
+  holidays               Holiday[]
+  compOffRequests        CompOffRequest[]
+  attendanceCorrections  AttendanceCorrection[]
+  documentAttachments    DocumentAttachment[]
+  shifts                 Shift[]
+  shiftAssignments       ShiftAssignment[]
+  leavePolicies          LeavePolicy[]
+  projects               Project[]
+  projectMembers         ProjectMember[]
+  projectMilestones      ProjectMilestone[]
+  projectTasks           ProjectTask[]
+  projectTimeEntries     ProjectTimeEntry[]
+  rentalAssets           RentalAsset[]
+  rentalAgreements       RentalAgreement[]
+  rentalAgreementItems   RentalAgreementItem[]
+  rentalReturns          RentalReturn[]
+  creditNotes            CreditNote[]
+  creditNoteItems        CreditNoteItem[]
+  creditNoteRefunds      CreditNoteRefund[]
+  expenses               Expense[]
+  journalEntries         JournalEntry[]
+  journalEntryLines      JournalEntryLine[]
+  priceLists             PriceList[]
+  priceListItems         PriceListItem[]
+  bankAccounts           BankAccount[]
+  bankStatements         BankStatement[]
+  bankTransactions       BankTransaction[]
+  recurringProfiles      RecurringProfile[]
+  recurringProfileItems  RecurringProfileItem[]
+  recurringExecutions    RecurringExecution[]
+  emailAccounts          EmailAccount[]
+  emailMessages          EmailMessage[]
+  emailTemplates         EmailTemplate[]
+  webForms               WebForm[]
+  formSubmissions        FormSubmission[]
+  portalTickets          PortalTicket[]
+  salaryStructures       SalaryStructure[]
+  employeeFiles          EmployeeFile[]
+  letterTemplates        LetterTemplate[]
+  employeeLetters        EmployeeLetter[]
+  salaryRevisions        SalaryRevision[]
+  checklistTemplates     ChecklistTemplate[]
+  employeeChecklists     EmployeeChecklist[]
+  employeeChecklistItems EmployeeChecklistItem[]
+  payrollRuns            PayrollRun[]
+  payslips               Payslip[]
+  boms                   BillOfMaterials[]
+  workOrders             WorkOrder[]
+  qualityInspections     QualityInspection[]
+  jobOpenings            JobOpening[]
+  jobApplicants          JobApplicant[]
+  applicantInterviews    ApplicantInterview[]
+  deliveryChallans       DeliveryChallan[]
+  rfqs                   RequestForQuotation[]
+  rfqVendorQuotes        RfqVendorQuote[]
+  batches                ProductBatch[]
+  serials                ProductSerial[]
+  budgets                Budget[]
+  budgetItems            BudgetItem[]
+  appraisalCycles        AppraisalCycle[]
+  performanceReviews     PerformanceReview[]
+  employeeGoals          EmployeeGoal[]
+  trainingPrograms       TrainingProgram[]
+  trainingEnrollments    TrainingEnrollment[]
+  customReports          CustomReport[]
+  workflowRules          WorkflowRule[]
+  workflowExecutions     WorkflowExecution[]
+  companies              Company[]
+  documentCounters       DocumentCounter[]
 
   @@map("tenants")
 }
@@ -1494,6 +1497,7 @@ model Employee {
   files                 EmployeeFile[]
   letters               EmployeeLetter[]
   salaryRevisions       SalaryRevision[]
+  checklists            EmployeeChecklist[]
 
   @@unique([tenantId, employeeNumber])
   @@unique([tenantId, email])
@@ -3379,6 +3383,7 @@ model JobApplicant {
   jobOpening        JobOpening           @relation(fields: [jobOpeningId], references: [id], onDelete: Cascade)
   convertedEmployee Employee?            @relation("ApplicantConvertedEmployee", fields: [convertedEmployeeId], references: [id])
   interviews        ApplicantInterview[]
+  letters           EmployeeLetter[]
 
   @@unique([tenantId, applicantNumber])
   @@index([jobOpeningId])
@@ -4336,23 +4341,27 @@ model LetterTemplate {
 
 /// A letter as issued to an employee: the filled text is kept, so later template edits don't change it
 model EmployeeLetter {
-  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  tenantId   String   @map("tenant_id") @db.Uuid
-  employeeId String   @map("employee_id") @db.Uuid
-  templateId String?  @map("template_id") @db.Uuid
-  kind       String
-  title      String
-  body       String
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  /// The employee it was issued to; a candidate's offer letter has none until they are hired (then it moves here)
+  employeeId  String?  @map("employee_id") @db.Uuid
+  applicantId String?  @map("applicant_id") @db.Uuid
+  templateId  String?  @map("template_id") @db.Uuid
+  kind        String
+  title       String
+  body        String
   /// Date printed on the letter (calendar day at UTC midnight)
-  letterDate DateTime @map("letter_date")
-  issuedBy   String?  @map("issued_by") @db.Uuid
-  createdAt  DateTime @default(now()) @map("created_at")
+  letterDate  DateTime @map("letter_date")
+  issuedBy    String?  @map("issued_by") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at")
 
-  tenant   Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  employee Employee        @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  template LetterTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  tenant    Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  employee  Employee?       @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  applicant JobApplicant?   @relation(fields: [applicantId], references: [id], onDelete: Cascade)
+  template  LetterTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
 
   @@index([tenantId, employeeId])
+  @@index([applicantId])
   @@index([templateId])
   @@map("employee_letters")
 }
@@ -4376,4 +4385,64 @@ model SalaryRevision {
   @@unique([employeeId, effectiveDate])
   @@index([tenantId, employeeId])
   @@map("salary_revisions")
+}
+
+/// A business's onboarding or offboarding task list (Phase 5 Step 4); items: [{ title, owner: HR | MANAGER | EMPLOYEE, dueDays }]
+model ChecklistTemplate {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  /// ONBOARDING | OFFBOARDING
+  kind      String
+  name      String
+  items     Json     @default("[]")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, kind])
+  @@map("checklist_templates")
+}
+
+/// One person's onboarding or offboarding, copied from a template when started
+model EmployeeChecklist {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId    String    @map("tenant_id") @db.Uuid
+  employeeId  String    @map("employee_id") @db.Uuid
+  kind        String
+  name        String
+  /// Day it starts (joining day, or the day the exit starts); task due days count from it
+  startDate   DateTime  @map("start_date")
+  completedAt DateTime? @map("completed_at")
+  createdBy   String?   @map("created_by") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  tenant   Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  employee Employee                @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  items    EmployeeChecklistItem[]
+
+  @@index([tenantId, employeeId])
+  @@index([tenantId, kind, completedAt])
+  @@map("employee_checklists")
+}
+
+model EmployeeChecklistItem {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId     String    @map("tenant_id") @db.Uuid
+  checklistId  String    @map("checklist_id") @db.Uuid
+  title        String
+  /// HR | MANAGER | EMPLOYEE: who ticks it (HR can tick or waive any)
+  owner        String
+  dueDate      DateTime? @map("due_date")
+  sort         Int       @default(0)
+  doneAt       DateTime? @map("done_at")
+  doneBy       String?   @map("done_by") @db.Uuid
+  /// Waived by HR (not needed for this person), with the reason
+  waivedReason String?   @map("waived_reason")
+
+  tenant    Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  checklist EmployeeChecklist @relation(fields: [checklistId], references: [id], onDelete: Cascade)
+
+  @@index([checklistId])
+  @@map("employee_checklist_items")
 }

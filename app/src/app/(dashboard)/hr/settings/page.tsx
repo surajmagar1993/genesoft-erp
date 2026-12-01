@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { CalendarClock, CalendarDays, CalendarRange, ChevronRight, Clock, FileSignature, Sun } from "lucide-react"
+import { CalendarClock, CalendarDays, CalendarRange, ChevronRight, Clock, FileSignature, ListChecks, Sun } from "lucide-react"
 
 export const metadata = { title: "HR Settings | Genesoft ERP" }
 
@@ -12,6 +12,7 @@ export default function HRSettingsPage() {
         { href: "/hr/settings/holidays", icon: CalendarDays, title: "Holidays", text: "Public and company holidays for each year; leave doesn't count them." },
         { href: "/hr/settings/shifts", icon: Clock, title: "Shifts", text: "Working hours, grace time and breaks, and who works which shift: late and early marks come from them." },
         { href: "/hr/settings/letters", icon: FileSignature, title: "Letter templates", text: "Your wording for offer, appointment, salary revision, relieving, experience and other letters." },
+        { href: "/hr/settings/checklists", icon: ListChecks, title: "Onboarding and offboarding checklists", text: "The tasks to do when someone joins or leaves, and who ticks each one: HR, their manager or the person." },
     ]
     return (
         <div className="mx-auto max-w-3xl space-y-4">

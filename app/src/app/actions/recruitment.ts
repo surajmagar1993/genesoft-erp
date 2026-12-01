@@ -311,6 +311,8 @@ async function _hireCandidate(id: string, input: HireInput) {
     const hiredBy = (await getCurrentUser())?.id ?? null
     try {
         const employee = await prisma.$transaction(async (tx) => {
+            // Lock the candidate first: an offer letter issued at this moment waits, then sees them hired
+            if (isUuid(id)) await tx.$queryRaw`SELECT id FROM job_applicants WHERE id = ${id}::uuid AND tenant_id = ${tenantId}::uuid FOR UPDATE`
             const a = isUuid(id) ? await tx.jobApplicant.findFirst({ where: { id, tenantId }, include: { jobOpening: true } }) : null
             if (!a) throw new Error("Candidate not found")
             if (a.convertedEmployeeId) throw new Error("This candidate is already an employee")
@@ -326,6 +328,8 @@ async function _hireCandidate(id: string, input: HireInput) {
                 },
             })
             await recordSalaryRevision(tx, { tenantId, employeeId: e.id, effectiveDate: joining.toISOString().slice(0, 10), monthlySalary: salary, reason: "Salary when hired", createdBy: hiredBy, today })
+            // Letters issued to the candidate (offer) now belong to the employee too
+            await tx.employeeLetter.updateMany({ where: { tenantId, applicantId: a.id }, data: { employeeId: e.id } })
             const { count } = await tx.jobApplicant.updateMany({ where: { id: a.id, tenantId, stage: "OFFERED", convertedEmployeeId: null }, data: { stage: "HIRED", hiredDate: joining, convertedEmployeeId: e.id } })
             if (!count) throw new Error("The candidate changed in another window. Refresh and try again.")
             const hired = await tx.jobApplicant.count({ where: { tenantId, jobOpeningId: a.jobOpeningId, stage: "HIRED" } })

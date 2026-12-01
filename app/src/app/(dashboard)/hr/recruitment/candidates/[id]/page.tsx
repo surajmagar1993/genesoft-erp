@@ -5,6 +5,10 @@ import { getCandidate } from "@/app/actions/recruitment"
 import { Button } from "@/components/ui/button"
 import { formatDocDate } from "../../../../sales/invoices/invoice-status"
 import { canManageHR } from "../../../settings/leave-types/can-manage"
+import { EmployeeLettersCard } from "@/components/hr/employee-letters-card"
+import { planIncludes } from "@/lib/plan-check"
+import { prisma } from "@/lib/prisma"
+import { getTenantId } from "@/lib/get-tenant-id"
 import { INTERVIEW_LABEL, RECOMMENDATION_LABEL, STAGE_LABEL } from "../../labels"
 import { CvButton, DeleteCandidate, HireForm, MoveStage, RecordInterview, ScheduleInterview } from "./candidate-actions"
 
@@ -13,7 +17,9 @@ export const metadata = { title: "Candidate | Genesoft ERP" }
 
 export default async function CandidatePage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params
-    const [d, isManager] = await Promise.all([getCandidate(id), canManageHR()])
+    const [d, isManager, lifecycle] = await Promise.all([getCandidate(id), canManageHR(), planIncludes("lifecycle")])
+    // Letters already issued stay reachable after the stage moves on (offer declined)
+    const hasLetters = d && isManager && lifecycle ? (await prisma.employeeLetter.count({ where: { applicantId: d.candidate.id, tenantId: await getTenantId() } })) > 0 : false
     if (!d) notFound()
     const c = d.candidate
     const running = c.stage !== "HIRED" && c.stage !== "REJECTED"
@@ -35,7 +41,7 @@ export default async function CandidatePage({ params }: { params: Promise<{ id: 
             </div>
 
             {c.employee && (
-                <p className="rounded-lg border border-emerald-600/40 bg-emerald-600/10 p-3 text-sm">Hired{c.hiredDate ? ` from ${formatDocDate(c.hiredDate)}` : ""} as <Link href={`/hr/employees/${c.employee.id}/edit`} className="font-medium text-primary underline-offset-4 hover:underline">{c.employee.name}</Link>.</p>
+                <p className="rounded-lg border border-emerald-600/40 bg-emerald-600/10 p-3 text-sm">Hired{c.hiredDate ? ` from ${formatDocDate(c.hiredDate)}` : ""} as <Link href={`/hr/employees/${c.employee.id}`} className="font-medium text-primary underline-offset-4 hover:underline">{c.employee.name}</Link>.</p>
             )}
             {c.stage === "REJECTED" && c.rejectionReason && <p className="rounded-lg border bg-muted/40 p-3 text-sm">Not going ahead: {c.rejectionReason}</p>}
 
@@ -75,6 +81,7 @@ export default async function CandidatePage({ params }: { params: Promise<{ id: 
                 {running && <ScheduleInterview candidateId={c.id} interviewers={d.interviewers} />}
             </section>
 
+            {isManager && lifecycle && !c.employee && (c.stage === "OFFERED" || hasLetters) && <EmployeeLettersCard candidateId={c.id} manager canIssue={c.stage === "OFFERED"} />}
             {c.stage === "OFFERED" && isManager && <HireForm id={c.id} name={c.name} email={c.email} currency={d.job.currencyCode} />}
         </div>
     )

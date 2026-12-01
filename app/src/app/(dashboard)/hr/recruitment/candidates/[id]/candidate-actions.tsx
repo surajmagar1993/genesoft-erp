@@ -154,7 +154,7 @@ export function HireForm({ id, name, email, currency }: { id: string; name: stri
             e.preventDefault()
             run(async () => {
                 const { employeeId } = unwrap(await hireCandidate(id, { ...f, basicSalary: Number(f.basicSalary) }))
-                router.push(`/hr/employees/${employeeId}/edit`)
+                router.push(`/hr/employees/${employeeId}`)
             }, `${name} is now an employee`)
         }}>
             <h2 id="hire-h" className="text-base font-semibold">Make employee</h2>

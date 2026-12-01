@@ -9,6 +9,7 @@ import { getTenantId } from "@/lib/get-tenant-id"
 import { getEffectivePlan, planAllows } from "@/lib/plan-limits"
 import { getPlanConfig } from "@/lib/plan-config"
 import { findOwnEmployeeId } from "@/lib/employee-access"
+import { businessToday } from "@/lib/attendance"
 import { canManageHR } from "../settings/leave-types/can-manage"
 
 export const dynamic = "force-dynamic"
@@ -41,7 +42,7 @@ export default async function EmployeePortalPage() {
 
     const tenantId = await getTenantId()
     const [plan, config] = await Promise.all([getEffectivePlan(tenantId), getPlanConfig()])
-    const [manager, ownId] = await Promise.all([canManageHR(), findOwnEmployeeId(tenantId)])
-    const files = planAllows(config, plan.tier, "hr") && planAllows(config, plan.tier, "lifecycle") ? { manager, ownId } : null
+    const [manager, ownId, { today }] = await Promise.all([canManageHR(), findOwnEmployeeId(tenantId), businessToday(tenantId)])
+    const files = planAllows(config, plan.tier, "hr") && planAllows(config, plan.tier, "lifecycle") ? { manager, ownId, today } : null
     return <PortalClient initialData={data} files={files} />
 }

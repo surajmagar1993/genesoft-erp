@@ -47,6 +47,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Progress } from "@/components/ui/progress"
 import { EmployeeFilesCard } from "@/components/hr/employee-files-card"
 import { EmployeeLettersCard } from "@/components/hr/employee-letters-card"
+import { MyTasksCard } from "@/components/hr/my-tasks-card"
 import {
     Dialog,
     DialogContent,
@@ -60,7 +61,7 @@ import { toast } from "sonner"
 interface PortalClientProps {
     initialData: EmployeePortalData
     /** Files tab (plan includes HR lifecycle): Full HR sees the shown employee's files, others only their own record's */
-    files?: { manager: boolean; ownId: string | null } | null
+    files?: { manager: boolean; ownId: string | null; today: string } | null
 }
 
 export function PortalClient({ initialData, files = null }: PortalClientProps) {
@@ -384,7 +385,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                     </TabsTrigger>
                     {showFiles && (
                         <TabsTrigger value="files" className="flex items-center gap-1.5 text-xs">
-                            <FolderOpen className="h-3.5 w-3.5" /> {data.employee.id === files?.ownId ? "My files" : "Files"}
+                            <FolderOpen className="h-3.5 w-3.5" /> {data.employee.id === files?.ownId ? "My tasks & files" : "Files"}
                         </TabsTrigger>
                     )}
                 </TabsList>
@@ -690,6 +691,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
 
                 {showFiles && (
                     <TabsContent value="files" className="space-y-4">
+                        {data.employee.id === files?.ownId && <MyTasksCard today={files.today} />}
                         <EmployeeLettersCard key={`l-${data.employee.id}`} employeeId={files?.manager ? data.employee.id : undefined} manager={files?.manager} />
                         <EmployeeFilesCard key={data.employee.id} employeeId={files?.manager ? data.employee.id : undefined} manager={files?.manager} />
                     </TabsContent>

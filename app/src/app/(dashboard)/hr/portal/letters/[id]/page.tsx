@@ -16,13 +16,13 @@ export default async function LetterPage({ params }: { params: Promise<{ id: str
     const [res, manager] = await Promise.all([getLetter(id), canManageHR()])
     if (!res.success) notFound()
     const l = res.data
-    const back = manager ? `/hr/employees/${l.employeeId}` : "/hr/portal"
+    const back = manager ? l.backHref : "/hr/portal"
     return (
         <div className="mx-auto max-w-3xl space-y-4">
             <div data-print-hide className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                     <Button asChild variant="ghost" size="icon" aria-label="Back"><Link href={back}><ArrowLeft className="h-4 w-4" /></Link></Button>
-                    <h1 className="text-xl font-semibold">{l.title} <span className="font-normal text-muted-foreground">· {l.employeeName}</span></h1>
+                    <h1 className="text-xl font-semibold">{l.title} <span className="font-normal text-muted-foreground">· {l.personName}</span></h1>
                 </div>
                 <PrintButton />
             </div>

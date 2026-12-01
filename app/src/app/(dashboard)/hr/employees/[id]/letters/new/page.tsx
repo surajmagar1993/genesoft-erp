@@ -8,7 +8,7 @@ import { isUuid } from "@/lib/utils"
 import { PlanGate } from "@/components/auth/plan-gate"
 import { Button } from "@/components/ui/button"
 import { canManageHR } from "../../../../settings/leave-types/can-manage"
-import { IssueLetterForm } from "./issue-letter-form"
+import { IssueLetterForm } from "@/components/hr/issue-letter-form"
 
 export const dynamic = "force-dynamic"
 export const metadata = { title: "Issue a letter | Genesoft ERP" }
@@ -32,7 +32,7 @@ export default async function IssueLetterPage({ params, searchParams }: { params
                 {templates.length === 0 ? (
                     <p className="rounded-lg border bg-card p-4 text-sm text-muted-foreground">No letter templates yet. <Link href="/hr/settings/letters" className="font-medium text-primary underline-offset-4 hover:underline">Add them in HR settings</Link> first.</p>
                 ) : (
-                    <IssueLetterForm employeeId={e.id} templates={templates} initialTemplate={templates.some((t) => t.id === template) ? template! : templates[0].id} />
+                    <IssueLetterForm to={{ kind: "employee", id: e.id }} templates={templates} initialTemplate={templates.some((t) => t.id === template) ? template! : templates[0].id} />
                 )}
             </div>
         </PlanGate>

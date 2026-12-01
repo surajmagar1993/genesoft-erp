@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button"
 import { EmployeeFilesCard } from "@/components/hr/employee-files-card"
 import { EmployeeLettersCard } from "@/components/hr/employee-letters-card"
 import { SalaryCard } from "@/components/hr/salary-card"
+import { ChecklistCard } from "@/components/hr/checklist-card"
+import { businessToday } from "@/lib/attendance"
 import { formatDocDate } from "../../../sales/invoices/invoice-status"
 import { canManageHR } from "../../settings/leave-types/can-manage"
 
@@ -23,7 +25,7 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
     const { id } = await params
     if (!isUuid(id)) notFound()
     const tenantId = await getTenantId("hr")
-    const [e, manager, canEdit, plan, config, revisionTemplate] = await Promise.all([
+    const [e, manager, canEdit, plan, config, revisionTemplate, checklistTemplates, { today }] = await Promise.all([
         prisma.employee.findFirst({
             where: { id, tenantId },
             select: { id: true, displayName: true, employeeNumber: true, email: true, status: true, joiningDate: true, exitDate: true, employmentType: true, department: { select: { name: true } }, designation: { select: { title: true } }, manager: { select: { id: true, displayName: true } } },
@@ -33,6 +35,8 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
         getEffectivePlan(tenantId),
         getPlanConfig(),
         prisma.letterTemplate.findFirst({ where: { tenantId, kind: "SALARY_REVISION" }, orderBy: { createdAt: "asc" }, select: { id: true } }),
+        prisma.checklistTemplate.findMany({ where: { tenantId }, orderBy: { name: "asc" }, select: { id: true, kind: true, name: true } }),
+        businessToday(tenantId),
     ])
     if (!e) notFound()
     const lifecycle = planAllows(config, plan.tier, "hr") && planAllows(config, plan.tier, "lifecycle")
@@ -64,6 +68,7 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
 
             {manager && lifecycle && (
                 <>
+                    <ChecklistCard employeeId={e.id} kind="ONBOARDING" hr templates={checklistTemplates.filter((t) => t.kind === "ONBOARDING")} defaultStart={e.joiningDate.toISOString().slice(0, 10)} today={today} />
                     <SalaryCard employeeId={e.id} revisionLetterTemplateId={revisionTemplate?.id ?? null} />
                     <EmployeeLettersCard employeeId={e.id} manager />
                     <EmployeeFilesCard employeeId={e.id} manager />
