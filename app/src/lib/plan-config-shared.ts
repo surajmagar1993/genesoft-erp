@@ -25,9 +25,10 @@ const PLAN_PARTS: Record<string, { key: PlanPartKey; label: string }[]> = {
         { key: "shifts", label: "HR: shifts" },
         { key: "performance", label: "HR: performance & training" },
         { key: "recruitment", label: "HR: recruitment" },
+        { key: "lifecycle", label: "HR: onboarding, exits, letters & files" },
     ],
 }
-type PlanPartKey = "rentals" | "leave" | "shifts" | "performance" | "recruitment"
+type PlanPartKey = "rentals" | "leave" | "shifts" | "performance" | "recruitment" | "lifecycle"
 
 /** The ERP modules (src/lib/access.ts) plus parts of them sold separately. */
 export const PLAN_MODULES: { key: string; label: string }[] = [

@@ -1,0 +1,54 @@
+# Phase 5 plan: HR lifecycle (from ZOHO_COMPARISON.md)
+
+> **Written:** 2026-12-02 | **Status:** Step 0 done 2026-12-02, Step 1 next | Comparison: `ZOHO_COMPARISON.md` Part 3 (Phase 5) | Phases 1–4: `PHASE1_PLAN.md` … `PHASE4_PLAN.md` (done)
+
+## Owner decisions (2026-12-02)
+- **Letters:** each business edits its own letter templates with fill-in fields (`{name}`, `{joiningDate}`, `{salary}`…) on its letterhead; a letter opens as a print-friendly page the browser saves as PDF (like the Phase 4 reports). Every issued letter is saved to the employee's file.
+- **Salary revisions:** a revision history (effective date, old/new salary, reason, letter). Payroll pays each month at the salary in force for that month, so back-dated and future revisions come out right. Today's salaries become each employee's first entry.
+- **Checklists:** each business writes its own onboarding and offboarding task lists (HR Settings), each task owned by HR, the manager or the employee, with due days. Starting onboarding/offboarding copies the list for that person; an exit can't be completed until clearances are done or waived.
+- **Employee files:** employees see their own files in My Space and upload their own documents (ID, certificates); Full HR sees and manages everyone's and can mark a file HR-only. Private storage and signed links, like candidate CVs.
+
+## What exists (audit, 2026-12-02)
+- `employees`: status ACTIVE / ON_LEAVE / PROBATION / RESIGNED / TERMINATED, `joiningDate`, `exitDate` (Phase 4, required when leaving, `exitDateFor`), `basicSalary` (one current monthly figure; payroll reads it directly in `generatePayrollRun`, `actions/payroll.ts`), `salaryStructureId`.
+- Recruitment: candidates move to OFFERED, then `hireCandidate` creates the employee (no offer letter, no onboarding).
+- Private files: `uploadPrivateFile` / `signedDownloadUrl` (`src/lib/storage.ts`), `attachmentFileKind` / `cleanFileName` (`src/lib/attachments.ts`), candidate CVs in `site-private/tenant-cvs/`.
+- Print pages: `ReportShell` print styles (no app frame, black on white).
+- Nothing yet for letters, salary history, checklists, exits or employee files.
+
+## Rules that apply throughout
+- HR managers = Full HR (`getTenantManagerId("hr")`); employees act only for themselves (`assertCanActForEmployee`, My Space is module-free).
+- Plan: a new HR part `lifecycle` in `PLAN_PARTS`, on every plan by default (like Phase 2's parts), `assertPlanFeature` + `<PlanGate>`.
+- Letters never invent text: an empty field stays visibly empty and the letter can't be issued until it's filled; salary appears only in letters that need it, never on the Organization page.
+- Money with `roundMoney`; dates are the business's calendar day; tenant-scoped queries; every change in `tenant_audit_logs`; migrations shown to the owner before applying.
+
+## Steps (each its own commit, checked in the browser, pushed with the owner's OK)
+
+### Step 0: Audit and plan part ✅ done 2026-12-02
+- Added `lifecycle` ("HR: onboarding, exits, letters & files") to `PLAN_PARTS`, on every plan by default (a saved plan config without the key gets the default). Each step adds its menu entries to `PLAN_ROUTES` and `<PlanGate feature="lifecycle">` on its pages.
+
+### Step 1: Employee files
+- `employee_files` (employee, name, category: ID proof / certificate / letter / contract / other, `hrOnly`, uploaded by, size, storage path `site-private/tenant-hr/<tenantId>/<employeeId>/`); migration.
+- Files tab on the employee page (HR: upload, mark HR-only, delete); My Space → My files (own, not HR-only; upload own). 4 MB, PDF/images/Word; workspace purge removes the folder; export includes the rows.
+
+### Step 2: Letter templates and issued letters
+- `letter_templates` (kind: offer, appointment, salary revision, relieving, experience, address proof, other; title, body in the legal-page markdown format with `{field}` tokens) and `employee_letters` (employee, template, kind, filled body as issued, issued by/at); migration. Starter templates the business edits (plain wording, no invented company facts).
+- HR Settings → Letter templates; employee page → Letters: pick template → preview with fields filled (missing fields listed, issue blocked) → Issue → print page on the business letterhead (logo, name, address, legal IDs). Issued letters are kept as issued (later template edits don't change them) and appear in the employee's files.
+
+### Step 3: Salary revisions; payroll follows
+- `salary_revisions` (employee, effective date, monthly salary, previous, reason, letter id, by); migration that writes each employee's current salary as their first entry (effective = joining date).
+- Employee page → Salary: history, "Revise salary" (effective date, new amount, reason, optional revision letter). `employees.basicSalary` stays the salary in force today (kept by the action), payroll reads `salaryForMonth` (revision in force on the month's last day; a mid-month revision follows the month-end rule, written down here when built). Hiring writes the first revision.
+- Integration test: back-dated revision paid in the right month, future one not yet, other tenant untouched.
+
+### Step 4: Onboarding
+- `checklist_templates` + items (kind onboarding/offboarding, task, owner HR / manager / employee, due days from start) and `employee_checklists` + items (copied, done by/at, waived with reason); migration. HR Settings → Checklists.
+- Start onboarding from a new employee or from hiring a candidate (offer letter from the Offered stage, appointment letter on hire). Employee page → Onboarding progress; My Space shows the employee's own tasks; HR list of people being onboarded.
+
+### Step 5: Offboarding
+- Start an exit: resignation or termination, notice period, last working day (sets `exitDate`/status through `exitDateFor`), offboarding checklist (handover, asset return, clearances by owner), exit interview (questions written by the business, answers HR-only).
+- "Complete exit" only when every clearance is done or waived; then relieving and experience letters. HR list of exits in progress.
+
+### Step 6: Letter requests
+- My Space → Request a letter (address proof, bonafide, experience; reason); HR sees requests, issues from the template or declines with a reason; the employee downloads the issued letter from My files.
+
+### Step 7: Check everything
+- `tsc`, lint, unit + integration tests (letters, salary in force, checklists, exits, file access incl. HR-only and other tenants), axe sweep light/dark at 1366/1024/768/390, Chrome as Fixo, docs.
