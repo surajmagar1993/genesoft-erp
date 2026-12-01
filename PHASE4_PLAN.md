@@ -1,0 +1,45 @@
+# Phase 4 plan: Reports (from ZOHO_COMPARISON.md)
+
+> **Written:** 2026-12-01 | **Status:** plan; Step 0 next | Comparison: `ZOHO_COMPARISON.md` Part 3 (Phase 4) | Phases 1–3: `PHASE1_PLAN.md`, `PHASE2_PLAN.md`, `PHASE3_PLAN.md` (done)
+
+## Owner decisions (2026-12-01)
+- **Ageing:** by days past the due date; each business picks 15-day steps (Current, 1–15, 16–30, 31–45, over 45) or 30-day steps (Current, 1–30, 31–60, 61–90, over 90) on the report, kept in the link.
+- **Export:** every report downloads as CSV and has a print-friendly page (the browser saves it as PDF). No separate PDF renderer.
+- **HR reports:** managers with Full HR access and admins only (the people who approve leave and run payroll). No salaries in them.
+- **Scheduled emails:** later, not in Phase 4.
+
+## Goal
+One Reports area that answers the questions a small business asks every week — who owes us and how late, what we owe, what sold and who sold it, what we spent, what happened today in the books — and, for HR, how many people, who joined and left, leave balances, the attendance register and late check-ins. Every figure comes from the same saved documents and journals the rest of the app uses, in the business's currency.
+
+## Rules that apply throughout
+- Read-only: reports never change data. Tenant-scoped queries only; module access per report (Sales reports: Sales VIEW; receivables/payables/accounts: Finance VIEW; HR: Full HR or admin).
+- Money from saved documents and POSTED journal lines, converted to the business currency at each document's locked rate (`toBaseRate`), never recomputed tax; payments and credit notes reduce balances exactly as the customer/vendor statements do. A report total must equal the matching existing figure (e.g. AR ageing total = Receivables total, sales by customer = Tax Summary taxable sales for the period); integration tests check these agreements.
+- Dates are calendar days in the business's zone; periods by invoice/bill date unless stated; "as of" date for ageing and balances.
+- Filters, period and grouping live in the URL; large reports page through `ListPager`; CSV of the whole report, not just the page.
+- No invented data: empty periods say so; nothing estimated.
+
+## Steps (each one is its own commit, checked in the browser, pushed with the owner's OK)
+
+### Step 0: Audit and report shell
+- Read Finance → Reports, Receivables, Payables, General Ledger, Tax Summary, HR data (employees, attendance, leave balances) and note what each report can reuse (notes here).
+- Reports home (`/reports/all` or the Finance → Reports page reorganised): groups Sales, Receivables, Payables, Accounts, HR, each report one click away; a shared report layout (title, period/as-of picker, filters, table, totals row, CSV, Print).
+
+### Step 1: Receivables
+- **AR ageing summary** (one row per customer, buckets by the chosen steps) and **AR ageing details** (each unpaid invoice with days overdue), as of a date.
+- **Customer balances** (invoiced, received, credits, balance) for a period.
+
+### Step 2: Payables
+- **AP ageing summary and details** for bills; **vendor balances**.
+
+### Step 3: Sales
+- **Sales by customer**, **by item** (quantity and amount after discounts), **by salesperson** (Phase 3 Step 3), for a period; drafts, proformas and cancelled left out, credit notes shown as returns.
+
+### Step 4: Accounts
+- **Day book** (every posted journal for a day or period, with its document), **expenses by category**; links to the existing P&L, balance sheet, trial balance and Tax Summary from the Reports home.
+
+### Step 5: HR reports
+- **Headcount** (by department and designation, as of a date) and **joiners/leavers by month** (staff turnover).
+- **Leave balances** (every employee × leave type, as `leaveBalancesFor`), **attendance register** (muster roll: employees × days of a month with P / A / L / H / W marks from `attendancePeriod`), **late check-ins** (from shift marks) for a period.
+
+### Step 6: Check everything
+- `tsc`, lint, unit + integration tests (report totals agree with existing figures, tenant isolation, access), axe sweep light/dark at 1366/1024/768/390, Chrome as Fixo, docs.
