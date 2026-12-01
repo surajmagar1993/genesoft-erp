@@ -1,5 +1,6 @@
 "use client"
 
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes"
 import { useMemo, useState, useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -90,8 +91,11 @@ export function NewCreditNoteForm({ lookups, regime, initialContactId, initialIn
         })
     }
 
+    // Back/Cancel are links, so the guard catches them too
+    const { trackProps } = useUnsavedChanges({ contactId, invoiceId, issueDate, reason, notes, terms, lines })
+
     return (
-        <form onSubmit={save} className="mx-auto max-w-5xl space-y-6 pb-12">
+        <form onSubmit={save} className="mx-auto max-w-5xl space-y-6 pb-12" {...trackProps}>
             <div className="flex items-center gap-2">
                 <Button asChild variant="ghost" size="icon" aria-label="Back to credit notes"><Link href="/sales/credit-notes"><ArrowLeft className="h-4 w-4" aria-hidden="true" /></Link></Button>
                 <h1 className="text-xl font-semibold">New credit note</h1>

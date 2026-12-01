@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { QuoteForm, defaultQuoteForm, type QuoteFormData } from "@/components/sales/quote-form"
 import { useRouter, useSearchParams } from "next/navigation"
-import { createQuote } from "@/app/actions/sales/quotes"
+import { createQuote, sendQuoteEmail } from "@/app/actions/sales/quotes"
 import { getContactById } from "@/app/actions/crm/contacts"
 import { toast } from "sonner"
 
@@ -36,7 +36,7 @@ export default function NewQuotePage() {
         return undefined
     }, [searchParams, preset])
 
-    const handleSave = async (data: QuoteFormData) => {
+    const handleSave = async (data: QuoteFormData, opts: { send: boolean }) => {
         const { id: newId, error } = await createQuote({
             quote_number: data.quoteNumber,
             customer_name: data.customerName,
@@ -64,6 +64,11 @@ export default function NewQuotePage() {
             toast.error(error)
         } else {
             toast.success("Quote created successfully")
+            if (opts.send && newId) {
+                const sent = await sendQuoteEmail(newId)
+                if (sent.success) toast.success(`Quotation emailed to ${sent.data.to}`)
+                else toast.error(`Saved, but not sent: ${sent.error}`)
+            }
             // Open the new quote beside the list
             router.push(newId ? `/sales/quotes/${newId}` : "/sales/quotes")
         }

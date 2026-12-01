@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { InvoiceForm, InvoiceFormData, type InvoiceTaxRegime } from "@/components/sales/invoice-form"
 import { getInvoiceTaxRegime } from "@/app/actions/sales/tax"
-import { updateInvoice, InvoiceDB } from "@/app/actions/sales/invoices"
+import { updateInvoice, sendInvoiceEmail, InvoiceDB } from "@/app/actions/sales/invoices"
 import { getContacts, type Contact } from "@/app/actions/crm/contacts"
 import { getProductsForDocuments, type DocumentProduct } from "@/app/actions/sales/products"
 import { toast } from "sonner"
@@ -67,7 +67,7 @@ export default function EditInvoiceClient({ invoice }: Props) {
         })),
     }
 
-    const handleSave = async (data: InvoiceFormData) => {
+    const handleSave = async (data: InvoiceFormData, opts: { send: boolean }) => {
         const supplyType = getSupplyTypeForRegime(regime?.mode ?? "IN_GST", data.supplierState, data.placeOfSupply)
 
         const { error } = await updateInvoice({
@@ -124,7 +124,12 @@ export default function EditInvoiceClient({ invoice }: Props) {
             toast.error(error)
             return
         }
-        router.push("/sales/invoices")
+        if (opts.send) {
+            const sent = await sendInvoiceEmail(invoice.id)
+            if (sent.error) toast.error(`Saved, but not sent: ${sent.error}`)
+            else toast.success("Invoice saved and sent")
+        }
+        router.push(`/sales/invoices/${invoice.id}`)
     }
 
     return regime ? <InvoiceForm initialData={initialData} products={products} onSave={handleSave} contacts={contacts} regime={regime} /> : <div className="p-8 text-sm text-muted-foreground">Loading…</div>

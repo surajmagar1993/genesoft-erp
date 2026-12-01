@@ -1,5 +1,6 @@
 "use client"
 
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
@@ -253,8 +254,10 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
         }
     }
 
+    const { leave, trackProps } = useUnsavedChanges(form)
+
     return (
-        <div className="space-y-6">
+        <div className="space-y-6" {...trackProps}>
             {saveError && (
                 <Alert variant="destructive">
                     <AlertCircle className="h-4 w-4" />
@@ -263,7 +266,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
             )}
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-4">
-                    <Button variant="ghost" size="icon" onClick={() => router.push("/crm/contacts")} aria-label="Back">
+                    <Button variant="ghost" size="icon" onClick={() => leave("/crm/contacts")} aria-label="Back">
                         <ArrowLeft className="h-4 w-4" />
                     </Button>
                     <div>
@@ -278,7 +281,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                     </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                    <Button variant="outline" onClick={() => router.push("/crm/contacts")} disabled={isSubmitting}>
+                    <Button variant="outline" onClick={() => leave("/crm/contacts")} disabled={isSubmitting}>
                         <X className="h-4 w-4 mr-2" />
                         Cancel
                     </Button>
@@ -713,7 +716,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
 
             {/* Save stays at the bottom of the screen while scrolling */}
             <div className="sticky bottom-0 -mx-3 sm:-mx-4 md:-mx-6 border-t bg-background/95 backdrop-blur px-3 sm:px-4 md:px-6 py-3 flex justify-end gap-3">
-                <Button variant="outline" onClick={() => router.push("/crm/contacts")} disabled={isSubmitting}>Cancel</Button>
+                <Button variant="outline" onClick={() => leave("/crm/contacts")} disabled={isSubmitting}>Cancel</Button>
                 <Button onClick={handleSave} disabled={isSubmitting}>
                     {isSubmitting ? "Saving..." : mode === "create" ? "Save Customer" : "Save Changes"}
                 </Button>

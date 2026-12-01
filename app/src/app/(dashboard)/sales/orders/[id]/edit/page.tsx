@@ -5,7 +5,7 @@ import { toast } from "sonner"
 import { Loader2 } from "lucide-react"
 
 import { OrderForm, OrderFormData } from "@/components/sales/order-form"
-import { getOrderById, updateOrder } from "@/app/actions/sales/orders"
+import { getOrderById, updateOrder, sendOrderEmail } from "@/app/actions/sales/orders"
 
 export default function EditOrderPage() {
     const params = useParams()
@@ -52,7 +52,7 @@ export default function EditOrderPage() {
         fetchOrder()
     }, [id, router])
 
-    const handleSave = async (data: OrderFormData) => {
+    const handleSave = async (data: OrderFormData, opts: { send: boolean }) => {
         const { id: _id, ...rest } = data
         const { error } = await updateOrder({
             id: id,
@@ -83,6 +83,11 @@ export default function EditOrderPage() {
             toast.error(error)
         } else {
             toast.success("Sales order updated")
+            if (opts.send && id) {
+                const sent = await sendOrderEmail(id)
+                if (sent.success) toast.success(`Sales order emailed to ${sent.data.to}`)
+                else toast.error(`Saved, but not sent: ${sent.error}`)
+            }
             router.push(`/sales/orders/${id}`)
         }
     }

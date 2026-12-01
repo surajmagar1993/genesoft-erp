@@ -1,0 +1,52 @@
+# Phase 3 plan: Forms (from ZOHO_COMPARISON.md)
+
+> **Written:** 2026-12-01 | **Status:** Steps 0–1 done 2026-12-01 (local); Step 2 next | Comparison: `ZOHO_COMPARISON.md` Part 3 | Phase 1: `PHASE1_PLAN.md`, Phase 2: `PHASE2_PLAN.md` (both done)
+
+## Owner decisions (2026-12-01)
+- **Salesperson:** picked from the business's team members (signed-in users of that business), on invoices, quotes and orders. No separate salesperson list, no HR dependency.
+- **Discount on each line:** percent or fixed amount per line, taken off before tax, on invoices, quotes and orders. The document discount stays and comes off after line discounts, before tax.
+- **Payment terms:** Due on receipt, Net 15 / 30 / 45 / 60, Due end of month, Due end of next month, Custom. The customer's saved terms fill in first, then the business default; the due date is worked out and can still be changed by hand (terms then show Custom).
+- **Attachments:** invoices, quotes, orders and bills; private files, up to 5 per document, 4 MB each (PDF, images, Word/Excel); when sending by email the user ticks whether to include them.
+
+## Goal
+Making a document is fast and safe: terms set the due date, the salesperson and line discounts are recorded, nothing typed is lost by leaving the page, "Save and send" does both in one go, and supporting files stay with the document.
+
+## Rules that apply throughout
+- Same as Phases 1–2: tenant checks on every id, `assertTenantRefs` for referenced ids, writers `getTenantWriterId(MODULE)`.
+- **Every migration is shown to the owner before it is applied to the shared database**, existing data kept (new columns nullable or with defaults that change no saved total).
+- Money: tax is recomputed on the server (`invoice-input.ts`, `gst-engine.ts`), `roundMoney()`, saved totals shown (never a browser recount). A change to line maths gets integration tests through invoice → ledger → Tax Summary → PDF, and quote → order → invoice conversions keep line discounts.
+- Old documents (no line discount, no terms, no salesperson) look and add up exactly as before.
+
+## Steps (each one is its own commit, checked in the browser, pushed with the owner's OK)
+
+### Step 0: Audit ✅ done 2026-12-01
+> Found: the invoice form didn't wait for its save and always went back to the list (a failed save lost the page; the new invoice never opened). Invoices have an unused `payment_terms` column and lines an unused `discount`; quote/order lines have no discount; contacts have no payment terms; no salesperson, attachments or leave warning anywhere.
+- Read the invoice, quote, order, bill and credit note forms and their save actions; note the shared pieces and what each step touches (notes in this file).
+
+### Step 1: Unsaved-changes warning and Save and send (no migration) ✅ done 2026-12-01
+> Built: `useUnsavedChanges(value)` (`src/hooks/use-unsaved-changes.ts`): starting point taken at the first key/pointer/input, so values a form fills in while loading don't count; warns on tab close/reload and on in-app links (capture-phase click on `a[href]`, in-app "Leave without saving?" dialog), `leave(href)` for Back/Cancel. Not caught: the browser's Back button (no App Router API). On invoice, quote, order, bill, credit note, customer and item forms. "Save and send" (disabled until the customer has an email) on invoices, quotes and orders, new and edit: saves, then `sendInvoiceEmail` / `sendQuoteEmail` / `sendOrderEmail`; a failed send says "Saved, but not sent". Saving an invoice now waits, shows "Saving…", and opens the invoice. Browser: guard dialog, Stay and Leave checked as Fixo (nothing saved).
+- One shared hook: warns before leaving a form with changes (browser close/reload and in-app links), off after a successful save.
+- On invoice, quote, order, bill, credit note, customer and item forms.
+- "Save and send" on invoices, quotes and orders: saves, then opens the existing email send for the saved document (draft invoices are issued through `issueDraftInvoice` as today).
+
+### Step 2: Payment terms (migration)
+- `contacts.payment_terms`; business default in `settings` (Settings → company or sales preferences).
+- Pure `dueDateFor(terms, invoiceDate)` in `src/lib` with unit tests (end of month, leap years, Custom).
+- Invoice form: Terms select next to the dates; picking a customer fills their terms; changing the date or terms moves the due date; typing a due date switches to Custom. `invoices.payment_terms` saved; `paymentTermsLabel` prefers the saved terms.
+- Customer form: default terms.
+
+### Step 3: Salesperson (migration)
+- `salesperson_id` (profile uuid) on invoices, quotes and sales orders; checked on the server as an active member of the business.
+- Picker on the three forms; carried by quote → order → invoice; shown on the document and as a list filter.
+
+### Step 4: Discount on each line (migration)
+- `discount` + `discount_type` on invoice, quote and order lines (invoice lines already have `discount`).
+- Line maths in `gst-engine.ts` / `documentTotals` and `invoice-input.ts`: line amount = qty × price − line discount, then the document discount, then tax. Ledger, Tax Summary, PDF/templates, recurring invoices and conversions follow.
+- Integration tests: every country case with a line discount; old documents unchanged.
+
+### Step 5: Attachments (migration)
+- `document_attachments` table (tenant, document kind + id, file path, name, size, type, uploaded by). Files in the private bucket under `tenant-docs/<tenantId>/`, checked by bytes, signed download links.
+- Attach/remove on the document view (writers), list of files; "Include attachments" tick in the send dialog; deleted with the document and in workspace purge.
+
+### Step 6: Check everything
+- `tsc`, lint, unit + integration tests; axe sweep of changed pages light/dark at 1366/1024/768/390; Chrome check as Fixo.

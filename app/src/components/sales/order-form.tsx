@@ -5,7 +5,7 @@ import { useTaxRegime } from "@/hooks/use-tax-regime"
 import { getNextOrderNumber } from "@/app/actions/sales/orders"
 
 import { useState, useEffect } from "react"
-import { useRouter } from "next/navigation"
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes"
 import { ArrowLeft, Plus, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -81,11 +81,11 @@ function lineTax(item: OrderLineItem) {
 
 interface OrderFormProps {
     initialData?: OrderFormData | null
-    onSave: (data: OrderFormData) => void
+    /** Saves and opens the document; `send` also emails it */
+    onSave: (data: OrderFormData, opts: { send: boolean }) => Promise<void>
 }
 
 export function OrderForm({ initialData, onSave }: OrderFormProps) {
-    const router = useRouter()
     // Starting data without an id (e.g. a customer picked from their page) is still a new document
     const mode = initialData?.id ? "edit" : "create"
     const [form, setForm] = useState<OrderFormData>(initialData || defaultOrderForm)
@@ -140,7 +140,12 @@ export function OrderForm({ initialData, onSave }: OrderFormProps) {
 
     const { formatMoney: formatCurrency, taxLabel, defaultRate, regime } = useTaxRegime()
 
-    const handleSave = () => {
+    const [saving, setSaving] = useState(false)
+    const { leave, trackProps } = useUnsavedChanges(form)
+    const sendHint = form.customerEmail ? undefined : "Add the customer's email to send"
+
+    const handleSave = (send = false) => {
+        if (saving) return
         if (!form.contactId || !form.customerName.trim()) {
             toast.error("Choose the customer from your contacts.")
             return
@@ -149,14 +154,15 @@ export function OrderForm({ initialData, onSave }: OrderFormProps) {
             toast.error("Add at least one line item.")
             return
         }
-        onSave(form)
+        setSaving(true)
+        onSave(form, { send }).finally(() => setSaving(false))
     }
 
     return (
-        <div className="flex-1 space-y-6 p-4 sm:p-8 pt-6">
+        <div className="flex-1 space-y-6 p-4 sm:p-8 pt-6" {...trackProps}>
             {/* Header */}
             <div className="flex items-center gap-4">
-                <Button variant="ghost" size="icon" onClick={() => router.push("/sales/orders")} aria-label="Back">
+                <Button variant="ghost" size="icon" onClick={() => leave("/sales/orders")} aria-label="Back">
                     <ArrowLeft className="h-5 w-5" />
                 </Button>
                 <div>
@@ -428,8 +434,10 @@ export function OrderForm({ initialData, onSave }: OrderFormProps) {
                         <div className="flex justify-between border-t pt-2 text-base font-semibold"><dt>Grand Total</dt><dd>{formatCurrency(grandTotal)}</dd></div>
                     </dl>
                     <div className="hidden lg:flex flex-col gap-2">
-                        <Button onClick={handleSave}>{mode === "create" ? "Save Order" : "Update Order"}</Button>
-                        <Button variant="outline" onClick={() => router.push("/sales/orders")}>Cancel</Button>
+                        <Button onClick={() => handleSave()} disabled={saving}>{saving ? "Saving…" : mode === "create" ? "Save Order" : "Update Order"}</Button>
+                        <Button variant="secondary" onClick={() => handleSave(true)} disabled={saving || !form.customerEmail} title={sendHint}>Save and send</Button>
+                        {sendHint && <p className="text-xs text-muted-foreground">{sendHint}.</p>}
+                        <Button variant="outline" onClick={() => leave("/sales/orders")}>Cancel</Button>
                     </div>
                 </aside>
             </div>
@@ -441,8 +449,9 @@ export function OrderForm({ initialData, onSave }: OrderFormProps) {
                     <p className="font-semibold truncate">{formatCurrency(grandTotal)}</p>
                 </div>
                 <div className="flex gap-2">
-                    <Button variant="outline" onClick={() => router.push("/sales/orders")}>Cancel</Button>
-                    <Button onClick={handleSave}>{mode === "create" ? "Save" : "Update"}</Button>
+                    <Button variant="outline" onClick={() => leave("/sales/orders")}>Cancel</Button>
+                    <Button variant="secondary" onClick={() => handleSave(true)} disabled={saving || !form.customerEmail} title={sendHint}>Save and send</Button>
+                    <Button onClick={() => handleSave()} disabled={saving}>{saving ? "Saving…" : mode === "create" ? "Save" : "Update"}</Button>
                 </div>
             </div>
         </div>

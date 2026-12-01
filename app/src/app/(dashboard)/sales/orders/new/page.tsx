@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { toast } from "sonner"
 import { OrderForm, OrderFormData, defaultOrderForm } from "@/components/sales/order-form"
 import { getContactById } from "@/app/actions/crm/contacts"
-import { createOrder } from "@/app/actions/sales/orders"
+import { createOrder, sendOrderEmail } from "@/app/actions/sales/orders"
 
 export default function NewOrderPage() {
     const router = useRouter()
@@ -18,7 +18,7 @@ export default function NewOrderPage() {
         })
     }, [customerId])
 
-    const handleSave = async (data: OrderFormData) => {
+    const handleSave = async (data: OrderFormData, opts: { send: boolean }) => {
         const { id, ...rest } = data
         const { id: newId, error } = await createOrder({
             order_number: rest.orderNumber,
@@ -48,6 +48,11 @@ export default function NewOrderPage() {
             toast.error(error)
         } else {
             toast.success("Sales order created")
+            if (opts.send && newId) {
+                const sent = await sendOrderEmail(newId)
+                if (sent.success) toast.success(`Sales order emailed to ${sent.data.to}`)
+                else toast.error(`Saved, but not sent: ${sent.error}`)
+            }
             // Open the new order beside the list
             router.push(newId ? `/sales/orders/${newId}` : "/sales/orders")
         }

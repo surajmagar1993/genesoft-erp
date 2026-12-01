@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { InvoiceForm, InvoiceFormData, type InvoiceTaxRegime } from "@/components/sales/invoice-form"
 import { getInvoiceTaxRegime } from "@/app/actions/sales/tax"
-import { createInvoice, getNextInvoiceNumber } from "@/app/actions/sales/invoices"
+import { createInvoice, getNextInvoiceNumber, sendInvoiceEmail } from "@/app/actions/sales/invoices"
 import { getContactById, getContacts, type Contact } from "@/app/actions/crm/contacts"
 import { getProductsForDocuments, type DocumentProduct } from "@/app/actions/sales/products"
 import { toast } from "sonner"
@@ -37,14 +37,14 @@ function NewInvoiceFormWrapper() {
             .catch(() => setContacts([]))
     }, [presetContactId])
 
-    const handleSave = async (data: InvoiceFormData) => {
+    const handleSave = async (data: InvoiceFormData, opts: { send: boolean }) => {
         if (!data.contactId) {
             toast.error("Choose a customer for this invoice.")
             return
         }
         const supplyType = getSupplyTypeForRegime(regime?.mode ?? "IN_GST", data.supplierState, data.placeOfSupply)
 
-        const { error } = await createInvoice({
+        const { id: newId, error } = await createInvoice({
             invoice_number: data.invoiceNumber,
             type: data.type || "TAX_INVOICE",
             customer_name: data.customerName,
@@ -93,11 +93,16 @@ function NewInvoiceFormWrapper() {
             }),
         })
 
-        if (error) {
-            toast.error(error)
+        if (error || !newId) {
+            toast.error(error || "The invoice couldn't be saved.")
             return
         }
-        router.push("/sales/invoices")
+        if (opts.send) {
+            const sent = await sendInvoiceEmail(newId)
+            if (sent.error) toast.error(`Saved, but not sent: ${sent.error}`)
+            else toast.success("Invoice saved and sent")
+        }
+        router.push(`/sales/invoices/${newId}`)
     }
 
     return regime ? <InvoiceForm products={products} onSave={handleSave} nextInvoiceNumber={nextInvoiceNum} contacts={contacts} regime={regime} presetContactId={presetContactId} /> : <div className="p-8 text-sm text-muted-foreground">Loading…</div>

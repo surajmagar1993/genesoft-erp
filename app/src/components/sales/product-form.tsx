@@ -1,8 +1,8 @@
 "use client"
 
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes"
 import { useTaxRegime } from "@/hooks/use-tax-regime"
 import { useState, useEffect } from "react"
-import { useRouter } from "next/navigation"
 import { ArrowLeft } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -63,7 +63,6 @@ interface ProductFormProps {
 
 export function ProductForm({ initialData, onSave }: ProductFormProps) {
     const { regime } = useTaxRegime()
-    const router = useRouter()
     const mode = initialData ? "edit" : "create"
     const [form, setForm] = useState<ProductFormData>(initialData || defaultProductForm)
     const [isSaving, setIsSaving] = useState(false)
@@ -111,11 +110,13 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
         }
     }
 
+    const { leave, trackProps } = useUnsavedChanges(form)
+
     return (
-        <div className="flex-1 space-y-6 p-4 sm:p-8 pt-6">
+        <div className="flex-1 space-y-6 p-4 sm:p-8 pt-6" {...trackProps}>
             {/* Header */}
             <div className="flex items-center gap-4">
-                <Button variant="ghost" size="icon" onClick={() => router.push("/sales/products")} aria-label="Back">
+                <Button variant="ghost" size="icon" onClick={() => leave("/sales/products")} aria-label="Back">
                     <ArrowLeft className="h-5 w-5" />
                 </Button>
                 <div>
@@ -437,7 +438,7 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
 
             {/* Save stays at the bottom of the screen while scrolling */}
             <div className="sticky bottom-0 -mx-4 sm:-mx-8 border-t bg-background/95 backdrop-blur px-4 sm:px-8 py-3 flex justify-end gap-3">
-                <Button variant="outline" onClick={() => router.push("/sales/products")}>
+                <Button variant="outline" onClick={() => leave("/sales/products")}>
                     Cancel
                 </Button>
                 <Button onClick={handleSave} disabled={isSaving}>

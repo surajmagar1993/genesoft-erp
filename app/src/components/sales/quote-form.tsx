@@ -5,7 +5,7 @@ import { useTaxRegime } from "@/hooks/use-tax-regime"
 import { getNextQuoteNumber } from "@/app/actions/sales/quotes"
 
 import { useState, useEffect } from "react"
-import { useRouter } from "next/navigation"
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes"
 import { ArrowLeft, Plus, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -79,11 +79,11 @@ function lineTax(item: QuoteLineItem) {
 
 interface QuoteFormProps {
     initialData?: QuoteFormData | null
-    onSave: (data: QuoteFormData) => void
+    /** Saves and opens the document; `send` also emails it */
+    onSave: (data: QuoteFormData, opts: { send: boolean }) => Promise<void>
 }
 
 export function QuoteForm({ initialData, onSave }: QuoteFormProps) {
-    const router = useRouter()
     // Starting data without an id (e.g. a customer picked from their page) is still a new document
     const mode = initialData?.id ? "edit" : "create"
     const [form, setForm] = useState<QuoteFormData>(initialData || defaultQuoteForm)
@@ -138,7 +138,12 @@ export function QuoteForm({ initialData, onSave }: QuoteFormProps) {
 
     const { formatMoney: formatCurrency, taxLabel, defaultRate, regime } = useTaxRegime()
 
-    const handleSave = () => {
+    const [saving, setSaving] = useState(false)
+    const { leave, trackProps } = useUnsavedChanges(form)
+    const sendHint = form.customerEmail ? undefined : "Add the customer's email to send"
+
+    const handleSave = (send = false) => {
+        if (saving) return
         if (!form.contactId || !form.customerName.trim()) {
             toast.error("Choose the customer from your contacts.")
             return
@@ -147,14 +152,15 @@ export function QuoteForm({ initialData, onSave }: QuoteFormProps) {
             toast.error("Add at least one line item.")
             return
         }
-        onSave(form)
+        setSaving(true)
+        onSave(form, { send }).finally(() => setSaving(false))
     }
 
     return (
-        <div className="flex-1 space-y-6 p-4 sm:p-8 pt-6">
+        <div className="flex-1 space-y-6 p-4 sm:p-8 pt-6" {...trackProps}>
             {/* Header */}
             <div className="flex items-center gap-4">
-                <Button variant="ghost" size="icon" onClick={() => router.push("/sales/quotes")} aria-label="Back">
+                <Button variant="ghost" size="icon" onClick={() => leave("/sales/quotes")} aria-label="Back">
                     <ArrowLeft className="h-5 w-5" />
                 </Button>
                 <div>
@@ -426,8 +432,10 @@ export function QuoteForm({ initialData, onSave }: QuoteFormProps) {
                         <div className="flex justify-between border-t pt-2 text-base font-semibold"><dt>Grand Total</dt><dd>{formatCurrency(grandTotal)}</dd></div>
                     </dl>
                     <div className="hidden lg:flex flex-col gap-2">
-                        <Button onClick={handleSave}>{mode === "create" ? "Save Quote" : "Update Quote"}</Button>
-                        <Button variant="outline" onClick={() => router.push("/sales/quotes")}>Cancel</Button>
+                        <Button onClick={() => handleSave()} disabled={saving}>{saving ? "Saving…" : mode === "create" ? "Save Quote" : "Update Quote"}</Button>
+                        <Button variant="secondary" onClick={() => handleSave(true)} disabled={saving || !form.customerEmail} title={sendHint}>Save and send</Button>
+                        {sendHint && <p className="text-xs text-muted-foreground">{sendHint}.</p>}
+                        <Button variant="outline" onClick={() => leave("/sales/quotes")}>Cancel</Button>
                     </div>
                 </aside>
             </div>
@@ -439,8 +447,9 @@ export function QuoteForm({ initialData, onSave }: QuoteFormProps) {
                     <p className="font-semibold truncate">{formatCurrency(grandTotal)}</p>
                 </div>
                 <div className="flex gap-2">
-                    <Button variant="outline" onClick={() => router.push("/sales/quotes")}>Cancel</Button>
-                    <Button onClick={handleSave}>{mode === "create" ? "Save" : "Update"}</Button>
+                    <Button variant="outline" onClick={() => leave("/sales/quotes")}>Cancel</Button>
+                    <Button variant="secondary" onClick={() => handleSave(true)} disabled={saving || !form.customerEmail} title={sendHint}>Save and send</Button>
+                    <Button onClick={() => handleSave()} disabled={saving}>{saving ? "Saving…" : mode === "create" ? "Save" : "Update"}</Button>
                 </div>
             </div>
         </div>

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 import { QuoteForm, type QuoteFormData } from "@/components/sales/quote-form"
-import { getQuoteById, updateQuote } from "@/app/actions/sales/quotes"
+import { getQuoteById, updateQuote, sendQuoteEmail } from "@/app/actions/sales/quotes"
 import { toast } from "sonner"
 
 export default function EditQuotePage() {
@@ -63,7 +63,7 @@ export default function EditQuotePage() {
         // eslint-disable-next-line react-hooks/exhaustive-deps -- load once per quote id
     }, [id])
 
-    const handleSave = async (data: QuoteFormData) => {
+    const handleSave = async (data: QuoteFormData, opts: { send: boolean }) => {
         const { error } = await updateQuote({
             id: id,
             quote_number: data.quoteNumber,
@@ -92,6 +92,11 @@ export default function EditQuotePage() {
             toast.error(error)
         } else {
             toast.success("Quote updated successfully")
+            if (opts.send && id) {
+                const sent = await sendQuoteEmail(id)
+                if (sent.success) toast.success(`Quotation emailed to ${sent.data.to}`)
+                else toast.error(`Saved, but not sent: ${sent.error}`)
+            }
             router.push(`/sales/quotes/${id}`)
         }
     }

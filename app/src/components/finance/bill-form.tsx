@@ -1,4 +1,5 @@
 "use client"
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes"
 import { useTaxRegime } from "@/hooks/use-tax-regime"
 
 import { useState, useMemo } from "react"
@@ -215,10 +216,12 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
     }
   }
 
+  const { leave, trackProps } = useUnsavedChanges({ billNumber, vendorId, status, billDate, dueDate, notes, items, discount, tdsSection })
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" {...trackProps}>
       <div className="flex items-center gap-4">
-        <Button variant="ghost" size="icon" onClick={() => router.push("/finance/bills")} aria-label="Back">
+        <Button variant="ghost" size="icon" onClick={() => leave("/finance/bills")} aria-label="Back">
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <div>
@@ -510,7 +513,7 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
               <Button className="w-full mt-4" size="lg" onClick={handleSave}>
                 {mode === "create" ? "Create Bill" : "Update Bill"}
               </Button>
-              <Button variant="outline" className="w-full" onClick={() => router.push("/finance/bills")}>
+              <Button variant="outline" className="w-full" onClick={() => leave("/finance/bills")}>
                 Cancel
               </Button>
             </CardContent>

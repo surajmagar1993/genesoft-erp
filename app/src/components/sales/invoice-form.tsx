@@ -4,7 +4,7 @@ import Link from "next/link"
 import { invoiceFormStatuses } from "@/lib/invoice-input"
 import { getCurrencySymbol } from "@/lib/utils"
 import { useState, useEffect, useMemo, useRef } from "react"
-import { useRouter } from "next/navigation"
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes"
 import { ArrowLeft, Plus, Trash2, AlertCircle, ShieldCheck } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -183,14 +183,14 @@ interface InvoiceFormProps {
   contacts?: Contact[]
   /** Catalog for the line picker (getProductsForDocuments) */
   products?: DocumentProduct[]
-  onSave: (data: InvoiceFormData) => void
+  /** Saves and opens the invoice; `send` also emails it */
+  onSave: (data: InvoiceFormData, opts: { send: boolean }) => Promise<void>
   regime?: InvoiceTaxRegime
   /** A new invoice for this customer (from the customer's page: ?customerId=) */
   presetContactId?: string
 }
 
 export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products = [], onSave, regime = INDIA_REGIME, presetContactId }: InvoiceFormProps) {
-  const router = useRouter()
   const isIndia = regime.mode === "IN_GST"
   const taxLabel = regime.taxLabel
   const formatCurrency = (amount: number) =>
@@ -311,8 +311,12 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
     [form.lineItems, supplyType, form.discount, form.discountType, form.isTaxExempt, form.taxExemptionReason, form.taxExemptionCertificate]
   )
 
+  const [saving, setSaving] = useState(false)
+  const { leave, trackProps } = useUnsavedChanges(form)
+
   /* ── Save ────────────────────────────────────────────────────────────────── */
-  const handleSave = () => {
+  const handleSave = (send = false) => {
+    if (saving) return
     if (!form.customerName.trim()) {
       toast.error("Customer Name is required.")
       return
@@ -321,15 +325,16 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
       toast.error("Add at least one line item.")
       return
     }
-    onSave({ ...form })
-    router.push("/sales/invoices")
+    setSaving(true)
+    onSave({ ...form }, { send }).finally(() => setSaving(false))
   }
 
+  const sendHint = form.customerEmail ? undefined : "Add the customer's email to send"
   return (
-    <div className="flex-1 space-y-6 p-4 sm:p-8 pt-6">
+    <div className="flex-1 space-y-6 p-4 sm:p-8 pt-6" {...trackProps}>
       {/* Header */}
       <div className="flex flex-wrap items-center gap-4">
-        <Button variant="ghost" size="icon" onClick={() => router.push("/sales/invoices")} aria-label="Back">
+        <Button variant="ghost" size="icon" onClick={() => leave("/sales/invoices")} aria-label="Back">
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <div>
@@ -996,8 +1001,10 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
             <div className="flex justify-between border-t pt-2 text-base font-semibold"><dt>Grand Total</dt><dd>{formatCurrency(gstSummary.grandTotal)}</dd></div>
           </dl>
           <div className="hidden lg:flex flex-col gap-2">
-            <Button onClick={handleSave}>{mode === "create" ? "Save Invoice" : "Update Invoice"}</Button>
-            <Button variant="outline" onClick={() => router.push("/sales/invoices")}>Cancel</Button>
+            <Button onClick={() => handleSave()} disabled={saving}>{saving ? "Saving…" : mode === "create" ? "Save Invoice" : "Update Invoice"}</Button>
+            <Button variant="secondary" onClick={() => handleSave(true)} disabled={saving || !form.customerEmail} title={sendHint}>Save and send</Button>
+            {sendHint && <p className="text-xs text-muted-foreground">{sendHint}.</p>}
+            <Button variant="outline" onClick={() => leave("/sales/invoices")}>Cancel</Button>
           </div>
         </aside>
       </div>
@@ -1009,8 +1016,9 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
           <p className="font-semibold truncate">{formatCurrency(gstSummary.grandTotal)}</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={() => router.push("/sales/invoices")}>Cancel</Button>
-          <Button onClick={handleSave}>{mode === "create" ? "Save" : "Update"}</Button>
+          <Button variant="outline" onClick={() => leave("/sales/invoices")}>Cancel</Button>
+          <Button variant="secondary" onClick={() => handleSave(true)} disabled={saving || !form.customerEmail} title={sendHint}>Save and send</Button>
+          <Button onClick={() => handleSave()} disabled={saving}>{saving ? "Saving…" : mode === "create" ? "Save" : "Update"}</Button>
         </div>
       </div>
 
