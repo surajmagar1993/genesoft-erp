@@ -165,18 +165,28 @@ async function knownValues(tenantId: string, to: LetterTo, letterDate: string): 
 export interface LetterDraftField { name: string; label: string; value: string }
 
 /** The template's fields for this person, filled where details are saved; HR checks and completes them */
-async function _letterDraft(rawTo: LetterTo, templateId: string): Promise<{ today: string; fields: LetterDraftField[] }> {
+/** A waiting request of this employee (its purpose fills {purpose}) */
+async function pendingRequest(tenantId: string, to: LetterTo, requestId: string | null | undefined) {
+    if (!requestId) return null
+    const r = isUuid(requestId) && to.kind === "employee" ? await prisma.letterRequest.findFirst({ where: { id: requestId, tenantId, employeeId: to.id } }) : null
+    if (!r) throw new Error("Letter request not found")
+    if (r.status !== "PENDING") throw new Error("This request has already been answered")
+    return r
+}
+
+async function _letterDraft(rawTo: LetterTo, templateId: string, requestId?: string | null): Promise<{ today: string; fields: LetterDraftField[] }> {
     const tenantId = await manager()
     const to = cleanTo(rawTo)
     await assertCandidatePlan(tenantId, to)
     const t = isUuid(templateId) ? await prisma.letterTemplate.findFirst({ where: { id: templateId, tenantId } }) : null
     if (!t) throw new Error("Template not found")
     const { today } = await businessToday(tenantId)
-    const known = await knownValues(tenantId, to, today)
+    const req = await pendingRequest(tenantId, to, requestId)
+    const known: Record<string, string> = { ...(await knownValues(tenantId, to, today)), ...(req ? { purpose: req.purpose } : {}) }
     return { today, fields: tokensIn(t.body).map((name) => ({ name, label: fieldLabel(name), value: Object.hasOwn(known, name) ? known[name] : "" })) }
 }
 
-async function _issueLetter(input: { to: LetterTo; templateId: string; letterDate: string; values: Record<string, string> }): Promise<{ id: string }> {
+async function _issueLetter(input: { to: LetterTo; templateId: string; letterDate: string; values: Record<string, string>; requestId?: string | null }): Promise<{ id: string }> {
     const tenantId = await manager()
     const to = cleanTo(input.to)
     await assertCandidatePlan(tenantId, to)
@@ -185,7 +195,9 @@ async function _issueLetter(input: { to: LetterTo; templateId: string; letterDat
     const letterDate = ymd(input.letterDate)
     if (!letterDate) throw new Error("Enter the letter date")
     if (to.kind === "employee") await assertTenantRefs(tenantId, { employee: to.id })
-    const known = await knownValues(tenantId, to, letterDate) // also checks a candidate is this business's and at Offered
+    const req = await pendingRequest(tenantId, to, input.requestId)
+    if (req && t.kind !== req.kind && t.kind !== "OTHER") throw new Error("Use a template of the kind of letter that was asked for")
+    const known: Record<string, string> = { ...(await knownValues(tenantId, to, letterDate)), ...(req ? { purpose: req.purpose } : {}) } // also checks a candidate is this business's and at Offered
     // What HR typed wins (they may correct a detail); the date field always follows the letter date
     const typed = Object.fromEntries(Object.entries(input.values && typeof input.values === "object" ? input.values : {}).map(([k, v]) => [k, String(v ?? "").slice(0, 2000)]))
     const values = { ...known, ...Object.fromEntries(Object.entries(typed).filter(([, v]) => v.trim())), letterDate: known.letterDate }
@@ -194,7 +206,16 @@ async function _issueLetter(input: { to: LetterTo; templateId: string; letterDat
     const user = await getCurrentUser()
     const data = { tenantId, ...toWhere(to), templateId: t.id, kind: t.kind, title: t.title, body: text, letterDate: new Date(`${letterDate}T00:00:00Z`), issuedBy: user?.id ?? null }
     const row = to.kind === "employee"
-        ? await prisma.employeeLetter.create({ data, select: { id: true } })
+        ? await prisma.$transaction(async (tx) => {
+            const letter = await tx.employeeLetter.create({ data, select: { id: true } })
+            if (req) {
+                // Answered once: the request row is locked and must still be waiting
+                await tx.$queryRaw`SELECT id FROM letter_requests WHERE id = ${req.id}::uuid AND tenant_id = ${tenantId}::uuid FOR UPDATE`
+                const { count } = await tx.letterRequest.updateMany({ where: { id: req.id, tenantId, status: "PENDING" }, data: { status: "ISSUED", letterId: letter.id, decidedBy: user?.id ?? null, decidedAt: new Date() } })
+                if (!count) throw new Error("This request has already been answered")
+            }
+            return letter
+        })
         // A candidate's letter: locked against a hire at the same moment (which moves their letters to the employee)
         : await prisma.$transaction(async (tx) => {
             await tx.$queryRaw`SELECT id FROM job_applicants WHERE id = ${to.id}::uuid AND tenant_id = ${tenantId}::uuid FOR UPDATE`
@@ -204,6 +225,7 @@ async function _issueLetter(input: { to: LetterTo; templateId: string; letterDat
         })
     await logTenantAudit(tenantId, "LETTER_ISSUED", { target: { type: to.kind, id: to.id }, metadata: { letter: t.title, date: letterDate } })
     revalidatePath(pathOf(to))
+    if (req) revalidatePath("/hr/letter-requests")
     return row
 }
 
@@ -211,7 +233,11 @@ async function _deleteLetter(id: string): Promise<{ done: true }> {
     const tenantId = await manager()
     const row = isUuid(id) ? await prisma.employeeLetter.findFirst({ where: { id, tenantId }, select: { employeeId: true, applicantId: true, title: true } }) : null
     if (!row) throw new Error("Letter not found")
-    await prisma.employeeLetter.deleteMany({ where: { id, tenantId } })
+    await prisma.$transaction(async (tx) => {
+        // A request it answered waits again (HR can re-issue it)
+        await tx.letterRequest.updateMany({ where: { tenantId, letterId: id }, data: { status: "PENDING", letterId: null, decidedBy: null, decidedAt: null } })
+        await tx.employeeLetter.deleteMany({ where: { id, tenantId } })
+    })
     const to: LetterTo = row.employeeId ? { kind: "employee", id: row.employeeId } : { kind: "candidate", id: row.applicantId! }
     await logTenantAudit(tenantId, "LETTER_DELETED", { target: { type: to.kind, id: to.id }, metadata: { letter: row.title } })
     revalidatePath(pathOf(to))

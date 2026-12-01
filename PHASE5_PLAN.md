@@ -1,6 +1,6 @@
 # Phase 5 plan: HR lifecycle (from ZOHO_COMPARISON.md)
 
-> **Written:** 2026-12-02 | **Status:** Steps 0–5 done 2026-12-02 (migrations 19–23), Step 6 next | Comparison: `ZOHO_COMPARISON.md` Part 3 (Phase 5) | Phases 1–4: `PHASE1_PLAN.md` … `PHASE4_PLAN.md` (done)
+> **Written:** 2026-12-02 | **Status:** Steps 0–6 done 2026-12-02 (migrations 19–24), Step 7 (check everything) next | Comparison: `ZOHO_COMPARISON.md` Part 3 (Phase 5) | Phases 1–4: `PHASE1_PLAN.md` … `PHASE4_PLAN.md` (done)
 
 ## Owner decisions (2026-12-02)
 - **The salary figure is the monthly gross** (asked in Step 3: the form said "Monthly basic salary" while payroll already split it into basic 50%, HRA… as gross). Payroll unchanged; renamed "Monthly gross salary" on the form, the employee dialog, revisions and letters (`{monthlySalary}`; `{basicSalary}` kept as an alias for templates saved earlier).
@@ -53,7 +53,8 @@
 - Start an exit: resignation or termination, notice period, last working day (sets `exitDate`/status through `exitDateFor`), offboarding checklist (handover, asset return, clearances by owner), exit interview (questions written by the business, answers HR-only).
 - "Complete exit" only when every clearance is done or waived; then relieving and experience letters. HR list of exits in progress.
 
-### Step 6: Letter requests
+### Step 6: Letter requests ✅ done 2026-12-02 (migration `24_letter_requests` applied)
+> Built: `letter_requests` and `actions/hr/letter-requests.ts`. My Space → Request a letter (address proof, bonafide, other; with what it's for; current staff only, up to 5 waiting; experience letters come with the exit instead), with status and a link to the issued letter. HR → Letter requests (`/hr/letter-requests`, menu): Issue opens Issue letter with the request (only templates of the kind asked for or "other"; `{purpose}` filled; the request is marked issued in the same transaction, answered once) or Decline with a reason. Deleting a letter that answered a request puts the request back to waiting. New letter kind BONAFIDE with a starter template. Test `letter-requests.int.test.ts`.
 - My Space → Request a letter (address proof, bonafide, experience; reason); HR sees requests, issues from the template or declines with a reason; the employee downloads the issued letter from My files.
 
 ### Step 7: Check everything

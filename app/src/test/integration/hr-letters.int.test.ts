@@ -13,7 +13,7 @@ describe("HR letters", () => {
         const ben = await prisma.employee.create({ data: { tenantId: tenant.id, employeeNumber: "EMP-2", firstName: "Ben", displayName: "Ben", email: "ben@example.test" } as never })
 
         actAs(admin)
-        expect(unwrap(await addStarterLetterTemplates()).added).toBe(6)
+        expect(unwrap(await addStarterLetterTemplates()).added).toBe(7)
         expect(unwrap(await addStarterLetterTemplates()).added).toBe(0) // not twice
         const id = unwrap(await saveLetterTemplate(null, { kind: "OTHER", title: "Note", body: "{letterDate}\n\nDear {firstName} of {department}, {companyName}. Salary {monthlySalary}. Notice {noticePeriod}. {toString}" })).id
         expect(await saveLetterTemplate(null, { kind: "NOPE", title: "x", body: "y" })).toMatchObject({ success: false })

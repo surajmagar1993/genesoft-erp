@@ -18,10 +18,16 @@ export const LETTER_KINDS = {
     RELIEVING: "Relieving letter",
     EXPERIENCE: "Experience letter",
     ADDRESS_PROOF: "Address proof letter",
+    BONAFIDE: "Bonafide (employment) letter",
     OTHER: "Other letter",
 } as const
 export type LetterKind = keyof typeof LETTER_KINDS
 export const isLetterKind = (v: unknown): v is LetterKind => typeof v === "string" && Object.hasOwn(LETTER_KINDS, v)
+
+/** Letters an employee can ask HR for (My Space → Request a letter); experience letters come with the exit */
+export const REQUESTABLE_KINDS = ["ADDRESS_PROOF", "BONAFIDE", "OTHER"] as const
+export type RequestableKind = (typeof REQUESTABLE_KINDS)[number]
+export const isRequestableKind = (v: unknown): v is RequestableKind => typeof v === "string" && (REQUESTABLE_KINDS as readonly string[]).includes(v)
 
 /** Fields filled from saved details (empty when the detail isn't saved: HR types it in, never made up) */
 export const LETTER_FIELDS = {
@@ -195,6 +201,21 @@ This is to certify that {employeeName} has been working with {companyName} as {d
 
 Their address as recorded with us is:
 {employeeAddress}
+
+This letter is issued at their request for {purpose}.
+
+Sincerely,
+{signatoryName}
+{signatoryTitle}`,
+    },
+    {
+        kind: "BONAFIDE",
+        title: "Bonafide letter",
+        body: `{letterDate}
+
+## To whom it may concern
+
+This is to certify that {employeeName} (employee number {employeeNumber}) is working with {companyName} as {designation} since {joiningDate}.
 
 This letter is issued at their request for {purpose}.
 

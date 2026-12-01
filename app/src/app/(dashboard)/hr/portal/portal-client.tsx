@@ -48,6 +48,7 @@ import { Progress } from "@/components/ui/progress"
 import { EmployeeFilesCard } from "@/components/hr/employee-files-card"
 import { EmployeeLettersCard } from "@/components/hr/employee-letters-card"
 import { MyTasksCard } from "@/components/hr/my-tasks-card"
+import { LetterRequestCard } from "@/components/hr/letter-request-card"
 import {
     Dialog,
     DialogContent,
@@ -692,6 +693,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                 {showFiles && (
                     <TabsContent value="files" className="space-y-4">
                         {data.employee.id === files?.ownId && <MyTasksCard today={files.today} />}
+                        {data.employee.id === files?.ownId && <LetterRequestCard />}
                         <EmployeeLettersCard key={`l-${data.employee.id}`} employeeId={files?.manager ? data.employee.id : undefined} manager={files?.manager} />
                         <EmployeeFilesCard key={data.employee.id} employeeId={files?.manager ? data.employee.id : undefined} manager={files?.manager} />
                     </TabsContent>

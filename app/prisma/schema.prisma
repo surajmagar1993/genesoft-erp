@@ -144,6 +144,7 @@ model Tenant {
   workflowExecutions     WorkflowExecution[]
   companies              Company[]
   documentCounters       DocumentCounter[]
+  letterRequests         LetterRequest[]
 
   @@map("tenants")
 }
@@ -1500,6 +1501,7 @@ model Employee {
   salaryRevisions       SalaryRevision[]
   checklists            EmployeeChecklist[]
   exits                 EmployeeExit[]
+  letterRequests        LetterRequest[]
 
   @@unique([tenantId, employeeNumber])
   @@unique([tenantId, email])
@@ -4327,7 +4329,7 @@ model EmployeeFile {
 model LetterTemplate {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   tenantId  String   @map("tenant_id") @db.Uuid
-  /// OFFER | APPOINTMENT | SALARY_REVISION | RELIEVING | EXPERIENCE | ADDRESS_PROOF | OTHER
+  /// OFFER | APPOINTMENT | SALARY_REVISION | RELIEVING | EXPERIENCE | ADDRESS_PROOF | BONAFIDE | OTHER
   kind      String
   title     String
   body      String
@@ -4349,6 +4351,7 @@ model EmployeeLetter {
   employeeId  String?  @map("employee_id") @db.Uuid
   applicantId String?  @map("applicant_id") @db.Uuid
   templateId  String?  @map("template_id") @db.Uuid
+  /// The template's kind when issued (OFFER … ADDRESS_PROOF, BONAFIDE, OTHER: src/lib/letters.ts)
   kind        String
   title       String
   body        String
@@ -4361,6 +4364,7 @@ model EmployeeLetter {
   employee  Employee?       @relation(fields: [employeeId], references: [id], onDelete: Cascade)
   applicant JobApplicant?   @relation(fields: [applicantId], references: [id], onDelete: Cascade)
   template  LetterTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  requests  LetterRequest[]
 
   @@index([tenantId, employeeId])
   @@index([applicantId])
@@ -4477,4 +4481,31 @@ model EmployeeExit {
   @@index([tenantId, status])
   @@index([employeeId])
   @@map("employee_exits")
+}
+
+/// An employee asking HR for a letter (Phase 5 Step 6): address proof, bonafide, experience…; HR issues it from a template or declines with a reason
+model LetterRequest {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId      String    @map("tenant_id") @db.Uuid
+  employeeId    String    @map("employee_id") @db.Uuid
+  /// A letter kind (src/lib/letters.ts LETTER_KINDS)
+  kind          String
+  /// What the employee needs it for (fills {purpose})
+  purpose       String
+  /// PENDING | ISSUED | DECLINED
+  status        String    @default("PENDING")
+  letterId      String?   @map("letter_id") @db.Uuid
+  declineReason String?   @map("decline_reason")
+  requestedBy   String?   @map("requested_by") @db.Uuid
+  decidedBy     String?   @map("decided_by") @db.Uuid
+  decidedAt     DateTime? @map("decided_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  tenant   Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  employee Employee        @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  letter   EmployeeLetter? @relation(fields: [letterId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, status])
+  @@index([employeeId])
+  @@map("letter_requests")
 }

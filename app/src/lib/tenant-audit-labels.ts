@@ -80,6 +80,8 @@ export const TENANT_ACTION_LABEL: Record<string, string> = {
     EXIT_INTERVIEW_SAVED: "Exit interview recorded",
     EXIT_COMPLETED: "Exit completed",
     EXIT_CANCELLED: "Exit cancelled",
+    LETTER_REQUESTED: "Letter requested",
+    LETTER_REQUEST_DECLINED: "Letter request declined",
     INVOICE_DELETED: "Invoice deleted",
     INVOICES_MARKED_SENT: "Invoices marked as sent",
     QUOTE_DELETED: "Quote deleted",

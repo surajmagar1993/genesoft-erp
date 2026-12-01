@@ -15,7 +15,7 @@ import { Label } from "@/components/ui/label"
 const longDate = (ymd: string) => (/^\d{4}-\d{2}-\d{2}$/.test(ymd) ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${ymd}T00:00:00Z`)) : "")
 
 /** Pick a template, check the filled fields, issue (then open the letter to print). For an employee or a candidate. */
-export function IssueLetterForm({ to, templates, initialTemplate }: { to: LetterTo; templates: { id: string; title: string; kindLabel: string; body: string }[]; initialTemplate: string }) {
+export function IssueLetterForm({ to, templates, initialTemplate, requestId = null }: { to: LetterTo; requestId?: string | null; templates: { id: string; title: string; kindLabel: string; body: string }[]; initialTemplate: string }) {
     const router = useRouter()
     const [templateId, setTemplateId] = useState(initialTemplate)
     const [fields, setFields] = useState<LetterDraftField[] | null>(null)
@@ -27,7 +27,7 @@ export function IssueLetterForm({ to, templates, initialTemplate }: { to: Letter
 
     useEffect(() => {
         let live = true
-        letterDraft(to, templateId)
+        letterDraft(to, templateId, requestId)
             .then((res) => {
                 if (!live) return
                 const d = unwrap(res)
@@ -46,7 +46,7 @@ export function IssueLetterForm({ to, templates, initialTemplate }: { to: Letter
 
     const issue = () => start(async () => {
         try {
-            const { id } = unwrap(await issueLetter({ to, templateId, letterDate, values }))
+            const { id } = unwrap(await issueLetter({ to, templateId, letterDate, values, requestId }))
             toast.success("Letter issued")
             router.push(`/hr/portal/letters/${id}`)
         } catch (err) {
