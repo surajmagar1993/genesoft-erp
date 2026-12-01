@@ -11,7 +11,7 @@ const MODULE = "finance" as const
 export interface PayableSummary {
   totalOutstanding: number
   totalOverdue: number
-  /** Bills falling due today or in the next 7 days (not yet overdue) */
+  /** Bills falling due in the 7 days starting today (not yet overdue) */
   dueNext7Days: number
   /** 30-day steps: Current (not due yet), 1–30, 31–60, 61–90, Over 90 days past due */
   agingBuckets: { label: string; value: number }[]
@@ -42,7 +42,7 @@ export async function getPayablesOverview(limit = 10): Promise<{ summary: Payabl
   const summary: PayableSummary = {
     totalOutstanding: ageing.total,
     totalOverdue: sum((d) => d > 0),
-    dueNext7Days: sum((d) => d <= 0 && d >= -7),
+    dueNext7Days: sum((d) => d <= 0 && d > -7), // today and the next 6 days: 7 days
     agingBuckets: ageing.labels.map((label, i) => ({ label, value: ageing.totals[i] })),
     currency: base,
     unconverted,

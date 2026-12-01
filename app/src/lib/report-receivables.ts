@@ -9,7 +9,8 @@ import { ageingBuckets, bucketIndex, daysBetween, docDay, widenedRange, type Age
  * calendar day (Phase 4). One source for the ageing reports, customer/vendor balances and the Receivables and
  * Payables pages, so their totals agree:
  * - issued documents only (no drafts, proformas, cancelled or void), dated on or before the day (the business's
- *   own calendar day, `docDay`); a document marked Paid counts as settled even without payment rows;
+ *   own calendar day, `docDay`); from today on, a document marked Paid counts as settled even without payment
+ *   rows (for a past day the status then isn't known, so payments decide);
  * - balance = total − payments dated on or before the day (credit-note applications are payments);
  * - in the business's currency at each document's locked rate (today's rate when none was locked);
  *   a document whose rate can't be found is left out and counted in `unconverted`.
@@ -47,23 +48,25 @@ interface RawDocument {
     payments: { amount: unknown; paymentDate: Date }[]
 }
 
-async function openAsOf(tenantId: string, asOf: string, load: (window: { lte: Date }) => Promise<RawDocument[]>) {
+async function openAsOf(tenantId: string, asOf: string, load: (window: { lte: Date }, skipPaid: boolean) => Promise<RawDocument[]>) {
     const window = widenedRange(null, asOf)
-    const [tenant, docs, timeZone] = await Promise.all([
+    const timeZone = await tenantTimeZone(tenantId)
+    // Today or later: a document marked Paid is settled, so it needn't even be read (the page stays fast as history grows)
+    const current = asOf >= docDay(new Date(), timeZone)
+    const [tenant, docs] = await Promise.all([
         prisma.tenant.findUnique({ where: { id: tenantId }, select: { currencyCode: true } }),
-        load(window as { lte: Date }),
-        tenantTimeZone(tenantId),
+        load(window as { lte: Date }, current),
     ])
     const base = tenant?.currencyCode ?? ""
     const liveRates = new Map<string, Promise<number | null>>()
     const rows: OpenDocument[] = []
-    let unconverted = 0
+    const unconvertedIds: string[] = []
     for (const d of docs) {
         const date = docDay(d.date, timeZone)
         if (date > asOf) continue
         const paid = d.payments.filter((p) => docDay(p.paymentDate, timeZone) <= asOf).reduce((s, p) => s + Number(p.amount), 0)
         // Marked Paid with no (or too few) payment rows, e.g. an auto-approved recurring invoice: settled
-        if (d.paid && paid < Number(d.total)) continue
+        if (current && d.paid && paid < Number(d.total)) continue
         const balanceForeign = roundMoney(Number(d.total) - paid)
         if (balanceForeign <= 0) continue
         let rate: number | null
@@ -73,7 +76,7 @@ async function openAsOf(tenantId: string, asOf: string, load: (window: { lte: Da
             rate = await liveRates.get(d.currency)!
         }
         if (rate === null) {
-            unconverted++
+            unconvertedIds.push(d.id)
             continue
         }
         const due = d.due ? docDay(d.due, timeZone) : date // no due date = due on the document date
@@ -82,15 +85,15 @@ async function openAsOf(tenantId: string, asOf: string, load: (window: { lte: Da
             currency: d.currency, balanceForeign, balance: roundMoney(balanceForeign * rate),
         })
     }
-    rows.sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : a.date < b.date ? -1 : 1))
-    return { rows, base, unconverted }
+    rows.sort((a, b) => a.due.localeCompare(b.due) || a.date.localeCompare(b.date) || a.number.localeCompare(b.number))
+    return { rows, base, unconverted: unconvertedIds.length, unconvertedIds }
 }
 
 /** Unpaid customer invoices as of a day */
 export function openInvoicesAsOf(tenantId: string, asOf: string) {
-    return openAsOf(tenantId, asOf, async (window) =>
+    return openAsOf(tenantId, asOf, async (window, skipPaid) =>
         (await prisma.invoice.findMany({
-            where: { tenantId, type: { not: "PROFORMA" }, status: { notIn: ["DRAFT", "CANCELLED"] }, invoiceDate: window },
+            where: { tenantId, type: { not: "PROFORMA" }, status: { notIn: skipPaid ? ["DRAFT", "CANCELLED", "PAID"] : ["DRAFT", "CANCELLED"] }, invoiceDate: window },
             select: {
                 id: true, invoiceNumber: true, invoiceDate: true, dueDate: true, total: true, status: true, currencyCode: true, exchangeRate: true, contactId: true,
                 contact: { select: { displayName: true } },
@@ -105,9 +108,9 @@ export function openInvoicesAsOf(tenantId: string, asOf: string) {
 
 /** Unpaid supplier bills as of a day */
 export function openBillsAsOf(tenantId: string, asOf: string) {
-    return openAsOf(tenantId, asOf, async (window) =>
+    return openAsOf(tenantId, asOf, async (window, skipPaid) =>
         (await prisma.bill.findMany({
-            where: { tenantId, status: { notIn: ["DRAFT", "VOID"] }, billDate: window },
+            where: { tenantId, status: { notIn: skipPaid ? ["DRAFT", "VOID", "PAID"] : ["DRAFT", "VOID"] }, billDate: window },
             select: {
                 id: true, billNumber: true, billDate: true, dueDate: true, total: true, status: true, currencyCode: true, exchangeRate: true, contactId: true,
                 contact: { select: { displayName: true } },

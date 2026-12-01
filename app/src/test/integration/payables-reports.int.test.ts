@@ -41,4 +41,15 @@ describe("payables reports", () => {
         const other = await createTestTenant()
         expect((await openBillsAsOf(other.tenant.id, asOf)).rows).toEqual([])
     })
+
+    it("a bill marked Paid by hand is settled from today on, but still owed on earlier days", async () => {
+        const { tenant, user } = await createTestTenant({ country: "IN", currency: "INR" })
+        actAs(user)
+        const v = await prisma.contact.create({ data: { tenantId: tenant.id, displayName: "Hand Marked" } })
+        const id = unwrap(await createBill(bill(v.id, "B-9", "2026-10-01", "2026-10-15", 5000)))!.id
+        await prisma.bill.update({ where: { id }, data: { status: "PAID" } })
+        expect((await openBillsAsOf(tenant.id, "2026-11-01")).rows.map((r) => r.number)).toEqual(["B-9"])
+        const today = new Date().toISOString().slice(0, 10)
+        expect((await openBillsAsOf(tenant.id, today > "2026-11-01" ? today : "2099-01-01")).rows).toEqual([])
+    })
 })
