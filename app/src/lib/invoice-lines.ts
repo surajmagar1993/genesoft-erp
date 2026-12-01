@@ -35,7 +35,7 @@ export async function buildInvoiceLines(
         if (!(qty > 0)) throw new Error(`Quantity must be greater than zero (${l.description})`)
         if (!(unitPrice >= 0)) throw new Error(`Price can't be negative (${l.description})`)
         const discountType: DiscountKind = l.discountType === "FIXED" ? "FIXED" : "PERCENT"
-        return { l, qty, unitPrice, discount: Number(l.discount) || 0, discountType }
+        return { l, qty, unitPrice, discount: roundMoney(Number(l.discount) || 0), discountType }
     })
     const fraction = invoiceDiscountFraction(
         parsed.map((p) => ({ qty: p.qty, unitPrice: p.unitPrice, discount: p.discount, discountType: p.discountType })),

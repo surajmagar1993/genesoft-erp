@@ -359,7 +359,7 @@ function SaudiPdf({ invoice, d, logo, qr }: { invoice: InvoiceDB; d: StandardInv
         ...(d.isQuote ? [] : [["Quotation Number", invoice.quotation_number || "", AR.quotationNumber] as [string, string, string]]),
     ]
     const itemCols: { w: string; en: string; ar: string; cell: (l: StandardLine) => string; left?: boolean }[] = [
-        { w: "20%", en: "Nature of goods\nor services", ar: AR.goods, cell: (l) => [l.name, l.description, l.discountNote].filter(Boolean).join("\n"), left: true },
+        { w: "20%", en: "Nature of goods\nor services", ar: AR.goods, cell: (l) => [l.name, l.description, l.discountNote, l.discountNoteAr].filter(Boolean).join("\n"), left: true },
         { w: "11%", en: "Unit Price", ar: AR.unitPrice, cell: (l) => money(l.rate) },
         { w: "8%", en: "Quantity", ar: AR.quantity, cell: (l) => fmtAmount(l.qty, cur) },
         { w: "7%", en: "UoM", ar: AR.uom, cell: (l) => l.unit },

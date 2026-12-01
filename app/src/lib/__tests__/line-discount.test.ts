@@ -48,7 +48,7 @@ describe("a discount on each line", () => {
 
     it("the server refuses bad line discounts, and a fixed document discount counts lines after theirs", () => {
         expect(documentLinesError([{ qty: 1, unit_price: 100, discount: -1 }])).toMatch(/zero or more/)
-        expect(documentLinesError([{ qty: 1, unit_price: 100, discount: 101 }])).toMatch(/more than the line/)
+        expect(documentLinesError([{ qty: 1, unit_price: 100, discount: 101 }])).toMatch(/more than 100%/)
         expect(documentLinesError([{ qty: 1, unit_price: 100, discount: 150, discount_type: "FIXED" }])).toMatch(/more than the line/)
         expect(documentLinesError([{ qty: 1, unit_price: 100, discount: "5" }])).toMatch(/zero or more/)
         expect(documentLinesError([{ qty: 1, unit_price: 100, discount: 100, discount_type: "FIXED" }])).toBeNull()

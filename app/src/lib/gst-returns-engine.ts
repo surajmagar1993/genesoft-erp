@@ -1,3 +1,4 @@
+import { lineNetAmount } from "@/lib/gst-engine"
 /**
  * gst-returns-engine.ts
  * Pure TypeScript Indian Statutory GST Returns Engine — CGST Act 2017 & IGST Act 2017.
@@ -153,7 +154,9 @@ export interface RawInvoiceItem {
   sgstAmount?: number | null
   igstRate?: number | null
   igstAmount?: number | null
+  /** The line's own discount as entered (% or amount, see discountType) */
   discount?: number
+  discountType?: "PERCENT" | "FIXED"
   lineTotal: number
 }
 
@@ -560,7 +563,7 @@ export function buildGstr1Report(params: {
     for (const itm of inv.items || []) {
       const q = Number(itm.quantity || 1)
       const p = Number(itm.unitPrice || 0)
-      const lineTaxable = q * p
+      const lineTaxable = lineNetAmount(q, p, Number(itm.discount || 0), itm.discountType) // after the line's own discount
       const itmCgst = Number(itm.cgstAmount || 0)
       const itmSgst = Number(itm.sgstAmount || 0)
       const itmIgst = Number(itm.igstAmount || 0)

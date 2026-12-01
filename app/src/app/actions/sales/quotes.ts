@@ -1,5 +1,6 @@
 "use server"
 
+import { documentDiscountError, documentLinesError } from "@/lib/invoice-input"
 import { assertSalesperson } from "@/lib/salesperson"
 import { contactPlaceOfSupply } from "@/lib/invoice-lines"
 import { getTenantTaxContext, supplyTypeFor } from "@/lib/tenant-tax"
@@ -150,6 +151,9 @@ async function documentSupplyType(tenantId: string, contactId: string | null | u
 /** Header fields and line items, with totals worked out on the server. */
 async function quoteData(tenantId: string, payload: Omit<CreateQuotePayload, "currency_code"> & { currency_code?: string }, savedSalespersonId?: string | null) {
   const { line_items, ...headerFields } = payload
+  // The same checks as invoices: line discounts, and a fixed document discount within the lines after theirs
+  const inputError = documentLinesError(line_items) || documentDiscountError(line_items, headerFields.discount, headerFields.discount_type)
+  if (inputError) throw new Error(inputError)
   const { items, subtotal, taxAmount, total } = documentTotals(line_items, headerFields.discount, headerFields.discount_type, await documentSupplyType(tenantId, headerFields.contact_id))
   const header = fromRow("Quote", {
     ...headerFields,

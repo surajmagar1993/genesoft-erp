@@ -5,6 +5,7 @@ import { createInvoice, getInvoiceById, updateInvoice, type CreateInvoicePayload
 import { createQuote, getQuoteById } from "@/app/actions/sales/quotes"
 import { convertOrderToInvoice, convertQuoteToOrder, getOrderView } from "@/app/actions/sales/orders"
 import { getTaxSummary } from "@/app/actions/finance/tax-summary"
+import { convertChallanToInvoice, createDeliveryChallan } from "@/app/actions/sales/delivery-challan"
 import { trialBalance } from "@/lib/accounting-reports"
 import { standardInvoiceData } from "@/lib/invoice-standard"
 import { renderInvoicePdf } from "@/lib/pdf/renderInvoicePdf"
@@ -99,5 +100,27 @@ describe.each(CASES)("line discounts for $country $placeOfSupply", (c) => {
         expect(num(fromOrder.total)).toBeCloseTo(900 + c.tax, 2)
         expect(fromOrder.items.map((i) => [num(i.discount), i.discountType])).toEqual([[100, "FIXED"], [20, "PERCENT"]])
         expect(unwrap({ success: true, data: 1 })).toBe(1)
+    }, 60_000)
+})
+
+describe("an order's line discounts reach a delivery challan and its invoice", () => {
+    it("10% off 10 × 100 on the order: the challan and its invoice are 900 + tax, part deliveries the same share", async () => {
+        const { tenant, user } = await createTestTenant({ country: "IN", currency: "INR" })
+        await prisma.tenant.update({ where: { id: tenant.id }, data: { settings: { gstin: "27AAAAA0000A1Z5", state: "Maharashtra" } as never } })
+        actAs(user)
+        const customer = await createCustomer(tenant.id)
+        const challan = unwrap(await createDeliveryChallan({
+            contactId: customer.id, recipientName: "Acme Buyer", dispatchAddress: {}, deliveryAddress: {}, placeOfSupply: "Maharashtra",
+            reason: "JOB_WORK", transportMode: "ROAD",
+            // what the challan screen sends for an order line with 10% off (discountPercent from getDeliveryChallansOverview)
+            items: [{ productName: "Rods", quantity: 10, unitPrice: 100, taxRate: 18, discountPercent: 10 }],
+        } as never)).challan
+        const saved = await prisma.deliveryChallan.findUniqueOrThrow({ where: { id: challan.id }, include: { items: true } })
+        expect(Number(saved.items[0].taxableAmount)).toBe(900)
+        const res = unwrap(await convertChallanToInvoice(challan.id))
+        const inv = await prisma.invoice.findUniqueOrThrow({ where: { id: res.invoice.id }, include: { items: true } })
+        expect(Number(inv.subtotal)).toBe(900)
+        expect(Number(inv.total)).toBe(1062)
+        expect([Number(inv.items[0].discount), inv.items[0].discountType]).toEqual([100, "FIXED"])
     }, 60_000)
 })

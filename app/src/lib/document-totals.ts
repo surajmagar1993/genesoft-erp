@@ -37,7 +37,7 @@ export function documentTotals(lines: DocumentLineInput[], discount: number, dis
         if (!Number.isFinite(qty) || qty <= 0) throw new Error(`Line ${i + 1}: quantity must be more than 0`)
         if (!Number.isFinite(price) || price < 0) throw new Error(`Line ${i + 1}: price must be zero or more`)
         if (!Number.isFinite(rate) || rate < 0 || rate > 100) throw new Error(`Line ${i + 1}: tax must be between 0 and 100%`)
-        const lineDiscount = Number(li.discount ?? 0)
+        const lineDiscount = round2(Number(li.discount ?? 0)) // cents, as saved
         const kind = lineKind(li.discount_type)
         if (!Number.isFinite(lineDiscount) || lineDiscount < 0) throw new Error(`Line ${i + 1}: discount must be zero or more`)
         if (kind === "PERCENT" && lineDiscount > 100) throw new Error(`Line ${i + 1}: discount can't be more than 100%`)

@@ -44,7 +44,7 @@ describe("M17 one data path (Prisma) with tenant isolation", () => {
         const b = await createTestTenant()
         actAs(b.user)
         const own = await createCustomer(b.tenant.id)
-        expect((await updateQuote({ ...(quotePayload(own.id) as object), id: q.id!, line_items: [] } as never)).error).toBe("Quote not found")
+        expect((await updateQuote({ ...(quotePayload(own.id) as object), id: q.id! } as never)).error).toBe("Quote not found")
         expect(await prisma.quoteItem.count({ where: { quoteId: q.id! } })).toBe(1) // lines untouched
     })
 

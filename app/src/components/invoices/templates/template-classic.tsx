@@ -363,7 +363,7 @@ function SaudiLayout({ invoice, d }: { invoice: InvoiceDB; d: StandardInvoiceDat
                 <tbody>
                     {d.lines.map((l) => (
                         <tr key={l.n} className={`border-t ${G} align-top`}>
-                            <td className={`border-r ${G} px-1.5 py-1.5`}>{l.name}{l.description && <p className="whitespace-pre-line">{l.description}</p>}{l.discountNote && <p>{l.discountNote}</p>}</td>
+                            <td className={`border-r ${G} px-1.5 py-1.5`}>{l.name}{l.description && <p className="whitespace-pre-line">{l.description}</p>}{l.discountNote && <p>{l.discountNote}</p>}{l.discountNoteAr && <p><Ar>{l.discountNoteAr}</Ar></p>}</td>
                             <td className={`border-r ${G} px-1 py-1.5 text-right`}>{money(l.rate)}</td>
                             <td className={`border-r ${G} px-1 py-1.5 text-right`}>{fmtAmount(l.qty, cur)}</td>
                             <td className={`border-r ${G} px-1 py-1.5 text-right`}>{l.unit}</td>

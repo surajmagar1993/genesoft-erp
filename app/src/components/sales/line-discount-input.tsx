@@ -32,7 +32,8 @@ export function LineDiscountInput({ id, value, type, currencySymbol, onChange }:
                 />
                 <button
                     type="button"
-                    onClick={() => onChange(value || 0, next)}
+                    // Cleared: 250 (an amount) isn't 250%
+                    onClick={() => onChange(0, next)}
                     className="h-9 min-w-9 shrink-0 rounded-r-md border border-l-0 bg-muted px-2 text-sm font-medium hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
                     aria-label={kind === "PERCENT" ? "Discount in percent. Switch to an amount" : "Discount as an amount. Switch to percent"}
                 >

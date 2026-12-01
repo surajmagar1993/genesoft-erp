@@ -1,5 +1,6 @@
 "use server"
 
+import { lineNetAmount, roundMoney } from "@/lib/gst-engine"
 import { reportCaught } from "@/lib/error-reporting"
 import { toActionResult } from "@/lib/action-result"
 import { assertWithinLimit } from "@/lib/plan-limits"
@@ -128,6 +129,8 @@ export interface DeliveryChallansOverviewData {
             unitPrice: number
             taxPercent: number
             lineTotal: number
+            /** The order line's own discount as a % (a fixed one converted), so part deliveries get the same share off */
+            discountPercent: number
         }[]
     }[]
 }
@@ -215,7 +218,9 @@ export async function getDeliveryChallansOverview(): Promise<DeliveryChallansOve
                     qty: true,
                     unitPrice: true,
                     taxPercent: true,
-                    lineTotal: true
+                    lineTotal: true,
+                    discount: true,
+                    discountType: true
                 }
             }
         },
@@ -328,10 +333,18 @@ export async function getDeliveryChallansOverview(): Promise<DeliveryChallansOve
                 qty: Number(item.qty),
                 unitPrice: Number(item.unitPrice),
                 taxPercent: Number(item.taxPercent),
-                lineTotal: Number(item.lineTotal)
+                lineTotal: Number(item.lineTotal),
+                discountPercent: item.discountType === "FIXED"
+                    ? (Number(item.qty) * Number(item.unitPrice) > 0 ? Math.min(100, (Number(item.discount) / (Number(item.qty) * Number(item.unitPrice))) * 100) : 0)
+                    : Number(item.discount)
             }))
         }))
     }
+}
+
+/** The discount a challan line carries: gross less its saved taxable value, only when that value is set and lower */
+function challanLineDiscount(gross: number, taxable: number): number {
+    return taxable > 0 && taxable < gross ? roundMoney(gross - taxable) : 0
 }
 
 export interface CreateChallanItemInput {
@@ -344,6 +357,8 @@ export interface CreateChallanItemInput {
     unitPrice: number
     /** Empty = the business's default rate */
     taxRate?: number
+    /** % off the line (from a sales order line's own discount) */
+    discountPercent?: number
 }
 
 export interface CreateDeliveryChallanInput {
@@ -393,7 +408,10 @@ async function _createDeliveryChallan(input: CreateDeliveryChallanInput) {
     const computedItems = input.items.map(item => {
         const qty = Math.max(item.quantity, 0)
         const price = Math.max(item.unitPrice, 0)
-        const lineTaxable = Number((qty * price).toFixed(2))
+        const pct = Number(item.discountPercent) || 0
+        if (pct < 0 || pct > 100) throw new Error(`${item.productName}: the discount must be between 0 and 100%`)
+        // After the order line's own discount, if any
+        const lineTaxable = lineNetAmount(qty, price, pct, "PERCENT")
         const rate = cleanTaxRate(item.taxRate ?? regime.defaultRate)
         const lineTax = Number((lineTaxable * (rate / 100)).toFixed(2))
         const lineTotal = Number((lineTaxable + lineTax).toFixed(2))
@@ -495,13 +513,17 @@ async function _convertChallanToInvoice(challanId: string) {
     // Tax follows the business's country; place of supply from the challan, else the customer
     const contact = challan.contact
     const placeOfSupply = challan.placeOfSupply || contactPlaceOfSupply(contact)
-    const built = await buildInvoiceLines(tenantId, (challan.items as { productId: string | null; productName: string; description: string | null; hsnCode: string | null; quantity: unknown; unitPrice: unknown; taxRate: unknown }[]).map((item) => ({
+    const built = await buildInvoiceLines(tenantId, (challan.items as { productId: string | null; productName: string; description: string | null; hsnCode: string | null; quantity: unknown; unitPrice: unknown; taxRate: unknown; taxableAmount?: unknown }[]).map((item) => ({
         productId: item.productId,
         description: item.description?.trim() ? `${item.productName} — ${item.description}` : item.productName,
         hsnSacCode: item.hsnCode,
         quantity: Number(item.quantity),
         unitPrice: Number(item.unitPrice),
         taxRate: Number(item.taxRate ?? 0),
+        // What the challan took off the line (its taxable value is after the order line's discount);
+        // a challan saved without a taxable value (0) is billed in full, never as free
+        discount: challanLineDiscount(Number(item.quantity) * Number(item.unitPrice), Number(item.taxableAmount ?? 0)),
+        discountType: "FIXED" as const,
     })), placeOfSupply)
     const invoiceNumber = await nextInvoiceNumber(tenantId)
 

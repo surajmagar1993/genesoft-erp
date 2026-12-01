@@ -31,6 +31,7 @@ export const AR = {
     poNumber: "رقم طلب الشراء",
     quotationNumber: "رقم الإقتباس",
     seller: "البائع",
+    lineDiscount: "خصم",
     buyer: "المشتري",
     name: "الاسم",
     buildingNo: "رقم المبنى",
@@ -76,6 +77,8 @@ export interface StandardLine {
     amount: number
     /** "Discount: 10% (50.00)" when the line has its own discount, else "" */
     discountNote: string
+    /** Its Arabic label on the bilingual Saudi layout (drawn on its own line), else "" */
+    discountNoteAr: string
     cgstRate: number; cgstAmount: number
     sgstRate: number; sgstAmount: number
     igstRate: number; igstAmount: number
@@ -128,6 +131,7 @@ export function standardInvoiceData(invoice: InvoiceDB) {
             name: li.product_name,
             description: li.description,
             discountNote: lineDiscount > 0 ? (li.discount_type === "FIXED" ? `Discount: ${fmtAmount(lineDiscount, currency)}` : `Discount: ${fmtRate(num(li.discount))}% (${fmtAmount(lineDiscount, currency)})`) : "",
+            discountNoteAr: lineDiscount > 0 && isSaudi ? AR.lineDiscount : "",
             hsn: li.hsn_sac || "",
             qty: num(li.qty),
             unit: li.unit || "",
@@ -292,9 +296,9 @@ function placeOfSupplyLabel(place: string, isIndia: boolean): string {
     return code ? `${name} (${code})` : place
 }
 
-/** 9 → "9", 2.5 → "2.5" */
+/** 9 → "9", 2.5 → "2.5", 8.875 → "8.875" */
 export function fmtRate(r: number): string {
-    return String(Math.round(num(r) * 100) / 100)
+    return String(Math.round(num(r) * 1000) / 1000)
 }
 
 /** 5000 → "5,000.00" in the currency's own digit grouping, without a symbol (as the samples show) */

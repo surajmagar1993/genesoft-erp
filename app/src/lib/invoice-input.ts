@@ -29,7 +29,8 @@ export function documentLinesError(lines: DocumentLineInput[] | undefined | null
         if (line.discount !== undefined && line.discount !== null && line.discount !== 0) {
             const d = Number(line.discount)
             if (typeof line.discount !== "number" || !Number.isFinite(d) || d < 0) return `Line ${i + 1}: enter a discount of zero or more.`
-            if (line.discount_type === "FIXED" ? d > qty * price + 0.005 : d > 100) return `Line ${i + 1}: the discount can't be more than the line.`
+            if (line.discount_type === "FIXED" ? d > qty * price + 0.005 : false) return `Line ${i + 1}: the discount can't be more than the line.`
+            if (line.discount_type !== "FIXED" && d > 100) return `Line ${i + 1}: a discount can't be more than 100%.`
         }
     }
     return null

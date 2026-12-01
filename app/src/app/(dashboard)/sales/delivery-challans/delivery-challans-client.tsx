@@ -183,6 +183,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                     unitPrice: it.unitPrice,
                     // The order's own rate; the server applies the business's default if missing
                     taxRate: it.taxPercent ?? undefined,
+                    discountPercent: it.discountPercent || undefined,
                     // No invented HSN code: filled in by the user (orders don't carry one)
                     hsnCode: ""
                 }))
@@ -240,7 +241,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
             const q = Number(it.quantity) || 0
             const r = Number(it.unitPrice) || 0
             const tRate = Number(it.taxRate ?? defaultRate) || 0
-            const lineTaxable = q * r
+            const lineTaxable = q * r * (1 - (Number(it.discountPercent) || 0) / 100)
             const lineTax = lineTaxable * (tRate / 100)
 
             qty += q
@@ -856,7 +857,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                                     </TableHeader>
                                     <TableBody>
                                         {lineItems.map((item, index) => {
-                                            const lineTotal = (item.quantity * item.unitPrice) * (1 + ((item.taxRate ?? defaultRate) / 100))
+                                            const lineTotal = (item.quantity * item.unitPrice) * (1 - (Number(item.discountPercent) || 0) / 100) * (1 + ((item.taxRate ?? defaultRate) / 100))
                                             return (
                                                 <TableRow key={index} className="text-xs">
                                                     <TableCell>

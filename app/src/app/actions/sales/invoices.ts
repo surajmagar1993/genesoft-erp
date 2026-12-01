@@ -386,7 +386,8 @@ async function assertCreditLimit(tenantId: string, contactId: string | null | un
 
 /** An invoice line keeps one text field: "Product — details" (the mapper splits it back). */
 /** A line's own discount as sent (checked by documentLinesError first) */
-const lineDiscountOf = (li: { discount?: number }) => Number(li.discount) || 0
+// Rounded to cents like the saved column, so the totals and a later recount agree
+const lineDiscountOf = (li: { discount?: number }) => roundMoney(Number(li.discount) || 0)
 const lineDiscountTypeOf = (li: { discount_type?: string }): "PERCENT" | "FIXED" => (li.discount_type === "FIXED" ? "FIXED" : "PERCENT")
 
 function lineDescription(li: { product_name?: string; description?: string }): string {

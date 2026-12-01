@@ -126,6 +126,7 @@ export async function getGstReturnsOverview(params?: {
       igstRate: li.igstRate ? Number(li.igstRate) : null,
       igstAmount: li.igstAmount ? Number(li.igstAmount) : null,
       discount: Number(li.discount || 0),
+      discountType: li.discountType === "FIXED" ? "FIXED" as const : "PERCENT" as const,
       lineTotal: Number(li.lineTotal || 0),
     }))
   }))
