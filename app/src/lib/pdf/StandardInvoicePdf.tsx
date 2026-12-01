@@ -86,7 +86,7 @@ function IndiaPdf({ invoice, d, logo }: { invoice: InvoiceDB; d: StandardInvoice
             <View style={[s.row, { borderBottomWidth: 0.8, ...b, padding: 6, alignItems: "flex-end", justifyContent: "space-between" }]}>
                 <View style={[s.row, { alignItems: "flex-start" }]}>
                     {/* eslint-disable-next-line jsx-a11y/alt-text */}
-                    {logo && <Image src={logo} style={{ width: 70, height: 70, objectFit: "contain", marginRight: 10 }} />}
+                    {logo && <Image src={logo} style={{ height: 48, maxWidth: 140, objectFit: "contain", marginRight: 10 }} />}
                     <View>
                         <Text style={[s.bold, { fontSize: 11.5, lineHeight: 1.2, marginBottom: 1 }]}>{d.seller.name}</Text>
                         {d.seller.addressLines.map((l, i) => <Text key={i}>{l}</Text>)}

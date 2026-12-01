@@ -299,11 +299,14 @@ function AppSidebar({ access, accessLoaded, planModules, countryCode, multiJuris
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
                             <Link href="/reports" className="flex items-center gap-3">
+                                {tenantLogoUrl ? (
+                                    // Wide logos keep their shape (up to 80px) on a white plate so dark logos read in dark mode; a 32px square when collapsed
+                                    <div className="flex h-8 max-w-20 shrink-0 items-center justify-center rounded-md bg-white px-1 group-data-[collapsible=icon]:max-w-8 group-data-[collapsible=icon]:px-0.5">
+                                        {/* eslint-disable-next-line @next/next/no-img-element -- tenant's own storage file, any size/ratio */}
+                                        <img src={tenantLogoUrl} alt={tenantName || "Business logo"} className="h-7 w-auto max-w-full object-contain" />
+                                    </div>
+                                ) : (
                                 <div className="flex aspect-square size-8 shrink-0 items-center justify-center">
-                                    {tenantLogoUrl ? (
-                                        // eslint-disable-next-line @next/next/no-img-element -- tenant's own storage file, any size/ratio
-                                        <img src={tenantLogoUrl} alt={tenantName || "Business logo"} className="size-8 object-contain" />
-                                    ) : (
                                         <Image
                                             src="/logo-mark.png"
                                             alt="Genesoft Infotech"
@@ -311,8 +314,8 @@ function AppSidebar({ access, accessLoaded, planModules, countryCode, multiJuris
                                             height={32}
                                             className="size-8 object-contain"
                                         />
-                                    )}
                                 </div>
+                                )}
                                 <div className="grid flex-1 text-left text-sm leading-tight">
                                     <span className="truncate font-semibold text-base">
                                         {tenantName || "Genesoft ERP"}

@@ -42,8 +42,9 @@ function IndiaLayout({ invoice, d }: { invoice: InvoiceDB; d: StandardInvoiceDat
             {/* Letterhead */}
             <div className={`flex items-end justify-between gap-4 border-b ${B} px-3 py-2`}>
                 <div className="flex items-start gap-4">
+                    {/* Its own shape (wide or square), top-aligned with the name; a fixed square box shrank wide logos into the middle */}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {d.seller.logo && <img src={d.seller.logo} alt={d.seller.name} className="h-24 w-24 object-contain" />}
+                    {d.seller.logo && <img src={d.seller.logo} alt={d.seller.name} className="h-16 w-auto max-w-[180px] object-contain object-left" />}
                     <div>
                         <p className="text-[15px] font-bold">{d.seller.name}</p>
                         {d.seller.addressLines.map((l, i) => <p key={i}>{l}</p>)}
