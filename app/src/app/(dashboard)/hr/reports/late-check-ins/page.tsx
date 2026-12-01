@@ -12,7 +12,10 @@ export default async function LateCheckInsPage({ searchParams }: { searchParams:
     const sp = await searchParams
     const { today } = await businessToday(tenantId)
     const to = isYmd(sp.to) ? sp.to : today
-    const from = isYmd(sp.from) && sp.from <= to ? sp.from : `${to.slice(0, 8)}01`
+    const wanted = isYmd(sp.from) && sp.from <= to ? sp.from : `${to.slice(0, 8)}01`
+    // At most a year in one view
+    const earliest = new Date(Date.parse(`${to}T00:00:00Z`) - 365 * 86_400_000).toISOString().slice(0, 10)
+    const from = wanted < earliest ? earliest : wanted
     const rows = await lateCheckIns(tenantId, from, to)
     return (
         <ReportShell
@@ -24,6 +27,7 @@ export default async function LateCheckInsPage({ searchParams }: { searchParams:
             totals={{ date: "Total", lateMinutes: rows.reduce((s, r) => s + r.lateMinutes, 0) }}
             currency=""
             csvName={`late-check-ins-${from}-to-${to}`}
+            note={wanted < earliest ? <p role="status" className="text-sm text-amber-800 dark:text-amber-300">Shown from {from}: this report covers at most a year.</p> : null}
             empty="Nobody checked in late in this period."
         />
     )

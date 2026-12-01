@@ -95,15 +95,23 @@ export async function attendanceRegister(tenantId: string, month: string): Promi
     const to = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10)
     const all = await employees(tenantId)
     const staff = all.filter((e) => ymdOf(e.joiningDate) <= to && (e.exitDate ? ymdOf(e.exitDate) >= from : !left(e)))
-    const { byEmployee } = await teamAttendance(tenantId, staff.map((e) => e.id), from, to)
+    // Totals over each person's own employment days (joined or left mid-month), as payroll counts them:
+    // one read per distinct span (usually just the whole month)
+    const spanOf = (e: Emp) => ({ start: ymdOf(e.joiningDate) > from ? ymdOf(e.joiningDate) : from, end: e.exitDate && ymdOf(e.exitDate) < to ? ymdOf(e.exitDate) : to })
+    const spans = new Map<string, string[]>()
+    for (const e of staff) { const s = spanOf(e); const k = `${s.start}|${s.end}`; spans.set(k, [...(spans.get(k) ?? []), e.id]) }
+    const byEmployee = new Map<string, { days: { date: string; kind: DayKind }[]; summary: { present: number; paidLeave: number; unpaidLeave: number; absent: number; payable: number } }>()
+    for (const [k, ids] of spans) {
+        const [start, end] = k.split("|")
+        const part = await teamAttendance(tenantId, ids, start, end)
+        for (const [id, v] of part.byEmployee) byEmployee.set(id, v)
+    }
     const days: string[] = []
     for (let d = new Date(`${from}T00:00:00Z`); d.toISOString().slice(0, 10) <= to; d = new Date(d.getTime() + 86_400_000)) days.push(d.toISOString().slice(0, 10))
     const rows = staff.map((e) => {
         const a = byEmployee.get(e.id)!
-        const join = ymdOf(e.joiningDate)
-        const exit = e.exitDate ? ymdOf(e.exitDate) : null
         const marks: Record<string, string> = {}
-        for (const d of a.days) marks[d.date] = d.date < join || (exit && d.date > exit) ? "" : MARK[d.kind]
+        for (const d of a.days) marks[d.date] = MARK[d.kind] // days outside employment aren't in the span: left blank
         return { employee: e.displayName, number: e.employeeNumber, marks, present: a.summary.present, paidLeave: a.summary.paidLeave, unpaidLeave: a.summary.unpaidLeave, absent: a.summary.absent, payable: a.summary.payable }
     })
     return { days, rows }

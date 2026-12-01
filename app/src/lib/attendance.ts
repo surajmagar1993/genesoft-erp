@@ -35,7 +35,7 @@ export async function employeeAttendance(tenantId: string, employeeId: string, f
         })),
         leaves: leaves.map((l) => ({
             start: l.startDate.toISOString().slice(0, 10), end: l.endDate.toISOString().slice(0, 10), days: Number(l.days),
-            paid: l.leaveType ? l.leaveType.isPaid : l.type !== "UNPAID", name: l.leaveType?.name ?? null,
+            paid: l.type !== "UNPAID", name: l.leaveType?.name ?? null, // paid from the marker fixed at approval, as payroll reads it
         })),
     })
     return { ...out, today }
@@ -78,7 +78,7 @@ export async function teamAttendance(tenantId: string, employeeIds: string[], fr
             })),
             leaves: leaves.filter((l) => l.employeeId === id).map((l) => ({
                 start: l.startDate.toISOString().slice(0, 10), end: l.endDate.toISOString().slice(0, 10), days: Number(l.days),
-                paid: l.leaveType ? l.leaveType.isPaid : l.type !== "UNPAID", name: l.leaveType?.name ?? null,
+                paid: l.type !== "UNPAID", name: l.leaveType?.name ?? null, // paid from the marker fixed at approval, as payroll reads it
             })),
         }))
     }

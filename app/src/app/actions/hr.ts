@@ -439,9 +439,6 @@ export async function getHROverview(selectedDateStr?: string): Promise<HROvervie
     }
 }
 
-/**
- * Creates a new employee with an auto-generated sequential ID (EMP-0001).
- */
 const hasLeft = (s: string | null | undefined) => s === "RESIGNED" || s === "TERMINATED"
 
 /**
@@ -457,6 +454,9 @@ function exitDateFor(status: string, raw: string | undefined, saved: Date | null
     return day ?? null
 }
 
+/**
+ * Creates a new employee with an auto-generated sequential ID (EMP-0001).
+ */
 async function _createEmployee(data: CreateEmployeeInput) {
     const tenantId = await getTenantManagerId(MODULE)
     await assertTenantRefs(tenantId, { department: data.departmentId, designation: data.designationId, employee: data.managerId })
@@ -477,6 +477,8 @@ async function _createEmployee(data: CreateEmployeeInput) {
         ? `${data.firstName.trim()} ${data.lastName.trim()}`
         : data.firstName.trim()
 
+    // One joining date for the record and the last-working-day check (none given = today)
+    const joiningDate = parseLeaveDate(data.joiningDate ?? "") ?? dayDate((await businessToday(tenantId)).today)
     const newEmployee = await prisma.employee.create({
         data: {
             tenantId,
@@ -487,9 +489,9 @@ async function _createEmployee(data: CreateEmployeeInput) {
             email: data.email.trim().toLowerCase(),
             phone: data.phone?.trim() || null,
             // A calendar day at UTC midnight (as attendance and leave): the chosen day, else today where the business is
-            joiningDate: parseLeaveDate(data.joiningDate ?? "") ?? dayDate((await businessToday(tenantId)).today),
+            joiningDate,
             status: data.status || "ACTIVE",
-            exitDate: exitDateFor(data.status || "ACTIVE", data.exitDate, null, true, parseLeaveDate(data.joiningDate ?? "")),
+            exitDate: exitDateFor(data.status || "ACTIVE", data.exitDate, null, true, joiningDate),
             employmentType: data.employmentType || "FULL_TIME",
             departmentId: data.departmentId || null,
             designationId: data.designationId || null,

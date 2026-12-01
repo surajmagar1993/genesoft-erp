@@ -19,6 +19,8 @@ describe("HR reports", () => {
         unwrap(await updateEmployee(e.id, { status: "ACTIVE" }))
         expect((await prisma.employee.findUniqueOrThrow({ where: { id: e.id } })).exitDate).toBeNull()
         expect(await createEmployee({ firstName: "Bo", email: "bo@example.test", status: "TERMINATED" })).toMatchObject({ success: false })
+        // No joining date given = today: a last working day before it is refused too
+        expect(await createEmployee({ firstName: "Cal", email: "cal@example.test", status: "TERMINATED", exitDate: "2020-01-01" })).toMatchObject({ success: false, error: expect.stringMatching(/before the joining date/) })
     })
 
     it("headcount on a day, joiners and leavers, the attendance register and late check-ins", async () => {
@@ -53,6 +55,11 @@ describe("HR reports", () => {
         const ana = reg.rows.find((r) => r.employee === "ana")!
         expect([ana.marks["2026-11-02"], ana.marks["2026-11-03"]]).toEqual(["P*", "A"])
         expect(ana.absent).toBe(1)
+        // Someone joining mid-month: blank before joining, and totals only over their own days
+        await mk("eve", "2026-11-20")
+        const eve = (await attendanceRegister(tenant.id, "2026-11")).rows.find((r) => r.employee === "eve")!
+        expect(eve.marks["2026-11-10"] ?? "").toBe("")
+        expect(eve.payable).toBe(11) // 20–30 Nov, no weekend set
 
         expect(await lateCheckIns(tenant.id, "2026-11-01", "2026-11-30")).toEqual([{ date: "2026-11-02", employee: "ana", number: "ANA", checkIn: "09:12", lateMinutes: 12 }])
 

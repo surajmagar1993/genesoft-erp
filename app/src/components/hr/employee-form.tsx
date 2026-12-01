@@ -45,9 +45,10 @@ export function EmployeeForm({
         lastName: employee?.lastName ?? "",
         email: employee?.email ?? "",
         phone: employee?.phone ?? "",
-        joiningDate: employee?.joiningDate ? format(new Date(employee.joiningDate), "yyyy-MM-dd") : format(new Date(), "yyyy-MM-dd"),
+        // Stored as the calendar day at UTC midnight: read it in UTC (the browser's zone could shift it a day)
+        joiningDate: employee?.joiningDate ? new Date(employee.joiningDate).toISOString().slice(0, 10) : format(new Date(), "yyyy-MM-dd"),
         status: (employee?.status ?? "ACTIVE") as EmployeeStatus,
-        exitDate: employee?.exitDate ? format(new Date(employee.exitDate), "yyyy-MM-dd") : "",
+        exitDate: employee?.exitDate ? new Date(employee.exitDate).toISOString().slice(0, 10) : "",
         employmentType: (employee?.employmentType ?? "FULL_TIME") as EmploymentType,
         departmentId: employee?.departmentId ?? "",
         designationId: employee?.designationId ?? "",
