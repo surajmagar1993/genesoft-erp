@@ -3,6 +3,7 @@
 > **Written:** 2026-12-02 | **Status:** All steps (0–7) done 2026-12-02 (migrations 19–24) | Comparison: `ZOHO_COMPARISON.md` Part 3 (Phase 5) | Phases 1–4: `PHASE1_PLAN.md` … `PHASE4_PLAN.md` (done)
 
 ## Owner decisions (2026-12-02)
+- **Payroll includes Probation and On leave** (found in Step 5: only Active staff were paid). Everyone still employed is on the pay run; pay follows approved leave and marked attendance as for Active staff.
 - **The salary figure is the monthly gross** (asked in Step 3: the form said "Monthly basic salary" while payroll already split it into basic 50%, HRA… as gross). Payroll unchanged; renamed "Monthly gross salary" on the form, the employee dialog, revisions and letters (`{monthlySalary}`; `{basicSalary}` kept as an alias for templates saved earlier).
 - **Letters:** each business edits its own letter templates with fill-in fields (`{name}`, `{joiningDate}`, `{salary}`…) on its letterhead; a letter opens as a print-friendly page the browser saves as PDF (like the Phase 4 reports). Every issued letter is saved to the employee's file.
 - **Salary revisions:** a revision history (effective date, old/new salary, reason, letter). Payroll pays each month at the salary in force for that month, so back-dated and future revisions come out right. Today's salaries become each employee's first entry.

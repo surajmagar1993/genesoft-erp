@@ -184,7 +184,8 @@ export async function getPayrollOverview(month?: number, year?: number): Promise
             take: 50
         }),
         prisma.employee.findMany({
-            where: { tenantId, status: "ACTIVE" },
+            // Everyone still employed (Active, Probation, On leave): their pay follows leave and attendance
+            where: { tenantId, status: { notIn: ["RESIGNED", "TERMINATED"] } },
             include: {
                 department: true,
                 designation: true
@@ -414,8 +415,9 @@ async function _generatePayRun(
 
     // Fetch active employees
     const employees = await prisma.employee.findMany({
-        // Active staff, and people who left during or after this month (paid up to their last working day)
-        where: { tenantId, OR: [{ status: "ACTIVE" }, { status: { in: ["RESIGNED", "TERMINATED"] }, exitDate: { gte: new Date(Date.UTC(periodYear, periodMonth - 1, 1)) } }] },
+        // Everyone still employed (Active, Probation, On leave: pay follows their leave and attendance), and people
+        // who left during or after this month (paid up to their last working day)
+        where: { tenantId, OR: [{ status: { notIn: ["RESIGNED", "TERMINATED"] } }, { status: { in: ["RESIGNED", "TERMINATED"] }, exitDate: { gte: new Date(Date.UTC(periodYear, periodMonth - 1, 1)) } }] },
         include: {
             salaryStructure: true,
             // Attendance and leave dates are calendar days at UTC midnight: the month's days the same way

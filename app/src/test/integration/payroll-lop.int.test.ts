@@ -37,4 +37,22 @@ describe("loss of pay in payroll (Phase 2 Step 6)", () => {
         expect([Number(sc.unpaidLeaveDays), Number(sc.presentDays)]).toEqual([10, 20])
         expect((await prisma.payrollRun.findFirstOrThrow({ where: { tenantId: tenant.id } })).employeeCount).toBe(3)
     })
+
+    it("people on probation or on leave are on the pay run; their pay follows leave and attendance", async () => {
+        const { tenant, user } = await createTestTenant({ country: "IN" })
+        actAs(user)
+        const mk = (n: string, status: string) => prisma.employee.create({ data: { tenantId: tenant.id, employeeNumber: n, firstName: n, displayName: n, email: `${n}@example.test`, basicSalary: 30000, status, joiningDate: utc("2025-01-01") } as never })
+        const p = await mk("P", "PROBATION")
+        const l = await mk("L", "ON_LEAVE")
+        const gone = await mk("G", "TERMINATED")
+        await prisma.employee.update({ where: { id: gone.id }, data: { exitDate: utc("2026-10-31") } })
+        const unpaid = await prisma.leavePolicy.create({ data: { tenantId: tenant.id, name: "Unpaid leave", code: "LOP", isPaid: false } })
+        await prisma.leave.create({ data: { tenantId: tenant.id, employeeId: l.id, leaveTypeId: unpaid.id, type: "UNPAID", startDate: utc("2026-11-02"), endDate: utc("2026-11-04"), days: 3, reason: "x", status: "APPROVED" } })
+
+        await generatePayRun(11, 2026, "2026-11-30")
+        const slips = await prisma.payslip.findMany({ where: { tenantId: tenant.id } })
+        expect(slips.map((s) => s.employeeId).sort()).toEqual([p.id, l.id].sort()) // left in October: not on November's run
+        expect(Number(slips.find((s) => s.employeeId === p.id)!.unpaidLeaveDays)).toBe(0)
+        expect(Number(slips.find((s) => s.employeeId === l.id)!.unpaidLeaveDays)).toBe(3)
+    })
 })
