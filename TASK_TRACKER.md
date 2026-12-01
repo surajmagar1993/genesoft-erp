@@ -277,3 +277,4 @@ Details in `git log`, `BUG_REPORT.md` and `REMAINING_TASKS.md`.
 - [x] Phase 3 Step 5: attachments on invoices, quotes, orders, bills; sent with emails (migration 16) **(2026-12-01)**
 - [x] Phase 3 Step 6: checks (440 tests; axe 12 pages × 8 runs clean after 3 fixes; Chrome as Fixo) **(2026-12-01)** — Phase 3 done
 - [ ] Open: see `REMAINING_TASKS.md` → "Open items"
+- **2026-12-01 — Phase 4 Reports done:** report catalog (`/reports/all`), receivables/payables ageing (15- or 30-day steps) and customer/vendor balances, sales by customer/item/salesperson, day book, expenses by category, HR reports (headcount, joiners and leavers, leave balances, attendance register, late check-ins; Full HR only). Migrations 17 (`invoices.due_date` required) and 18 (`employees.exit_date`). Plan: `PHASE4_PLAN.md`.

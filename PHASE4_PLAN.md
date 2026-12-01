@@ -1,6 +1,6 @@
 # Phase 4 plan: Reports (from ZOHO_COMPARISON.md)
 
-> **Written:** 2026-12-01 | **Status:** Steps 0–4 done 2026-12-01; Step 5 code done (migration 18 pending) | Comparison: `ZOHO_COMPARISON.md` Part 3 (Phase 4) | Phases 1–3: `PHASE1_PLAN.md`, `PHASE2_PLAN.md`, `PHASE3_PLAN.md` (done)
+> **Written:** 2026-12-01 | **Status:** All steps (0–6) done 2026-12-01 (migrations 17–18) | Comparison: `ZOHO_COMPARISON.md` Part 3 (Phase 4) | Phases 1–3: `PHASE1_PLAN.md`, `PHASE2_PLAN.md`, `PHASE3_PLAN.md` (done)
 
 ## Owner decisions (2026-12-01)
 - **Ageing:** by days past the due date; each business picks 15-day steps (Current, 1–15, 16–30, 31–45, over 45) or 30-day steps (Current, 1–30, 31–60, 61–90, over 90) on the report, kept in the link.
@@ -46,10 +46,11 @@ One Reports area that answers the questions a small business asks every week —
 > Built: `dayBook` and `expensesByCategory` (`src/lib/report-accounts.ts`); pages `/finance/reports/day-book` (posted journal lines for a day, default today, up to 92 days; debits = credits) and `/finance/reports/expenses-by-category` (approved and paid; an expense in another currency is converted at today's rate and said so, since expenses keep no locked rate). Found and fixed: creating or approving an expense with tax looked up the tax label on the main database client inside its transaction (waits for a second connection; in the one-connection test database it timed out); now read before the transaction. Integration test: invoice + expenses on a day, day book balanced, sources, expenses grouped, pending ones left out, other tenant empty.
 - **Day book** (every posted journal for a day or period, with its document), **expenses by category**; links to the existing P&L, balance sheet, trial balance and Tax Summary from the Reports home.
 
-### Step 5: HR reports — code done 2026-12-01, migration `18_employee_exit_date` waiting for the owner's OK
+### Step 5: HR reports — done 2026-12-01 (migration `18_employee_exit_date` applied)
 > Owner decision: add a leaving date. `employees.exit_date` (last working day), asked for when someone is set to Resigned or Terminated (employee form + `exitDateFor` on the server: required on the change, not before the joining date, cleared when active again; people who left earlier show as "date not recorded" and aren't counted). Built: `src/lib/report-hr.ts` (headcount on a day by department/designation, joiners/leavers/month-end headcount for a year, leave balances via `leaveBalancesFor`, attendance register via the new batched `teamAttendance`, late check-ins) and five pages under `/hr/reports/` (Full HR via `getTenantManagerId("hr")`, no salaries). Integration test: the exit-date rule, headcount on past days, turnover, register marks, late check-ins, other tenant empty.
 - **Headcount** (by department and designation, as of a date) and **joiners/leavers by month** (staff turnover).
 - **Leave balances** (every employee × leave type, as `leaveBalancesFor`), **attendance register** (muster roll: employees × days of a month with P / A / L / H / W marks from `attendancePeriod`), **late check-ins** (from shift marks) for a period.
 
-### Step 6: Check everything
+### Step 6: Check everything — done 2026-12-01
+> tsc, lint, 221 unit + 232 integration tests; axe sweep of the 18 Phase 4 pages (all reports, ageing details, sales by customer/item, HR reports, settings) light/dark at four widths: 144 checks, 0 problems; Chrome as Fixo (HR reports, attendance register with days to come left blank).
 - `tsc`, lint, unit + integration tests (report totals agree with existing figures, tenant isolation, access), axe sweep light/dark at 1366/1024/768/390, Chrome as Fixo, docs.
