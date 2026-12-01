@@ -1,5 +1,7 @@
 "use server"
 
+import { CREDIT_APPLICATION_PREFIX, VENDOR_CREDIT_APPLICATION_PREFIX } from "@/lib/ledger"
+
 import { roundMoney } from "@/lib/gst-engine"
 
 import { getTenantId } from "@/lib/get-tenant-id"
@@ -20,7 +22,11 @@ const MODULE = "finance" as const
  */
 async function amountsInPeriod(tenantId: string, type: "INBOUND" | "OUTBOUND", startDate: string, endDate: string) {
   const rows = await prisma.payment.findMany({
-    where: { tenantId, type, paymentDate: { gte: new Date(startDate), lte: new Date(endDate) } },
+    // Credits used on invoices or bills move no money: not cash in or out
+    where: {
+      tenantId, type, paymentDate: { gte: new Date(startDate), lte: new Date(endDate) },
+      OR: [{ reference: null }, { NOT: { OR: [{ reference: { startsWith: CREDIT_APPLICATION_PREFIX } }, { reference: { startsWith: VENDOR_CREDIT_APPLICATION_PREFIX } }] } }],
+    },
     select: { amount: true, currencyCode: true },
   })
   return rows.map((p) => ({ amount: Number(p.amount), currency_code: p.currencyCode }))
@@ -139,7 +145,18 @@ export async function getCashFlowSummary(
     cashIn += normalized
   }
 
+  // Refunds move money too: from suppliers (cash in) and to customers (cash out), at their document's locked rate
+  const refundWindow = { gte: new Date(startDate), lte: new Date(endDate) }
+  const [vendorRefunds, customerRefunds] = await Promise.all([
+    prisma.vendorCreditRefund.findMany({ where: { tenantId, refundDate: refundWindow, vendorCredit: { status: { not: "VOID" } } }, select: { amount: true, vendorCredit: { select: { currencyCode: true, exchangeRate: true } } } }),
+    prisma.creditNoteRefund.findMany({ where: { tenantId, refundDate: refundWindow, creditNote: { status: { not: "VOID" } } }, select: { amount: true, creditNote: { select: { currencyCode: true, exchangeRate: true } } } }),
+  ])
+  const inBase = async (amount: number, currency: string, rate: unknown) =>
+    currency === baseCurrency ? amount : Number(rate) > 0 ? amount * Number(rate) : (await convertAmount(amount, currency, baseCurrency)).toNumber()
+  for (const r of vendorRefunds) cashIn += await inBase(Number(r.amount), r.vendorCredit.currencyCode, r.vendorCredit.exchangeRate)
+
   let cashOut = 0
+  for (const r of customerRefunds) cashOut += await inBase(Number(r.amount), r.creditNote.currencyCode, r.creditNote.exchangeRate)
   for (const p of outbound ?? []) {
     const raw = Number(p.amount)
     const normalized = (p.currency_code || "INR") === baseCurrency ? raw : (await convertAmount(raw, p.currency_code || "INR", baseCurrency)).toNumber()

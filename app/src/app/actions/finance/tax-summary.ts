@@ -32,7 +32,7 @@ export interface TaxSummaryReport {
     locale: string
     sales: { invoiceCount: number; taxable: number; tax: number; byRate: TaxRateRow[]; cgst: number; sgst: number; igst: number }
     creditNotes: { count: number; taxable: number; tax: number }
-    purchases: { billCount: number; expenseCount: number; taxable: number; tax: number }
+    purchases: { billCount: number; expenseCount: number; vendorCreditCount: number; taxable: number; tax: number }
     netTaxPayable: number
     /** Documents in another currency: converted to the business's (locked rate; expenses at today's rate), or left out with no rate */
     converted: number
@@ -60,7 +60,7 @@ export async function getTaxSummary(params: { from: string; to: string }): Promi
     const timeZone = await tenantTimeZone(tenantId)
     const inPeriod = (d: Date) => { const day = docDay(d, timeZone); return day >= params.from && day <= params.to }
 
-    const [invoicesAll, creditNotesAll, billsAll, expensesAll] = await Promise.all([
+    const [invoicesAll, creditNotesAll, billsAll, expensesAll, vendorCreditsAll] = await Promise.all([
         prisma.invoice.findMany({
             where: {
                 tenantId,
@@ -93,6 +93,11 @@ export async function getTaxSummary(params: { from: string; to: string }): Promi
                 // Only expenses in the books (an approved one gets its journal when paid), so this agrees with the ledger
                 journalEntryId: { not: null } },
             select: { expenseDate: true, currencyCode: true, amount: true, taxAmount: true },
+        }),
+        // Credits from suppliers give back input tax (the ledger credits Input tax for them)
+        prisma.vendorCredit.findMany({
+            where: { tenantId, status: { not: "VOID" }, creditDate: window },
+            select: { creditDate: true, currencyCode: true, exchangeRate: true, subtotal: true, taxAmount: true },
         }),
     ])
 
@@ -153,7 +158,8 @@ export async function getTaxSummary(params: { from: string; to: string }): Promi
 
     const sum = <T extends { rate: number }>(rows: T[], key: keyof T) => rows.reduce((total, row) => total + Number(row[key] || 0) * row.rate, 0)
     const cnTax = sum(creditNotes, "taxAmount")
-    const purchaseTax = sum(bills, "taxAmount") + sum(expenses, "taxAmount")
+    const vendorCredits = await withRate(vendorCreditsAll, (r) => r.creditDate)
+    const purchaseTax = sum(bills, "taxAmount") + sum(expenses, "taxAmount") - sum(vendorCredits, "taxAmount")
 
     return {
         from: params.from,
@@ -180,7 +186,8 @@ export async function getTaxSummary(params: { from: string; to: string }): Promi
         purchases: {
             billCount: bills.length,
             expenseCount: expenses.length,
-            taxable: round(sum(bills, "subtotal") + sum(expenses, "amount")),
+            vendorCreditCount: vendorCredits.length,
+            taxable: round(sum(bills, "subtotal") + sum(expenses, "amount") - sum(vendorCredits, "subtotal")),
             tax: round(purchaseTax),
         },
         netTaxPayable: round(tax - cnTax - purchaseTax),

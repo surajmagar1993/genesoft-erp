@@ -1,6 +1,7 @@
 "use server"
 
 import { assertOpenPeriod } from "@/lib/period-lock"
+import { releaseCreditUses } from "@/lib/credit-uses"
 import { emailAttachmentsFor, removeDocumentAttachments } from "@/lib/attachments-server"
 import { assertSalesperson } from "@/lib/salesperson"
 import { parsePaymentTerms } from "@/lib/payment-terms"
@@ -932,7 +933,7 @@ export async function deleteInvoice(id: string): Promise<{ error: string | null 
     const owned = await prisma.invoice.findFirst({ where: { id, tenantId }, select: { id: true, invoiceNumber: true, invoiceDate: true } })
     if (!owned) return { error: "Invoice not found" }
     // Its payments are deleted with it (cascade); their journals are voided below. None may be in a locked period.
-    const invoicePayments = await prisma.payment.findMany({ where: { invoiceId: id, tenantId }, select: { id: true, paymentDate: true } })
+    const invoicePayments = await prisma.payment.findMany({ where: { invoiceId: id, tenantId }, select: { id: true, paymentDate: true, reference: true, amount: true, contactId: true } })
     await assertOpenPeriod(tenantId, owned.invoiceDate, ...invoicePayments.map((p) => p.paymentDate))
     const paymentIds: string[] = invoicePayments.map((p) => p.id)
 
@@ -949,6 +950,8 @@ export async function deleteInvoice(id: string): Promise<{ error: string | null 
       if (entries.length) await tx.ledgerEntry.deleteMany({ where: { tenantId, id: { in: entries.map((e: { id: string }) => e.id) } } })
       await tx.invoiceItem.deleteMany({ where: { invoiceId: id } })
       await tx.payment.deleteMany({ where: { invoiceId: id, tenantId } })
+      // Credit notes used on it get those amounts back
+      await releaseCreditUses(tx, tenantId, invoicePayments)
       await tx.invoice.delete({ where: { id, tenantId } })
       // Journals voided and goods put back in the same transaction
       await syncLedgerIn(tx, tenantId, { kind: "invoice", id })

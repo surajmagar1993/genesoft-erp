@@ -1,6 +1,7 @@
 "use server"
 
 import { lockProblem } from "@/lib/period-lock"
+import { releaseCreditUses } from "@/lib/credit-uses"
 import { reportCaught } from "@/lib/error-reporting"
 import type { BillStatus, InvoiceStatus, Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
@@ -241,7 +242,7 @@ export async function createPayment(payload: CreatePaymentPayload): Promise<{ id
 export async function deletePayment(id: string): Promise<{ error: string | null }> {
   const tenantId = await getTenantManagerId(MODULE)
 
-  const p = await prisma.payment.findFirst({ where: { id, tenantId }, select: { invoiceId: true, billId: true, amount: true, currencyCode: true, reference: true, paymentDate: true } })
+  const p = await prisma.payment.findFirst({ where: { id, tenantId }, select: { invoiceId: true, billId: true, amount: true, currencyCode: true, reference: true, paymentDate: true, contactId: true } })
   if (!p) return { error: "Payment not found" }
   const locked = await lockProblem(tenantId, p.paymentDate)
   if (locked) return { error: locked }
@@ -249,6 +250,8 @@ export async function deletePayment(id: string): Promise<{ error: string | null 
   try {
     await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
       await tx.payment.deleteMany({ where: { id, tenantId } })
+      // A credit used on the document gets that amount back
+      await releaseCreditUses(tx, tenantId, [p])
       // Undo its ledger entry: the entry amount was negative, so this raises the balance back
       const entry = await tx.ledgerEntry.findFirst({ where: { referenceId: id, tenantId } })
       if (entry) {

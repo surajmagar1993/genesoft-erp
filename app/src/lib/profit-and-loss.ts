@@ -1,3 +1,4 @@
+import { billStockShare } from "@/lib/ledger"
 import { prisma } from "@/lib/prisma"
 import { convertAmount } from "@/lib/exchange-rates"
 import { payRunEmployerCost } from "@/lib/payroll-rules"
@@ -46,7 +47,7 @@ async function loadLines(tenantId: string, start: Date, end: Date) {
         return Number.isFinite(rate) && rate > 0 ? amount * rate : (await convertAmount(amount, currency, base)).toNumber()
     }
 
-    const [invoices, creditNotes, bills, expenses, payrollRuns] = await Promise.all([
+    const [invoices, creditNotes, bills, expenses, payrollRuns, vendorCredits] = await Promise.all([
         prisma.invoice.findMany({
             where: { tenantId, type: { in: ["TAX_INVOICE", "DEBIT_NOTE", "CREDIT_NOTE"] }, status: { in: LIVE_INVOICE as never }, invoiceDate: { gte: start, lte: end } },
             select: { type: true, total: true, taxAmount: true, currencyCode: true, exchangeRate: true, invoiceDate: true },
@@ -70,6 +71,11 @@ async function loadLines(tenantId: string, start: Date, end: Date) {
             where: { tenantId, status: { in: LIVE_PAYROLL as never } },
             select: { id: true, totalGross: true, periodYear: true, periodMonth: true, payslips: { select: { totalGross: true, unpaidLeaveDeduction: true } } },
         }),
+        // Credits from suppliers lower purchases (as in the ledger: credit Purchases, before tax)
+        prisma.vendorCredit.findMany({
+            where: { tenantId, status: { not: "VOID" }, creditDate: { gte: start, lte: end } },
+            select: { total: true, taxAmount: true, currencyCode: true, exchangeRate: true, creditDate: true, bill: { select: { items: { select: { lineTotal: true, taxAmount: true, product: { select: { type: true } } } } } } },
+        }),
     ])
 
     const sales: Dated[] = []
@@ -91,6 +97,13 @@ async function loadLines(tenantId: string, start: Date, end: Date) {
         const stockShare = lineSum > 0 ? lines.filter((l) => l.stock).reduce((s, l) => s + l.amount, 0) / lineSum : 0
         cogs.push({ date: bill.billDate, amount: net * stockShare })
         billCosts.push({ date: bill.billDate, amount: net * (1 - stockShare) })
+    }
+    for (const vc of vendorCredits) {
+        // Split like the bill it was raised against (stock lines → cost of goods), as in the ledger
+        const net = await toBase(Number(vc.total) - Number(vc.taxAmount), vc.currencyCode, vc.exchangeRate)
+        const share = billStockShare(vc.bill?.items ?? [])
+        cogs.push({ date: vc.creditDate, amount: -net * share })
+        billCosts.push({ date: vc.creditDate, amount: -net * (1 - share) })
     }
 
     const expenseCosts: Dated[] = []

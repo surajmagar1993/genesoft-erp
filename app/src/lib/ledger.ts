@@ -134,7 +134,7 @@ export interface DraftJournal {
     lines: DraftLine[]
 }
 
-type RatedModel = "invoice" | "creditNote" | "payment" | "bill"
+type RatedModel = "invoice" | "creditNote" | "payment" | "bill" | "vendorCredit"
 
 /**
  * The document's exchange rate to the business's currency, fixed the first
@@ -151,6 +151,7 @@ async function lockedRate(tx: Tx, tenantId: string, model: RatedModel, id: strin
     if (model === "invoice") await tx.invoice.updateMany({ where, data })
     else if (model === "creditNote") await tx.creditNote.updateMany({ where, data })
     else if (model === "payment") await tx.payment.updateMany({ where, data })
+    else if (model === "vendorCredit") await tx.vendorCredit.updateMany({ where, data })
     else await tx.bill.updateMany({ where, data })
     return rate
 }
@@ -296,6 +297,8 @@ export type LedgerSource =
     | { kind: "payment"; id: string }
     | { kind: "bill"; id: string }
     | { kind: "payrollRun"; id: string }
+    | { kind: "vendorCredit"; id: string }
+    | { kind: "vendorCreditRefund"; id: string }
 
 const n = (v: unknown) => Number(v || 0)
 const LIVE_INVOICE = ["SENT", "VIEWED", "PARTIALLY_PAID", "PAID", "OVERDUE"]
@@ -303,8 +306,17 @@ const LIVE_BILL = ["OPEN", "PARTIALLY_PAID", "PAID"]
 const LIVE_CREDIT_NOTE = ["ISSUED", "APPLIED", "REFUNDED"]
 const LIVE_PAYROLL = ["APPROVED", "PROCESSED", "PAID"]
 
+/** The share of a bill's net amount that is stock goods (posted to COGS); the rest is purchases. Shared with the P&L. */
+export function billStockShare(items: { lineTotal: unknown; taxAmount: unknown; product: { type: string } | null }[]): number {
+    const lines = items.map((i) => ({ amount: Math.max(0, n(i.lineTotal) - n(i.taxAmount)), stock: i.product?.type === "PRODUCT" }))
+    const sum = lines.reduce((s, l) => s + l.amount, 0)
+    return sum > 0 ? lines.filter((l) => l.stock).reduce((s, l) => s + l.amount, 0) / sum : 0
+}
+
 /** Payments that move credit between documents (no cash) carry this reference prefix. */
 export const CREDIT_APPLICATION_PREFIX = "CN-APPLY:"
+/** A supplier's credit used on one of their bills (a no-cash payment on the bill; the credit's own journal already moved payables) */
+export const VENDOR_CREDIT_APPLICATION_PREFIX = "VC-APPLY:"
 
 /** Splits output tax into the lines the business's tax regime uses. */
 function outputTaxLines(mode: "IN_GST" | "SINGLE", tax: number, items: { cgst: number; sgst: number; igst: number }[], side: "debit" | "credit", contactId: string | null): DraftLine[] {
@@ -424,7 +436,7 @@ async function draftFor(tx: Tx, tenantId: string, src: LedgerSource): Promise<{ 
                 where: { id: src.id, tenantId },
                 select: { amount: true, type: true, paymentDate: true, paymentMethod: true, reference: true, currencyCode: true, exchangeRate: true, contactId: true, invoice: { select: { invoiceNumber: true } }, bill: { select: { billNumber: true } } },
             })
-            if (!p || p.reference?.startsWith(CREDIT_APPLICATION_PREFIX)) return [{ sourceType: "PAYMENT", sourceId: src.id, draft: null }]
+            if (!p || p.reference?.startsWith(CREDIT_APPLICATION_PREFIX) || p.reference?.startsWith(VENDOR_CREDIT_APPLICATION_PREFIX)) return [{ sourceType: "PAYMENT", sourceId: src.id, draft: null }]
             const cash = p.paymentMethod === "CASH" ? "CASH" : "BANK"
             const amount = n(p.amount)
             const doc = p.invoice?.invoiceNumber || p.bill?.billNumber || p.reference || ""
@@ -475,6 +487,62 @@ async function draftFor(tx: Tx, tenantId: string, src: LedgerSource): Promise<{ 
                         { role: "INPUT_TAX", debit: tax, contactId: bill.contactId },
                         { role: "AP", credit: total, contactId: bill.contactId },
                     ],
+                },
+            }]
+        }
+
+        case "vendorCredit": {
+            const vc = await tx.vendorCredit.findFirst({
+                where: { id: src.id, tenantId },
+                select: {
+                    creditNumber: true, status: true, creditDate: true, taxAmount: true, total: true, currencyCode: true, exchangeRate: true, contactId: true,
+                    bill: { select: { items: { select: { lineTotal: true, taxAmount: true, product: { select: { type: true } } } } } },
+                },
+            })
+            const sourceId = `vendor-credit:${src.id}`
+            if (!vc || vc.status === "VOID") return [{ sourceType: "BILL", sourceId, draft: null }]
+            const total = n(vc.total)
+            const tax = n(vc.taxAmount)
+            // Against a bill: back out of cost of goods and purchases in the bill's own split (stock lines → COGS)
+            const share = billStockShare(vc.bill?.items ?? [])
+            return [{
+                sourceType: "BILL",
+                sourceId,
+                draft: {
+                    date: vc.creditDate,
+                    reference: vc.creditNumber,
+                    narration: `Vendor credit ${vc.creditNumber}`,
+                    currencyCode: vc.currencyCode,
+                    exchangeRate: await lockedRate(tx, tenantId, "vendorCredit", src.id, vc.currencyCode, tenant.currencyCode, vc.exchangeRate),
+                    // The reverse of a bill: less owed to the supplier, less purchases and input tax
+                    lines: [
+                        { role: "AP", debit: total, contactId: vc.contactId },
+                        { role: "COGS", credit: (total - tax) * share, contactId: vc.contactId },
+                        { role: "PURCHASES", credit: (total - tax) * (1 - share), contactId: vc.contactId },
+                        { role: "INPUT_TAX", credit: tax, contactId: vc.contactId },
+                    ],
+                },
+            }]
+        }
+
+        case "vendorCreditRefund": {
+            const r = await tx.vendorCreditRefund.findFirst({
+                where: { id: src.id, tenantId },
+                select: { amount: true, refundDate: true, paymentMethod: true, vendorCredit: { select: { id: true, creditNumber: true, contactId: true, currencyCode: true, exchangeRate: true, status: true } } },
+            })
+            const sourceId = `vendor-credit-refund:${src.id}`
+            if (!r || r.vendorCredit.status === "VOID") return [{ sourceType: "PAYMENT", sourceId, draft: null }]
+            const cash = r.paymentMethod === "CASH" ? "CASH" : "BANK"
+            return [{
+                sourceType: "PAYMENT",
+                sourceId,
+                draft: {
+                    date: r.refundDate,
+                    reference: r.vendorCredit.creditNumber,
+                    narration: `Refund received on vendor credit ${r.vendorCredit.creditNumber}`,
+                    currencyCode: r.vendorCredit.currencyCode,
+                    exchangeRate: await lockedRate(tx, tenantId, "vendorCredit", r.vendorCredit.id, r.vendorCredit.currencyCode, tenant.currencyCode, r.vendorCredit.exchangeRate),
+                    lines: [{ role: cash, debit: n(r.amount) }, { role: "AP", credit: n(r.amount), contactId: r.vendorCredit.contactId }],
                 },
             }]
         }
@@ -585,6 +653,8 @@ export async function rebuildLedger(tenantId: string): Promise<{ documents: numb
         ...(await ids(prisma.bill.findMany({ where: { tenantId }, select: { id: true } }))).map((id) => ({ kind: "bill" as const, id })),
         ...(await ids(prisma.payment.findMany({ where: { tenantId }, select: { id: true } }))).map((id) => ({ kind: "payment" as const, id })),
         ...(await ids(prisma.payrollRun.findMany({ where: { tenantId }, select: { id: true } }))).map((id) => ({ kind: "payrollRun" as const, id })),
+        ...(await ids(prisma.vendorCredit.findMany({ where: { tenantId }, select: { id: true } }))).map((id) => ({ kind: "vendorCredit" as const, id })),
+        ...(await ids(prisma.vendorCreditRefund.findMany({ where: { tenantId }, select: { id: true } }))).map((id) => ({ kind: "vendorCreditRefund" as const, id })),
     ]
     // Journals whose document no longer exists get voided too
     const orphans: { sourceType: string; sourceId: string | null }[] = await prisma.journalEntry.findMany({
@@ -593,9 +663,11 @@ export async function rebuildLedger(tenantId: string): Promise<{ documents: numb
     })
     const known = new Set(sources.map((s) => s.id))
     for (const o of orphans) {
-        const rawId = (o.sourceId || "").replace(/^(credit-note-refund|credit-note|payroll-paid|payroll):/, "")
+        const rawId = (o.sourceId || "").replace(/^(credit-note-refund|credit-note|vendor-credit-refund|vendor-credit|payroll-paid|payroll):/, "")
         if (rawId && !known.has(rawId)) {
-            const kind = o.sourceId?.startsWith("credit-note-refund:") ? "creditNoteRefund"
+            const kind = o.sourceId?.startsWith("vendor-credit-refund:") ? "vendorCreditRefund"
+                : o.sourceId?.startsWith("vendor-credit:") ? "vendorCredit"
+                : o.sourceId?.startsWith("credit-note-refund:") ? "creditNoteRefund"
                 : o.sourceId?.startsWith("credit-note:") ? "creditNote"
                 : o.sourceId?.startsWith("payroll") ? "payrollRun"
                 : o.sourceType === "INVOICE" ? "invoice" : o.sourceType === "BILL" ? "bill" : "payment"

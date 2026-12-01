@@ -24,7 +24,7 @@ export async function dayBook(tenantId: string, from: string, to: string): Promi
             where: { tenantId, status: "POSTED", date: widenedRange(from, to) },
             orderBy: [{ date: "asc" }, { entryNumber: "asc" }],
             select: {
-                date: true, entryNumber: true, sourceType: true, reference: true, narration: true, currencyCode: true,
+                date: true, entryNumber: true, sourceType: true, sourceId: true, reference: true, narration: true, currencyCode: true,
                 lines: { select: { debit: true, credit: true, account: { select: { code: true, name: true } } }, orderBy: { debit: "desc" } },
             },
         }),
@@ -46,7 +46,7 @@ export async function dayBook(tenantId: string, from: string, to: string): Promi
         }
         for (const l of e.lines) {
             out.push({
-                date, entry: e.entryNumber, source: SOURCE[e.sourceType] ?? e.sourceType, reference: e.reference ?? "", narration: e.narration,
+                date, entry: e.entryNumber, source: e.sourceId?.startsWith("vendor-credit-refund:") ? "Vendor credit refund" : e.sourceId?.startsWith("vendor-credit:") ? "Vendor credit" : e.sourceId?.startsWith("credit-note-refund:") ? "Credit note refund" : e.sourceId?.startsWith("credit-note:") ? "Credit note" : SOURCE[e.sourceType] ?? e.sourceType, reference: e.reference ?? "", narration: e.narration,
                 account: `${l.account.code} ${l.account.name}`, debit: roundMoney(Number(l.debit) * rate), credit: roundMoney(Number(l.credit) * rate),
             })
         }

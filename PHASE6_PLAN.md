@@ -1,6 +1,6 @@
 # Phase 6 plan: Books controls and the rest (from ZOHO_COMPARISON.md)
 
-> **Written:** 2026-12-02 | **Status:** Step 1 done 2026-12-02, Step 2 next | Comparison: `ZOHO_COMPARISON.md` Part 3 (Phase 6) | Phases 1–5: `PHASE1_PLAN.md` … `PHASE5_PLAN.md` (done)
+> **Written:** 2026-12-02 | **Status:** Steps 1–2 done 2026-12-02 (migration 25), Step 3 next | Comparison: `ZOHO_COMPARISON.md` Part 3 (Phase 6) | Phases 1–5: `PHASE1_PLAN.md` … `PHASE5_PLAN.md` (done)
 
 ## Owner decisions (2026-12-02)
 - **In:** vendor credits; recurring bills and expenses; transaction locking; bank statement import and reconciliation; timesheets billed to clients; approval chains. **Out for now:** help desk, surveys, LMS, OKR, benefits.
@@ -29,7 +29,8 @@
 - Lock date in `settings.books.lockDate` (no migration); Settings → (Finance) Lock period: admin sets it; moving it back needs a reason; history in the activity log.
 - One check `assertOpenPeriod(tenantId, ...dates)` (`src/lib/period-lock.ts`) on every create/edit/delete/void/status change of invoices, credit notes (and their uses/refunds), payments, bills, bill payments, expenses, journals, payroll runs, and the old date of an edited document too. Ledger rebuild leaves locked periods' journals alone.
 
-### Step 2: Vendor credits
+### Step 2: Vendor credits ✅ done 2026-12-02 (migration `25_vendor_credits` applied)
+> Built: `vendor_credits` (+ items, refunds), numbers VC-0001…, actions `actions/finance/vendor-credits.ts` (Finance FULL to create/use/refund/void; lines and tax worked out on the server; locked periods respected). Ledger kinds `vendorCredit` (debit Payables; credit Purchases, or Cost of goods in the split of the bill it was raised against; credit Input tax) and `vendorCreditRefund` (debit Bank/Cash, credit Payables). Using a credit on a bill is a no-cash payment on the bill (`VC-APPLY:<number>`, no journal) so bill status and payables ageing follow; deleting that use, or the bill, gives the credit back (`src/lib/credit-uses.ts`, also for customer credit notes used on invoices, which had the same gap); a bill a credit was used on can't be voided until the use is undone. Reports: P&L purchases/COGS less vendor credits; Tax Summary input tax less vendor credits; Vendor balances gets a Credits column and "paid" leaves credit uses out; cash flow leaves credit uses out (customer ones were counted as cash before) and now counts refunds from suppliers (in) and to customers (out); Payments totals leave credit uses out; Day book labels credit notes, vendor credits and their refunds. Screens: Finance → Vendor Credits (list + detail like credit notes, New with the bill optional, Use on a bill, Refund received, Void); "Vendor credit" button on a bill. Test `vendor-credits.int.test.ts`.
 - `vendor_credits` (+ lines, applications to bills, refunds received): like customer credit notes; ledger (AP debit, expense/tax credit); list + detail screen like bills; use on a bill, record a refund from the vendor, void.
 
 ### Step 3: Recurring bills and expenses

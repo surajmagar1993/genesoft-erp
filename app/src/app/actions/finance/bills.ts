@@ -1,11 +1,12 @@
 "use server"
 
 import { assertOpenPeriod, assertOpenPeriodIn, lockProblem } from "@/lib/period-lock"
+import { releaseCreditUses } from "@/lib/credit-uses"
 import { removeDocumentAttachments } from "@/lib/attachments-server"
 import { reportCaught } from "@/lib/error-reporting"
 import { getTenantId, getTenantManagerId, getTenantWriterId } from "@/lib/get-tenant-id"
 import { getCurrentUser } from "@/lib/current-user"
-import { postToLedger } from "@/lib/ledger"
+import { VENDOR_CREDIT_APPLICATION_PREFIX, postToLedger } from "@/lib/ledger"
 import { prisma } from "@/lib/prisma"
 import type { Prisma } from "@prisma/client"
 import { revalidatePath } from "next/cache"
@@ -414,12 +415,17 @@ export async function deleteBill(id: string): Promise<{ error: string | null }> 
     const tenantId = await getTenantManagerId(MODULE)
     const billInfo = await prisma.bill.findFirst({ where: { id, tenantId }, select: { billNumber: true, billDate: true } })
     // Its payments are deleted with it (cascade); their journals are voided after
-    const billPayments = await prisma.payment.findMany({ where: { billId: id, tenantId }, select: { id: true, paymentDate: true } })
+    const billPayments = await prisma.payment.findMany({ where: { billId: id, tenantId }, select: { id: true, paymentDate: true, reference: true, amount: true, contactId: true } })
     const paymentIds: string[] = billPayments.map((p) => p.id)
     const locked = await lockProblem(tenantId, billInfo?.billDate, ...billPayments.map((p) => p.paymentDate))
     if (locked) return { error: locked }
 
-    const { count } = await prisma.bill.deleteMany({ where: { id, tenantId } })
+    // The bill goes (its payments with it); vendor credits used on it get those amounts back
+    const count = await prisma.$transaction(async (tx) => {
+      const { count } = await tx.bill.deleteMany({ where: { id, tenantId } })
+      if (count) await releaseCreditUses(tx, tenantId, billPayments)
+      return count
+    })
     if (count === 0) return { error: "Bill not found" }
 
     // ─── LEDGER INTEGRATION (AP) ───
@@ -463,8 +469,11 @@ export async function deleteBill(id: string): Promise<{ error: string | null }> 
 async function _updateBillStatus(id: string, status: BillStatus) {
   const tenantId = await getTenantManagerId(MODULE)
   // Voiding or reopening a bill re-posts its journal, and its payments' journals follow it
-  const current = await prisma.bill.findFirst({ where: { id, tenantId }, select: { billDate: true, payments: { select: { paymentDate: true } } } })
+  const current = await prisma.bill.findFirst({ where: { id, tenantId }, select: { billDate: true, payments: { select: { paymentDate: true, reference: true } } } })
   await assertOpenPeriod(tenantId, current?.billDate, ...(current?.payments ?? []).map((p) => p.paymentDate))
+  if (status === "VOID" && current?.payments.some((p) => p.reference?.startsWith(VENDOR_CREDIT_APPLICATION_PREFIX))) {
+    throw new Error("A vendor credit was used on this bill. Delete that use (under Payments) first, so the credit gets it back.")
+  }
 
   const { count } = await prisma.bill.updateMany({ where: { id, tenantId }, data: { status } })
   if (count === 0) {

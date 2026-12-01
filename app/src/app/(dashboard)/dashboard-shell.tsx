@@ -64,6 +64,7 @@ import {
     Briefcase,
     ListChecks,
     Lock,
+    Undo2,
     DoorOpen,
     FileQuestion,
 } from "lucide-react"
@@ -153,6 +154,7 @@ const navigation = [
             { name: "Receivables", href: "/finance/receivable", icon: TrendingUp },
             { name: "Payables", href: "/finance/payable", icon: Wallet },
             { name: "Bills", href: "/finance/bills", icon: FileText },
+            { name: "Vendor Credits", href: "/finance/vendor-credits", icon: Undo2 },
             { name: "Payments", href: "/finance/payments", icon: CreditCard },
             { name: "UAE VAT (Form 201)", href: "/finance/vat-uae", icon: Landmark },
             { name: "KSA VAT & ZATCA", href: "/finance/vat-ksa", icon: ShieldCheck },

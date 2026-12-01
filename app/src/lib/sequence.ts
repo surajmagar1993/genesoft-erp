@@ -25,6 +25,7 @@ const SEQUENCES = {
     trainingProgram: ["training_programs", "program_code"],
     recurringProfile: ["recurring_profiles", "profile_number"],
     creditNote: ["credit_notes", "credit_note_number"],
+    vendorCredit: ["vendor_credits", "credit_number"],
     salesOrder: ["sales_orders", "order_number"],
     quote: ["quotes", "quote_number"],
     jobOpening: ["job_openings", "job_code"],

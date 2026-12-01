@@ -6,7 +6,7 @@ import { COMPLIANCE_MODULES_ENABLED } from "@/lib/features"
 
 import { useState, useTransition, useMemo } from "react"
 import { useRouter } from "next/navigation"
-import { ArrowLeft, CreditCard, Pencil, Trash2, FileText, Wallet, Calendar, User, Percent } from "lucide-react"
+import { ArrowLeft, CreditCard, Pencil, Trash2, FileText, Wallet, Calendar, User, Percent, Undo2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
@@ -152,6 +152,12 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
                         <Pencil className="mr-2 h-4 w-4" />
                         Edit
                     </Button>
+                    {bill.status !== "DRAFT" && bill.status !== "VOID" && (
+                        <RequireRole min="MANAGER"><Button variant="outline" size="sm" onClick={() => router.push(`/finance/vendor-credits/new?billId=${bill.id}`)}>
+                            <Undo2 className="mr-2 h-4 w-4" aria-hidden="true" />
+                            Vendor credit
+                        </Button></RequireRole>
+                    )}
                     <RequireRole min="MANAGER"><Button variant="outline" size="sm" onClick={handleDeleteBill} className="text-destructive hover:bg-destructive/10">
                         <Trash2 className="mr-2 h-4 w-4" />
                         Delete

@@ -145,6 +145,9 @@ model Tenant {
   companies              Company[]
   documentCounters       DocumentCounter[]
   letterRequests         LetterRequest[]
+  vendorCredits          VendorCredit[]
+  vendorCreditItems      VendorCreditItem[]
+  vendorCreditRefunds    VendorCreditRefund[]
 
   @@map("tenants")
 }
@@ -274,6 +277,7 @@ model Contact {
   projects          Project[]
   rentalAgreements  RentalAgreement[]
   creditNotes       CreditNote[]
+  vendorCredits     VendorCredit[]
   expenses          Expense[]
   journalEntryLines JournalEntryLine[]
 
@@ -402,6 +406,7 @@ model Product {
   stockMovements        StockMovement[]
   purchaseOrderItems    PurchaseOrderItem[]
   creditNoteItems       CreditNoteItem[]
+  vendorCreditItems     VendorCreditItem[]
   priceListItems        PriceListItem[]
   recurringProfileItems RecurringProfileItem[]
   bomsAsFinishedGood    BillOfMaterials[]      @relation("ProductBOMs")
@@ -979,6 +984,7 @@ model Bill {
   tenant         Tenant          @relation(fields: [tenantId], references: [id])
   contact        Contact         @relation(fields: [contactId], references: [id])
   items          BillItem[]
+  vendorCredits  VendorCredit[]
   payments       Payment[]
   purchaseOrders PurchaseOrder[]
 
@@ -4508,4 +4514,83 @@ model LetterRequest {
   @@index([tenantId, status])
   @@index([employeeId])
   @@map("letter_requests")
+}
+
+/// A credit from a supplier (Phase 6 Step 2): used against their bills (a no-cash payment on the bill with
+/// reference VC-APPLY:<number>) or refunded by them. Ledger: debit payables, credit purchases and input tax.
+model VendorCredit {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId        String   @map("tenant_id") @db.Uuid
+  creditNumber    String   @map("credit_number")
+  /// The supplier's own credit note number, as printed on their document
+  vendorReference String?  @map("vendor_reference")
+  contactId       String   @map("contact_id") @db.Uuid
+  /// The bill it was raised against, if any
+  billId          String?  @map("bill_id") @db.Uuid
+  creditDate      DateTime @map("credit_date")
+  /// OPEN (credit left) | CLOSED (all used or refunded) | VOID
+  status          String   @default("OPEN")
+  subtotal        Decimal  @default(0) @db.Decimal(15, 2)
+  taxAmount       Decimal  @default(0) @map("tax_amount") @db.Decimal(15, 2)
+  total           Decimal  @default(0) @db.Decimal(15, 2)
+  usedAmount      Decimal  @default(0) @map("used_amount") @db.Decimal(15, 2)
+  refundedAmount  Decimal  @default(0) @map("refunded_amount") @db.Decimal(15, 2)
+  currencyCode    String   @map("currency_code")
+  /// Rate to the business's currency, fixed when first posted (ledger.ts lockedRate)
+  exchangeRate    Decimal? @map("exchange_rate") @db.Decimal(20, 10)
+  notes           String?
+  createdBy       String?  @map("created_by") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  tenant  Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  contact Contact              @relation(fields: [contactId], references: [id])
+  bill    Bill?                @relation(fields: [billId], references: [id], onDelete: SetNull)
+  items   VendorCreditItem[]
+  refunds VendorCreditRefund[]
+
+  @@unique([tenantId, creditNumber])
+  @@index([tenantId, status])
+  @@index([contactId])
+  @@index([billId])
+  @@map("vendor_credits")
+}
+
+model VendorCreditItem {
+  id             String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId       String  @map("tenant_id") @db.Uuid
+  vendorCreditId String  @map("vendor_credit_id") @db.Uuid
+  productId      String? @map("product_id") @db.Uuid
+  description    String
+  quantity       Decimal @default(1) @db.Decimal(15, 2)
+  unitPrice      Decimal @map("unit_price") @db.Decimal(15, 2)
+  taxRate        Decimal @default(0) @map("tax_rate") @db.Decimal(5, 2)
+  taxAmount      Decimal @default(0) @map("tax_amount") @db.Decimal(15, 2)
+  total          Decimal @db.Decimal(15, 2)
+
+  tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  vendorCredit VendorCredit @relation(fields: [vendorCreditId], references: [id], onDelete: Cascade)
+  product      Product?     @relation(fields: [productId], references: [id])
+
+  @@index([vendorCreditId])
+  @@index([productId])
+  @@map("vendor_credit_items")
+}
+
+/// Money the supplier paid back on a credit. Ledger: debit bank/cash, credit payables.
+model VendorCreditRefund {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId       String   @map("tenant_id") @db.Uuid
+  vendorCreditId String   @map("vendor_credit_id") @db.Uuid
+  amount         Decimal  @db.Decimal(15, 2)
+  refundDate     DateTime @map("refund_date")
+  paymentMethod  String   @default("BANK_TRANSFER") @map("payment_method")
+  reference      String?
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  vendorCredit VendorCredit @relation(fields: [vendorCreditId], references: [id], onDelete: Cascade)
+
+  @@index([vendorCreditId])
+  @@map("vendor_credit_refunds")
 }

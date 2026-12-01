@@ -61,19 +61,21 @@ export default function PaymentsClient({ initialPayments }: Props) {
         })
     }
 
+    // Credits used on invoices or bills move no money: not counted as received or paid out
+    const isCreditUse = (p: { reference?: string | null }) => !!p.reference && (p.reference.startsWith("CN-APPLY:") || p.reference.startsWith("VC-APPLY:"))
     const totalInbound = payments
-        .filter(p => p.type === "INBOUND")
+        .filter(p => p.type === "INBOUND" && !isCreditUse(p))
         .reduce((acc, p) => acc + Number(p.amount), 0)
     
     const totalOutbound = payments
-        .filter(p => p.type === "OUTBOUND")
+        .filter(p => p.type === "OUTBOUND" && !isCreditUse(p))
         .reduce((acc, p) => acc + Number(p.amount), 0)
 
     const thisMonthPayments = payments.filter(p => {
         const date = new Date(p.payment_date)
         const now = new Date()
         return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear()
-    }).reduce((acc, p) => acc + (p.type === "INBOUND" ? 1 : -1) * Number(p.amount), 0)
+    }).filter((p) => !isCreditUse(p)).reduce((acc, p) => acc + (p.type === "INBOUND" ? 1 : -1) * Number(p.amount), 0)
 
     return (
         <div className="space-y-6">
