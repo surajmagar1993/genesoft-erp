@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { confirmAction } from "@/components/confirm-dialog"
 
@@ -28,12 +28,30 @@ export function useUnsavedChanges(value: unknown) {
     const [baseline, setBaseline] = useState<string | null>(null)
     const dirty = baseline !== null && json !== baseline
 
+    const lastInput = useRef(0)
     // Key/pointer/input capture runs before the form's own handlers, so `json` is still the value before the edit
-    const onFirstInput = () => setBaseline((b) => b ?? json)
+    const onFirstInput = () => {
+        lastInput.current = Date.now()
+        setBaseline((b) => b ?? json)
+    }
+
+    // A value the form fills in by itself (next number, defaults loading late) while nothing is
+    // changed yet moves the starting point, so it never counts as an edit
+    const prevJson = useRef(json)
+    useEffect(() => {
+        const prev = prevJson.current
+        prevJson.current = json
+        if (baseline !== null && prev === baseline && json !== baseline && Date.now() - lastInput.current > 1000) {
+            setBaseline(json)
+        }
+    }, [json, baseline])
 
     useEffect(() => {
         if (!dirty) return
-        const warn = (e: BeforeUnloadEvent) => e.preventDefault()
+        const warn = (e: BeforeUnloadEvent) => {
+            e.preventDefault()
+            e.returnValue = "" // older Chrome/Safari need it to show the prompt
+        }
         const onClick = (e: MouseEvent) => {
             if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
             const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null

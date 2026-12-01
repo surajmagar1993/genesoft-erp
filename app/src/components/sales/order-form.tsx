@@ -82,7 +82,7 @@ function lineTax(item: OrderLineItem) {
 interface OrderFormProps {
     initialData?: OrderFormData | null
     /** Saves and opens the document; `send` also emails it */
-    onSave: (data: OrderFormData, opts: { send: boolean }) => Promise<void>
+    onSave: (data: OrderFormData, opts: { send: boolean }) => Promise<boolean>
 }
 
 export function OrderForm({ initialData, onSave }: OrderFormProps) {
@@ -142,7 +142,7 @@ export function OrderForm({ initialData, onSave }: OrderFormProps) {
 
     const [saving, setSaving] = useState(false)
     const { leave, trackProps } = useUnsavedChanges(form)
-    const sendHint = form.customerEmail ? undefined : "Add the customer's email to send"
+    const sendHint = form.customerEmail.trim() ? undefined : "Add the customer's email to send"
 
     const handleSave = (send = false) => {
         if (saving) return
@@ -155,7 +155,8 @@ export function OrderForm({ initialData, onSave }: OrderFormProps) {
             return
         }
         setSaving(true)
-        onSave(form, { send }).finally(() => setSaving(false))
+        // Buttons stay off after a successful save, while the page moves to the saved document
+        onSave(form, { send }).then((ok) => { if (!ok) setSaving(false) }, () => setSaving(false))
     }
 
     return (
@@ -435,7 +436,7 @@ export function OrderForm({ initialData, onSave }: OrderFormProps) {
                     </dl>
                     <div className="hidden lg:flex flex-col gap-2">
                         <Button onClick={() => handleSave()} disabled={saving}>{saving ? "Saving…" : mode === "create" ? "Save Order" : "Update Order"}</Button>
-                        <Button variant="secondary" onClick={() => handleSave(true)} disabled={saving || !form.customerEmail} title={sendHint}>Save and send</Button>
+                        <Button variant="secondary" onClick={() => handleSave(true)} disabled={saving || !form.customerEmail.trim()} title={sendHint}>Save and send</Button>
                         {sendHint && <p className="text-xs text-muted-foreground">{sendHint}.</p>}
                         <Button variant="outline" onClick={() => leave("/sales/orders")}>Cancel</Button>
                     </div>
@@ -447,10 +448,11 @@ export function OrderForm({ initialData, onSave }: OrderFormProps) {
                 <div className="min-w-0">
                     <p className="text-xs text-muted-foreground">Grand Total</p>
                     <p className="font-semibold truncate">{formatCurrency(grandTotal)}</p>
+                    {sendHint && <p className="text-xs text-muted-foreground">{sendHint}.</p>}
                 </div>
                 <div className="flex gap-2">
                     <Button variant="outline" onClick={() => leave("/sales/orders")}>Cancel</Button>
-                    <Button variant="secondary" onClick={() => handleSave(true)} disabled={saving || !form.customerEmail} title={sendHint}>Save and send</Button>
+                    <Button variant="secondary" onClick={() => handleSave(true)} disabled={saving || !form.customerEmail.trim()} title={sendHint}>Save and send</Button>
                     <Button onClick={() => handleSave()} disabled={saving}>{saving ? "Saving…" : mode === "create" ? "Save" : "Update"}</Button>
                 </div>
             </div>

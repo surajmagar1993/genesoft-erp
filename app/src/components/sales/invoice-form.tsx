@@ -184,7 +184,7 @@ interface InvoiceFormProps {
   /** Catalog for the line picker (getProductsForDocuments) */
   products?: DocumentProduct[]
   /** Saves and opens the invoice; `send` also emails it */
-  onSave: (data: InvoiceFormData, opts: { send: boolean }) => Promise<void>
+  onSave: (data: InvoiceFormData, opts: { send: boolean }) => Promise<boolean>
   regime?: InvoiceTaxRegime
   /** A new invoice for this customer (from the customer's page: ?customerId=) */
   presetContactId?: string
@@ -326,10 +326,11 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
       return
     }
     setSaving(true)
-    onSave({ ...form }, { send }).finally(() => setSaving(false))
+    // Buttons stay off after a successful save, while the page moves to the saved document
+        onSave({ ...form }, { send }).then((ok) => { if (!ok) setSaving(false) }, () => setSaving(false))
   }
 
-  const sendHint = form.customerEmail ? undefined : "Add the customer's email to send"
+  const sendHint = form.customerEmail.trim() ? undefined : "Add the customer's email to send"
   return (
     <div className="flex-1 space-y-6 p-4 sm:p-8 pt-6" {...trackProps}>
       {/* Header */}
@@ -1002,7 +1003,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
           </dl>
           <div className="hidden lg:flex flex-col gap-2">
             <Button onClick={() => handleSave()} disabled={saving}>{saving ? "Saving…" : mode === "create" ? "Save Invoice" : "Update Invoice"}</Button>
-            <Button variant="secondary" onClick={() => handleSave(true)} disabled={saving || !form.customerEmail} title={sendHint}>Save and send</Button>
+            <Button variant="secondary" onClick={() => handleSave(true)} disabled={saving || !form.customerEmail.trim()} title={sendHint}>Save and send</Button>
             {sendHint && <p className="text-xs text-muted-foreground">{sendHint}.</p>}
             <Button variant="outline" onClick={() => leave("/sales/invoices")}>Cancel</Button>
           </div>
@@ -1014,10 +1015,11 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
         <div className="min-w-0">
           <p className="text-xs text-muted-foreground">Grand Total</p>
           <p className="font-semibold truncate">{formatCurrency(gstSummary.grandTotal)}</p>
+          {sendHint && <p className="text-xs text-muted-foreground">{sendHint}.</p>}
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => leave("/sales/invoices")}>Cancel</Button>
-          <Button variant="secondary" onClick={() => handleSave(true)} disabled={saving || !form.customerEmail} title={sendHint}>Save and send</Button>
+          <Button variant="secondary" onClick={() => handleSave(true)} disabled={saving || !form.customerEmail.trim()} title={sendHint}>Save and send</Button>
           <Button onClick={() => handleSave()} disabled={saving}>{saving ? "Saving…" : mode === "create" ? "Save" : "Update"}</Button>
         </div>
       </div>

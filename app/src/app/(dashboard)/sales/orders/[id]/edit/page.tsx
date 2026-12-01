@@ -81,14 +81,16 @@ export default function EditOrderPage() {
 
         if (error) {
             toast.error(error)
+            return false
         } else {
             toast.success("Sales order updated")
             if (opts.send && id) {
-                const sent = await sendOrderEmail(id)
+                const sent = await sendOrderEmail(id).catch(() => ({ success: false as const, error: "the email couldn't be sent. Try Send on the document." }))
                 if (sent.success) toast.success(`Sales order emailed to ${sent.data.to}`)
                 else toast.error(`Saved, but not sent: ${sent.error}`)
             }
             router.push(`/sales/orders/${id}`)
+            return true
         }
     }
 

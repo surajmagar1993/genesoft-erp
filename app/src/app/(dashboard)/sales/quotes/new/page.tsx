@@ -62,15 +62,17 @@ export default function NewQuotePage() {
 
         if (error) {
             toast.error(error)
+            return false
         } else {
             toast.success("Quote created successfully")
             if (opts.send && newId) {
-                const sent = await sendQuoteEmail(newId)
+                const sent = await sendQuoteEmail(newId).catch(() => ({ success: false as const, error: "the email couldn't be sent. Try Send on the document." }))
                 if (sent.success) toast.success(`Quotation emailed to ${sent.data.to}`)
                 else toast.error(`Saved, but not sent: ${sent.error}`)
             }
             // Open the new quote beside the list
             router.push(newId ? `/sales/quotes/${newId}` : "/sales/quotes")
+            return true
         }
     }
 

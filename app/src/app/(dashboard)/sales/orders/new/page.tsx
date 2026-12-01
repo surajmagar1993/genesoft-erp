@@ -46,15 +46,17 @@ export default function NewOrderPage() {
 
         if (error) {
             toast.error(error)
+            return false
         } else {
             toast.success("Sales order created")
             if (opts.send && newId) {
-                const sent = await sendOrderEmail(newId)
+                const sent = await sendOrderEmail(newId).catch(() => ({ success: false as const, error: "the email couldn't be sent. Try Send on the document." }))
                 if (sent.success) toast.success(`Sales order emailed to ${sent.data.to}`)
                 else toast.error(`Saved, but not sent: ${sent.error}`)
             }
             // Open the new order beside the list
             router.push(newId ? `/sales/orders/${newId}` : "/sales/orders")
+            return true
         }
     }
 

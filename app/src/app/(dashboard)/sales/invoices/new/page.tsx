@@ -40,7 +40,7 @@ function NewInvoiceFormWrapper() {
     const handleSave = async (data: InvoiceFormData, opts: { send: boolean }) => {
         if (!data.contactId) {
             toast.error("Choose a customer for this invoice.")
-            return
+            return false
         }
         const supplyType = getSupplyTypeForRegime(regime?.mode ?? "IN_GST", data.supplierState, data.placeOfSupply)
 
@@ -95,14 +95,15 @@ function NewInvoiceFormWrapper() {
 
         if (error || !newId) {
             toast.error(error || "The invoice couldn't be saved.")
-            return
+            return false
         }
         if (opts.send) {
-            const sent = await sendInvoiceEmail(newId)
+            const sent = await sendInvoiceEmail(newId).catch(() => ({ error: "the email couldn't be sent. Try Send on the invoice." }))
             if (sent.error) toast.error(`Saved, but not sent: ${sent.error}`)
             else toast.success("Invoice saved and sent")
         }
         router.push(`/sales/invoices/${newId}`)
+        return true
     }
 
     return regime ? <InvoiceForm products={products} onSave={handleSave} nextInvoiceNumber={nextInvoiceNum} contacts={contacts} regime={regime} presetContactId={presetContactId} /> : <div className="p-8 text-sm text-muted-foreground">Loading…</div>

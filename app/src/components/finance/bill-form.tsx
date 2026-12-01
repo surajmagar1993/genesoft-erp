@@ -216,7 +216,7 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
     }
   }
 
-  const { leave, trackProps } = useUnsavedChanges({ billNumber, vendorId, status, billDate, dueDate, notes, items, discount, tdsSection })
+  const { leave, trackProps } = useUnsavedChanges({ billNumber, vendorId, status, billDate, dueDate, notes, items, discount, tdsEnabled, tdsSection })
 
   return (
     <div className="space-y-6" {...trackProps}>

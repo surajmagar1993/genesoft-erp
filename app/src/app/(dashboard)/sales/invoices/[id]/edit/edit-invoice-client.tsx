@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { useRouter } from "next/navigation"
 import { InvoiceForm, InvoiceFormData, type InvoiceTaxRegime } from "@/components/sales/invoice-form"
 import { getInvoiceTaxRegime } from "@/app/actions/sales/tax"
@@ -27,7 +27,8 @@ export default function EditInvoiceClient({ invoice }: Props) {
     }, [])
 
     // Adapt snake_case DB record → camelCase form data
-    const initialData: InvoiceFormData = {
+    // Memoised: a new object each render would reset the form when contacts/products finish loading
+    const initialData = useMemo<InvoiceFormData>(() => ({
         id: invoice.id,
         type: invoice.type === "PROFORMA" ? "PROFORMA" : "TAX_INVOICE",
         contactId: invoice.contact_id,
@@ -65,7 +66,7 @@ export default function EditInvoiceClient({ invoice }: Props) {
             gstRate: (li.tax_percent ?? 18) as GstRate,
             hsnSac: li.hsn_sac ?? "",
         })),
-    }
+    }), [invoice])
 
     const handleSave = async (data: InvoiceFormData, opts: { send: boolean }) => {
         const supplyType = getSupplyTypeForRegime(regime?.mode ?? "IN_GST", data.supplierState, data.placeOfSupply)
@@ -122,14 +123,15 @@ export default function EditInvoiceClient({ invoice }: Props) {
 
         if (error) {
             toast.error(error)
-            return
+            return false
         }
         if (opts.send) {
-            const sent = await sendInvoiceEmail(invoice.id)
+            const sent = await sendInvoiceEmail(invoice.id).catch(() => ({ error: "the email couldn't be sent. Try Send on the invoice." }))
             if (sent.error) toast.error(`Saved, but not sent: ${sent.error}`)
             else toast.success("Invoice saved and sent")
         }
         router.push(`/sales/invoices/${invoice.id}`)
+        return true
     }
 
     return regime ? <InvoiceForm initialData={initialData} products={products} onSave={handleSave} contacts={contacts} regime={regime} /> : <div className="p-8 text-sm text-muted-foreground">Loading…</div>

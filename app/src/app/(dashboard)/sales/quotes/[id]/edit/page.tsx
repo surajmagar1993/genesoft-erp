@@ -90,14 +90,16 @@ export default function EditQuotePage() {
 
         if (error) {
             toast.error(error)
+            return false
         } else {
             toast.success("Quote updated successfully")
             if (opts.send && id) {
-                const sent = await sendQuoteEmail(id)
+                const sent = await sendQuoteEmail(id).catch(() => ({ success: false as const, error: "the email couldn't be sent. Try Send on the document." }))
                 if (sent.success) toast.success(`Quotation emailed to ${sent.data.to}`)
                 else toast.error(`Saved, but not sent: ${sent.error}`)
             }
             router.push(`/sales/quotes/${id}`)
+            return true
         }
     }
 
