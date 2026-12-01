@@ -329,3 +329,13 @@ dialog[data-ui-dialog][open]:where(:not([data-closing]))::backdrop {
 }
 @keyframes tabs-fade-start { to { --fade-start: var(--fade-size); } }
 @keyframes tabs-fade-end { from { --fade-end: var(--fade-size); } }
+
+/* Reports print on white paper: no app frame, light colours even in dark mode (Phase 4) */
+@media print {
+  [data-slot="sidebar"], [data-slot="sidebar-gap"], [data-print-hide] { display: none !important; }
+  html, body { background: #fff !important; }
+  [data-report] { color: #000 !important; background: #fff !important; }
+  [data-report] * { color: #000 !important; background: transparent !important; border-color: #9ca3af !important; }
+  [data-report] table { font-size: 10px; }
+  [data-report] tr { break-inside: avoid; }
+}

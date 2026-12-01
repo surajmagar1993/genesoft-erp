@@ -1,6 +1,6 @@
 # Phase 4 plan: Reports (from ZOHO_COMPARISON.md)
 
-> **Written:** 2026-12-01 | **Status:** plan; Step 0 next | Comparison: `ZOHO_COMPARISON.md` Part 3 (Phase 4) | Phases 1–3: `PHASE1_PLAN.md`, `PHASE2_PLAN.md`, `PHASE3_PLAN.md` (done)
+> **Written:** 2026-12-01 | **Status:** Step 0 done 2026-12-01; Step 1 next | Comparison: `ZOHO_COMPARISON.md` Part 3 (Phase 4) | Phases 1–3: `PHASE1_PLAN.md`, `PHASE2_PLAN.md`, `PHASE3_PLAN.md` (done)
 
 ## Owner decisions (2026-12-01)
 - **Ageing:** by days past the due date; each business picks 15-day steps (Current, 1–15, 16–30, 31–45, over 45) or 30-day steps (Current, 1–30, 31–60, 61–90, over 90) on the report, kept in the link.
@@ -20,7 +20,9 @@ One Reports area that answers the questions a small business asks every week —
 
 ## Steps (each one is its own commit, checked in the browser, pushed with the owner's OK)
 
-### Step 0: Audit and report shell
+### Step 0: Audit and report shell ✅ done 2026-12-01
+> Audit: Finance → Reports (P&L, by month, cash flow), General Ledger page (balance sheet, trial balance, account ledger; tabs not linkable), Tax Summary are kept and linked from the Reports home. Receivables/Payables pages (`getReceivableSummary` / `getPayableSummary`) are wrong and get replaced in Steps 1–2: drafts and proformas counted as owed, currencies added together unconverted (currency from the first invoice, INR fallback), "Current" bucket covers up to 30 days overdue, `toFixed` rounding, server-time days. The Phase 1 "Payment due" strip (`getInvoiceDueSummary`) is the right model: issued invoices only, balance after payments, locked rate to the business currency, `roundMoney`. HR reports: data in `leaveBalancesFor`, `attendancePeriod`, `shiftMarks`, employees' joining/exit dates.
+> Built: `src/lib/ageing.ts` (15/30-day steps, days past due on calendar days, tests), `src/lib/report-catalog.ts` (groups, module + access per report), `ReportShell` (`src/components/reports/report-shell.tsx`: title, GET-form filters so the period is in the link, table with totals, CSV of every row with formula-safe cells and a UTF-8 BOM for Excel, Print), print styles (no app frame, black on white even in dark mode), Reports home `/reports/all` (only reports the member can open; module-free like `/reports`), menu "All reports".
 - Read Finance → Reports, Receivables, Payables, General Ledger, Tax Summary, HR data (employees, attendance, leave balances) and note what each report can reuse (notes here).
 - Reports home (`/reports/all` or the Finance → Reports page reorganised): groups Sales, Receivables, Payables, Accounts, HR, each report one click away; a shared report layout (title, period/as-of picker, filters, table, totals row, CSV, Print).
 
