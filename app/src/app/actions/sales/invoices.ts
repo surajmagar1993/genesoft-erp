@@ -1,5 +1,6 @@
 "use server"
 
+import { emailAttachmentsFor, removeDocumentAttachments } from "@/lib/attachments-server"
 import { assertSalesperson } from "@/lib/salesperson"
 import { parsePaymentTerms } from "@/lib/payment-terms"
 import { actionErrorMessage } from "@/lib/safe-action"
@@ -946,6 +947,7 @@ export async function deleteInvoice(id: string): Promise<{ error: string | null 
       await syncInvoiceStock(tenantId, { invoiceNumber: owned.invoiceNumber }, tx)
     }, { timeout: 30_000 })
     await logTenantAudit(tenantId, "INVOICE_DELETED", { target: { type: "INVOICE", id }, metadata: { invoiceNumber: owned.invoiceNumber, paymentsRemoved: paymentIds.length } })
+    await removeDocumentAttachments(tenantId, "INVOICE", id)
 
     revalidatePath("/sales/invoices")
     return { error: null }
@@ -1001,6 +1003,13 @@ export async function sendInvoiceEmail(
 
   // Last step before sending (email set up, PDF ready): a draft is issued before it is emailed (credit check, customer statement, books, stock in one
   // transaction): if that fails nothing goes out, so the customer never holds an invoice the books don't
+  // The files marked "send with email", read before anything changes (a failure sends nothing)
+  let extraFiles: { filename: string; content: Buffer }[]
+  try {
+    extraFiles = await emailAttachmentsFor(tenantId, "INVOICE", id)
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "An attached file couldn't be read" }
+  }
   const wasDraft = invoice.status === "DRAFT"
   if (wasDraft) {
     try {
@@ -1030,6 +1039,7 @@ ${emailDetailsTable([[`${documentLabel} number`, String(invoice.invoice_number ?
         filename: `${documentLabel.replace(/\s+/g, "_")}-${invoice.invoice_number}.pdf`,
         content: pdfBuffer,
       },
+      ...extraFiles,
     ],
   })
 

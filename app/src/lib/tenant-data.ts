@@ -158,7 +158,7 @@ export interface PurgeResult {
 export async function purgeTenantData(tenantId: string): Promise<PurgeResult> {
     const result = await purgeTenantRows(tenantId)
     // Files the business stored: candidate CVs (private) and its logo
-    await Promise.all([removeFolder("site-private", `tenant-cvs/${tenantId}`), removeFolder("tenant-logos", tenantId)])
+    await Promise.all([removeFolder("site-private", `tenant-cvs/${tenantId}`), removeFolder("site-private", `tenant-docs/${tenantId}`), removeFolder("tenant-logos", tenantId)])
     return result
 }
 

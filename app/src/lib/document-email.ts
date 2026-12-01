@@ -9,7 +9,7 @@ import type { InvoiceDB } from "@/app/actions/sales/invoices"
  * Emails a quote or sales order (in the Standard layout, as a PDF) to its customer, from the business
  * (their name and logo, replies to their address). Throws a message for the user when it can't send.
  */
-export async function emailSalesDocument(doc: InvoiceDB, opts: { label: string; intro: string; dueLabel: string }): Promise<{ to: string }> {
+export async function emailSalesDocument(doc: InvoiceDB, opts: { label: string; intro: string; dueLabel: string; files?: { filename: string; content: Buffer }[] }): Promise<{ to: string }> {
     const to = doc.customer_email?.trim()
     if (!to) throw new Error("The customer has no email address")
     const apiKey = process.env.RESEND_API_KEY
@@ -39,7 +39,7 @@ ${emailDetailsTable([[`${opts.label} number`, String(doc.invoice_number)], ["Dat
 <p style="margin:0 0 20px;font-size:13px;color:#6B6560">${replyTo ? "If you have any questions, just reply to this email." : `If you have any questions, please contact ${esc(supplierName)}.`}</p>
 <p style="margin:0">Regards,<br><strong>${esc(supplierName)}</strong></p>`,
         }),
-        attachments: [{ filename: `${opts.label.replace(/\s+/g, "_")}-${doc.invoice_number}.pdf`, content: pdf }],
+        attachments: [{ filename: `${opts.label.replace(/\s+/g, "_")}-${doc.invoice_number}.pdf`, content: pdf }, ...(opts.files ?? [])],
     })
     if (error) throw new Error(`The email couldn't be sent: ${error.message}`)
     return { to }

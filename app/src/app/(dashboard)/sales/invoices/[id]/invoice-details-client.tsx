@@ -1,4 +1,5 @@
 "use client"
+import { AttachmentsCard } from "@/components/documents/attachments-card"
 import { confirmAction } from "@/components/confirm-dialog"
 import { localeForCurrency, errorMessage } from "@/lib/utils"
 import { COMPLIANCE_MODULES_ENABLED, PARKED_MODULES_ENABLED } from "@/lib/features"
@@ -341,6 +342,8 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                     </span>
                 </div>
             )}
+
+            <AttachmentsCard kind="INVOICE" docId={invoice.id} />
 
             {/* ── The invoice itself, as the customer sees it ── */}
             <div className="rounded-lg border bg-muted/40 p-3 sm:p-6">

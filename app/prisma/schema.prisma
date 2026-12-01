@@ -77,6 +77,7 @@ model Tenant {
   holidays              Holiday[]
   compOffRequests       CompOffRequest[]
   attendanceCorrections AttendanceCorrection[]
+  documentAttachments   DocumentAttachment[]
   shifts                Shift[]
   shiftAssignments      ShiftAssignment[]
   leavePolicies         LeavePolicy[]
@@ -4256,4 +4257,28 @@ model GeoPostalCode {
 
   @@index([countryCode, postalCode])
   @@map("geo_postal_codes")
+}
+
+/// Files attached to an invoice, quote, sales order or bill: private storage (tenant-docs/<tenantId>/),
+/// downloaded through short-lived signed links; removed with their document and in workspace purge.
+model DocumentAttachment {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId      String   @map("tenant_id") @db.Uuid
+  /// INVOICE | QUOTE | ORDER | BILL (documentAttachmentKinds in src/lib/attachments.ts)
+  docKind       String   @map("doc_kind")
+  /// The document's id (invoices use cuid ids, the others uuid)
+  docId         String   @map("doc_id")
+  fileName      String   @map("file_name")
+  filePath      String   @map("file_path")
+  contentType   String   @map("content_type")
+  sizeBytes     Int      @map("size_bytes")
+  /// Sent with the document's email (invoices, quotes, orders)
+  sendWithEmail Boolean  @default(true) @map("send_with_email")
+  uploadedBy    String?  @map("uploaded_by") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, docKind, docId])
+  @@map("document_attachments")
 }

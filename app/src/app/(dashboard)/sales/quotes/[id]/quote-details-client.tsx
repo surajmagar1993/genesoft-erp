@@ -1,5 +1,6 @@
 "use client"
 
+import { AttachmentsCard } from "@/components/documents/attachments-card"
 import { useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -157,6 +158,8 @@ export default function QuoteDetailsClient({ quote, listQuery }: { quote: Invoic
                     </div>
                 </div>
             )}
+
+            <AttachmentsCard kind="QUOTE" docId={quote.id} />
 
             <div className="overflow-x-auto rounded-lg border bg-muted/30 p-3 sm:p-6" tabIndex={0} role="region" aria-label="Quote preview">
                 <InvoiceTemplateRenderer invoice={quote} templateId="CLASSIC" />

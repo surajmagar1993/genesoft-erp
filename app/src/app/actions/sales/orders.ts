@@ -1,5 +1,6 @@
 "use server"
 
+import { emailAttachmentsFor, removeDocumentAttachments } from "@/lib/attachments-server"
 import { documentDiscountError, documentLinesError } from "@/lib/invoice-input"
 import { assertSalesperson } from "@/lib/salesperson"
 import { getTenantTaxContext, supplyTypeFor } from "@/lib/tenant-tax"
@@ -267,6 +268,7 @@ export async function deleteOrder(id: string): Promise<{ error: string | null }>
     const { count } = await prisma.salesOrder.deleteMany({ where: { id, tenantId } })
     if (count === 0) return { error: "Order not found" }
     await logTenantAudit(tenantId, "SALES_ORDER_DELETED", { target: { type: "SALES_ORDER", id }, metadata: { orderNumber: order.orderNumber } })
+    await removeDocumentAttachments(tenantId, "ORDER", id)
   } catch (err) {
     console.error("deleteOrder error:", err)
     if ((err as { code?: string })?.code === "P2003") return { error: "This order has been invoiced or delivered, so it can't be deleted. Cancel it instead." }
@@ -500,7 +502,7 @@ async function _sendOrderEmail(id: string) {
   const order = isUuid(id) ? await orderAsInvoiceView(tenantId, id) : null
   if (!order) throw new Error("Sales order not found")
   if (order.status === "CANCELLED") throw new Error("This order is cancelled, so no confirmation goes out")
-  const { to } = await emailSalesDocument(order, { label: "Sales Order", intro: "Thank you for your order. Please find the order confirmation attached to this email.", dueLabel: "Expected delivery" })
+  const { to } = await emailSalesDocument(order, { label: "Sales Order", intro: "Thank you for your order. Please find the order confirmation attached to this email.", dueLabel: "Expected delivery", files: await emailAttachmentsFor(tenantId, "ORDER", id) })
   await prisma.salesOrder.updateMany({ where: { id, tenantId, status: "DRAFT" }, data: { status: "CONFIRMED" } })
   revalidatePath("/sales/orders")
   return { to }

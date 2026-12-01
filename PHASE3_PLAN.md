@@ -47,7 +47,8 @@ Making a document is fast and safe: terms set the due date, the salesperson and 
 - Line maths in `gst-engine.ts` / `documentTotals` and `invoice-input.ts`: line amount = qty × price − line discount, then the document discount, then tax. Ledger, Tax Summary, PDF/templates, recurring invoices and conversions follow.
 - Integration tests: every country case with a line discount; old documents unchanged.
 
-### Step 5: Attachments (migration)
+### Step 5: Attachments (migration) — code done 2026-12-01, migration `16_document_attachments` waiting for the owner's OK
+> Built: `document_attachments` (tenant, doc kind INVOICE/QUOTE/ORDER/BILL + id, file, type, size, send_with_email; RLS on). Rules in `src/lib/attachments.ts` (type from the bytes: PDF, PNG/JPG/WebP, Word/Excel; ≤ 5 per document, 4 MB each); actions in `src/app/actions/attachments.ts` (Sales or Finance access by kind; writers attach/delete/tick, viewers download through 2-minute signed links; document and attachment tenant-checked; a race past 5 gives way). Files in `site-private/tenant-docs/<tenantId>/`; removed with their document (`removeDocumentAttachments`) and in workspace purge. "Send with email" per file instead of a send dialog: ticked files go with the invoice, quote and order emails (read before a draft is issued, so a failure sends nothing). `AttachmentsCard` on the invoice, quote, order and bill pages. Tests: `attachments.test.ts`, `attachments.int.test.ts` (storage in memory).
 - `document_attachments` table (tenant, document kind + id, file path, name, size, type, uploaded by). Files in the private bucket under `tenant-docs/<tenantId>/`, checked by bytes, signed download links.
 - Attach/remove on the document view (writers), list of files; "Include attachments" tick in the send dialog; deleted with the document and in workspace purge.
 

@@ -1,5 +1,6 @@
 "use server"
 
+import { emailAttachmentsFor, removeDocumentAttachments } from "@/lib/attachments-server"
 import { documentDiscountError, documentLinesError } from "@/lib/invoice-input"
 import { assertSalesperson } from "@/lib/salesperson"
 import { contactPlaceOfSupply } from "@/lib/invoice-lines"
@@ -223,6 +224,7 @@ export async function deleteQuote(id: string): Promise<{ error: string | null }>
     const { count } = await prisma.quote.deleteMany({ where: { id, tenantId } })
     if (count === 0) return { error: "Quote not found" }
     await logTenantAudit(tenantId, "QUOTE_DELETED", { target: { type: "QUOTE", id }, metadata: { quoteNumber: quote.quoteNumber } })
+    await removeDocumentAttachments(tenantId, "QUOTE", id)
   } catch (err) {
     console.error("deleteQuote error:", err)
     if ((err as { code?: string })?.code === "P2003") return { error: "This quote has been turned into a sales order, so it can't be deleted." }
@@ -384,7 +386,7 @@ async function _sendQuoteEmail(id: string) {
   const tenantId = await getTenantWriterId(MODULE)
   const quote = isUuid(id) ? await quoteAsInvoiceView(tenantId, id) : null
   if (!quote) throw new Error("Quote not found")
-  const { to } = await emailSalesDocument(quote, { label: "Quotation", intro: "Please find our quotation attached to this email.", dueLabel: "Valid until" })
+  const { to } = await emailSalesDocument(quote, { label: "Quotation", intro: "Please find our quotation attached to this email.", dueLabel: "Valid until", files: await emailAttachmentsFor(tenantId, "QUOTE", id) })
   await prisma.quote.updateMany({ where: { id, tenantId, status: "DRAFT" }, data: { status: "SENT" } })
   revalidatePath("/sales/quotes")
   return { to }

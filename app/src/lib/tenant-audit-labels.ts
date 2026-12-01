@@ -59,6 +59,7 @@ export const TENANT_ACTION_LABEL: Record<string, string> = {
     JOB_OPENING_CREATED: "Job opening added",
     CANDIDATE_HIRED: "Candidate hired",
     CANDIDATE_DELETED: "Candidate deleted",
+    ATTACHMENT_DELETED: "Attachment deleted",
     INVOICE_DELETED: "Invoice deleted",
     INVOICES_MARKED_SENT: "Invoices marked as sent",
     QUOTE_DELETED: "Quote deleted",

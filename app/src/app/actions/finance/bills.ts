@@ -1,5 +1,6 @@
 "use server"
 
+import { removeDocumentAttachments } from "@/lib/attachments-server"
 import { reportCaught } from "@/lib/error-reporting"
 import { getTenantId, getTenantManagerId, getTenantWriterId } from "@/lib/get-tenant-id"
 import { getCurrentUser } from "@/lib/current-user"
@@ -440,6 +441,7 @@ export async function deleteBill(id: string): Promise<{ error: string | null }> 
     await postToLedger(tenantId, { kind: "bill", id })
     for (const paymentId of paymentIds) await postToLedger(tenantId, { kind: "payment", id: paymentId })
     await logTenantAudit(tenantId, "BILL_DELETED", { target: { type: "BILL", id }, metadata: { billNumber: billInfo?.billNumber ?? null, paymentsRemoved: paymentIds.length } })
+    await removeDocumentAttachments(tenantId, "BILL", id)
 
     revalidatePath("/finance/bills")
     revalidatePath("/finance/payable")

@@ -1,4 +1,5 @@
 "use client"
+import { AttachmentsCard } from "@/components/documents/attachments-card"
 import { confirmAction } from "@/components/confirm-dialog"
 import { localeForCurrency } from "@/lib/utils"
 import { COMPLIANCE_MODULES_ENABLED } from "@/lib/features"
@@ -243,6 +244,8 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
                     </Card>
                 )}
             </div>
+
+            <AttachmentsCard kind="BILL" docId={bill.id} />
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 

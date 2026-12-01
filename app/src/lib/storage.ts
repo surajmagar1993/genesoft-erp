@@ -80,6 +80,13 @@ export async function signedDownloadUrl(bucket: string, filePath: string, second
     return data.signedUrl
 }
 
+/** A private file's bytes (e.g. an attachment going out with an email). */
+export async function downloadPrivateFile(bucket: string, filePath: string): Promise<Buffer> {
+    const { data, error } = await storage().from(bucket).download(filePath)
+    if (error || !data) throw new Error(`Couldn't read the file: ${error?.message || "unknown error"}`)
+    return Buffer.from(await data.arrayBuffer())
+}
+
 /** Deletes files. Never throws. */
 export async function removeFiles(bucket: string, paths: string[]): Promise<void> {
     try {
