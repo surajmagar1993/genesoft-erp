@@ -6,6 +6,8 @@ import { createPayment } from "@/app/actions/finance/payments"
 import { ageingByParty, openBillsAsOf } from "@/lib/report-receivables"
 import { vendorBalances } from "@/lib/report-customer-balances"
 import { actAs, createTestTenant } from "./helpers"
+import { docDay } from "@/lib/ageing"
+import { tenantTimeZone } from "@/lib/timezone"
 
 const bill = (contactId: string, number: string, date: string, due: string, total: number, status = "OPEN") => ({
     contactId, billNumber: number, status, billDate: new Date(`${date}T00:00:00Z`), dueDate: new Date(`${due}T00:00:00Z`), subtotal: total, taxAmount: 0, discount: 0, total, currencyCode: "INR",
@@ -49,7 +51,8 @@ describe("payables reports", () => {
         const id = unwrap(await createBill(bill(v.id, "B-9", "2026-10-01", "2026-10-15", 5000)))!.id
         await prisma.bill.update({ where: { id }, data: { status: "PAID" } })
         expect((await openBillsAsOf(tenant.id, "2026-11-01")).rows.map((r) => r.number)).toEqual(["B-9"])
-        const today = new Date().toISOString().slice(0, 10)
+        // The business's today (India), not the UTC date: they differ every evening after 18:30 UTC
+        const today = docDay(new Date(), await tenantTimeZone(tenant.id))
         expect((await openBillsAsOf(tenant.id, today > "2026-11-01" ? today : "2099-01-01")).rows).toEqual([])
     })
 })

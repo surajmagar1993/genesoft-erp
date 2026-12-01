@@ -5,6 +5,11 @@ import { Card, CardContent } from "@/components/ui/card"
 import { UserX } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
+import { getTenantId } from "@/lib/get-tenant-id"
+import { getEffectivePlan, planAllows } from "@/lib/plan-limits"
+import { getPlanConfig } from "@/lib/plan-config"
+import { findOwnEmployeeId } from "@/lib/employee-access"
+import { canManageHR } from "../settings/leave-types/can-manage"
 
 export const dynamic = "force-dynamic"
 
@@ -34,5 +39,9 @@ export default async function EmployeePortalPage() {
         )
     }
 
-    return <PortalClient initialData={data} />
+    const tenantId = await getTenantId()
+    const [plan, config] = await Promise.all([getEffectivePlan(tenantId), getPlanConfig()])
+    const [manager, ownId] = await Promise.all([canManageHR(), findOwnEmployeeId(tenantId)])
+    const files = planAllows(config, plan.tier, "hr") && planAllows(config, plan.tier, "lifecycle") ? { manager, ownId } : null
+    return <PortalClient initialData={data} files={files} />
 }

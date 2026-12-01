@@ -1,6 +1,6 @@
 # Phase 5 plan: HR lifecycle (from ZOHO_COMPARISON.md)
 
-> **Written:** 2026-12-02 | **Status:** Step 0 done 2026-12-02, Step 1 next | Comparison: `ZOHO_COMPARISON.md` Part 3 (Phase 5) | Phases 1–4: `PHASE1_PLAN.md` … `PHASE4_PLAN.md` (done)
+> **Written:** 2026-12-02 | **Status:** Steps 0–1 done 2026-12-02 (migration 19), Step 2 next | Comparison: `ZOHO_COMPARISON.md` Part 3 (Phase 5) | Phases 1–4: `PHASE1_PLAN.md` … `PHASE4_PLAN.md` (done)
 
 ## Owner decisions (2026-12-02)
 - **Letters:** each business edits its own letter templates with fill-in fields (`{name}`, `{joiningDate}`, `{salary}`…) on its letterhead; a letter opens as a print-friendly page the browser saves as PDF (like the Phase 4 reports). Every issued letter is saved to the employee's file.
@@ -26,7 +26,8 @@
 ### Step 0: Audit and plan part ✅ done 2026-12-02
 - Added `lifecycle` ("HR: onboarding, exits, letters & files") to `PLAN_PARTS`, on every plan by default (a saved plan config without the key gets the default). Each step adds its menu entries to `PLAN_ROUTES` and `<PlanGate feature="lifecycle">` on its pages.
 
-### Step 1: Employee files
+### Step 1: Employee files ✅ done 2026-12-02 (migration `19_employee_files` applied)
+> Built: `employee_files` (stored flat as `site-private/tenant-hr/<tenantId>/<employeeId>-<uuid>.<ext>`, so a workspace purge removes them; migration 19's comment still says per-employee folders, kept unchanged because it is applied), rules in `src/lib/employee-files.ts`, actions `src/app/actions/hr/employee-files.ts` (Full HR: anyone's files, HR-only switch, deletes; staff: own record only while employed (not Resigned/Terminated), HR-only hidden, deletes only what they uploaded; plan must include HR and `lifecycle`; uploads, deletes and visibility changes in the activity log). New employee page `/hr/employees/[id]` (work details, Edit for HR editors, Files for Full HR); names in the HR list link to it. My Space → My files (Full HR viewing someone else in the portal sees that person's Files). Integration test `employee-files.int.test.ts`. Also fixed: `payables-reports` test used the UTC date as the business's today (failed every evening after 18:30 UTC).
 - `employee_files` (employee, name, category: ID proof / certificate / letter / contract / other, `hrOnly`, uploaded by, size, storage path `site-private/tenant-hr/<tenantId>/<employeeId>/`); migration.
 - Files tab on the employee page (HR: upload, mark HR-only, delete); My Space → My files (own, not HR-only; upload own). 4 MB, PDF/images/Word; workspace purge removes the folder; export includes the rows.
 

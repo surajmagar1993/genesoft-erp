@@ -111,6 +111,7 @@ model Tenant {
   formSubmissions       FormSubmission[]
   portalTickets         PortalTicket[]
   salaryStructures      SalaryStructure[]
+  employeeFiles         EmployeeFile[]
   payrollRuns           PayrollRun[]
   payslips              Payslip[]
   boms                  BillOfMaterials[]
@@ -556,9 +557,9 @@ model Invoice {
   status        InvoiceStatus @default(DRAFT)
 
   // Dates
-  invoiceDate DateTime  @default(now()) @map("invoice_date")
+  invoiceDate DateTime @default(now()) @map("invoice_date")
   /// Always set: no terms = due on the invoice date ("Due on receipt"), migration 17
-  dueDate     DateTime  @map("due_date")
+  dueDate     DateTime @map("due_date")
 
   // Addresses
   billTo        Json    @map("bill_to")
@@ -1487,6 +1488,7 @@ model Employee {
   conductedReviews      PerformanceReview[]    @relation("ReviewerConductedReviews")
   goals                 EmployeeGoal[]
   trainingEnrollments   TrainingEnrollment[]
+  files                 EmployeeFile[]
 
   @@unique([tenantId, employeeNumber])
   @@unique([tenantId, email])
@@ -4284,4 +4286,27 @@ model DocumentAttachment {
 
   @@index([tenantId, docKind, docId])
   @@map("document_attachments")
+}
+
+/// An employee's documents (Phase 5 Step 1): ID proofs, certificates, signed letters. Files in site-private as tenant-hr/<tenantId>/<employeeId>-<uuid>.<ext>
+model EmployeeFile {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  employeeId  String   @map("employee_id") @db.Uuid
+  /// ID_PROOF | CERTIFICATE | LETTER | CONTRACT | OTHER (src/lib/employee-files.ts)
+  category    String
+  fileName    String   @map("file_name")
+  filePath    String   @map("file_path")
+  contentType String   @map("content_type")
+  sizeBytes   Int      @map("size_bytes")
+  /// Seen only by Full HR, not by the employee
+  hrOnly      Boolean  @default(false) @map("hr_only")
+  uploadedBy  String?  @map("uploaded_by") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, employeeId])
+  @@map("employee_files")
 }

@@ -774,9 +774,9 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                                                 {emp.lastName ? emp.lastName[0] : ""}
                                                             </div>
                                                             <div>
-                                                                <div className="font-semibold text-foreground">
+                                                                <Link href={`/hr/employees/${emp.id}`} className="font-semibold text-foreground underline-offset-4 hover:underline">
                                                                     {emp.displayName}
-                                                                </div>
+                                                                </Link>
                                                                 <span className="font-mono text-xs text-muted-foreground">
                                                                     {emp.employeeNumber}
                                                                 </span>
@@ -1784,6 +1784,9 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                     onClick={() => setIsViewEmployeeOpen(false)}
                                 >
                                     Close
+                                </Button>
+                                <Button variant="outline" size="sm" asChild>
+                                    <Link href={`/hr/employees/${selectedEmployee.id}`}>Open employee page</Link>
                                 </Button>
                                 <Button size="sm" asChild>
                                     <Link href={`/hr/employees/${selectedEmployee.id}/edit`}>

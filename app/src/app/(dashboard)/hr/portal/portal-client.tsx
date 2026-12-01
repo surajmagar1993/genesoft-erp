@@ -23,6 +23,7 @@ import {
     CalendarDays,
     FileText,
     CheckSquare,
+    FolderOpen,
     DollarSign,
     LogOut,
     LogIn,
@@ -44,6 +45,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Progress } from "@/components/ui/progress"
+import { EmployeeFilesCard } from "@/components/hr/employee-files-card"
 import {
     Dialog,
     DialogContent,
@@ -56,12 +58,15 @@ import { toast } from "sonner"
 
 interface PortalClientProps {
     initialData: EmployeePortalData
+    /** Files tab (plan includes HR lifecycle): Full HR sees the shown employee's files, others only their own record's */
+    files?: { manager: boolean; ownId: string | null } | null
 }
 
-export function PortalClient({ initialData }: PortalClientProps) {
+export function PortalClient({ initialData, files = null }: PortalClientProps) {
     const { formatMoney, regime: moneyRegime } = useTaxRegime()
     const appLocale = moneyRegime?.locale
     const [data, setData] = useState<EmployeePortalData>(initialData)
+    const showFiles = !!files && (files.manager || data.employee.id === files.ownId)
     const [activeTab, setActiveTab] = useState("attendance")
     const [isPending, startTransition] = useTransition()
 
@@ -376,6 +381,11 @@ export function PortalClient({ initialData }: PortalClientProps) {
                     <TabsTrigger value="tasks" className="flex items-center gap-1.5 text-xs">
                         <CheckSquare className="h-3.5 w-3.5" /> My Deliverables ({tasks.length})
                     </TabsTrigger>
+                    {showFiles && (
+                        <TabsTrigger value="files" className="flex items-center gap-1.5 text-xs">
+                            <FolderOpen className="h-3.5 w-3.5" /> {data.employee.id === files?.ownId ? "My files" : "Files"}
+                        </TabsTrigger>
+                    )}
                 </TabsList>
 
                 {/* ========================================================================= */}
@@ -676,6 +686,12 @@ export function PortalClient({ initialData }: PortalClientProps) {
                         </CardContent>
                     </Card>
                 </TabsContent>
+
+                {showFiles && (
+                    <TabsContent value="files" className="space-y-4">
+                        <EmployeeFilesCard key={data.employee.id} employeeId={files?.manager ? data.employee.id : undefined} manager={files?.manager} />
+                    </TabsContent>
+                )}
 
                 {/* ========================================================================= */}
                 {/* TAB 4: MY DELIVERABLES & TASKS */}
