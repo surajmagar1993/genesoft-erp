@@ -1,6 +1,6 @@
 # Phase 3 plan: Forms (from ZOHO_COMPARISON.md)
 
-> **Written:** 2026-12-01 | **Status:** Steps 0–1 done 2026-12-01 (local); Step 2 next | Comparison: `ZOHO_COMPARISON.md` Part 3 | Phase 1: `PHASE1_PLAN.md`, Phase 2: `PHASE2_PLAN.md` (both done)
+> **Written:** 2026-12-01 | **Status:** Steps 0–2 done 2026-12-01; Step 3 next | Comparison: `ZOHO_COMPARISON.md` Part 3 | Phase 1: `PHASE1_PLAN.md`, Phase 2: `PHASE2_PLAN.md` (both done)
 
 ## Owner decisions (2026-12-01)
 - **Salesperson:** picked from the business's team members (signed-in users of that business), on invoices, quotes and orders. No separate salesperson list, no HR dependency.
@@ -29,7 +29,8 @@ Making a document is fast and safe: terms set the due date, the salesperson and 
 - On invoice, quote, order, bill, credit note, customer and item forms.
 - "Save and send" on invoices, quotes and orders: saves, then opens the existing email send for the saved document (draft invoices are issued through `issueDraftInvoice` as today).
 
-### Step 2: Payment terms (migration)
+### Step 2: Payment terms (migration) ✅ done 2026-12-01 (migration `13_contact_payment_terms` applied to the shared DB with the owner's OK)
+> Built: `src/lib/payment-terms.ts` (`PAYMENT_TERMS`, `dueDateFor`, `termsForDates`, `parsePaymentTerms`; unit tests incl. month ends and leap years). Customer form "Payment terms" (Business default or a term; `contacts.payment_terms`). Business default in Sales → Invoices → Templates (`invoice_design.defaultPaymentTerms`, no migration). Invoice form: Terms between the dates (customer's terms, else the business default; date change moves the due date; a typed due date → Custom); `invoices.payment_terms` saves the code (was always "Due on receipt"); the printed label prefers the saved terms while they match the dates (`paymentTermsLabel`). Also fixed: the Customer Group select on the customer form showed no text (labels now given directly). Integration test in `invoice-standard.int.test.ts`. Quotes/orders keep their own Valid until / Expected date (no terms).
 - `contacts.payment_terms`; business default in `settings` (Settings → company or sales preferences).
 - Pure `dueDateFor(terms, invoiceDate)` in `src/lib` with unit tests (end of month, leap years, Custom).
 - Invoice form: Terms select next to the dates; picking a customer fills their terms; changing the date or terms moves the due date; typing a due date switches to Custom. `invoices.payment_terms` saved; `paymentTermsLabel` prefers the saved terms.

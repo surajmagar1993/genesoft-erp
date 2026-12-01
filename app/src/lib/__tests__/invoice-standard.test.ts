@@ -53,6 +53,9 @@ describe("standard invoice layout", () => {
         expect(paymentTermsLabel(d("2026-07-30"), d("2026-07-30"))).toBe("Due on Receipt")
         expect(paymentTermsLabel(d("2026-07-01"), d("2026-07-31"))).toBe("Net 30")
         expect(paymentTermsLabel(d("2026-07-30"), d("2026-08-19"))).toBe("Custom")
+        // Saved terms win while they still match the dates (31 Jul is both Net 30 and end of month)
+        expect(paymentTermsLabel(d("2026-07-01"), d("2026-07-31"), "END_OF_MONTH")).toBe("Due end of month")
+        expect(paymentTermsLabel(d("2026-07-01"), d("2026-08-05"), "END_OF_MONTH")).toBe("Custom")
     })
 
     it("India: addresses, saved tax per rate, balance due, HSN summary, Udyam", () => {

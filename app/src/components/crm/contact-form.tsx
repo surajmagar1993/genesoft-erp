@@ -1,5 +1,6 @@
 "use client"
 
+import { PAYMENT_TERMS, paymentTermsName, type PaymentTerms } from "@/lib/payment-terms"
 import { useUnsavedChanges } from "@/hooks/use-unsaved-changes"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
@@ -37,6 +38,8 @@ export interface ContactFormData {
     mobile: string
     website: string
     customerGroup: string
+    /** PaymentTerms code; "" = the business default */
+    paymentTerms: string
     countryCode: string
     gstin: string
     pan: string
@@ -78,6 +81,7 @@ export const emptyContactForm: ContactFormData = {
     mobile: "",
     website: "",
     customerGroup: "retail",
+    paymentTerms: "",
     countryCode: "",
     gstin: "",
     pan: "",
@@ -110,6 +114,8 @@ interface ContactFormProps {
     initialData?: Partial<ContactFormData> & { id?: string }
     mode: "create" | "edit"
 }
+
+const CUSTOMER_GROUPS = { retail: "Retail", wholesale: "Wholesale", dealer: "Dealer", enterprise: "Enterprise" } as const
 
 export function ContactForm({ initialData, mode }: ContactFormProps) {
     const router = useRouter()
@@ -192,6 +198,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
             mobile,
             website: form.website || null,
             customer_group: form.customerGroup || "retail",
+            payment_terms: form.paymentTerms,
             // Blank → the server uses the business's own country and currency
             country_code: form.countryCode,
             currency_code: form.currencyCode,
@@ -363,16 +370,29 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                                 <div className="space-y-2">
                                     <Label htmlFor="customerGroup">Customer Group</Label>
                                     <Select value={form.customerGroup} onValueChange={(v) => update("customerGroup", v)}>
-                                        <SelectTrigger id="customerGroup">
-                                            <SelectValue placeholder="Select group" />
+                                        <SelectTrigger id="customerGroup" className="w-full">
+                                            {/* Label given directly: the closed list doesn't fill it on this page */}
+                                            <SelectValue placeholder="Select group">{CUSTOMER_GROUPS[form.customerGroup as keyof typeof CUSTOMER_GROUPS] ?? form.customerGroup}</SelectValue>
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="retail">Retail</SelectItem>
-                                            <SelectItem value="wholesale">Wholesale</SelectItem>
-                                            <SelectItem value="dealer">Dealer</SelectItem>
-                                            <SelectItem value="enterprise">Enterprise</SelectItem>
+                                            {Object.entries(CUSTOMER_GROUPS).map(([v, label]) => <SelectItem key={v} value={v}>{label}</SelectItem>)}
                                         </SelectContent>
                                     </Select>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="paymentTerms">Payment terms</Label>
+                                    <Select value={form.paymentTerms || "DEFAULT"} onValueChange={(v) => update("paymentTerms", v === "DEFAULT" ? "" : v)}>
+                                        <SelectTrigger id="paymentTerms" className="w-full">
+                                            <SelectValue>{form.paymentTerms ? paymentTermsName(form.paymentTerms as PaymentTerms) : "Business default"}</SelectValue>
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="DEFAULT">Business default</SelectItem>
+                                            {PAYMENT_TERMS.filter((t) => t.code !== "CUSTOM").map((t) => (
+                                                <SelectItem key={t.code} value={t.code}>{t.label}</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                    <p className="text-xs text-muted-foreground">Sets the due date on new invoices for this customer.</p>
                                 </div>
                             </div>
 

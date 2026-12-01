@@ -183,6 +183,7 @@ model Contact {
   tenantId      String      @map("tenant_id") @db.Uuid
   type          ContactType @default(INDIVIDUAL)
   customerGroup String?     @map("customer_group") // retail, wholesale, vip
+  paymentTerms  String?     @map("payment_terms") // PaymentTerms code (src/lib/payment-terms.ts); empty = business default
 
   // Basic Info
   firstName   String? @map("first_name")

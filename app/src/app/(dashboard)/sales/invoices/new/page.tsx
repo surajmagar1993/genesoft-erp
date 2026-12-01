@@ -51,6 +51,7 @@ function NewInvoiceFormWrapper() {
             customer_email: data.customerEmail,
             invoice_date: data.invoiceDate,
             valid_until: data.validUntil,
+            payment_terms: data.paymentTerms,
             reference: data.reference,
             quotation_number: data.quotationNumber,
             status: data.status,

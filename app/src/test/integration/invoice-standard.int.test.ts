@@ -40,6 +40,27 @@ describe("Standard invoice layout data", () => {
         expect(inv!.invoice_line_items![0].unit).toBe("No")
     })
 
+    it("saves the chosen payment terms and prints them while the dates still match", async () => {
+        const { tenant, user } = await createTestTenant({ country: "IN", currency: "INR" })
+        actAs(user)
+        const customer = await createCustomer(tenant.id)
+        const product = await prisma.product.create({ data: { tenantId: tenant.id, name: "Thing", type: "SERVICE", unitPrice: 10 } as never })
+        // 31 Oct is both Net 30 and end of month from 1 Oct: the chosen terms are printed
+        const created = await createInvoice({ ...payload(customer.id, product.id), payment_terms: "END_OF_MONTH" })
+        const id = created.id!
+        expect((await prisma.invoice.findUnique({ where: { id } }))!.paymentTerms).toBe("END_OF_MONTH")
+        expect((await getInvoiceById(id))!.payment_terms).toBe("Due end of month")
+
+        // A due date typed by hand no longer matches the saved terms
+        const first = await getInvoiceById(id)
+        await updateInvoice({ ...payload(customer.id, product.id), id, invoice_number: first!.invoice_number, valid_until: "2026-10-20", payment_terms: "CUSTOM" } as never)
+        expect((await getInvoiceById(id))!.payment_terms).toBe("Custom")
+
+        // Anything that isn't a known code is not saved
+        const odd = await createInvoice({ ...payload(customer.id, product.id), payment_terms: "Net 7 days" })
+        expect((await prisma.invoice.findUnique({ where: { id: odd.id! } }))!.paymentTerms).toBeNull()
+    })
+
     it("a business with no template chosen gets the Standard layout", async () => {
         const { tenant, user } = await createTestTenant({ country: "IN", currency: "INR" })
         actAs(user)

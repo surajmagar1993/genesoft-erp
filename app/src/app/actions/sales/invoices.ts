@@ -1,5 +1,6 @@
 "use server"
 
+import { parsePaymentTerms } from "@/lib/payment-terms"
 import { actionErrorMessage } from "@/lib/safe-action"
 import { isOwnStorageUrl } from "@/lib/storage"
 import { patchTenantSettings } from "@/lib/tenant-settings-lock"
@@ -306,6 +307,8 @@ export interface CreateInvoicePayload {
   customer_email: string
   invoice_date: string
   valid_until: string
+  /** PaymentTerms code chosen on the form */
+  payment_terms?: string
   reference: string
   /** The quotation this invoice follows, printed on the invoice */
   quotation_number?: string
@@ -498,7 +501,7 @@ export async function createInvoice(
         isTaxExempt,
         taxExemptionReason: taxExemptionReason || null,
         taxExemptionCertificate: taxExemptionCertificate || null,
-        paymentTerms: "Due on receipt",
+        paymentTerms: parsePaymentTerms(payload.payment_terms),
         notes: payload.notes || null,
         terms: payload.terms_and_conditions || null,
         signatureUrl: payload.signature_url || null,
@@ -655,6 +658,7 @@ export async function updateInvoice(
           status: (payload.status as DbInvoiceStatus) || "DRAFT",
           invoiceDate: new Date(payload.invoice_date || Date.now()),
           dueDate: payload.valid_until ? new Date(payload.valid_until) : null,
+          ...(payload.payment_terms === undefined ? {} : { paymentTerms: parsePaymentTerms(payload.payment_terms) }),
           billTo: { ...keptBillTo, ...billToPayload },
           placeOfSupply: payload.place_of_supply || null,
           subtotal: summary.subtotal,

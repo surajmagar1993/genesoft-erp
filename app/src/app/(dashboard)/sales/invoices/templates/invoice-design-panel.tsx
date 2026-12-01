@@ -1,5 +1,7 @@
 "use client"
 
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { PAYMENT_TERMS, paymentTermsName, type PaymentTerms } from "@/lib/payment-terms"
 import React, { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
@@ -141,6 +143,19 @@ export function InvoiceDesignPanel({ design, onChange, templateColor, canEdit }:
                                 placeholder="Printed at the bottom of every invoice"
                                 onChange={(e) => set({ footer: e.target.value })}
                             />
+                        </div>
+                        <div className="space-y-1.5">
+                            <Label htmlFor="design-payment-terms" className="text-sm font-semibold">Default payment terms</Label>
+                            <Select value={design.defaultPaymentTerms ?? "NONE"} onValueChange={(v) => set({ defaultPaymentTerms: v === "NONE" ? null : (v as PaymentTerms) })}>
+                                <SelectTrigger id="design-payment-terms" className="w-full"><SelectValue>{design.defaultPaymentTerms ? paymentTermsName(design.defaultPaymentTerms) : "None (set the due date by hand)"}</SelectValue></SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="NONE">None (set the due date by hand)</SelectItem>
+                                    {PAYMENT_TERMS.filter((t) => t.code !== "CUSTOM").map((t) => (
+                                        <SelectItem key={t.code} value={t.code}>{t.label}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            <p className="text-xs text-muted-foreground">Sets the due date on new invoices. A customer&apos;s own terms come first.</p>
                         </div>
                         <div className="space-y-1.5">
                             <Label htmlFor="design-notes" className="text-sm font-semibold">Default notes</Label>

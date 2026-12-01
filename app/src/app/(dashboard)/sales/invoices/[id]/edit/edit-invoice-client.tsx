@@ -1,5 +1,6 @@
 "use client"
 
+import { PAYMENT_TERMS, termsForDates } from "@/lib/payment-terms"
 import { useState, useEffect, useMemo } from "react"
 import { useRouter } from "next/navigation"
 import { InvoiceForm, InvoiceFormData, type InvoiceTaxRegime } from "@/components/sales/invoice-form"
@@ -35,8 +36,9 @@ export default function EditInvoiceClient({ invoice }: Props) {
         invoiceNumber: invoice.invoice_number,
         customerName: invoice.customer_name,
         customerEmail: invoice.customer_email,
-        invoiceDate: invoice.invoice_date,
-        validUntil: invoice.valid_until ?? "",
+        invoiceDate: invoice.invoice_date.slice(0, 10),
+        validUntil: invoice.valid_until?.slice(0, 10) ?? "",
+        paymentTerms: termsForDates(invoice.invoice_date.slice(0, 10), invoice.valid_until?.slice(0, 10) ?? "", PAYMENT_TERMS.find((t) => t.label === invoice.payment_terms)?.code),
         reference: invoice.reference,
         quotationNumber: invoice.quotation_number ?? "",
         status: invoice.status,
@@ -79,6 +81,7 @@ export default function EditInvoiceClient({ invoice }: Props) {
             customer_email: data.customerEmail,
             invoice_date: data.invoiceDate,
             valid_until: data.validUntil,
+            payment_terms: data.paymentTerms,
             reference: data.reference,
             quotation_number: data.quotationNumber,
             status: data.status,

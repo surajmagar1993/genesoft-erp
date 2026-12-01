@@ -44,6 +44,7 @@ export default async function EditContactPage({ params }: { params: Promise<{ id
         mobile: mobileData.number,
         website: data.website ?? "",
         customerGroup: data.customer_group ?? "retail",
+        paymentTerms: data.payment_terms ?? "",
         countryCode: data.country_code ?? "",
         currencyCode: data.currency_code ?? "",
         gstin: data.gstin ?? "",

@@ -1,5 +1,6 @@
 "use client"
 
+import { PAYMENT_TERMS, dueDateFor, parsePaymentTerms, termsForDates, type PaymentTerms } from "@/lib/payment-terms"
 import Link from "next/link"
 import { invoiceFormStatuses } from "@/lib/invoice-input"
 import { getCurrencySymbol } from "@/lib/utils"
@@ -85,6 +86,8 @@ export interface InvoiceFormData {
   customerEmail: string
   invoiceDate: string
   validUntil: string
+  /** Sets the due date from the invoice date; CUSTOM = typed by hand */
+  paymentTerms: PaymentTerms
   reference: string
   quotationNumber?: string
   status: InvoiceStatus
@@ -115,6 +118,7 @@ export const defaultInvoiceForm: InvoiceFormData = {
   customerEmail: "",
   invoiceDate: new Date().toISOString().split("T")[0],
   validUntil: "",
+  paymentTerms: "CUSTOM",
   reference: "",
   quotationNumber: "",
   status: "DRAFT",
@@ -163,6 +167,7 @@ export interface InvoiceTaxRegime {
   /** From Sales → Invoices → Templates */
   defaultNotes?: string
   defaultTerms?: string
+  defaultPaymentTerms?: PaymentTerms | null
 }
 
 /** India's GST, used until the page passes the business's own setup */
@@ -190,6 +195,11 @@ interface InvoiceFormProps {
   presetContactId?: string
 }
 
+/** The form with these terms and the due date they give (Custom keeps the typed date) */
+function withTerms<T extends Pick<InvoiceFormData, "invoiceDate" | "validUntil">>(f: T, paymentTerms: PaymentTerms): T & { paymentTerms: PaymentTerms } {
+  return { ...f, paymentTerms, validUntil: dueDateFor(paymentTerms, f.invoiceDate) ?? f.validUntil }
+}
+
 export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products = [], onSave, regime = INDIA_REGIME, presetContactId }: InvoiceFormProps) {
   const isIndia = regime.mode === "IN_GST"
   const taxLabel = regime.taxLabel
@@ -204,6 +214,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
       notes: regime.defaultNotes || "",
       termsAndConditions: regime.defaultTerms || "",
       invoiceNumber: nextInvoiceNumber || "",
+      ...(regime.defaultPaymentTerms ? withTerms(defaultInvoiceForm, regime.defaultPaymentTerms) : {}),
     }
   )
 
@@ -211,8 +222,10 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
   const pickContact = (val: string) => {
     const selected = contacts?.find((c) => c.id === val)
     if (!selected) return
+    const terms = parsePaymentTerms(selected.payment_terms) ?? regime.defaultPaymentTerms
     setForm((prev) => ({
       ...prev,
+      ...(terms && terms !== "CUSTOM" ? withTerms(prev, terms) : {}),
       contactId: val,
       customerName: selected.display_name,
       customerEmail: selected.email || "",
@@ -518,15 +531,27 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
             )}
 
             {/* Dates */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="invoiceDate">Invoice Date</Label>
                 <Input
                   id="invoiceDate"
                   type="date"
                   value={form.invoiceDate}
-                  onChange={(e) => update("invoiceDate", e.target.value)}
+                  onChange={(e) => {
+                    const invoiceDate = e.target.value
+                    setForm((prev) => ({ ...prev, invoiceDate, validUntil: dueDateFor(prev.paymentTerms, invoiceDate) ?? prev.validUntil }))
+                  }}
                 />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="paymentTerms">Terms</Label>
+                <Select value={form.paymentTerms} onValueChange={(v) => setForm((prev) => withTerms(prev, v as PaymentTerms))}>
+                  <SelectTrigger id="paymentTerms" className="w-full"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {PAYMENT_TERMS.map((t) => <SelectItem key={t.code} value={t.code}>{t.label}</SelectItem>)}
+                  </SelectContent>
+                </Select>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="validUntil">Due Date</Label>
@@ -534,7 +559,10 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                   id="validUntil"
                   type="date"
                   value={form.validUntil}
-                  onChange={(e) => update("validUntil", e.target.value)}
+                  onChange={(e) => {
+                    const validUntil = e.target.value
+                    setForm((prev) => ({ ...prev, validUntil, paymentTerms: termsForDates(prev.invoiceDate, validUntil, prev.paymentTerms) }))
+                  }}
                 />
               </div>
             </div>

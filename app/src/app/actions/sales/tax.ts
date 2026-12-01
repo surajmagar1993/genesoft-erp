@@ -1,5 +1,6 @@
 "use server"
 
+import type { PaymentTerms } from "@/lib/payment-terms"
 import { prisma } from "@/lib/prisma"
 import { toRow, toRows } from "@/lib/pg-row"
 import { getTenantTaxContext } from "@/lib/tenant-tax"
@@ -97,6 +98,7 @@ export async function getInvoiceTaxRegime(): Promise<{
     countryCode: string
     defaultNotes: string
     defaultTerms: string
+    defaultPaymentTerms: PaymentTerms | null
 }> {
     const tenantId = await getTenantId(MODULE)
     const [ctx, tenant] = await Promise.all([
@@ -117,6 +119,7 @@ export async function getInvoiceTaxRegime(): Promise<{
         countryCode: ctx.regime.countryCode,
         defaultNotes: design.defaultNotes,
         defaultTerms: design.defaultTerms,
+        defaultPaymentTerms: design.defaultPaymentTerms,
     }
 }
 

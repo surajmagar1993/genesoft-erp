@@ -2,6 +2,7 @@
  * How a business wants its invoices to look, saved once in tenants.settings.invoice_design
  * (Sales → Invoices → Templates). Pure data: used by the server, the on-screen templates and the PDF.
  */
+import { parsePaymentTerms, type PaymentTerms } from "./payment-terms"
 
 export const INVOICE_SECTIONS = [
     { key: "logo", label: "Business logo" },
@@ -27,6 +28,8 @@ export interface InvoiceDesign {
     /** Filled in on new invoices (still editable per invoice) */
     defaultNotes: string
     defaultTerms: string
+    /** Due date rule for new invoices when the customer has none; null = set by hand */
+    defaultPaymentTerms: PaymentTerms | null
 }
 
 export const DEFAULT_INVOICE_DESIGN: InvoiceDesign = {
@@ -36,6 +39,7 @@ export const DEFAULT_INVOICE_DESIGN: InvoiceDesign = {
     footer: "",
     defaultNotes: "",
     defaultTerms: "",
+    defaultPaymentTerms: null,
 }
 
 export const DESIGN_LIMITS = { title: 40, footer: 300, defaultNotes: 1000, defaultTerms: 3000 } as const
@@ -85,6 +89,7 @@ function text(v: unknown, max: number): string {
 export function parseInvoiceDesign(raw: unknown): InvoiceDesign {
     const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>
     const show = (r.show && typeof r.show === "object" ? r.show : {}) as Record<string, unknown>
+    const terms = parsePaymentTerms(r.defaultPaymentTerms)
     const accent = typeof r.accentColor === "string" && HEX.test(r.accentColor) ? r.accentColor.toLowerCase() : null
     return {
         accentColor: accent && contrastOnWhite(accent) >= MIN_ACCENT_CONTRAST ? accent : null,
@@ -95,6 +100,7 @@ export function parseInvoiceDesign(raw: unknown): InvoiceDesign {
         footer: text(r.footer, DESIGN_LIMITS.footer),
         defaultNotes: text(r.defaultNotes, DESIGN_LIMITS.defaultNotes),
         defaultTerms: text(r.defaultTerms, DESIGN_LIMITS.defaultTerms),
+        defaultPaymentTerms: terms === "CUSTOM" ? null : terms,
     }
 }
 

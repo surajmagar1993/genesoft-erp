@@ -1,5 +1,6 @@
 "use server"
 
+import { parsePaymentTerms } from "@/lib/payment-terms"
 import { prisma } from "@/lib/prisma"
 import { recordContactTransaction } from "@/lib/contact-ledger"
 import { getTenantId, getTenantManagerId, getTenantWriterId, hasModuleAccess } from "@/lib/get-tenant-id"
@@ -43,6 +44,8 @@ export interface Contact {
   tax_exemption_reason?: string | null
   tax_exemption_certificate?: string | null
   customer_group: string
+  /** PaymentTerms code; empty = the business default */
+  payment_terms?: string | null
   country_code?: string | null
   currency_code: string
   credit_limit?: number | null
@@ -104,6 +107,7 @@ export async function getContacts(
       mobile: c.mobile,
       website: c.website,
       customer_group: c.customerGroup || "retail",
+      payment_terms: c.paymentTerms,
       country_code: c.countryCode,
       currency_code: c.currencyCode,
       gstin: c.gstin,
@@ -159,6 +163,7 @@ export async function getContactById(id: string): Promise<Contact | null> {
       mobile: c.mobile,
       website: c.website,
       customer_group: c.customerGroup || "retail",
+      payment_terms: c.paymentTerms,
       country_code: c.countryCode,
       currency_code: c.currencyCode,
       gstin: c.gstin,
@@ -245,6 +250,7 @@ export async function createContact(
         mobile: formData.mobile || null,
         website: formData.website || null,
         customerGroup: formData.customer_group || "retail",
+        paymentTerms: parsePaymentTerms(formData.payment_terms),
         // Left blank on the form → the business's own country and currency
         countryCode: formData.country_code || defaults.countryCode,
         currencyCode: formData.currency_code || defaults.currencyCode,
@@ -321,6 +327,8 @@ export async function updateContact(
         mobile: formData.mobile,
         website: formData.website,
         customerGroup: formData.customer_group,
+        // Blank = back to the business default; left out = unchanged
+        paymentTerms: formData.payment_terms === undefined ? undefined : parsePaymentTerms(formData.payment_terms),
         // A blank country or currency on the form leaves the saved one as it is
         countryCode: formData.country_code || undefined,
         currencyCode: formData.currency_code || undefined,
