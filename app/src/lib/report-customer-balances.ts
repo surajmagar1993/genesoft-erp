@@ -4,7 +4,7 @@ import { toBaseRate } from "@/lib/exchange-rates"
 import { CREDIT_APPLICATION_PREFIX } from "@/lib/ledger"
 import { tenantTimeZone } from "@/lib/timezone"
 import { docDay, widenedRange } from "@/lib/ageing"
-import { openInvoicesAsOf } from "@/lib/report-receivables"
+import { openBillsAsOf, openInvoicesAsOf } from "@/lib/report-receivables"
 
 export interface CustomerBalanceRow {
     contactId: string
@@ -58,9 +58,57 @@ export async function customerBalances(tenantId: string, from: string, to: strin
     for (const i of invoices) await add(i.contactId, i.contact?.displayName, "invoiced", i.total, i.currencyCode, i.exchangeRate)
     for (const p of payments) await add(p.invoice?.contactId, p.invoice?.contact?.displayName, "received", p.amount, p.currencyCode, p.exchangeRate)
     for (const c of credits) await add(c.contactId, c.contact?.displayName, "credited", c.total, c.currencyCode, c.exchangeRate)
-    for (const o of open.rows) row(o.contactId, o.customer).balanceDue += o.balance
+    for (const o of open.rows) row(o.contactId, o.party).balanceDue += o.balance
     const rows = [...map.values()]
         .map((r) => ({ ...r, invoiced: roundMoney(r.invoiced), received: roundMoney(r.received), credited: roundMoney(r.credited), balanceDue: roundMoney(r.balanceDue) }))
         .sort((a, b) => b.balanceDue - a.balanceDue || a.customer.localeCompare(b.customer))
+    return { rows, base, unconverted }
+}
+
+export interface VendorBalanceRow {
+    contactId: string
+    vendor: string
+    billed: number
+    paid: number
+    /** Unpaid bills on the last day (= the AP ageing total for that day) */
+    balanceDue: number
+}
+
+/** Per vendor for a period: billed (issued bills dated in it), paid (payments on bills dated in it), and what was still owed at the end */
+export async function vendorBalances(tenantId: string, from: string, to: string): Promise<{ rows: VendorBalanceRow[]; base: string; unconverted: number }> {
+    const window = widenedRange(from, to)
+    const [open, billsAll, paymentsAll, timeZone] = await Promise.all([
+        openBillsAsOf(tenantId, to),
+        prisma.bill.findMany({ where: { tenantId, status: { notIn: ["DRAFT", "VOID"] }, billDate: window }, select: { billDate: true, contactId: true, total: true, currencyCode: true, exchangeRate: true, contact: { select: { displayName: true } } } }),
+        prisma.payment.findMany({ where: { tenantId, billId: { not: null }, paymentDate: window }, select: { paymentDate: true, amount: true, currencyCode: true, exchangeRate: true, bill: { select: { contactId: true, contact: { select: { displayName: true } } } } } }),
+        tenantTimeZone(tenantId),
+    ])
+    const base = open.base
+    let unconverted = open.unconverted
+    const live = new Map<string, Promise<number | null>>()
+    const rate = (currency: string, stored: unknown) => {
+        if (currency === base || stored != null) return toBaseRate(currency, base, stored)
+        if (!live.has(currency)) live.set(currency, toBaseRate(currency, base, null))
+        return live.get(currency)!
+    }
+    const inPeriod = (d: Date) => { const day = docDay(d, timeZone); return day >= from && day <= to }
+    const map = new Map<string, VendorBalanceRow>()
+    const row = (id: string, name: string | undefined) => {
+        const r = map.get(id) ?? { contactId: id, vendor: name || "Vendor", billed: 0, paid: 0, balanceDue: 0 }
+        map.set(id, r)
+        return r
+    }
+    const add = async (id: string | null | undefined, name: string | undefined, key: "billed" | "paid", amount: unknown, currency: string, stored: unknown) => {
+        if (!id) return
+        const r = await rate(currency, stored)
+        if (r === null) { unconverted++; return }
+        row(id, name)[key] += Number(amount) * r
+    }
+    for (const b of billsAll) if (inPeriod(b.billDate)) await add(b.contactId, b.contact?.displayName, "billed", b.total, b.currencyCode, b.exchangeRate)
+    for (const p of paymentsAll) if (inPeriod(p.paymentDate)) await add(p.bill?.contactId, p.bill?.contact?.displayName, "paid", p.amount, p.currencyCode, p.exchangeRate)
+    for (const o of open.rows) row(o.contactId, o.party).balanceDue += o.balance
+    const rows = [...map.values()]
+        .map((r) => ({ ...r, billed: roundMoney(r.billed), paid: roundMoney(r.paid), balanceDue: roundMoney(r.balanceDue) }))
+        .sort((a, b) => b.balanceDue - a.balanceDue || a.vendor.localeCompare(b.vendor))
     return { rows, base, unconverted }
 }

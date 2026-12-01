@@ -2,7 +2,7 @@
 
 import { roundMoney } from "@/lib/gst-engine"
 import { businessToday } from "@/lib/attendance"
-import { ageingByCustomer, openInvoicesAsOf } from "@/lib/report-receivables"
+import { ageingByParty, openInvoicesAsOf } from "@/lib/report-receivables"
 import { getTenantId } from "@/lib/get-tenant-id"
 
 /** Module access checked by the tenant helpers (src/lib/access.ts) */
@@ -36,7 +36,7 @@ export async function getReceivablesOverview(limit = 10): Promise<{ summary: Rec
   const tenantId = await getTenantId(MODULE)
   const { today } = await businessToday(tenantId)
   const { rows, base, unconverted } = await openInvoicesAsOf(tenantId, today)
-  const ageing = ageingByCustomer(rows, 30)
+  const ageing = ageingByParty(rows, 30)
   const summary: ReceivableSummary = {
     totalOutstanding: ageing.total,
     totalOverdue: roundMoney(rows.filter((r) => r.daysPastDue > 0).reduce((s, r) => s + r.balance, 0)),
@@ -46,7 +46,7 @@ export async function getReceivablesOverview(limit = 10): Promise<{ summary: Rec
   }
   const map = new Map<string, DebtorSummary>()
   for (const r of rows) {
-    const d = map.get(r.contactId) ?? { contactId: r.contactId, displayName: r.customer, totalOwed: 0, overdue: 0, lastInvoiceDate: null }
+    const d = map.get(r.contactId) ?? { contactId: r.contactId, displayName: r.party, totalOwed: 0, overdue: 0, lastInvoiceDate: null }
     d.totalOwed += r.balance
     if (r.daysPastDue > 0) d.overdue += r.balance
     if (!d.lastInvoiceDate || r.date > d.lastInvoiceDate) d.lastInvoiceDate = r.date

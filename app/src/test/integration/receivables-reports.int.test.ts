@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { prisma } from "@/lib/prisma"
 import { createInvoice, type CreateInvoicePayload } from "@/app/actions/sales/invoices"
 import { createPayment } from "@/app/actions/finance/payments"
-import { ageingByCustomer, openInvoicesAsOf } from "@/lib/report-receivables"
+import { ageingByParty, openInvoicesAsOf } from "@/lib/report-receivables"
 import { customerBalances } from "@/lib/report-customer-balances"
 import { actAs, createCustomer, createTestTenant } from "./helpers"
 
@@ -37,20 +37,20 @@ describe("receivables reports", () => {
         const asOf = "2026-12-11"
         const open = await openInvoicesAsOf(tenant.id, asOf)
         expect(open.base).toBe("AED")
-        expect(open.rows.map((r) => [r.customer, r.balance, r.daysPastDue]).sort()).toEqual([
+        expect(open.rows.map((r) => [r.party, r.balance, r.daysPastDue]).sort()).toEqual([
             ["Alpha Trading", 500, -9],
             ["Alpha Trading", 700, 40],
             ["Beta Stores", 800, 71],
         ])
 
-        const by15 = ageingByCustomer(open.rows, 15)
+        const by15 = ageingByParty(open.rows, 15)
         expect(by15.labels).toEqual(["Current", "1–15", "16–30", "31–45", "Over 45"])
         expect(by15.rows).toEqual([
-            { contactId: a.id, customer: "Alpha Trading", buckets: [500, 0, 0, 700, 0], total: 1200 },
-            { contactId: b.id, customer: "Beta Stores", buckets: [0, 0, 0, 0, 800], total: 800 },
+            { contactId: a.id, party: "Alpha Trading", buckets: [500, 0, 0, 700, 0], total: 1200 },
+            { contactId: b.id, party: "Beta Stores", buckets: [0, 0, 0, 0, 800], total: 800 },
         ])
         expect(by15.totals).toEqual([500, 0, 0, 700, 800])
-        const by30 = ageingByCustomer(open.rows, 30)
+        const by30 = ageingByParty(open.rows, 30)
         expect(by30.totals).toEqual([500, 0, 700, 800, 0])
         expect(by30.total).toBe(2000)
 

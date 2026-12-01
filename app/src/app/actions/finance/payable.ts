@@ -1,7 +1,8 @@
 "use server"
 
-import { prisma } from "@/lib/prisma"
-import { pick, toRow } from "@/lib/pg-row"
+import { roundMoney } from "@/lib/gst-engine"
+import { businessToday } from "@/lib/attendance"
+import { ageingByParty, openBillsAsOf } from "@/lib/report-receivables"
 import { getTenantId } from "@/lib/get-tenant-id"
 
 /** Module access checked by the tenant helpers (src/lib/access.ts) */
@@ -10,13 +11,14 @@ const MODULE = "finance" as const
 export interface PayableSummary {
   totalOutstanding: number
   totalOverdue: number
-  agingBuckets: {
-    current: number // 0-30 days
-    thirtyToSixty: number // 31-60 days
-    sixtyToNinety: number // 61-90 days
-    ninetyPlus: number // 90+ days
-  }
+  /** Bills falling due today or in the next 7 days (not yet overdue) */
+  dueNext7Days: number
+  /** 30-day steps: Current (not due yet), 1–30, 31–60, 61–90, Over 90 days past due */
+  agingBuckets: { label: string; value: number }[]
+  /** The business's currency (every amount is converted to it) */
   currency: string
+  /** Foreign-currency bills left out because their rate isn't known */
+  unconverted: number
 }
 
 export interface CreditorSummary {
@@ -28,140 +30,34 @@ export interface CreditorSummary {
 }
 
 /**
- * Get global payable metrics for the dashboard
+ * What the business owes suppliers today (its calendar day): summary and top creditors from one read of the
+ * same source as the AP ageing reports (openBillsAsOf): issued bills only, after payments, in its currency.
  */
-export async function getPayableSummary(): Promise<PayableSummary> {
+export async function getPayablesOverview(limit = 10): Promise<{ summary: PayableSummary; creditors: CreditorSummary[] }> {
   const tenantId = await getTenantId(MODULE)
-  const now = new Date()
-
-  // Fetch all non-paid bills
-  const bills = (await prisma.bill.findMany({ where: { tenantId, status: { notIn: ["PAID", "VOID"] } } }))
-    .map((b) => pick(toRow("Bill", b), ["id", "total", "status", "bill_date", "due_date", "currency_code"]) as { id: string; total: number; status: string; bill_date: string; due_date: string | null; currency_code: string })
-
-  // Fetch all outbound payments for these bills
-  const billIds = bills?.map(b => b.id) || []
-  let payments: { bill_id: string | null; amount: number }[] = []
-  
-  if (billIds.length > 0) {
-    payments = (await prisma.payment.findMany({ where: { tenantId, billId: { in: billIds }, type: "OUTBOUND" }, select: { billId: true, amount: true } }))
-      .map((p) => ({ bill_id: p.billId, amount: Number(p.amount) }))
-  }
-
+  const { today } = await businessToday(tenantId)
+  const { rows, base, unconverted } = await openBillsAsOf(tenantId, today)
+  const ageing = ageingByParty(rows, 30)
+  const sum = (pred: (d: number) => boolean) => roundMoney(rows.filter((r) => pred(r.daysPastDue)).reduce((s, r) => s + r.balance, 0))
   const summary: PayableSummary = {
-    totalOutstanding: 0,
-    totalOverdue: 0,
-    agingBuckets: {
-      current: 0,
-      thirtyToSixty: 0,
-      sixtyToNinety: 0,
-      ninetyPlus: 0,
-    },
-    currency: bills?.[0]?.currency_code || "INR"
+    totalOutstanding: ageing.total,
+    totalOverdue: sum((d) => d > 0),
+    dueNext7Days: sum((d) => d <= 0 && d >= -7),
+    agingBuckets: ageing.labels.map((label, i) => ({ label, value: ageing.totals[i] })),
+    currency: base,
+    unconverted,
   }
-
-  for (const bill of bills ?? []) {
-    const totalPayments = payments
-      .filter(p => p.bill_id === bill.id)
-      .reduce((sum, p) => sum + Number(p.amount || 0), 0)
-    
-    const balance = Number(bill.total || 0) - totalPayments
-    if (balance <= 0) continue
-
-    summary.totalOutstanding += balance
-
-    const dueDate = new Date(bill.due_date || bill.bill_date)
-    const diffDays = Math.floor((now.getTime() - dueDate.getTime()) / (1000 * 3600 * 24))
-
-    if (dueDate < now) {
-      summary.totalOverdue += balance
-    }
-
-    // Aging buckets based on Days Past Due (DPD)
-    if (diffDays <= 30) {
-      summary.agingBuckets.current += balance
-    } else if (diffDays <= 60) {
-      summary.agingBuckets.thirtyToSixty += balance
-    } else if (diffDays <= 90) {
-      summary.agingBuckets.sixtyToNinety += balance
-    } else {
-      summary.agingBuckets.ninetyPlus += balance
-    }
+  const map = new Map<string, CreditorSummary>()
+  for (const r of rows) {
+    const c = map.get(r.contactId) ?? { contactId: r.contactId, displayName: r.party, totalOwed: 0, overdue: 0, lastBillDate: null }
+    c.totalOwed += r.balance
+    if (r.daysPastDue > 0) c.overdue += r.balance
+    if (!c.lastBillDate || r.date > c.lastBillDate) c.lastBillDate = r.date
+    map.set(r.contactId, c)
   }
-
-  // Round values
-  summary.totalOutstanding = parseFloat(summary.totalOutstanding.toFixed(2))
-  summary.totalOverdue = parseFloat(summary.totalOverdue.toFixed(2))
-  summary.agingBuckets.current = parseFloat(summary.agingBuckets.current.toFixed(2))
-  summary.agingBuckets.thirtyToSixty = parseFloat(summary.agingBuckets.thirtyToSixty.toFixed(2))
-  summary.agingBuckets.sixtyToNinety = parseFloat(summary.agingBuckets.sixtyToNinety.toFixed(2))
-  summary.agingBuckets.ninetyPlus = parseFloat(summary.agingBuckets.ninetyPlus.toFixed(2))
-
-  return summary
-}
-
-/**
- * Get top creditors (vendors) grouped by contact
- */
-export async function getTopCreditors(limit = 10): Promise<CreditorSummary[]> {
-  const tenantId = await getTenantId(MODULE)
-  const now = new Date()
-
-  // Fetch bills with contact info
-  const bills = (await prisma.bill.findMany({ where: { tenantId, status: { notIn: ["PAID", "VOID"] } }, include: { contact: { select: { displayName: true } } } }))
-    .map((b) => ({
-      ...(pick(toRow("Bill", b), ["id", "total", "status", "bill_date", "due_date", "contact_id"]) as { id: string; total: number; status: string; bill_date: string; due_date: string | null; contact_id: string }),
-      contacts: { display_name: b.contact.displayName },
-    }))
-
-  // Fetch payments
-  const billIds = bills?.map(b => b.id) || []
-  let payments: { bill_id: string | null; amount: number }[] = []
-  
-  if (billIds.length > 0) {
-    payments = (await prisma.payment.findMany({ where: { tenantId, billId: { in: billIds }, type: "OUTBOUND" }, select: { billId: true, amount: true } }))
-      .map((p) => ({ bill_id: p.billId, amount: Number(p.amount) }))
-  }
-
-  const creditorMap = new Map<string, CreditorSummary>()
-
-  for (const bill of bills ?? []) {
-    const totalPayments = payments
-      .filter(p => p.bill_id === bill.id)
-      .reduce((sum, p) => sum + Number(p.amount || 0), 0)
-    
-    const balance = Number(bill.total || 0) - totalPayments
-    if (balance <= 0) continue
-
-    const contactId = bill.contact_id
-    const displayName = (bill.contacts)?.display_name || "Unknown Vendor"
-    const isOverdue = bill.due_date && new Date(bill.due_date) < now
-
-    if (!creditorMap.has(contactId)) {
-      creditorMap.set(contactId, {
-        contactId,
-        displayName,
-        totalOwed: 0,
-        overdue: 0,
-        lastBillDate: bill.bill_date
-      })
-    }
-
-    const creditor = creditorMap.get(contactId)!
-    creditor.totalOwed += balance
-    if (isOverdue) creditor.overdue += balance
-    
-    // Track most recent bill
-    if (!creditor.lastBillDate || new Date(bill.bill_date) > new Date(creditor.lastBillDate)) {
-      creditor.lastBillDate = bill.bill_date
-    }
-  }
-
-  return Array.from(creditorMap.values())
+  const creditors = [...map.values()]
+    .map((c) => ({ ...c, totalOwed: roundMoney(c.totalOwed), overdue: roundMoney(c.overdue) }))
     .sort((a, b) => b.totalOwed - a.totalOwed)
     .slice(0, limit)
-    .map(c => ({
-      ...c,
-      totalOwed: parseFloat(c.totalOwed.toFixed(2)),
-      overdue: parseFloat(c.overdue.toFixed(2))
-    }))
+  return { summary, creditors }
 }

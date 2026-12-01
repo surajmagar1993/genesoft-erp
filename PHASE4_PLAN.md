@@ -1,6 +1,6 @@
 # Phase 4 plan: Reports (from ZOHO_COMPARISON.md)
 
-> **Written:** 2026-12-01 | **Status:** Steps 0–1 done 2026-12-01; Step 2 next | Comparison: `ZOHO_COMPARISON.md` Part 3 (Phase 4) | Phases 1–3: `PHASE1_PLAN.md`, `PHASE2_PLAN.md`, `PHASE3_PLAN.md` (done)
+> **Written:** 2026-12-01 | **Status:** Steps 0–2 done 2026-12-01; Step 3 next | Comparison: `ZOHO_COMPARISON.md` Part 3 (Phase 4) | Phases 1–3: `PHASE1_PLAN.md`, `PHASE2_PLAN.md`, `PHASE3_PLAN.md` (done)
 
 ## Owner decisions (2026-12-01)
 - **Ageing:** by days past the due date; each business picks 15-day steps (Current, 1–15, 16–30, 31–45, over 45) or 30-day steps (Current, 1–30, 31–60, 61–90, over 90) on the report, kept in the link.
@@ -31,7 +31,8 @@ One Reports area that answers the questions a small business asks every week —
 - **AR ageing summary** (one row per customer, buckets by the chosen steps) and **AR ageing details** (each unpaid invoice with days overdue), as of a date.
 - **Customer balances** (invoiced, received, credits, balance) for a period.
 
-### Step 2: Payables
+### Step 2: Payables ✅ done 2026-12-01
+> Built: the receivables loader made generic (`openAsOf` → `openInvoicesAsOf` / `openBillsAsOf`, `party` = customer or vendor, `ageingByParty`); shared `AgeingReport` component for both ageing pages; `/finance/reports/payables-ageing` (as of, 15/30-day steps, by vendor or each bill) and `/finance/reports/vendor-balances` (billed, paid, balance due). The Payables page (`getPayablesOverview`, one read) had the same bugs as Receivables (drafts counted, currencies mixed) plus an invented "Coming due (next 7 days)" = half of everything not due; it now shows the real bills due today to 7 days ahead. Integration test: payments after the day ignored, drafts left out, AP ageing total = vendor balances total, other tenant sees nothing.
 - **AP ageing summary and details** for bills; **vendor balances**.
 
 ### Step 3: Sales

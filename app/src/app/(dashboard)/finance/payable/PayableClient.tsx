@@ -24,19 +24,17 @@ interface PayableClientProps {
 
 export default function PayableClient({ summary, creditors }: PayableClientProps) {
 
-  const agingBuckets = [
-    { label: "0-30 Days", value: summary.agingBuckets.current, color: "bg-indigo-500" },
-    { label: "31-60 Days", value: summary.agingBuckets.thirtyToSixty, color: "bg-amber-400" },
-    { label: "61-90 Days", value: summary.agingBuckets.sixtyToNinety, color: "bg-orange-500" },
-    { label: "90+ Days", value: summary.agingBuckets.ninetyPlus, color: "bg-red-600" },
-  ]
+  // Current (not due yet), 1–30, 31–60, 61–90, Over 90 days past due
+  const colors = ["bg-emerald-600", "bg-indigo-500", "bg-amber-400", "bg-orange-500", "bg-red-600"]
+  const agingBuckets = summary.agingBuckets.map((b, i) => ({ label: i === 0 ? "Not due yet" : `${b.label} days overdue`, value: b.value, color: colors[i] }))
 
   const maxBucketValue = Math.max(...agingBuckets.map(b => b.value), 1)
 
   const handleExport = () => {
     const headers = ["Vendor", "Total Owed", "Overdue", "Currency"]
     const rows = creditors.map(c => [
-      `"${c.displayName.replace(/"/g, '""')}"`,
+      // Quoted, and a leading = + - @ (or tab / CR) defused so Excel doesn't run it as a formula
+      `"${(/^[=+\-@\t\r]/.test(c.displayName) ? "'" : "") + c.displayName.replace(/"/g, '""')}"`,
       c.totalOwed,
       c.overdue,
       summary.currency
@@ -70,6 +68,12 @@ export default function PayableClient({ summary, creditors }: PayableClientProps
         </div>
       </div>
 
+      {summary.unconverted > 0 && (
+        <p role="status" className="text-sm text-amber-800 dark:text-amber-300">
+          {summary.unconverted} foreign-currency bill{summary.unconverted > 1 ? "s are" : " is"} left out of these totals: no exchange rate was found.
+        </p>
+      )}
+
       {/* Stats Grid */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card className="hover:shadow-md transition-shadow">
@@ -102,11 +106,11 @@ export default function PayableClient({ summary, creditors }: PayableClientProps
 
         <Card className="hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Coming Due (Next 7d)</CardTitle>
+            <CardTitle className="text-sm font-medium">Due in the next 7 days</CardTitle>
             <Calendar className="h-4 w-4 text-blue-700 dark:text-blue-400" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatCurrency(summary.agingBuckets.current / 2, summary.currency)}</div>
+            <div className="text-2xl font-bold">{formatCurrency(summary.dueNext7Days, summary.currency)}</div>
             <p className="text-xs text-muted-foreground mt-1">
               Prepare for cash outflow
             </p>
@@ -115,11 +119,11 @@ export default function PayableClient({ summary, creditors }: PayableClientProps
 
         <Card className="hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Aging Bucket (90+)</CardTitle>
+            <CardTitle className="text-sm font-medium">Over 90 days overdue</CardTitle>
             <Clock className="h-4 w-4 text-red-700 dark:text-red-400" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatCurrency(summary.agingBuckets.ninetyPlus, summary.currency)}</div>
+            <div className="text-2xl font-bold">{formatCurrency(summary.agingBuckets[4]?.value ?? 0, summary.currency)}</div>
             <p className="text-xs text-muted-foreground mt-1">
               Critically overdue
             </p>

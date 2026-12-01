@@ -23,6 +23,14 @@ export const REPORT_GROUPS: { group: string; reports: ReportEntry[] }[] = [
         ],
     },
     {
+        group: "Payables",
+        reports: [
+            { title: "Payables ageing", description: "What you owe each supplier, by days past the due date (15- or 30-day steps), as of a day.", href: "/finance/reports/payables-ageing", module: "finance", min: "VIEW" },
+            { title: "Payables ageing: each bill", description: "Every unpaid bill with its days overdue.", href: "/finance/reports/payables-ageing?view=details", module: "finance", min: "VIEW" },
+            { title: "Vendor balances", description: "Billed, paid and balance due per supplier for a period.", href: "/finance/reports/vendor-balances", module: "finance", min: "VIEW" },
+        ],
+    },
+    {
         group: "Accounts",
         reports: [
             { title: "Profit and loss, by month, cash flow", description: "Income and costs for a period, month by month, and money in and out.", href: "/finance/reports", module: "finance", min: "VIEW" },

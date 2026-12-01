@@ -1,4 +1,4 @@
-import { getPayableSummary, getTopCreditors } from "@/app/actions/finance/payable"
+import { getPayablesOverview } from "@/app/actions/finance/payable"
 import PayableClient from "./PayableClient"
 
 export const metadata = {
@@ -7,8 +7,7 @@ export const metadata = {
 }
 
 export default async function PayablePage() {
-  const summary = await getPayableSummary()
-  const creditors = await getTopCreditors()
+  const { summary, creditors } = await getPayablesOverview()
 
   return <PayableClient summary={summary} creditors={creditors} />
 }
