@@ -13,7 +13,8 @@ import { safeAction } from "@/lib/safe-action"
 import { logTenantAudit } from "@/lib/tenant-audit"
 import { businessToday } from "@/lib/attendance"
 import { isUuid } from "@/lib/utils"
-import { CHECKLIST_KINDS, STARTER_CHECKLISTS, TASK_OWNERS, addDays, canTick, cleanChecklistItems, isChecklistKind, type ChecklistItemInput, type ChecklistKind } from "@/lib/checklists"
+import { createEmployeeChecklist } from "@/lib/checklist-store"
+import { CHECKLIST_KINDS, STARTER_CHECKLISTS, TASK_OWNERS, canTick, cleanChecklistItems, isChecklistKind, type ChecklistItemInput, type ChecklistKind } from "@/lib/checklists"
 
 /** Full HR writes lists, starts, waives and deletes; owners tick their own tasks (self-service, module-free) */
 const MODULE = "hr"
@@ -112,19 +113,11 @@ async function _startChecklist(input: { employeeId: string; templateId: string; 
     await assertTenantRefs(tenantId, { employee: input.employeeId })
     const t = isUuid(input.templateId) ? await prisma.checklistTemplate.findFirst({ where: { id: input.templateId, tenantId } }) : null
     if (!t || !isChecklistKind(t.kind)) throw new Error("Checklist not found")
+    if (t.kind !== "ONBOARDING") throw new Error("Offboarding starts with the exit (Start exit on the employee page)")
     const start = realDay(input.startDate)
     if (!start) throw new Error("Choose the start day")
-    const items = cleanChecklistItems(t.items)
     const user = await getCurrentUser()
-    const row = await prisma.$transaction(async (tx) => {
-        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`checklist:${tenantId}:${input.employeeId}`}))`
-        if (await tx.employeeChecklist.count({ where: { tenantId, employeeId: input.employeeId, kind: t.kind, completedAt: null } })) {
-            throw new Error(`${CHECKLIST_KINDS[t.kind as ChecklistKind]} has already started for this person`)
-        }
-        const c = await tx.employeeChecklist.create({ data: { tenantId, employeeId: input.employeeId, kind: t.kind, name: t.name, startDate: new Date(`${start}T00:00:00Z`), createdBy: user?.id ?? null }, select: { id: true } })
-        await tx.employeeChecklistItem.createMany({ data: items.map((it, i) => ({ tenantId, checklistId: c.id, title: it.title, owner: it.owner, dueDate: new Date(`${addDays(start, it.dueDays)}T00:00:00Z`), sort: i })) })
-        return c
-    })
+    const row = await prisma.$transaction((tx) => createEmployeeChecklist(tx, { tenantId, employeeId: input.employeeId, template: t, start, createdBy: user?.id ?? null }))
     await logTenantAudit(tenantId, "CHECKLIST_STARTED", { target: { type: "employee", id: input.employeeId }, metadata: { checklist: t.name } })
     revalidatePath(`/hr/employees/${input.employeeId}`)
     return row
@@ -200,6 +193,8 @@ async function _deleteChecklist(id: string): Promise<{ done: true }> {
     const tenantId = await hr()
     const c = isUuid(id) ? await prisma.employeeChecklist.findFirst({ where: { id, tenantId }, select: { employeeId: true, name: true } }) : null
     if (!c) throw new Error("Checklist not found")
+    // An open exit's clearances can't be removed (that would skip them): cancel the exit instead
+    if (await prisma.employeeExit.count({ where: { tenantId, checklistId: id, status: "OPEN" } })) throw new Error("These are the clearances of an exit in progress. Mark tasks not needed, or cancel the exit.")
     await prisma.employeeChecklist.deleteMany({ where: { id, tenantId } })
     await logTenantAudit(tenantId, "CHECKLIST_DELETED", { target: { type: "employee", id: c.employeeId }, metadata: { checklist: c.name } })
     revalidatePath(`/hr/employees/${c.employeeId}`)

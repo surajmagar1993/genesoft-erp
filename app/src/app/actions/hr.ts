@@ -558,6 +558,10 @@ async function _updateEmployee(employeeId: string, data: UpdateEmployeeInput) {
         }
     }
     if (data.joiningDate !== undefined && data.joiningDate && !parseLeaveDate(data.joiningDate)) throw new Error("Choose a valid joining date")
+    // Someone with an exit in progress leaves through it (clearances first), not by a status change here
+    if (data.status && hasLeft(data.status) && !hasLeft(existing.status) && (await prisma.employeeExit.count({ where: { tenantId, employeeId, status: "OPEN" } }))) {
+        throw new Error("An exit is in progress for this person: complete it on their employee page (or cancel it first)")
+    }
     const exitDate = exitDateFor(data.status ?? existing.status, data.exitDate, existing.exitDate, data.status !== undefined && !hasLeft(existing.status), data.joiningDate ? parseLeaveDate(data.joiningDate) : existing.joiningDate)
     const existingEmergency = (existing.emergencyContact || {}) as { name?: string; phone?: string }
 

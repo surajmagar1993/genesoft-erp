@@ -1,6 +1,6 @@
 # Phase 5 plan: HR lifecycle (from ZOHO_COMPARISON.md)
 
-> **Written:** 2026-12-02 | **Status:** Steps 0–4 done 2026-12-02 (migrations 19–22), Step 5 next | Comparison: `ZOHO_COMPARISON.md` Part 3 (Phase 5) | Phases 1–4: `PHASE1_PLAN.md` … `PHASE4_PLAN.md` (done)
+> **Written:** 2026-12-02 | **Status:** Steps 0–5 done 2026-12-02 (migrations 19–23), Step 6 next | Comparison: `ZOHO_COMPARISON.md` Part 3 (Phase 5) | Phases 1–4: `PHASE1_PLAN.md` … `PHASE4_PLAN.md` (done)
 
 ## Owner decisions (2026-12-02)
 - **The salary figure is the monthly gross** (asked in Step 3: the form said "Monthly basic salary" while payroll already split it into basic 50%, HRA… as gross). Payroll unchanged; renamed "Monthly gross salary" on the form, the employee dialog, revisions and letters (`{monthlySalary}`; `{basicSalary}` kept as an alias for templates saved earlier).
@@ -48,7 +48,8 @@
 - `checklist_templates` + items (kind onboarding/offboarding, task, owner HR / manager / employee, due days from start) and `employee_checklists` + items (copied, done by/at, waived with reason); migration. HR Settings → Checklists.
 - Start onboarding from a new employee or from hiring a candidate (offer letter from the Offered stage, appointment letter on hire). Employee page → Onboarding progress; My Space shows the employee's own tasks; HR list of people being onboarded.
 
-### Step 5: Offboarding
+### Step 5: Offboarding ✅ done 2026-12-02 (migration `23_employee_exits` applied)
+> Built: `employee_exits` and `actions/hr/exits.ts` (Full HR only). Start exit (resignation/termination, notice day, last working day, reason HR-only, offboarding checklist from the notice day, or an already-open offboarding list linked): the person stays Active. Exit interview: the business's questions (HR Settings → Exit interview questions, `settings.hr.exitQuestions`), answers kept with the questions as asked, HR-only, never in the activity log. Complete exit: only on/after the last working day, every clearance done or waived (checklist row locked), not if the status was changed on the form meanwhile; sets Resigned/Terminated and the last working day; then links to the relieving and experience letters. Cancel exit (withdrawn): kept as cancelled, its offboarding tasks removed. The employee form refuses Resigned/Terminated while an exit is open; offboarding lists start only with an exit and can't be deleted while it's open; a rehire (back to Active) starts afresh. HR → Exits page (`/hr/exits`, menu). **Payroll fix:** people who left during the month are now on that month's pay run, paid up to their last working day (days after it unpaid, like days before joining); before, anyone not Active was left out entirely. Test `exits.int.test.ts`.
 - Start an exit: resignation or termination, notice period, last working day (sets `exitDate`/status through `exitDateFor`), offboarding checklist (handover, asset return, clearances by owner), exit interview (questions written by the business, answers HR-only).
 - "Complete exit" only when every clearance is done or waived; then relieving and experience letters. HR list of exits in progress.
 

@@ -414,7 +414,8 @@ async function _generatePayRun(
 
     // Fetch active employees
     const employees = await prisma.employee.findMany({
-        where: { tenantId, status: "ACTIVE" },
+        // Active staff, and people who left during or after this month (paid up to their last working day)
+        where: { tenantId, OR: [{ status: "ACTIVE" }, { status: { in: ["RESIGNED", "TERMINATED"] }, exitDate: { gte: new Date(Date.UTC(periodYear, periodMonth - 1, 1)) } }] },
         include: {
             salaryStructure: true,
             // Attendance and leave dates are calendar days at UTC midnight: the month's days the same way
@@ -547,10 +548,11 @@ async function _generatePayRun(
         // aren't: a business that doesn't track attendance isn't docked for it
         let absentDays = 0
         const joinedDay = emp.joiningDate ? emp.joiningDate.toISOString().slice(0, 10) : ""
+        const leftDay = emp.exitDate && (emp.status === "RESIGNED" || emp.status === "TERMINATED") ? emp.exitDate.toISOString().slice(0, 10) : ""
         attendances.forEach((att: { date: Date; status: string }) => {
             const key = dayKey(new Date(att.date))
-            // Covered by leave, before joining (counted below) or not a working day: not docked
-            if (leaveDays.has(key) || key < joinedDay || !isWorkingDay(new Date(`${key}T00:00:00Z`), calendarAll)) return
+            // Covered by leave, before joining or after leaving (counted below) or not a working day: not docked
+            if (leaveDays.has(key) || key < joinedDay || (leftDay && key > leftDay) || !isWorkingDay(new Date(`${key}T00:00:00Z`), calendarAll)) return
             if (att.status === "ABSENT") absentDays += 1
             else if (att.status === "HALF_DAY") absentDays += 0.5
         })
@@ -563,6 +565,13 @@ async function _generatePayRun(
             unpaidLeaveDays += before
             // No attendance recorded: present from the joining day, not the whole month
             if (attendances.length === 0) presentDays = Math.max(0, presentDays - before)
+        }
+        // Left during this month: the days after the last working day aren't paid
+        const left = leftDay ? new Date(`${leftDay}T00:00:00Z`) : null
+        if (left && left >= monthStartUtc && left < monthEndUtc) {
+            const after = Math.round((monthEndUtc.getTime() - left.getTime()) / DAY_MS)
+            unpaidLeaveDays += after
+            if (attendances.length === 0) presentDays = Math.max(0, presentDays - after)
         }
         // Never more unpaid days than the month has
         unpaidLeaveDays = Math.min(unpaidLeaveDays, daysInMonth)

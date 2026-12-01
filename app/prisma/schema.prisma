@@ -118,6 +118,7 @@ model Tenant {
   checklistTemplates     ChecklistTemplate[]
   employeeChecklists     EmployeeChecklist[]
   employeeChecklistItems EmployeeChecklistItem[]
+  employeeExits          EmployeeExit[]
   payrollRuns            PayrollRun[]
   payslips               Payslip[]
   boms                   BillOfMaterials[]
@@ -1498,6 +1499,7 @@ model Employee {
   letters               EmployeeLetter[]
   salaryRevisions       SalaryRevision[]
   checklists            EmployeeChecklist[]
+  exits                 EmployeeExit[]
 
   @@unique([tenantId, employeeNumber])
   @@unique([tenantId, email])
@@ -4445,4 +4447,34 @@ model EmployeeChecklistItem {
 
   @@index([checklistId])
   @@map("employee_checklist_items")
+}
+
+/// Someone leaving (Phase 5 Step 5): open while they work their notice and clear the offboarding checklist; completing it sets
+/// the employee's status and last working day. The reason and exit interview are for Full HR only.
+model EmployeeExit {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId       String    @map("tenant_id") @db.Uuid
+  employeeId     String    @map("employee_id") @db.Uuid
+  /// RESIGNATION | TERMINATION
+  type           String
+  /// OPEN | COMPLETED | CANCELLED
+  status         String    @default("OPEN")
+  /// Day the resignation was given or the termination decided (calendar day at UTC midnight)
+  noticeDate     DateTime  @map("notice_date")
+  lastWorkingDay DateTime  @map("last_working_day")
+  reason         String?
+  checklistId    String?   @map("checklist_id") @db.Uuid
+  /// [{ question, answer }] as asked (questions from settings.hr.exitQuestions)
+  interview      Json?
+  interviewedAt  DateTime? @map("interviewed_at")
+  completedAt    DateTime? @map("completed_at")
+  createdBy      String?   @map("created_by") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, status])
+  @@index([employeeId])
+  @@map("employee_exits")
 }

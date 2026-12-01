@@ -18,7 +18,13 @@ const date = (ymd: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric",
  * A person's onboarding (or offboarding) checklist on their employee page: start it (HR), tick tasks (each by its
  * owner; HR any), waive a task with a reason (HR). `today` marks overdue tasks.
  */
-export function ChecklistCard({ employeeId, kind, hr, templates, defaultStart, today }: {
+export function ChecklistCard({ employeeId, kind, hr, templates, defaultStart, today, canStart = true, refreshKey = 0, onChanged }: {
+    /** Called after a tick, waive or delete (the exit card re-reads its progress) */
+    onChanged?: () => void
+    /** Offboarding starts with the exit, not here */
+    canStart?: boolean
+    /** Changes when something else (the exit card) started or removed a checklist */
+    refreshKey?: number
     employeeId: string
     kind: ChecklistKind
     hr: boolean
@@ -39,13 +45,14 @@ export function ChecklistCard({ employeeId, kind, hr, templates, defaultStart, t
         let live = true
         employeeChecklists(employeeId).then((r) => { if (live) setLists(unwrap(r).filter((c) => c.kind === kind)) }).catch(() => { if (live) setLoadError(true) })
         return () => { live = false }
-    }, [employeeId, kind])
+    }, [employeeId, kind, refreshKey])
 
     const run = (work: () => Promise<unknown>, ok: string | null, fail: string) => start(async () => {
         try {
             await work()
             if (ok) toast.success(ok)
             await reload()
+            onChanged?.()
         } catch (err) {
             toast.error(err instanceof Error ? err.message : fail)
         }
@@ -80,7 +87,7 @@ export function ChecklistCard({ employeeId, kind, hr, templates, defaultStart, t
                 <p className="text-sm text-muted-foreground">Loading…</p>
             ) : (
                 <>
-                    {hr && !open && (
+                    {hr && canStart && !open && (
                         templates.length === 0 ? (
                             <p className="text-sm text-muted-foreground">No {label.toLowerCase()} checklist yet. <Link href="/hr/settings/checklists" className="font-medium text-primary underline-offset-4 hover:underline">Add one in HR settings</Link>.</p>
                         ) : (
@@ -99,7 +106,7 @@ export function ChecklistCard({ employeeId, kind, hr, templates, defaultStart, t
                             </form>
                         )
                     )}
-                    {lists.length === 0 && !hr && <p className="text-sm text-muted-foreground">Not started.</p>}
+                    {lists.length === 0 && (!hr || !canStart) && <p className="text-sm text-muted-foreground">{canStart ? "Not started." : "Starts when an exit is started."}</p>}
                     {lists.map((c) => (
                         <div key={c.id} className="space-y-2">
                             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
@@ -107,7 +114,7 @@ export function ChecklistCard({ employeeId, kind, hr, templates, defaultStart, t
                                     <span className="font-medium">{c.name}</span> · from {date(c.startDate)} · {c.done} of {c.total} done
                                     {c.completedAt && <span className="ml-2 inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400"><CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Complete {date(c.completedAt)}</span>}
                                 </p>
-                                {hr && <Button size="icon" variant="ghost" className="h-8 w-8" disabled={busy} onClick={() => remove(c)} aria-label={`Delete the ${c.name} checklist`}><Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" /></Button>}
+                                {hr && canStart && <Button size="icon" variant="ghost" className="h-8 w-8" disabled={busy} onClick={() => remove(c)} aria-label={`Delete the ${c.name} checklist`}><Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" /></Button>}
                             </div>
                             <progress className="h-1.5 w-full overflow-hidden rounded-full [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary [&::-moz-progress-bar]:bg-primary" value={c.done} max={c.total || 1} aria-label={`${c.done} of ${c.total} tasks done`} />
                             <ul className="divide-y">

@@ -11,6 +11,7 @@ import { EmployeeFilesCard } from "@/components/hr/employee-files-card"
 import { EmployeeLettersCard } from "@/components/hr/employee-letters-card"
 import { SalaryCard } from "@/components/hr/salary-card"
 import { ChecklistCard } from "@/components/hr/checklist-card"
+import { OffboardingSection } from "@/components/hr/exit-card"
 import { businessToday } from "@/lib/attendance"
 import { formatDocDate } from "../../../sales/invoices/invoice-status"
 import { canManageHR } from "../../settings/leave-types/can-manage"
@@ -25,7 +26,7 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
     const { id } = await params
     if (!isUuid(id)) notFound()
     const tenantId = await getTenantId("hr")
-    const [e, manager, canEdit, plan, config, revisionTemplate, checklistTemplates, { today }] = await Promise.all([
+    const [e, manager, canEdit, plan, config, letterTemplates, checklistTemplates, { today }] = await Promise.all([
         prisma.employee.findFirst({
             where: { id, tenantId },
             select: { id: true, displayName: true, employeeNumber: true, email: true, status: true, joiningDate: true, exitDate: true, employmentType: true, department: { select: { name: true } }, designation: { select: { title: true } }, manager: { select: { id: true, displayName: true } } },
@@ -34,11 +35,12 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
         hasModuleAccess("hr", "EDIT"),
         getEffectivePlan(tenantId),
         getPlanConfig(),
-        prisma.letterTemplate.findFirst({ where: { tenantId, kind: "SALARY_REVISION" }, orderBy: { createdAt: "asc" }, select: { id: true } }),
+        prisma.letterTemplate.findMany({ where: { tenantId, kind: { in: ["SALARY_REVISION", "RELIEVING", "EXPERIENCE"] } }, orderBy: { createdAt: "asc" }, select: { id: true, kind: true } }),
         prisma.checklistTemplate.findMany({ where: { tenantId }, orderBy: { name: "asc" }, select: { id: true, kind: true, name: true } }),
         businessToday(tenantId),
     ])
     if (!e) notFound()
+    const letterOf = (kind: string) => letterTemplates.find((t) => t.kind === kind)?.id ?? null
     const lifecycle = planAllows(config, plan.tier, "hr") && planAllows(config, plan.tier, "lifecycle")
     const row = (k: string, v: React.ReactNode) => (v ? <div className="flex justify-between gap-3 py-1"><dt className="text-muted-foreground">{k}</dt><dd className="text-right">{v}</dd></div> : null)
     return (
@@ -69,8 +71,9 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
             {manager && lifecycle && (
                 <>
                     <ChecklistCard employeeId={e.id} kind="ONBOARDING" hr templates={checklistTemplates.filter((t) => t.kind === "ONBOARDING")} defaultStart={e.joiningDate.toISOString().slice(0, 10)} today={today} />
-                    <SalaryCard employeeId={e.id} revisionLetterTemplateId={revisionTemplate?.id ?? null} />
+                    <SalaryCard employeeId={e.id} revisionLetterTemplateId={letterOf("SALARY_REVISION")} />
                     <EmployeeLettersCard employeeId={e.id} manager />
+                    <OffboardingSection employeeId={e.id} employeeName={e.displayName} hasLeft={e.status === "RESIGNED" || e.status === "TERMINATED"} today={today} templates={checklistTemplates.filter((t) => t.kind === "OFFBOARDING")} letterTemplates={{ relieving: letterOf("RELIEVING"), experience: letterOf("EXPERIENCE") }} />
                     <EmployeeFilesCard employeeId={e.id} manager />
                 </>
             )}
