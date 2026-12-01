@@ -9,6 +9,7 @@ Multi-tenant SaaS ERP & CRM built with Next.js 16, TypeScript, Tailwind CSS, Pri
 - **`MODULE_CHECKLIST.md`**: Roadmap of 120+ ERP modules.
 - **`TASK_TRACKER.md`**: Active development progress.
 - **`REMAINING_TASKS.md`**: Pending-only task list.
+- **`PHASE6_PLAN.md`**: Phase 6 (Books controls: locking, vendor credits, recurring bills/expenses, approvals, timesheets, bank reconciliation); planned 2026-12-02.
 - **`PHASE5_PLAN.md`**: Phase 5 (HR lifecycle) step by step; all steps (0–7) done 2026-12-02 (migrations 19–24).
 - **`PHASE4_PLAN.md`**: Phase 4 (Reports) step by step; all steps (0–6) done 2026-12-01 (migrations 17–18).
 - **`PHASE3_PLAN.md`**: Phase 3 (Forms) step by step; all steps (0–6) done 2026-12-01 (migrations 13–16).

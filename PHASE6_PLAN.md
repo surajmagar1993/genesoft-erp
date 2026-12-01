@@ -1,0 +1,47 @@
+# Phase 6 plan: Books controls and the rest (from ZOHO_COMPARISON.md)
+
+> **Written:** 2026-12-02 | **Status:** planned, Step 1 next | Comparison: `ZOHO_COMPARISON.md` Part 3 (Phase 6) | Phases 1–5: `PHASE1_PLAN.md` … `PHASE5_PLAN.md` (done)
+
+## Owner decisions (2026-12-02)
+- **In:** vendor credits; recurring bills and expenses; transaction locking; bank statement import and reconciliation; timesheets billed to clients; approval chains. **Out for now:** help desk, surveys, LMS, OKR, benefits.
+- **Recurring bills/expenses:** the daily job creates a **draft** for someone to check (amounts vary); nothing reaches the books unchecked.
+- **Transaction locking:** nothing dated on or before the lock date can be created, edited, deleted or voided; an **admin** can move the lock date back with a written reason (activity log), fix, and lock again.
+- **Approval chains:** per-business rules for **expenses, bills, purchase orders and timesheets**.
+- **Bank reconciliation:** **rebuild lean** on the existing tables (no demo seeding); the old parked screen goes.
+
+## What exists (audit, 2026-12-02)
+- Bills (`DRAFT/OPEN/PARTIALLY_PAID/PAID/VOID`), bill payments, expenses (`DRAFT/PENDING_APPROVAL/APPROVED/PAID/REJECTED/VOID`, one fixed approval step by MANAGER+), purchase orders, journals; all post through `postToLedger` / expense journals.
+- Customer credit notes with use-on-invoice and refunds (`actions/sales/credit-notes.ts`) — the model for vendor credits. Recurring invoices (`recurring_profiles`, daily job) — the model for recurring bills/expenses.
+- Projects: members with hourly rates, time entries (`isBillable`, `isBilled`), `createProjectInvoice` bills unbilled billable hours once. No weekly timesheet screen, no approval, no date range.
+- Bank: `bank_accounts`, `bank_statements`, `bank_transactions` tables; parked 1,900-line screen with demo seeding (`NEXT_PUBLIC_ENABLE_PARKED_MODULES`).
+- No period lock, no vendor credits, no approval rules.
+
+## Rules that apply throughout
+- Money with `roundMoney`, documents in the ledger via `postToLedger`, business's calendar days, tenant-scoped, every change audited; migrations shown to the owner before applying; no invented data.
+- From Step 1 on, every new write path checks the lock date.
+
+## Steps (each its own commit, checked in the browser, pushed with the owner's OK)
+
+### Step 0: Plan ✅ 2026-12-02
+
+### Step 1: Transaction locking
+- Lock date in `settings.books.lockDate` (no migration); Settings → (Finance) Lock period: admin sets it; moving it back needs a reason; history in the activity log.
+- One check `assertOpenPeriod(tenantId, ...dates)` (`src/lib/period-lock.ts`) on every create/edit/delete/void/status change of invoices, credit notes (and their uses/refunds), payments, bills, bill payments, expenses, journals, payroll runs, and the old date of an edited document too. Ledger rebuild leaves locked periods' journals alone.
+
+### Step 2: Vendor credits
+- `vendor_credits` (+ lines, applications to bills, refunds received): like customer credit notes; ledger (AP debit, expense/tax credit); list + detail screen like bills; use on a bill, record a refund from the vendor, void.
+
+### Step 3: Recurring bills and expenses
+- Recurring profiles for bills and expenses (vendor/category, lines, frequency, next date); the daily job creates drafts and notifies; list screen like Recurring invoices; pause/stop.
+
+### Step 4: Approval chains
+- `approval_rules` per document type (expenses, bills, purchase orders, timesheets): conditions (amount over, category/vendor optional) → ordered approvers (a role, a person, or the submitter's manager); documents carry their approval state and steps; approvers see "Waiting for my approval"; a document can't move on (pay, open, send, bill) until approved; rejection with a reason.
+
+### Step 5: Timesheets
+- Weekly timesheet per person (projects × days, billable flag), submit → approval (Step 4 rules), approved hours only are billed; "Invoice time" on the project for a date range; time already billed is locked.
+
+### Step 6: Bank reconciliation (rebuild)
+- Bank accounts linked to ledger accounts; import a statement CSV (map columns once per account, saved), duplicates skipped; match each line to a payment, bill payment, expense or journal (suggestions by amount/date/reference), or create an expense/transfer from it; reconciled vs ledger balance; finish a statement. Old screen and its demo seeding removed.
+
+### Step 7: Check everything
+- tsc, lint, unit + integration tests, axe sweep light/dark at four widths, Chrome as Fixo, docs.
