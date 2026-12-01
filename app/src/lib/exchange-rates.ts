@@ -95,7 +95,8 @@ export async function convertAmount(
 /** Rate from a document's currency to the business's: the one locked when it was posted, else today's; null if neither is known */
 export async function toBaseRate(currency: string, base: string, stored: unknown): Promise<number | null> {
   if (currency === base) return 1
-  if (stored != null) return Number(stored)
+  // A stored rate that isn't a positive number is missing (as ledger.ts lockedRate treats it)
+  if (stored != null && Number.isFinite(Number(stored)) && Number(stored) > 0) return Number(stored)
   try {
     return await getExchangeRate(currency, base)
   } catch (error) {

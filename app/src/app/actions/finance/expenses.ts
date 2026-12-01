@@ -843,7 +843,8 @@ export async function updateExpenseStatus(
                 !journalEntryId &&
                 expense.paymentAccountId
             ) {
-                const year = new Date().getFullYear()
+                // Numbered by the journal's own date (the expense date), as ledger.ts does
+                const year = expense.expenseDate.getUTCFullYear()
                 const entryNumber = await nextSequence(tx, "journalEntry", tenantId, `JE-${year}-`, 4)
 
                 const linesToCreate: Prisma.JournalEntryLineUncheckedCreateWithoutJournalEntryInput[] = [

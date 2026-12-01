@@ -36,6 +36,8 @@ export interface TaxSummaryReport {
     netTaxPayable: number
     /** Documents in another currency: converted to the business's (locked rate; expenses at today's rate), or left out with no rate */
     converted: number
+    /** Of those, converted at today's rate (expenses, older documents with no locked rate) */
+    convertedToday: number
     unconverted: number
 }
 
@@ -96,12 +98,13 @@ export async function getTaxSummary(params: { from: string; to: string }): Promi
     const base = ctx.currency
     const live = new Map<string, Promise<number | null>>()
     let converted = 0
+    let convertedToday = 0
     let unconverted = 0
     const rateOf = async (currency: string, stored: unknown): Promise<number | null> => {
         if (!currency || currency === base) return 1
         const rate = stored != null ? await toBaseRate(currency, base, stored) : await (live.get(currency) ?? live.set(currency, toBaseRate(currency, base, null)).get(currency)!)
         if (rate === null) unconverted++
-        else converted++
+        else { converted++; if (!(Number(stored) > 0)) convertedToday++ }
         return rate
     }
     const withRate = async <T extends { currencyCode: string; exchangeRate?: unknown }>(rows: T[], date: (r: T) => Date) => {
@@ -180,6 +183,7 @@ export async function getTaxSummary(params: { from: string; to: string }): Promi
         },
         netTaxPayable: round(tax - cnTax - purchaseTax),
         converted,
+        convertedToday,
         unconverted,
     }
 }
