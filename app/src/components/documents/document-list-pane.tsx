@@ -221,8 +221,8 @@ export function DocumentListPane(props: Props) {
                                 const selected = r.id === selectedId
                                 return (
                                     <li key={r.id} className={cn("flex items-stretch", selected && "border-l-2 border-primary bg-primary/10")}>
-                                        {/* The label gives the 16px box a 24px target (44px on touch screens), WCAG 2.5.8 */}
-                                        <label className="flex min-h-6 min-w-6 cursor-pointer items-start justify-center pl-2 pt-2.5 pointer-coarse:min-w-11">
+                                        {/* The label gives the 16px box a 24px target (44px on touch screens), WCAG 2.5.8; px-2 keeps the row link 12px+ from its centre */}
+                                        <label className="flex min-h-6 min-w-6 cursor-pointer items-start justify-center px-2 pt-2.5 pointer-coarse:min-w-11">
                                             <input type="checkbox" className="h-4 w-4 accent-[var(--primary)]" aria-label={`Select ${r.subtitle.split(" · ")[0]} ${r.title}`} checked={picked.has(r.id)} onChange={() => toggle(r.id)} />
                                         </label>
                                         <Link

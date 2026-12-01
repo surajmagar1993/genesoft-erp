@@ -779,7 +779,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                         </div>
                       )}
                       {/* Two lines: what it is, then the numbers. Each field has its own label. */}
-                      <div className="grid grid-cols-2 sm:grid-cols-7 gap-x-2 gap-y-2 items-end">
+                      <div className="grid grid-cols-2 sm:grid-cols-8 gap-x-2 gap-y-2 items-end">
                         <div className="col-span-2 sm:col-span-3 space-y-1">
                           <Label htmlFor={`name-${item.id}`} className="text-xs text-muted-foreground">Product / service</Label>
                           <Input
@@ -790,7 +790,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                             className="text-sm"
                           />
                         </div>
-                        <div className="col-span-2 sm:col-span-4 space-y-1">
+                        <div className="col-span-2 sm:col-span-5 space-y-1">
                           <Label htmlFor={`desc-${item.id}`} className="text-xs text-muted-foreground">Description</Label>
                           <Input
                             id={`desc-${item.id}`}
@@ -833,6 +833,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                           />
                         </div>
                         <LineDiscountInput
+                          className="col-span-2 sm:col-span-2"
                           id={`disc-${item.id}`}
                           value={item.discount}
                           type={item.discountType}

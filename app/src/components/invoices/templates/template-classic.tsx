@@ -37,7 +37,7 @@ function IndiaLayout({ invoice, d }: { invoice: InvoiceDB; d: StandardInvoiceDat
 
     return (
         // A white A4-like page with margins; the invoice is the bordered box inside it (as the India sample)
-        <div className="mx-auto max-w-4xl bg-white px-5 pb-4 pt-8 font-sans text-[11px] leading-snug text-black sm:px-10 print:max-w-none print:p-0">
+        <div className="mx-auto min-w-fit max-w-4xl bg-white px-5 pb-4 pt-8 font-sans text-[11px] leading-snug text-black sm:px-10 print:max-w-none print:p-0">
         <div className={`border ${B}`}>
             {/* Letterhead */}
             <div className={`flex items-end justify-between gap-4 border-b ${B} px-3 py-2`}>
@@ -296,7 +296,7 @@ function SaudiLayout({ invoice, d }: { invoice: InvoiceDB; d: StandardInvoiceDat
     ]
 
     return (
-        <div className="mx-auto max-w-4xl bg-white px-6 py-6 font-sans text-[11px] leading-snug text-black print:max-w-none">
+        <div className="mx-auto min-w-fit max-w-4xl bg-white px-6 py-6 font-sans text-[11px] leading-snug text-black print:max-w-none">
             {/* Header: English | logo | Arabic */}
             <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-4">
                 <div>

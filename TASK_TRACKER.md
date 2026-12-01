@@ -270,4 +270,10 @@ Details in `git log`, `BUG_REPORT.md` and `REMAINING_TASKS.md`.
 - [x] Phase 2 Step 8: Performance & training rebuilt and switched back on (cycles, reviews, goals, self-review in the portal, training) **(2026-11-30)**
 - [x] Phase 2 Step 9: Recruitment rebuilt and switched back on (jobs, pipeline, private CVs, interviews, Make employee, delete) **(2026-11-30)**
 - [x] Phase 2 Step 10: checks (414 tests; axe 23 pages × 6 runs clean; Chrome as Fixo) **(2026-12-01)** — Phase 2 done
+- [x] Phase 3 Step 1: leave-without-saving warning on 7 forms; Save and send on invoices, quotes, orders **(2026-12-01)**
+- [x] Phase 3 Step 2: payment terms (customer + business default) set the due date (migration 13) **(2026-12-01)**
+- [x] Phase 3 Step 3: salesperson (a team member) on invoices, quotes, orders (migration 14) **(2026-12-01)**
+- [x] Phase 3 Step 4: discount on each line, % or amount, through tax, ledger, Tax Summary, PDFs, conversions and challans (migration 15) **(2026-12-01)**
+- [x] Phase 3 Step 5: attachments on invoices, quotes, orders, bills; sent with emails (migration 16) **(2026-12-01)**
+- [x] Phase 3 Step 6: checks (440 tests; axe 12 pages × 8 runs clean after 3 fixes; Chrome as Fixo) **(2026-12-01)** — Phase 3 done
 - [ ] Open: see `REMAINING_TASKS.md` → "Open items"

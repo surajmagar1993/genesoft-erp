@@ -2,12 +2,14 @@
 
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { cn } from "@/lib/utils"
 
 type Kind = "PERCENT" | "FIXED"
 
 /** A line's own discount: a number plus a %/amount switch (invoices, quotes, orders) */
-export function LineDiscountInput({ id, value, type, currencySymbol, onChange }: {
+export function LineDiscountInput({ id, value, type, currencySymbol, onChange, className }: {
     id: string
+    className?: string
     value: number | undefined
     type: Kind | undefined
     currencySymbol: string
@@ -16,7 +18,7 @@ export function LineDiscountInput({ id, value, type, currencySymbol, onChange }:
     const kind: Kind = type === "FIXED" ? "FIXED" : "PERCENT"
     const next: Kind = kind === "PERCENT" ? "FIXED" : "PERCENT"
     return (
-        <div className="space-y-1">
+        <div className={cn("space-y-1", className)}>
             <Label htmlFor={id} className="text-xs text-muted-foreground">Discount</Label>
             <div className="flex">
                 <Input

@@ -9,7 +9,7 @@ Multi-tenant SaaS ERP & CRM built with Next.js 16, TypeScript, Tailwind CSS, Pri
 - **`MODULE_CHECKLIST.md`**: Roadmap of 120+ ERP modules.
 - **`TASK_TRACKER.md`**: Active development progress.
 - **`REMAINING_TASKS.md`**: Pending-only task list.
-- **`PHASE3_PLAN.md`**: Phase 3 (Forms) step by step; owner decisions 2026-12-01.
+- **`PHASE3_PLAN.md`**: Phase 3 (Forms) step by step; all steps (0–6) done 2026-12-01 (migrations 13–16).
 - **`PHASE2_PLAN.md`**: Phase 2 (HR foundation) step by step; all steps (0–10) done 2026-12-01.
 - **`PHASE1_PLAN.md`**: Phase 1 (Books screens) step by step; all steps (0–8) done 2026-11-30.
 - **`ZOHO_COMPARISON.md`**: Genesoft vs Zoho Books + Zoho People (modules, screens, design measured 2026-11-29) and the proposed phase plan, which is still to be decided.
