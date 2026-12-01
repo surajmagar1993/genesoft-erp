@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button"
 export function AttachmentsCard({ kind, docId }: { kind: AttachmentKind; docId: string }) {
     const { can } = useRole()
     const canEdit = can("USER")
+    const canDelete = can("MANAGER") // deletes are for managers, like the documents themselves
     const [rows, setRows] = useState<AttachmentRow[] | null>(null)
     const [loadError, setLoadError] = useState(false)
     const [busy, startTransition] = useTransition()
@@ -134,7 +135,7 @@ export function AttachmentsCard({ kind, docId }: { kind: AttachmentKind; docId: 
                             <Button size="icon" variant="ghost" className="h-8 w-8" disabled={busy} onClick={() => open(row)} aria-label={`Download ${row.name}`}>
                                 <Download className="h-4 w-4" aria-hidden="true" />
                             </Button>
-                            {canEdit && (
+                            {canDelete && (
                                 <Button size="icon" variant="ghost" className="h-8 w-8" disabled={busy} onClick={() => remove(row)} aria-label={`Delete ${row.name}`}>
                                     <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
                                 </Button>

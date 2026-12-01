@@ -85,6 +85,13 @@ describe("attachments on documents", () => {
         for (let i = 0; i < 5; i++) unwrap(await uploadAttachment(form("QUOTE", quoteId, pdf(`f${i}.pdf`))))
         expect(await uploadAttachment(form("QUOTE", quoteId, pdf()))).toMatchObject({ success: false, error: "A document can have up to 5 files" })
 
+        // A member who can edit attaches, but deleting a file is for managers
+        const member = await addUser(tenant.id, "USER")
+        actAs(member)
+        const firstId = unwrap(await listAttachments("QUOTE", quoteId))[0].id
+        expect((await deleteAttachment(firstId)).success).toBe(false)
+        expect(await prisma.documentAttachment.count({ where: { id: firstId } })).toBe(1)
+
         const viewer = await addUser(tenant.id, "VIEWER")
         actAs(viewer)
         expect(unwrap(await listAttachments("QUOTE", quoteId))).toHaveLength(5)

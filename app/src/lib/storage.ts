@@ -73,9 +73,9 @@ export async function uploadPrivateFile(bucket: string, filePath: string, body: 
     if (error) throw new Error(`Upload failed: ${error.message}`)
 }
 
-/** A short-lived download link for a private file (e.g. a CV), valid for `seconds`. */
-export async function signedDownloadUrl(bucket: string, filePath: string, seconds = 300): Promise<string> {
-    const { data, error } = await storage().from(bucket).createSignedUrl(filePath, seconds, { download: true })
+/** A short-lived download link for a private file (e.g. a CV), valid for `seconds`; `fileName` = the name it saves as. */
+export async function signedDownloadUrl(bucket: string, filePath: string, seconds = 300, fileName?: string): Promise<string> {
+    const { data, error } = await storage().from(bucket).createSignedUrl(filePath, seconds, { download: fileName || true })
     if (error || !data) throw new Error(`Couldn't create a download link: ${error?.message || "unknown error"}`)
     return data.signedUrl
 }
@@ -87,12 +87,16 @@ export async function downloadPrivateFile(bucket: string, filePath: string): Pro
     return Buffer.from(await data.arrayBuffer())
 }
 
-/** Deletes files. Never throws. */
-export async function removeFiles(bucket: string, paths: string[]): Promise<void> {
+/** Deletes files. Never throws; false when storage refused (callers that must know report it). */
+export async function removeFiles(bucket: string, paths: string[]): Promise<boolean> {
     try {
-        if (paths.length) await storage().from(bucket).remove(paths)
+        if (!paths.length) return true
+        const { error } = await storage().from(bucket).remove(paths)
+        if (error) throw error
+        return true
     } catch (err) {
         console.error("removeFiles failed:", err)
+        return false
     }
 }
 

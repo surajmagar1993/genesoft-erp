@@ -2,16 +2,19 @@
 
 import { revalidatePath } from "next/cache"
 import { prisma } from "@/lib/prisma"
-import { getTenantId, getTenantWriterId } from "@/lib/get-tenant-id"
+import { getTenantId, getTenantManagerId, getTenantWriterId } from "@/lib/get-tenant-id"
 import { getCurrentUser } from "@/lib/current-user"
 import { safeAction } from "@/lib/safe-action"
 import { logTenantAudit } from "@/lib/tenant-audit"
 import { isRecordId, isUuid } from "@/lib/utils"
 import { removeFiles, signedDownloadUrl, storageConfigured, uploadPrivateFile } from "@/lib/storage"
-import { ATTACHMENT_BUCKET, attachmentFolder } from "@/lib/attachments-server"
+import { ATTACHMENT_BUCKET, attachmentFolder, removeAttachmentFiles } from "@/lib/attachments-server"
 import { MAX_ATTACHMENTS, MAX_ATTACHMENT_BYTES, attachmentFileKind, cleanFileName, emailableKind, isAttachmentKind, type AttachmentKind } from "@/lib/attachments"
 
-/** Each kind follows its own module's access (sales documents: Sales; bills: Finance) */
+/**
+ * No single `const MODULE`: an attachment follows its document's module (sales documents: Sales; bills:
+ * Finance), a documented exception (CLAUDE.md). Writers attach and tick; deleting a file needs a manager.
+ */
 const MODULE_OF: Record<AttachmentKind, "sales" | "finance"> = { INVOICE: "sales", QUOTE: "sales", ORDER: "sales", BILL: "finance" }
 const PATH_OF: Record<AttachmentKind, string> = { INVOICE: "/sales/invoices", QUOTE: "/sales/quotes", ORDER: "/sales/orders", BILL: "/finance/bills" }
 
@@ -66,38 +69,41 @@ async function _uploadAttachment(form: FormData): Promise<{ id: string }> {
     const path = `${attachmentFolder(tenantId)}/${crypto.randomUUID()}.${fileKind.ext}`
     await uploadPrivateFile(ATTACHMENT_BUCKET, path, buf, fileKind.type)
     const user = await getCurrentUser()
-    const row = await prisma.documentAttachment.create({
-        data: { tenantId, docKind: kind, docId, fileName: cleanFileName(file.name), filePath: path, contentType: fileKind.type, sizeBytes: buf.length, sendWithEmail: emailableKind(kind), uploadedBy: user?.id ?? null },
-        select: { id: true },
+    // One upload at a time per document (a lock for this transaction), so two at once can't pass the limit
+    const row = await prisma.$transaction(async (tx) => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`attachments:${tenantId}:${kind}:${docId}`}))`
+        if ((await tx.documentAttachment.count({ where: { tenantId, docKind: kind, docId } })) >= MAX_ATTACHMENTS) throw new Error(`A document can have up to ${MAX_ATTACHMENTS} files`)
+        return tx.documentAttachment.create({
+            data: { tenantId, docKind: kind, docId, fileName: cleanFileName(file.name), filePath: path, contentType: fileKind.type, sizeBytes: buf.length, sendWithEmail: emailableKind(kind), uploadedBy: user?.id ?? null },
+            select: { id: true },
+        })
     }).catch(async (error) => {
         await removeFiles(ATTACHMENT_BUCKET, [path]) // no file left without its row
         throw error
     })
-    // Two uploads at once can both pass the count: the later one gives way
-    const ids = (await prisma.documentAttachment.findMany({ where: { tenantId, docKind: kind, docId }, orderBy: [{ createdAt: "asc" }, { id: "asc" }], select: { id: true } })).map((r) => r.id)
-    if (ids.indexOf(row.id) >= MAX_ATTACHMENTS) {
-        await prisma.documentAttachment.deleteMany({ where: { id: row.id, tenantId } })
-        await removeFiles(ATTACHMENT_BUCKET, [path])
-        throw new Error(`A document can have up to ${MAX_ATTACHMENTS} files`)
-    }
     revalidatePath(`${PATH_OF[kind]}/${docId}`)
     return row
 }
 
-/** Writers: an attachment of their business, with the access its document needs */
-async function attachmentForWriter(id: string) {
-    const row = isUuid(id) ? await prisma.documentAttachment.findUnique({ where: { id } }) : null
+/**
+ * An attachment of the caller's business (looked up with their tenant first, so another business's id
+ * is just "not found"), then the access its document's module needs at `level`.
+ */
+async function ownAttachment(id: string, level: "VIEW" | "EDIT" | "FULL") {
+    const tenantId = await getTenantId()
+    const row = isUuid(id) ? await prisma.documentAttachment.findFirst({ where: { id, tenantId } }) : null
     if (!row || !isAttachmentKind(row.docKind)) throw new Error("Attachment not found")
-    const tenantId = await getTenantWriterId(MODULE_OF[row.docKind])
-    if (row.tenantId !== tenantId) throw new Error("Attachment not found")
-    return { row, kind: row.docKind as AttachmentKind, tenantId }
+    const kind = row.docKind as AttachmentKind
+    const check = level === "FULL" ? getTenantManagerId : level === "EDIT" ? getTenantWriterId : getTenantId
+    await check(MODULE_OF[kind])
+    return { row, kind, tenantId }
 }
 
 async function _deleteAttachment(id: string): Promise<{ done: true }> {
-    const { row, kind, tenantId } = await attachmentForWriter(id)
+    const { row, kind, tenantId } = await ownAttachment(id, "FULL")
     const { count } = await prisma.documentAttachment.deleteMany({ where: { id: row.id, tenantId } })
     if (count) {
-        await removeFiles(ATTACHMENT_BUCKET, [row.filePath])
+        await removeAttachmentFiles([row.filePath], { tenantId, kind, docId: row.docId })
         await logTenantAudit(tenantId, "ATTACHMENT_DELETED", { target: { type: kind.toLowerCase(), id: row.docId }, metadata: { file: row.fileName } })
     }
     revalidatePath(`${PATH_OF[kind]}/${row.docId}`)
@@ -105,7 +111,7 @@ async function _deleteAttachment(id: string): Promise<{ done: true }> {
 }
 
 async function _setAttachmentEmail(id: string, sendWithEmail: boolean): Promise<{ done: true }> {
-    const { row, kind, tenantId } = await attachmentForWriter(id)
+    const { row, kind, tenantId } = await ownAttachment(id, "EDIT")
     if (!emailableKind(kind)) throw new Error("Bills aren't emailed")
     await prisma.documentAttachment.updateMany({ where: { id: row.id, tenantId }, data: { sendWithEmail: sendWithEmail === true } })
     return { done: true }
@@ -113,11 +119,9 @@ async function _setAttachmentEmail(id: string, sendWithEmail: boolean): Promise<
 
 /** A short-lived link to download the file (anyone who can view its document) */
 async function _attachmentLink(id: string): Promise<{ url: string }> {
-    const row = isUuid(id) ? await prisma.documentAttachment.findUnique({ where: { id } }) : null
-    if (!row || !isAttachmentKind(row.docKind)) throw new Error("Attachment not found")
-    const tenantId = await getTenantId(MODULE_OF[row.docKind])
-    if (row.tenantId !== tenantId) throw new Error("Attachment not found")
-    return { url: await signedDownloadUrl(ATTACHMENT_BUCKET, row.filePath, 120) }
+    const { row } = await ownAttachment(id, "VIEW")
+    // Saved under the name it was uploaded with, not the storage name
+    return { url: await signedDownloadUrl(ATTACHMENT_BUCKET, row.filePath, 120, row.fileName) }
 }
 
 export async function listAttachments(...args: Parameters<typeof _listAttachments>) {
