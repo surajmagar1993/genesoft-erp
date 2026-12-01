@@ -82,14 +82,14 @@ export function ChecklistCard({ employeeId, kind, hr, templates, defaultStart, t
         <section aria-labelledby={headingId} className="space-y-3 rounded-lg border bg-card p-4">
             <h2 id={headingId} className="flex items-center gap-2 text-sm font-semibold"><ListChecks className="h-4 w-4" aria-hidden="true" /> {label}</h2>
             {loadError ? (
-                <p className="text-sm text-muted-foreground">The checklist couldn&apos;t be loaded. <button type="button" className="text-primary underline-offset-4 hover:underline" onClick={() => { setLoadError(false); reload() }}>Try again</button></p>
+                <p className="text-sm text-muted-foreground">The checklist couldn&apos;t be loaded. <button type="button" className="text-primary underline underline-offset-4" onClick={() => { setLoadError(false); reload() }}>Try again</button></p>
             ) : !lists ? (
                 <p className="text-sm text-muted-foreground">Loading…</p>
             ) : (
                 <>
                     {hr && canStart && !open && (
                         templates.length === 0 ? (
-                            <p className="text-sm text-muted-foreground">No {label.toLowerCase()} checklist yet. <Link href="/hr/settings/checklists" className="font-medium text-primary underline-offset-4 hover:underline">Add one in HR settings</Link>.</p>
+                            <p className="text-sm text-muted-foreground">No {label.toLowerCase()} checklist yet. <Link href="/hr/settings/checklists" className="font-medium text-primary underline underline-offset-4">Add one in HR settings</Link>.</p>
                         ) : (
                             <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); run(async () => unwrap(await startChecklist({ employeeId, templateId, startDate })), `${label} started`, `${label} couldn't be started`) }}>
                                 <div className="grid gap-1.5">

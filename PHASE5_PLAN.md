@@ -1,6 +1,6 @@
 # Phase 5 plan: HR lifecycle (from ZOHO_COMPARISON.md)
 
-> **Written:** 2026-12-02 | **Status:** Steps 0–6 done 2026-12-02 (migrations 19–24), Step 7 (check everything) next | Comparison: `ZOHO_COMPARISON.md` Part 3 (Phase 5) | Phases 1–4: `PHASE1_PLAN.md` … `PHASE4_PLAN.md` (done)
+> **Written:** 2026-12-02 | **Status:** All steps (0–7) done 2026-12-02 (migrations 19–24) | Comparison: `ZOHO_COMPARISON.md` Part 3 (Phase 5) | Phases 1–4: `PHASE1_PLAN.md` … `PHASE4_PLAN.md` (done)
 
 ## Owner decisions (2026-12-02)
 - **The salary figure is the monthly gross** (asked in Step 3: the form said "Monthly basic salary" while payroll already split it into basic 50%, HRA… as gross). Payroll unchanged; renamed "Monthly gross salary" on the form, the employee dialog, revisions and letters (`{monthlySalary}`; `{basicSalary}` kept as an alias for templates saved earlier).
@@ -57,5 +57,6 @@
 > Built: `letter_requests` and `actions/hr/letter-requests.ts`. My Space → Request a letter (address proof, bonafide, other; with what it's for; current staff only, up to 5 waiting; experience letters come with the exit instead), with status and a link to the issued letter. HR → Letter requests (`/hr/letter-requests`, menu): Issue opens Issue letter with the request (only templates of the kind asked for or "other"; `{purpose}` filled; the request is marked issued in the same transaction, answered once) or Decline with a reason. Deleting a letter that answered a request puts the request back to waiting. New letter kind BONAFIDE with a starter template. Test `letter-requests.int.test.ts`.
 - My Space → Request a letter (address proof, bonafide, experience; reason); HR sees requests, issues from the template or declines with a reason; the employee downloads the issued letter from My files.
 
-### Step 7: Check everything
+### Step 7: Check everything ✅ done 2026-12-02
+> tsc, lint, 228 unit + 238 integration tests; axe sweep (WCAG 2.2 AA, light and dark, 1366/1024/768/390) of the 12 Phase 5 pages (employee page, issue letter, HR settings, letter templates and editor, checklists and editor, exit interview questions, Onboarding, Exits, Letter requests, My Space): 96 checks; fixed links in sentences told apart only by colour (now underlined) and the checklist editor's task row squeezed at 768 px; then 96 clean, plus 32 more with an onboarding checklist, an open exit and a letter on screen (employee page, letter print page, Onboarding, Exits), all clean. Chrome as Fixo through every step; test data removed afterwards (Fixo keeps the starter letter templates and checklists). Not tried: a plain employee login (none for testing), a candidate at Offered in the browser, completing an exit in the browser (all covered by integration tests).
 - `tsc`, lint, unit + integration tests (letters, salary in force, checklists, exits, file access incl. HR-only and other tenants), axe sweep light/dark at 1366/1024/768/390, Chrome as Fixo, docs.

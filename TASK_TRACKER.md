@@ -1,6 +1,6 @@
 # ERP & CRM Multi-Platform SaaS — Master Task Tracker
 
-> **Last Updated:** 2026-12-01 (v20) — history up to September 2026 is kept below as written; see "October–November 2026" at the end for what changed since, and `REMAINING_TASKS.md` → "Open items" for pending work.
+> **Last Updated:** 2026-12-02 (v21) — history up to September 2026 is kept below as written; see "October–November 2026" at the end for what changed since, and `REMAINING_TASKS.md` → "Open items" for pending work.
 >
 > **Was (2026-09-17, v14):** **Branch:** `main` | **P2 Progress:** 100% COMPLETE ✅ | **P3 in Progress:** Project Management & Invoice Features 100% COMPLETE ✅ | Payroll, Manufacturing, Budgets & RFQ COMPLETE ✅
 
@@ -278,3 +278,4 @@ Details in `git log`, `BUG_REPORT.md` and `REMAINING_TASKS.md`.
 - [x] Phase 3 Step 6: checks (440 tests; axe 12 pages × 8 runs clean after 3 fixes; Chrome as Fixo) **(2026-12-01)** — Phase 3 done
 - [ ] Open: see `REMAINING_TASKS.md` → "Open items"
 - **2026-12-01 — Phase 4 Reports done:** report catalog (`/reports/all`), receivables/payables ageing (15- or 30-day steps) and customer/vendor balances, sales by customer/item/salesperson, day book, expenses by category, HR reports (headcount, joiners and leavers, leave balances, attendance register, late check-ins; Full HR only). Migrations 17 (`invoices.due_date` required) and 18 (`employees.exit_date`). Plan: `PHASE4_PLAN.md`.
+- **2026-12-02 — Phase 5 HR lifecycle done** (`PHASE5_PLAN.md`, migrations 19–24): employee files (My Space and the new employee page), the business's own letter templates with printed letters on its letterhead (offer letters to candidates too), salary revisions with payroll paying each month at the salary in force (the figure is the monthly gross), onboarding and offboarding checklists ticked by HR/manager/employee, exits (clearances, exit interview, complete on/after the last day), letter requests; payroll now pays leavers up to their last working day; axe sweep 128 checks clean.

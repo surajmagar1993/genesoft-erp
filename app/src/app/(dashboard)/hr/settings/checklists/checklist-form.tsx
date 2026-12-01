@@ -88,7 +88,7 @@ export function ChecklistForm({ template }: { template: ChecklistTemplateRow | n
             <fieldset className="space-y-2">
                 <legend className="text-sm font-medium">Tasks <span className="font-normal text-muted-foreground">(due days count from the joining day, or the day the exit starts)</span></legend>
                 {rows.map((r, i) => (
-                    <div key={r.key} className="grid items-end gap-2 rounded-md border p-2 sm:grid-cols-[minmax(0,1fr)_11rem_6rem_auto]">
+                    <div key={r.key} className="grid items-end gap-2 rounded-md border p-2 lg:grid-cols-[minmax(0,1fr)_11rem_6rem_auto]">
                         <div className="grid gap-1">
                             <Label htmlFor={`t-${r.key}`} className="text-xs">Task {i + 1}</Label>
                             <Input id={`t-${r.key}`} value={r.title} maxLength={200} onChange={(e) => set(r.key, { title: e.target.value })} placeholder="Describe the task" required />

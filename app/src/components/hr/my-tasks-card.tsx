@@ -38,7 +38,7 @@ export function MyTasksCard({ today }: { today: string }) {
         <section aria-labelledby="my-tasks" className="space-y-3 rounded-lg border bg-card p-4">
             <h2 id="my-tasks" className="flex items-center gap-2 text-sm font-semibold"><ListChecks className="h-4 w-4" aria-hidden="true" /> My tasks</h2>
             {loadError ? (
-                <p className="text-sm text-muted-foreground">Your tasks couldn&apos;t be loaded. <button type="button" className="text-primary underline-offset-4 hover:underline" onClick={() => { setLoadError(false); reload() }}>Try again</button></p>
+                <p className="text-sm text-muted-foreground">Your tasks couldn&apos;t be loaded. <button type="button" className="text-primary underline underline-offset-4" onClick={() => { setLoadError(false); reload() }}>Try again</button></p>
             ) : !rows ? (
                 <p className="text-sm text-muted-foreground">Loading…</p>
             ) : (

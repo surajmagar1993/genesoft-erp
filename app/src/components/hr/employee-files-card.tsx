@@ -106,7 +106,7 @@ export function EmployeeFilesCard({ employeeId, manager = false }: { employeeId?
             </div>
 
             {loadError ? (
-                <p className="text-sm text-muted-foreground">The files couldn&apos;t be loaded. <button type="button" className="text-primary underline-offset-4 hover:underline" onClick={() => { setLoadError(false); reload() }}>Try again</button></p>
+                <p className="text-sm text-muted-foreground">The files couldn&apos;t be loaded. <button type="button" className="text-primary underline underline-offset-4" onClick={() => { setLoadError(false); reload() }}>Try again</button></p>
             ) : !rows ? (
                 <p className="text-sm text-muted-foreground">Loading…</p>
             ) : rows.length === 0 ? (

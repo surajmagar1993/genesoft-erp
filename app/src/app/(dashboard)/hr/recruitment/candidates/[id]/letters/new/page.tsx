@@ -34,7 +34,7 @@ export default async function CandidateLetterPage({ params }: { params: Promise<
                 {a.stage !== "OFFERED" ? (
                     <p className="rounded-lg border bg-card p-4 text-sm text-muted-foreground">Move the candidate to Offered first.</p>
                 ) : templates.length === 0 ? (
-                    <p className="rounded-lg border bg-card p-4 text-sm text-muted-foreground">No letter templates yet. <Link href="/hr/settings/letters" className="font-medium text-primary underline-offset-4 hover:underline">Add them in HR settings</Link> first.</p>
+                    <p className="rounded-lg border bg-card p-4 text-sm text-muted-foreground">No letter templates yet. <Link href="/hr/settings/letters" className="font-medium text-primary underline underline-offset-4">Add them in HR settings</Link> first.</p>
                 ) : (
                     <IssueLetterForm to={{ kind: "candidate", id: a.id }} templates={templates} initialTemplate={templates[0].id} />
                 )}

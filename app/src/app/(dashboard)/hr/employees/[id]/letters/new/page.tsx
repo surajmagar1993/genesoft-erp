@@ -34,7 +34,7 @@ export default async function IssueLetterPage({ params, searchParams }: { params
                 </div>
                 {req && <p className="rounded-lg border bg-muted/40 p-3 text-sm">Answering a request: <span className="font-medium">{req.purpose}</span>. Issuing marks it done and the employee sees the letter in My Space.</p>}
                 {templates.length === 0 ? (
-                    <p className="rounded-lg border bg-card p-4 text-sm text-muted-foreground">{req ? "No template of the kind asked for yet." : "No letter templates yet."} <Link href="/hr/settings/letters" className="font-medium text-primary underline-offset-4 hover:underline">Add them in HR settings</Link> first.</p>
+                    <p className="rounded-lg border bg-card p-4 text-sm text-muted-foreground">{req ? "No template of the kind asked for yet." : "No letter templates yet."} <Link href="/hr/settings/letters" className="font-medium text-primary underline underline-offset-4">Add them in HR settings</Link> first.</p>
                 ) : (
                     <IssueLetterForm to={{ kind: "employee", id: e.id }} requestId={req?.id ?? null} templates={templates} initialTemplate={templates.some((t) => t.id === template) ? template! : templates[0].id} />
                 )}

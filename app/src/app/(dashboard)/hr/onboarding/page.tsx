@@ -14,7 +14,7 @@ export default async function OnboardingPage() {
         <div className="mx-auto max-w-4xl space-y-4">
             <div>
                 <h1 className="text-xl font-semibold">Onboarding</h1>
-                <p className="text-sm text-muted-foreground">Start onboarding from an employee&apos;s page. Tasks and who ticks them come from <Link href="/hr/settings/checklists" className="text-primary underline-offset-4 hover:underline">your checklists</Link>.</p>
+                <p className="text-sm text-muted-foreground">Start onboarding from an employee&apos;s page. Tasks and who ticks them come from <Link href="/hr/settings/checklists" className="text-primary underline underline-offset-4">your checklists</Link>.</p>
             </div>
             {!manager ? (
                 <p className="rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground">Onboarding is managed by people with Full HR access. Your own tasks are in My Space.</p>

@@ -49,7 +49,7 @@ export function EmployeeLettersCard({ employeeId, candidateId, manager = false, 
                 {manager && to && canIssue && <Button asChild size="sm" variant="outline"><Link href={issueHref}><Plus className="mr-1.5 h-4 w-4" aria-hidden="true" /> Issue letter</Link></Button>}
             </div>
             {loadError ? (
-                <p className="text-sm text-muted-foreground">The letters couldn&apos;t be loaded. <button type="button" className="text-primary underline-offset-4 hover:underline" onClick={() => { setLoadError(false); reload() }}>Try again</button></p>
+                <p className="text-sm text-muted-foreground">The letters couldn&apos;t be loaded. <button type="button" className="text-primary underline underline-offset-4" onClick={() => { setLoadError(false); reload() }}>Try again</button></p>
             ) : !rows ? (
                 <p className="text-sm text-muted-foreground">Loading…</p>
             ) : rows.length === 0 ? (

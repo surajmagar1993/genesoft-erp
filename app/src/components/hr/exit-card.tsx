@@ -68,7 +68,7 @@ function ExitCard({ employeeId, employeeName, hasLeft, today, templates, letterT
             </div>
 
             {loadError ? (
-                <p className="text-sm text-muted-foreground">The exit couldn&apos;t be loaded. <button type="button" className="text-primary underline-offset-4 hover:underline" onClick={() => { setLoadError(false); reload() }}>Try again</button></p>
+                <p className="text-sm text-muted-foreground">The exit couldn&apos;t be loaded. <button type="button" className="text-primary underline underline-offset-4" onClick={() => { setLoadError(false); reload() }}>Try again</button></p>
             ) : exit === undefined ? (
                 <p className="text-sm text-muted-foreground">Loading…</p>
             ) : exit === null ? (
@@ -100,7 +100,7 @@ function ExitCard({ employeeId, employeeName, hasLeft, today, templates, letterT
                                 {templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
                                 <option value="">No checklist</option>
                             </select>
-                            {templates.length === 0 && <p className="text-xs text-muted-foreground">No offboarding checklist yet: <Link href="/hr/settings/checklists" className="text-primary underline-offset-4 hover:underline">add one in HR settings</Link> to track handover and clearances.</p>}
+                            {templates.length === 0 && <p className="text-xs text-muted-foreground">No offboarding checklist yet: <Link href="/hr/settings/checklists" className="text-primary underline underline-offset-4">add one in HR settings</Link> to track handover and clearances.</p>}
                         </div>
                         <div className="flex flex-wrap gap-2 sm:col-span-2">
                             <Button type="submit" size="sm" disabled={busy}>{busy && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" />} Start exit</Button>
@@ -124,7 +124,7 @@ function ExitCard({ employeeId, employeeName, hasLeft, today, templates, letterT
                     <div className="space-y-2 border-t pt-3">
                         <h3 className="text-sm font-semibold">Exit interview <span className="font-normal text-muted-foreground">(HR only{exit.interviewedAt ? `, recorded ${date(exit.interviewedAt)}` : ""})</span></h3>
                         {questions.length === 0 ? (
-                            <p className="text-sm text-muted-foreground">No questions yet. <Link href="/hr/settings/exit-interview" className="text-primary underline-offset-4 hover:underline">Write your exit interview questions</Link>.</p>
+                            <p className="text-sm text-muted-foreground">No questions yet. <Link href="/hr/settings/exit-interview" className="text-primary underline underline-offset-4">Write your exit interview questions</Link>.</p>
                         ) : exit.status === "OPEN" ? (
                             <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); run(async () => unwrap(await saveExitInterview(exit.id, questions.map((q, i) => ({ question: q, answer: answerOf(i) })))), "Exit interview saved", "The answers couldn't be saved", () => setAnswers({})) }}>
                                 {questions.map((q, i) => (
@@ -155,10 +155,10 @@ function ExitCard({ employeeId, employeeName, hasLeft, today, templates, letterT
                         </div>
                     ) : (
                         <p className="border-t pt-3 text-sm">
-                            Next: {letterTemplates.relieving ? <Link href={`/hr/employees/${employeeId}/letters/new?template=${letterTemplates.relieving}`} className="font-medium text-primary underline-offset-4 hover:underline">issue the relieving letter</Link> : "a relieving letter"}
+                            Next: {letterTemplates.relieving ? <Link href={`/hr/employees/${employeeId}/letters/new?template=${letterTemplates.relieving}`} className="font-medium text-primary underline underline-offset-4">issue the relieving letter</Link> : "a relieving letter"}
                             {" · "}
-                            {letterTemplates.experience ? <Link href={`/hr/employees/${employeeId}/letters/new?template=${letterTemplates.experience}`} className="font-medium text-primary underline-offset-4 hover:underline">issue the experience letter</Link> : "an experience letter"}
-                            {!(letterTemplates.relieving && letterTemplates.experience) && <> (<Link href="/hr/settings/letters" className="text-primary underline-offset-4 hover:underline">add letter templates</Link>)</>}
+                            {letterTemplates.experience ? <Link href={`/hr/employees/${employeeId}/letters/new?template=${letterTemplates.experience}`} className="font-medium text-primary underline underline-offset-4">issue the experience letter</Link> : "an experience letter"}
+                            {!(letterTemplates.relieving && letterTemplates.experience) && <> (<Link href="/hr/settings/letters" className="text-primary underline underline-offset-4">add letter templates</Link>)</>}
                         </p>
                     )}
                 </div>

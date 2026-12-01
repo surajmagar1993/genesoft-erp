@@ -89,12 +89,12 @@ export function SalaryCard({ employeeId, revisionLetterTemplateId }: { employeeI
 
             {justRevised && revisionLetterTemplateId && (
                 <p role="status" className="rounded-md border bg-muted/40 p-2 text-sm">
-                    Saved. <Link href={`/hr/employees/${employeeId}/letters/new?template=${revisionLetterTemplateId}`} className="font-medium text-primary underline-offset-4 hover:underline">Issue a salary revision letter</Link>
+                    Saved. <Link href={`/hr/employees/${employeeId}/letters/new?template=${revisionLetterTemplateId}`} className="font-medium text-primary underline underline-offset-4">Issue a salary revision letter</Link>
                 </p>
             )}
 
             {loadError ? (
-                <p className="text-sm text-muted-foreground">The salary history couldn&apos;t be loaded. <button type="button" className="text-primary underline-offset-4 hover:underline" onClick={() => { setLoadError(false); reload() }}>Try again</button></p>
+                <p className="text-sm text-muted-foreground">The salary history couldn&apos;t be loaded. <button type="button" className="text-primary underline underline-offset-4" onClick={() => { setLoadError(false); reload() }}>Try again</button></p>
             ) : !data ? (
                 <p className="text-sm text-muted-foreground">Loading…</p>
             ) : data.rows.length === 0 ? (

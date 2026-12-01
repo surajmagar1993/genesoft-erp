@@ -57,7 +57,7 @@ export function LetterRequestCard() {
                 <Button type="submit" size="sm" disabled={busy}>{busy && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" />} Send request</Button>
             </form>
             {loadError ? (
-                <p className="text-sm text-muted-foreground">Your requests couldn&apos;t be loaded. <button type="button" className="text-primary underline-offset-4 hover:underline" onClick={() => { setLoadError(false); reload() }}>Try again</button></p>
+                <p className="text-sm text-muted-foreground">Your requests couldn&apos;t be loaded. <button type="button" className="text-primary underline underline-offset-4" onClick={() => { setLoadError(false); reload() }}>Try again</button></p>
             ) : rows && rows.length > 0 && (
                 <ul className="divide-y border-t">
                     {rows.map((r) => (
