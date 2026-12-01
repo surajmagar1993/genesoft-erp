@@ -1,6 +1,6 @@
 # Phase 4 plan: Reports (from ZOHO_COMPARISON.md)
 
-> **Written:** 2026-12-01 | **Status:** Steps 0–2 done 2026-12-01; Step 3 next | Comparison: `ZOHO_COMPARISON.md` Part 3 (Phase 4) | Phases 1–3: `PHASE1_PLAN.md`, `PHASE2_PLAN.md`, `PHASE3_PLAN.md` (done)
+> **Written:** 2026-12-01 | **Status:** Steps 0–3 done 2026-12-01; Step 4 next | Comparison: `ZOHO_COMPARISON.md` Part 3 (Phase 4) | Phases 1–3: `PHASE1_PLAN.md`, `PHASE2_PLAN.md`, `PHASE3_PLAN.md` (done)
 
 ## Owner decisions (2026-12-01)
 - **Ageing:** by days past the due date; each business picks 15-day steps (Current, 1–15, 16–30, 31–45, over 45) or 30-day steps (Current, 1–30, 31–60, 61–90, over 90) on the report, kept in the link.
@@ -38,7 +38,8 @@ One Reports area that answers the questions a small business asks every week —
 ### Due dates always saved (owner decision 2026-12-01, migration `17_invoice_due_date_required`)
 > An invoice without a due date was "Due on receipt" on the printed invoice and in the ageing reports, but never overdue on the dashboard, the invoice list's Overdue view and the "Payment due" strip. Now `invoices.due_date` is required: migration 17 fills the 4 empty ones with the invoice date; the invoice form saves the invoice date when no due date is typed, and quote/order/challan/project invoices use `dueOnReceipt` (`payment-terms.ts`). Bills keep an optional due date (ageing treats none as due on the bill date).
 
-### Step 3: Sales
+### Step 3: Sales ✅ done 2026-12-01
+> Built: `salesForPeriod` / `groupSales` (`src/lib/report-sales.ts`): issued tax invoices in the period (business's calendar days) before tax and after line and document discounts, credit notes as returns (by item from their lines; by salesperson through their invoice), business currency at locked rates; each document's lines share its amount so every grouping adds up to the same total; a document saved without lines (older data) goes under "Without item lines". One page `/sales/reports/sales?by=customer|item|salesperson` (Sales access). Integration test: discounts shared over items, drafts/proformas/later invoices left out, returns, groupings agree, totals = Tax Summary taxable sales and credit notes.
 - **Sales by customer**, **by item** (quantity and amount after discounts), **by salesperson** (Phase 3 Step 3), for a period; drafts, proformas and cancelled left out, credit notes shown as returns.
 
 ### Step 4: Accounts

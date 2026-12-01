@@ -15,6 +15,14 @@ export interface ReportEntry {
 
 export const REPORT_GROUPS: { group: string; reports: ReportEntry[] }[] = [
     {
+        group: "Sales",
+        reports: [
+            { title: "Sales by customer", description: "Invoiced sales, returns and net sales per customer for a period.", href: "/sales/reports/sales?by=customer", module: "sales", min: "VIEW" },
+            { title: "Sales by item", description: "Quantity and amount sold and returned per item.", href: "/sales/reports/sales?by=item", module: "sales", min: "VIEW" },
+            { title: "Sales by salesperson", description: "Sales credited to each team member, less returns.", href: "/sales/reports/sales?by=salesperson", module: "sales", min: "VIEW" },
+        ],
+    },
+    {
         group: "Receivables",
         reports: [
             { title: "Receivables ageing", description: "What each customer owes, by days past the due date (15- or 30-day steps), as of a day.", href: "/finance/reports/receivables-ageing", module: "finance", min: "VIEW" },
