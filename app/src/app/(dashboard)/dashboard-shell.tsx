@@ -155,6 +155,7 @@ const navigation = [
             { name: "Payables", href: "/finance/payable", icon: Wallet },
             { name: "Bills", href: "/finance/bills", icon: FileText },
             { name: "Vendor Credits", href: "/finance/vendor-credits", icon: Undo2 },
+            { name: "Recurring Bills & Expenses", href: "/finance/recurring", icon: Repeat },
             { name: "Payments", href: "/finance/payments", icon: CreditCard },
             { name: "UAE VAT (Form 201)", href: "/finance/vat-uae", icon: Landmark },
             { name: "KSA VAT & ZATCA", href: "/finance/vat-ksa", icon: ShieldCheck },

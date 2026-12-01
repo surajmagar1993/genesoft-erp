@@ -7,6 +7,7 @@ import { generateInvoiceFromProfile } from "@/lib/recurring-runner"
 import { pruneSystemLogs, reportCaught } from "@/lib/error-reporting"
 import { expireLapsedPlans } from "@/lib/plan-expiry"
 import { applyDueSalaryRevisions } from "@/lib/salary"
+import { runDueRecurringPurchases } from "@/lib/recurring-purchases"
 import { markOverdueRentals } from "@/lib/rental-overdue"
 
 export const dynamic = "force-dynamic"
@@ -203,6 +204,16 @@ export async function GET(req: Request) {
         await failed(err, "salary revisions")
     }
 
+    // 4b3. Recurring bills and expenses: drafts for someone to check (never posted unchecked)
+    let recurringPurchaseDrafts = 0
+    try {
+        const r = await runDueRecurringPurchases(started + TIME_BUDGET_MS)
+        recurringPurchaseDrafts = r.drafts
+        if (r.failed) failures += r.failed
+    } catch (err) {
+        await failed(err, "recurring bills and expenses")
+    }
+
     // 4c. Keep System Logs to the retention period (SYSTEM_LOG_RETENTION_DAYS, default 30)
     let logsPruned = 0
     try {
@@ -220,6 +231,7 @@ export async function GET(req: Request) {
         checked: fired,
         recurringGenerated,
         salariesUpdated,
+        recurringPurchaseDrafts,
         recurringFailed,
         plansDowngraded: plans.downgraded,
         plansExpired: plans.expired,

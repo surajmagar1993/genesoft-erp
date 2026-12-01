@@ -148,6 +148,8 @@ model Tenant {
   vendorCredits          VendorCredit[]
   vendorCreditItems      VendorCreditItem[]
   vendorCreditRefunds    VendorCreditRefund[]
+  recurringPurchases     RecurringPurchase[]
+  recurringPurchaseRuns  RecurringPurchaseRun[]
 
   @@map("tenants")
 }
@@ -4593,4 +4595,62 @@ model VendorCreditRefund {
 
   @@index([vendorCreditId])
   @@map("vendor_credit_refunds")
+}
+
+/// A bill or expense that repeats (Phase 6 Step 3): rent, subscriptions, utilities. On each run day the daily job
+/// creates a DRAFT for someone to check (amounts can vary), never posted to the books unchecked.
+model RecurringPurchase {
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId         String             @map("tenant_id") @db.Uuid
+  /// BILL | EXPENSE
+  kind             String
+  name             String
+  frequency        RecurringFrequency @default(MONTHLY)
+  /// Next day a draft is made (calendar day at UTC midnight)
+  nextRunDate      DateTime           @map("next_run_date")
+  endDate          DateTime?          @map("end_date")
+  /// ACTIVE | PAUSED | STOPPED
+  status           String             @default("ACTIVE")
+  /// The vendor (required for bills)
+  contactId        String?            @map("contact_id") @db.Uuid
+  currencyCode     String             @map("currency_code")
+  /// Bills: lines [{ description, quantity, unitPrice, taxPercent, productId }] and days until due
+  lines            Json               @default("[]")
+  dueDays          Int                @default(0) @map("due_days")
+  /// Expenses: what each draft is filled with
+  title            String?
+  category         String?
+  accountId        String?            @map("account_id") @db.Uuid
+  paymentAccountId String?            @map("payment_account_id") @db.Uuid
+  amount           Decimal?           @db.Decimal(15, 2)
+  taxAmount        Decimal?           @map("tax_amount") @db.Decimal(15, 2)
+  notes            String?
+  createdBy        String?            @map("created_by") @db.Uuid
+  createdAt        DateTime           @default(now()) @map("created_at")
+  updatedAt        DateTime           @updatedAt @map("updated_at")
+
+  tenant Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  runs   RecurringPurchaseRun[]
+
+  @@index([tenantId, status, nextRunDate])
+  @@map("recurring_purchases")
+}
+
+/// One draft made for a run day (once per day per schedule, even if the job runs twice)
+model RecurringPurchaseRun {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId   String   @map("tenant_id") @db.Uuid
+  scheduleId String   @map("schedule_id") @db.Uuid
+  runDate    DateTime @map("run_date")
+  /// BILL | EXPENSE, and the draft made
+  docKind    String   @map("doc_kind")
+  docId      String   @map("doc_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  tenant   Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  schedule RecurringPurchase @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+
+  @@unique([scheduleId, runDate])
+  @@index([tenantId])
+  @@map("recurring_purchase_runs")
 }

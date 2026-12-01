@@ -138,7 +138,8 @@
 - [x] **Expense Management** 🟡 ✅ (`/finance/expenses`)
 - [x] **Transaction locking** 🟢 — lock the books up to a day; admins reopen with a reason (`/finance/lock`, Phase 6 Step 1) ✅ **(2026-12-02)**
 - [x] **Vendor credits** 🟢 — supplier credits used on bills or refunded, in the ledger and reports (`/finance/vendor-credits`, Phase 6 Step 2) ✅ **(2026-12-02)**
-- [ ] **Recurring bills and expenses**, **approval chains**, **timesheets**, **bank reconciliation (rebuild)** — Phase 6 Steps 2–6 (`PHASE6_PLAN.md`)
+- [x] **Recurring bills and expenses** 🟢 — drafts on each run day for someone to check (`/finance/recurring`, Phase 6 Step 3) ✅ **(2026-12-02)**
+- [ ] **Approval chains**, **timesheets**, **bank reconciliation (rebuild)** — Phase 6 Steps 2–6 (`PHASE6_PLAN.md`)
 - [x] **Budgeting** 🟢 — Departmental/cost-center budget planning, fiscal year targets, line-item expense caps, dynamic GL actuals aggregation, variance analysis (favorable vs unfavorable), spend threshold watchdog, and CSV reporting (`/finance/budgets`, `/app/actions/finance/budgets.ts`) ✅ **(2026-09-17)** (ALL FINANCE & ACCOUNTING COMPLETE 📊)
 
 ---
