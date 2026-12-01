@@ -28,28 +28,22 @@ export interface DebtorSummary {
 }
 
 /**
- * What customers owe today (the business's calendar day), from the same source as the AR ageing
- * reports (openInvoicesAsOf): issued invoices only, after payments, in the business's currency.
+ * What customers owe today (the business's calendar day): the summary and the top debtors from one read of
+ * the same source as the AR ageing reports (openInvoicesAsOf): issued invoices only, after payments, in the
+ * business's currency.
  */
-export async function getReceivableSummary(): Promise<ReceivableSummary> {
+export async function getReceivablesOverview(limit = 10): Promise<{ summary: ReceivableSummary; debtors: DebtorSummary[] }> {
   const tenantId = await getTenantId(MODULE)
   const { today } = await businessToday(tenantId)
   const { rows, base, unconverted } = await openInvoicesAsOf(tenantId, today)
   const ageing = ageingByCustomer(rows, 30)
-  return {
+  const summary: ReceivableSummary = {
     totalOutstanding: ageing.total,
     totalOverdue: roundMoney(rows.filter((r) => r.daysPastDue > 0).reduce((s, r) => s + r.balance, 0)),
     agingBuckets: ageing.labels.map((label, i) => ({ label, value: ageing.totals[i] })),
     currency: base,
     unconverted,
   }
-}
-
-/** Customers who owe the most today, with how much of it is overdue */
-export async function getTopDebtors(limit = 10): Promise<DebtorSummary[]> {
-  const tenantId = await getTenantId(MODULE)
-  const { today } = await businessToday(tenantId)
-  const { rows } = await openInvoicesAsOf(tenantId, today)
   const map = new Map<string, DebtorSummary>()
   for (const r of rows) {
     const d = map.get(r.contactId) ?? { contactId: r.contactId, displayName: r.customer, totalOwed: 0, overdue: 0, lastInvoiceDate: null }
@@ -58,8 +52,9 @@ export async function getTopDebtors(limit = 10): Promise<DebtorSummary[]> {
     if (!d.lastInvoiceDate || r.date > d.lastInvoiceDate) d.lastInvoiceDate = r.date
     map.set(r.contactId, d)
   }
-  return [...map.values()]
+  const debtors = [...map.values()]
     .map((d) => ({ ...d, totalOwed: roundMoney(d.totalOwed), overdue: roundMoney(d.overdue) }))
     .sort((a, b) => b.totalOwed - a.totalOwed)
     .slice(0, limit)
+  return { summary, debtors }
 }

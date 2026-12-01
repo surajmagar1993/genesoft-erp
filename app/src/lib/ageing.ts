@@ -31,3 +31,19 @@ export function isYmd(v: unknown): v is string {
     const d = new Date(v + "T00:00:00Z")
     return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v // 2026-02-30 doesn't round-trip
 }
+
+/**
+ * The business's calendar day for a stored document date. Most dates are saved as the day at UTC midnight;
+ * some paths (order → invoice, recurring and project invoices, credit-note applications) save the moment,
+ * which belongs to the business's own day in its time zone.
+ */
+export function docDay(d: Date, timeZone: string): string {
+    if (d.getUTCHours() === 0 && d.getUTCMinutes() === 0 && d.getUTCSeconds() === 0 && d.getUTCMilliseconds() === 0) return ymdOf(d)
+    return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(d)
+}
+
+/** Query bounds wide enough for any time zone (± 14 h) around [from, to]; filter with docDay afterwards */
+export function widenedRange(from: string | null, to: string): { gte?: Date; lte: Date } {
+    const lte = new Date(Date.parse(`${to}T23:59:59.999Z`) + 14 * 3_600_000)
+    return from ? { gte: new Date(Date.parse(`${from}T00:00:00.000Z`) - 14 * 3_600_000), lte } : { lte }
+}

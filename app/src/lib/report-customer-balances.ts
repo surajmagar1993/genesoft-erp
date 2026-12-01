@@ -1,7 +1,9 @@
 import { prisma } from "@/lib/prisma"
 import { roundMoney } from "@/lib/gst-engine"
 import { toBaseRate } from "@/lib/exchange-rates"
-import { endOfDay } from "@/lib/accounting-reports"
+import { CREDIT_APPLICATION_PREFIX } from "@/lib/ledger"
+import { tenantTimeZone } from "@/lib/timezone"
+import { docDay, widenedRange } from "@/lib/ageing"
 import { openInvoicesAsOf } from "@/lib/report-receivables"
 
 export interface CustomerBalanceRow {
@@ -15,19 +17,24 @@ export interface CustomerBalanceRow {
 }
 
 /**
- * Per customer for a period: invoiced (issued tax invoices dated in it), received (payments dated in it,
- * credit-note applications included), credit notes issued in it, and what was still due at the end.
+ * Per customer for a period: invoiced (issued tax invoices dated in it), received (money paid in it; a credit
+ * note used on an invoice is not money received, it is under Credit notes), credit notes issued in it, and
+ * what was still due at the end. Days are the business's own calendar days (`docDay`).
  * All in the business's currency at each document's locked rate (today's when none was locked).
  */
 export async function customerBalances(tenantId: string, from: string, to: string): Promise<{ rows: CustomerBalanceRow[]; base: string; unconverted: number }> {
-    const start = new Date(`${from}T00:00:00.000Z`)
-    const end = endOfDay(to)
-    const [open, invoices, payments, credits] = await Promise.all([
+    const window = widenedRange(from, to)
+    const [open, invoicesAll, paymentsAll, creditsAll, timeZone] = await Promise.all([
         openInvoicesAsOf(tenantId, to),
-        prisma.invoice.findMany({ where: { tenantId, type: { not: "PROFORMA" }, status: { notIn: ["DRAFT", "CANCELLED"] }, invoiceDate: { gte: start, lte: end } }, select: { contactId: true, total: true, currencyCode: true, exchangeRate: true, contact: { select: { displayName: true } } } }),
-        prisma.payment.findMany({ where: { tenantId, invoiceId: { not: null }, paymentDate: { gte: start, lte: end } }, select: { amount: true, currencyCode: true, exchangeRate: true, invoice: { select: { contactId: true, contact: { select: { displayName: true } } } } } }),
-        prisma.creditNote.findMany({ where: { tenantId, status: { notIn: ["DRAFT", "VOID"] }, issueDate: { gte: start, lte: end } }, select: { contactId: true, total: true, currencyCode: true, exchangeRate: true, contact: { select: { displayName: true } } } }),
+        prisma.invoice.findMany({ where: { tenantId, type: { not: "PROFORMA" }, status: { notIn: ["DRAFT", "CANCELLED"] }, invoiceDate: window }, select: { invoiceDate: true, contactId: true, total: true, currencyCode: true, exchangeRate: true, contact: { select: { displayName: true } } } }),
+        prisma.payment.findMany({ where: { tenantId, invoiceId: { not: null }, paymentDate: window, OR: [{ reference: null }, { NOT: { reference: { startsWith: CREDIT_APPLICATION_PREFIX } } }] } /* NOT alone would drop payments with no reference (NULL) */, select: { paymentDate: true, amount: true, currencyCode: true, exchangeRate: true, invoice: { select: { contactId: true, contact: { select: { displayName: true } } } } } }),
+        prisma.creditNote.findMany({ where: { tenantId, status: { notIn: ["DRAFT", "VOID"] }, issueDate: window }, select: { issueDate: true, contactId: true, total: true, currencyCode: true, exchangeRate: true, contact: { select: { displayName: true } } } }),
+        tenantTimeZone(tenantId),
     ])
+    const inPeriod = (d: Date) => { const day = docDay(d, timeZone); return day >= from && day <= to }
+    const invoices = invoicesAll.filter((i) => inPeriod(i.invoiceDate))
+    const payments = paymentsAll.filter((p) => inPeriod(p.paymentDate))
+    const credits = creditsAll.filter((c) => inPeriod(c.issueDate))
     const base = open.base
     let unconverted = open.unconverted
     const live = new Map<string, Promise<number | null>>()

@@ -5,6 +5,7 @@ import { Download, Printer } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { formatCurrency } from "@/lib/utils"
+import { roundMoney } from "@/lib/gst-engine"
 import { cn } from "@/lib/utils"
 
 export type ReportCell = string | number | null
@@ -36,10 +37,10 @@ export function ReportShell({ title, description, filters, columns, rows, totals
 
     const downloadCsv = () => {
         const esc = (v: ReportCell) => {
-            const s = v === null ? "" : typeof v === "number" ? v.toFixed(2).replace(/\.00$/, "") : String(v)
-            // A leading = + - @ would run as a formula in Excel
-            const safe = /^[=+\-@]/.test(s) && typeof v !== "number" ? `'${s}` : s
-            return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe
+            const s = v === null ? "" : typeof v === "number" ? String(roundMoney(v)) : String(v)
+            // A leading = + - @ (or tab / carriage return) would run as a formula in Excel
+            const safe = /^[=+\-@\t\r]/.test(s) && typeof v !== "number" ? `'${s}` : s
+            return /[",\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe
         }
         const lines = [columns.map((c) => esc(c.kind === "money" ? `${c.label} (${currency})` : c.label)), ...rows.map((r) => columns.map((c) => esc(r[c.key] ?? null)))]
         if (totals) lines.push(columns.map((c) => esc(totals[c.key] ?? null)))

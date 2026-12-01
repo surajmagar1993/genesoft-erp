@@ -41,7 +41,8 @@ export default function ReceivableClient({ summary, debtors }: ReceivableClientP
   const handleExport = () => {
     const headers = ["Customer", "Total Owed", "Overdue", "Currency"]
     const rows = displayedDebtors.map(d => [
-      `"${d.displayName.replace(/"/g, '""')}"`,
+      // Quoted, and a leading = + - @ (or tab / CR) defused so Excel doesn't run it as a formula
+      `"${(/^[=+\-@\t\r]/.test(d.displayName) ? "'" : "") + d.displayName.replace(/"/g, '""')}"`,
       d.totalOwed,
       d.overdue,
       summary.currency
@@ -76,6 +77,12 @@ export default function ReceivableClient({ summary, debtors }: ReceivableClientP
           </Button>
         </div>
       </div>
+
+      {summary.unconverted > 0 && (
+        <p role="status" className="text-sm text-amber-800 dark:text-amber-300">
+          {summary.unconverted} foreign-currency invoice{summary.unconverted > 1 ? "s are" : " is"} left out of these totals: no exchange rate was found.
+        </p>
+      )}
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">

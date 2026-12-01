@@ -60,6 +60,10 @@ describe("receivables reports", () => {
         expect(alpha).toMatchObject({ invoiced: 500, received: 300, credited: 0, balanceDue: 1200 })
         expect(cb.rows.reduce((s, r) => s + r.balanceDue, 0)).toBe(by30.total)
 
+        // A credit note used on an invoice is a credit, not money received (it would count twice)
+        await prisma.payment.create({ data: { tenantId: tenant.id, invoiceId: i1, contactId: a.id, amount: 50, paymentDate: new Date("2026-12-02T00:00:00Z"), paymentMethod: "OTHER", type: "INBOUND", reference: "CN-APPLY:CN-1", currencyCode: "AED" } as never })
+        expect((await customerBalances(tenant.id, "2026-11-01", asOf)).rows.find((r) => r.customer === "Alpha Trading")).toMatchObject({ received: 300, balanceDue: 1150 })
+
         // Another business sees none of it
         const other = await createTestTenant({ country: "AE", currency: "AED" })
         expect((await openInvoicesAsOf(other.tenant.id, asOf)).rows).toEqual([])
@@ -73,5 +77,34 @@ describe("receivables reports", () => {
         await prisma.invoice.update({ where: { id }, data: { currencyCode: "USD", exchangeRate: 83.5 } })
         const open = await openInvoicesAsOf(tenant.id, "2026-12-01")
         expect(open.rows).toMatchObject([{ currency: "USD", balanceForeign: 100, balance: 8350, daysPastDue: 1 }])
+    })
+})
+
+describe("report days follow the business's calendar", () => {
+    it("an invoice saved with a clock time counts on the business's own day; Paid counts as settled", async () => {
+        const { tenant, user } = await createTestTenant({ country: "US", currency: "USD" })
+        actAs(user)
+        const c = await createCustomer(tenant.id, "Late Evening Co")
+        const id = (await createInvoice(invoice(c.id, "2026-12-01", "2026-12-01", 100))).id!
+        // 8 pm on 1 Dec in New York is 01:00 on 2 Dec UTC
+        await prisma.invoice.update({ where: { id }, data: { invoiceDate: new Date("2026-12-02T01:00:00Z") } })
+        expect((await openInvoicesAsOf(tenant.id, "2026-12-01")).rows.map((r) => r.date)).toEqual(["2026-12-01"])
+        await prisma.invoice.update({ where: { id }, data: { status: "PAID" } })
+        expect((await openInvoicesAsOf(tenant.id, "2026-12-01")).rows).toEqual([])
+    })
+})
+
+describe("dashboard: received this month", () => {
+    it("counts payments recorded without a reference, and not credit notes used on invoices", async () => {
+        const { getDashboardStats } = await import("@/app/actions/reports/stats")
+        const { tenant, user } = await createTestTenant({ country: "IN", currency: "INR" })
+        actAs(user)
+        const c = await createCustomer(tenant.id, "Walk-in")
+        const today = new Date()
+        const ymd = today.toISOString().slice(0, 10)
+        const id = (await createInvoice(invoice(c.id, ymd, ymd, 1000))).id!
+        expect((await createPayment({ invoice_id: id, contact_id: c.id, amount: 400, payment_date: ymd, payment_method: "CASH" as never })).error).toBeNull()
+        await prisma.payment.create({ data: { tenantId: tenant.id, invoiceId: id, contactId: c.id, amount: 100, paymentDate: today, paymentMethod: "OTHER", type: "INBOUND", reference: "CN-APPLY:CN-9", currencyCode: "INR" } as never })
+        expect((await getDashboardStats()).receivedThisMonth).toBe(400)
     })
 })

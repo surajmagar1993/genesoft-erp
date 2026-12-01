@@ -1,4 +1,4 @@
-import { getReceivableSummary, getTopDebtors } from "@/app/actions/finance/receivable"
+import { getReceivablesOverview } from "@/app/actions/finance/receivable"
 import ReceivableClient from "./ReceivableClient"
 
 export const metadata = {
@@ -7,8 +7,7 @@ export const metadata = {
 }
 
 export default async function ReceivablePage() {
-  const summary = await getReceivableSummary()
-  const debtors = await getTopDebtors()
+  const { summary, debtors } = await getReceivablesOverview()
 
   return <ReceivableClient summary={summary} debtors={debtors} />
 }

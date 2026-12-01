@@ -54,7 +54,7 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     showMoney ? prisma.payment.aggregate({ where: { tenantId, invoice: { ...issuedWhere, status: { in: [...OPEN] }, dueDate: { lt: now } } }, _sum: { amount: true } }) : null,
     showMoney
       ? prisma.payment.aggregate({
-          where: { tenantId, type: "INBOUND", currencyCode, paymentDate: { gte: since }, NOT: { reference: { startsWith: CREDIT_APPLICATION_PREFIX } } },
+          where: { tenantId, type: "INBOUND", currencyCode, paymentDate: { gte: since }, OR: [{ reference: null }, { NOT: { reference: { startsWith: CREDIT_APPLICATION_PREFIX } } }] }, // NOT alone drops payments with no reference (NULL)
           _sum: { amount: true },
         })
       : null,

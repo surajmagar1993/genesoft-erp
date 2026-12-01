@@ -1,13 +1,14 @@
 import { prisma } from "@/lib/prisma"
 import { roundMoney } from "@/lib/gst-engine"
 import { toBaseRate } from "@/lib/exchange-rates"
-import { endOfDay } from "@/lib/accounting-reports"
-import { ageingBuckets, bucketIndex, daysBetween, ymdOf, type AgeingStep } from "@/lib/ageing"
+import { tenantTimeZone } from "@/lib/timezone"
+import { ageingBuckets, bucketIndex, daysBetween, docDay, widenedRange, type AgeingStep } from "@/lib/ageing"
 
 /**
  * What customers owe, invoice by invoice, as of a calendar day (Phase 4). One source for the AR ageing
  * reports, customer balances and the Receivables page, so their totals agree:
- * - issued tax invoices only (no drafts, proformas or cancelled), dated on or before the day;
+ * - issued tax invoices only (no drafts, proformas or cancelled), dated on or before the day (the business's own
+ *   calendar day, `docDay`); an invoice marked Paid counts as settled even without payment rows;
  * - balance = total − payments dated on or before the day (credit-note applications are payments);
  * - in the business's currency at each invoice's locked rate (today's rate when none was locked);
  *   an invoice whose rate can't be found is left out and counted in `unconverted`.
@@ -29,25 +30,31 @@ export interface OpenInvoice {
 }
 
 export async function openInvoicesAsOf(tenantId: string, asOf: string): Promise<{ rows: OpenInvoice[]; base: string; unconverted: number }> {
-    const until = endOfDay(asOf)
-    const [tenant, invoices] = await Promise.all([
+    const window = widenedRange(null, asOf)
+    const [tenant, invoices, timeZone] = await Promise.all([
         prisma.tenant.findUnique({ where: { id: tenantId }, select: { currencyCode: true } }),
         prisma.invoice.findMany({
-            where: { tenantId, type: { not: "PROFORMA" }, status: { notIn: ["DRAFT", "CANCELLED"] }, invoiceDate: { lte: until } },
+            where: { tenantId, type: { not: "PROFORMA" }, status: { notIn: ["DRAFT", "CANCELLED"] }, invoiceDate: window },
             select: {
-                id: true, invoiceNumber: true, invoiceDate: true, dueDate: true, total: true, currencyCode: true, exchangeRate: true, contactId: true,
+                id: true, invoiceNumber: true, invoiceDate: true, dueDate: true, total: true, status: true, currencyCode: true, exchangeRate: true, contactId: true,
                 contact: { select: { displayName: true } },
-                payments: { where: { tenantId, paymentDate: { lte: until } }, select: { amount: true } },
+                payments: { where: { tenantId, paymentDate: window }, select: { amount: true, paymentDate: true } },
             },
             orderBy: [{ dueDate: "asc" }, { invoiceDate: "asc" }],
         }),
+        tenantTimeZone(tenantId),
     ])
     const base = tenant?.currencyCode ?? ""
     const liveRates = new Map<string, Promise<number | null>>()
     const rows: OpenInvoice[] = []
     let unconverted = 0
     for (const inv of invoices) {
-        const balanceForeign = roundMoney(Number(inv.total) - inv.payments.reduce((s, p) => s + Number(p.amount), 0))
+        const date = docDay(inv.invoiceDate, timeZone)
+        if (date > asOf) continue
+        const paid = inv.payments.filter((p) => docDay(p.paymentDate, timeZone) <= asOf).reduce((s, p) => s + Number(p.amount), 0)
+        // Marked Paid with no (or too few) payment rows, e.g. an auto-approved recurring invoice: settled
+        if (inv.status === "PAID" && paid < Number(inv.total)) continue
+        const balanceForeign = roundMoney(Number(inv.total) - paid)
         if (balanceForeign <= 0) continue
         let rate: number | null
         if (inv.currencyCode === base || inv.exchangeRate != null) rate = await toBaseRate(inv.currencyCode, base, inv.exchangeRate)
@@ -59,8 +66,7 @@ export async function openInvoicesAsOf(tenantId: string, asOf: string): Promise<
             unconverted++
             continue
         }
-        const date = ymdOf(inv.invoiceDate)
-        const due = inv.dueDate ? ymdOf(inv.dueDate) : date // no due date = due on the invoice date
+        const due = inv.dueDate ? docDay(inv.dueDate, timeZone) : date // no due date = due on the invoice date
         rows.push({
             id: inv.id, number: inv.invoiceNumber, contactId: inv.contactId, customer: inv.contact?.displayName || "Customer",
             date, due, daysPastDue: daysBetween(due, asOf), currency: inv.currencyCode, balanceForeign, balance: roundMoney(balanceForeign * rate),
