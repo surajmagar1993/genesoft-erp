@@ -11,6 +11,7 @@ import { ESI_GROSS_LIMIT, getPfWageCeiling, pfWage } from "@/lib/payroll-rules"
 import { workCalendar } from "@/lib/leave-types"
 import { getCurrentUser } from "@/lib/current-user"
 import { businessToday } from "@/lib/attendance"
+import { assertOpenPeriod } from "@/lib/period-lock"
 import { formSalaryDay, recordSalaryRevision, salaryInForce } from "@/lib/salary"
 import { countLeaveDays, isWorkingDay } from "@/lib/leave-days"
 import { getTenantAdminId, getTenantManagerId } from "@/lib/get-tenant-id"
@@ -393,6 +394,8 @@ async function _generatePayRun(
     if (!Number.isInteger(periodYear) || periodYear < 2000 || periodYear > 2100) throw new Error("Enter a valid year")
     const payDate = new Date(payDateString)
     if (Number.isNaN(payDate.getTime())) throw new Error("Enter a valid pay date")
+    // The month's pay is booked on its last day
+    await assertOpenPeriod(tenantId, new Date(Date.UTC(periodYear, periodMonth, 0)))
 
     // Check if a run already exists for this period
     const existing = await prisma.payrollRun.findUnique({
@@ -709,6 +712,7 @@ async function _approvePayRun(payRunId: string) {
 
     if (!run) throw new Error("Payroll run not found")
     if (run.status !== "DRAFT") throw new Error("Only draft pay runs can be approved")
+    await assertOpenPeriod(tenantId, new Date(Date.UTC(run.periodYear, run.periodMonth, 0)))
 
     // Only a run that is still a draft changes: two approvals at once can't both go through
     const changed = await prisma.payrollRun.updateMany({
@@ -746,6 +750,7 @@ async function _processPayRun(
     if (!run) throw new Error("Payroll run not found")
     if (run.status === "PAID") throw new Error("This pay run has already been paid")
     if (run.status !== "APPROVED") throw new Error("Approve the pay run before marking it paid")
+    await assertOpenPeriod(tenantId, new Date()) // the payment is booked today
 
     await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
         // Only an approved, unpaid run is paid (a second click or a second person changes nothing)
@@ -790,6 +795,7 @@ async function _deletePayRun(payRunId: string) {
 
     if (!run) throw new Error("Payroll run not found")
     if (run.status !== "DRAFT") throw new Error("Only draft pay runs can be deleted")
+    await assertOpenPeriod(tenantId, new Date(Date.UTC(run.periodYear, run.periodMonth, 0)))
 
     await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
         await tx.payslip.deleteMany({

@@ -1,5 +1,6 @@
 "use server"
 
+import { assertOpenPeriod, assertOpenPeriodIn, lockProblem } from "@/lib/period-lock"
 import { removeDocumentAttachments } from "@/lib/attachments-server"
 import { reportCaught } from "@/lib/error-reporting"
 import { getTenantId, getTenantManagerId, getTenantWriterId } from "@/lib/get-tenant-id"
@@ -238,6 +239,7 @@ async function _createBill(data: BillData) {
     throw new Error("Vendor not found")
   }
   await assertTenantRefs(tenantId, { product: data.items.map((i) => i.productId) })
+  await assertOpenPeriod(tenantId, data.billDate || new Date())
   const fig = billFigures(data.items, data.discount, data.total)
   data = { ...data, subtotal: fig.subtotal, taxAmount: fig.taxAmount, discount: fig.discount, total: fig.total }
 
@@ -317,8 +319,9 @@ async function _updateBill(id: string, data: Partial<BillData>) {
   if (data.items) await assertTenantRefs(tenantId, { product: data.items.map((i) => i.productId) })
 
   await prisma.$transaction(async (tx) => {
-    const existing = await tx.bill.findFirst({ where: { id, tenantId }, select: { discount: true } })
+    const existing = await tx.bill.findFirst({ where: { id, tenantId }, select: { discount: true, billDate: true } })
     if (!existing) throw new Error("Bill not found")
+    await assertOpenPeriodIn(tx, tenantId, existing.billDate, data.billDate)
     // New lines → totals from the server; header-only edits keep the saved totals
     const fig = data.items ? billFigures(data.items, data.discount ?? Number(existing.discount), data.total) : null
     if (fig) Object.assign(data, { subtotal: fig.subtotal, taxAmount: fig.taxAmount, discount: fig.discount, total: fig.total })
@@ -409,9 +412,12 @@ async function _updateBill(id: string, data: Partial<BillData>) {
 export async function deleteBill(id: string): Promise<{ error: string | null }> {
   try {
     const tenantId = await getTenantManagerId(MODULE)
-    const billInfo = await prisma.bill.findFirst({ where: { id, tenantId }, select: { billNumber: true } })
+    const billInfo = await prisma.bill.findFirst({ where: { id, tenantId }, select: { billNumber: true, billDate: true } })
     // Its payments are deleted with it (cascade); their journals are voided after
-    const paymentIds: string[] = (await prisma.payment.findMany({ where: { billId: id, tenantId }, select: { id: true } })).map((p: { id: string }) => p.id)
+    const billPayments = await prisma.payment.findMany({ where: { billId: id, tenantId }, select: { id: true, paymentDate: true } })
+    const paymentIds: string[] = billPayments.map((p) => p.id)
+    const locked = await lockProblem(tenantId, billInfo?.billDate, ...billPayments.map((p) => p.paymentDate))
+    if (locked) return { error: locked }
 
     const { count } = await prisma.bill.deleteMany({ where: { id, tenantId } })
     if (count === 0) return { error: "Bill not found" }
@@ -456,6 +462,9 @@ export async function deleteBill(id: string): Promise<{ error: string | null }> 
  */
 async function _updateBillStatus(id: string, status: BillStatus) {
   const tenantId = await getTenantManagerId(MODULE)
+  // Voiding or reopening a bill re-posts its journal, and its payments' journals follow it
+  const current = await prisma.bill.findFirst({ where: { id, tenantId }, select: { billDate: true, payments: { select: { paymentDate: true } } } })
+  await assertOpenPeriod(tenantId, current?.billDate, ...(current?.payments ?? []).map((p) => p.paymentDate))
 
   const { count } = await prisma.bill.updateMany({ where: { id, tenantId }, data: { status } })
   if (count === 0) {

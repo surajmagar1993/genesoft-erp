@@ -63,6 +63,7 @@ import {
     Network,
     Briefcase,
     ListChecks,
+    Lock,
     DoorOpen,
     FileQuestion,
 } from "lucide-react"
@@ -160,6 +161,7 @@ const navigation = [
             { name: "US Sales Tax & 1099", href: "/finance/tax-us", icon: DollarSign },
             { name: "Tax Summary", href: "/finance/tax-summary", icon: Percent },
             { name: "Reports", href: "/finance/reports", icon: BarChart3 },
+            { name: "Lock period", href: "/finance/lock", icon: Lock },
         ],
     },
     {

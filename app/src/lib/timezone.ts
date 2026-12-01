@@ -11,7 +11,11 @@ const COUNTRY_TZ: Record<string, string> = {
 }
 
 export async function tenantTimeZone(tenantId: string): Promise<string> {
-    const t = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { countryCode: true, settings: true } })
+    return zoneOf(await prisma.tenant.findUnique({ where: { id: tenantId }, select: { countryCode: true, settings: true } }))
+}
+
+/** The time zone from a tenant row already read (country + optional settings.timezone) */
+export function zoneOf(t: { countryCode: string | null; settings: unknown } | null): string {
     const custom = (t?.settings as { timezone?: unknown } | null)?.timezone
     if (typeof custom === "string" && custom) {
         try {

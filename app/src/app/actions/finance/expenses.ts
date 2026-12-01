@@ -1,5 +1,6 @@
 "use server"
 
+import { assertOpenPeriod } from "@/lib/period-lock"
 import { getTenantDefaults } from "@/lib/tenant-defaults"
 import { prisma } from "@/lib/prisma"
 import { nextSequence } from "@/lib/sequence"
@@ -675,6 +676,7 @@ export async function createExpense(data: CreateExpenseInput): Promise<{
         const totalAmount = Number(data.amount) + taxAmount
         const status = data.status || (data.isReimbursable ? ExpenseStatus.PENDING_APPROVAL : ExpenseStatus.PAID)
         const expenseDate = data.expenseDate ? new Date(data.expenseDate) : new Date()
+        await assertOpenPeriod(tenantId, expenseDate)
 
         // Generate sequential expense number
         const year = new Date().getFullYear()
@@ -831,6 +833,7 @@ export async function updateExpenseStatus(
         })
 
         if (!expense) return { error: "Expense voucher not found" }
+        await assertOpenPeriod(tenantId, expense.expenseDate)
 
         // Read before the transaction: a lookup on the main client inside it would wait for a second connection
         const taxLabel = Number(expense.taxAmount || 0) > 0 ? inputTaxLabel((await getTenantTaxContext(tenantId)).regime) : ""
@@ -998,6 +1001,7 @@ export async function createJournalEntry(data: CreateJournalEntryInput): Promise
         const year = new Date().getFullYear()
         const entryNumber = await nextSequence(prisma, "journalEntry", tenantId, `JE-${year}-`, 4)
         const entryDate = data.date ? new Date(data.date) : new Date()
+        await assertOpenPeriod(tenantId, entryDate)
 
         const journalCurrency = (await getTenantDefaults(tenantId)).currencyCode
         await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
@@ -1080,6 +1084,7 @@ export async function voidExpense(id: string): Promise<{ success?: boolean; erro
 
         if (!expense) return { error: "Expense voucher not found" }
         if (expense.status === ExpenseStatus.VOID) return { error: "Expense is already voided" }
+        await assertOpenPeriod(tenantId, expense.expenseDate, expense.journalEntry?.date)
 
         await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
             // Void linked journal entry and reverse balances

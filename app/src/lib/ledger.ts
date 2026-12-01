@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma"
 import { convertAmount } from "@/lib/exchange-rates"
 import { resolveTaxRegime } from "@/lib/tax-jurisdiction"
 import { payRunEmployerCost } from "@/lib/payroll-rules"
+import { isLocked, lockOf } from "@/lib/period-lock"
 
 /**
  * General ledger posting. Every business document keeps exactly one live
@@ -243,6 +244,12 @@ export async function replaceSourceJournal(
         if (sig(curLines) === sig(lines) && cur.date.getTime() === draft.date.getTime() && cur.narration === draft.narration) return cur.id
     }
 
+    // A locked period's journals are never voided or re-posted (not even by "Rebuild ledger"): a change that would
+    // touch one fails (the action rolls back; postToLedger and the rebuild report it) instead of slipping in
+    const { lock, zone } = await lockOf(tx, tenantId)
+    if (lock && (existing.some((je) => isLocked(lock, je.date, zone)) || (draft && lines.length > 0 && isLocked(lock, draft.date, zone)))) {
+        throw new Error(`${draft?.reference ?? "A journal"} is in the locked period (up to ${lock}); it wasn't changed`)
+    }
     for (const je of existing) {
         await tx.journalEntry.update({ where: { id: je.id }, data: { status: "VOID" } })
         for (const l of je.lines) await applyBalance(tx, l.accountId, Number(l.debit), Number(l.credit), -1)

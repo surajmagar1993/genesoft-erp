@@ -1,5 +1,6 @@
 "use server"
 
+import { lockProblem } from "@/lib/period-lock"
 import { reportCaught } from "@/lib/error-reporting"
 import type { BillStatus, InvoiceStatus, Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
@@ -109,6 +110,8 @@ export async function createPayment(payload: CreatePaymentPayload): Promise<{ id
   if (!PAYMENT_METHODS.includes(payload.payment_method)) return { id: null, error: "Choose a payment method" }
   const paymentDate = new Date(payload.payment_date || Date.now())
   if (Number.isNaN(paymentDate.getTime())) return { id: null, error: "Enter a valid payment date" }
+  const locked = await lockProblem(tenantId, paymentDate)
+  if (locked) return { id: null, error: locked }
 
   // A payment is in the document's currency; otherwise the business's own
   const invoiceDoc = payload.invoice_id
@@ -238,8 +241,10 @@ export async function createPayment(payload: CreatePaymentPayload): Promise<{ id
 export async function deletePayment(id: string): Promise<{ error: string | null }> {
   const tenantId = await getTenantManagerId(MODULE)
 
-  const p = await prisma.payment.findFirst({ where: { id, tenantId }, select: { invoiceId: true, billId: true, amount: true, currencyCode: true, reference: true } })
+  const p = await prisma.payment.findFirst({ where: { id, tenantId }, select: { invoiceId: true, billId: true, amount: true, currencyCode: true, reference: true, paymentDate: true } })
   if (!p) return { error: "Payment not found" }
+  const locked = await lockProblem(tenantId, p.paymentDate)
+  if (locked) return { error: locked }
 
   try {
     await prisma.$transaction(async (tx: Prisma.TransactionClient) => {

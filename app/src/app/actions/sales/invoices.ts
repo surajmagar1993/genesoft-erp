@@ -1,5 +1,6 @@
 "use server"
 
+import { assertOpenPeriod } from "@/lib/period-lock"
 import { emailAttachmentsFor, removeDocumentAttachments } from "@/lib/attachments-server"
 import { assertSalesperson } from "@/lib/salesperson"
 import { parsePaymentTerms } from "@/lib/payment-terms"
@@ -420,6 +421,7 @@ export async function createInvoice(
       documentDateError(payload.invoice_date, "invoice date", false) ||
       documentDateError(payload.valid_until, "due date", false)
     if (inputError) return { id: null, error: inputError }
+    await assertOpenPeriod(tenantId, payload.invoice_date || new Date())
     const resolved = resolveInvoiceStatus({ requested: payload.status, isProforma: payload.type === "PROFORMA" })
     if ("error" in resolved) return { id: null, error: resolved.error }
     payload = { ...payload, status: resolved.status as InvoiceStatus }
@@ -615,7 +617,8 @@ export async function updateInvoice(
       documentDateError(payload.valid_until, "due date", false)
     if (inputError) return { error: inputError }
     await assertLineProducts(tenantId, payload.line_items)
-    const saved = await prisma.invoice.findFirst({ where: { id: payload.id, tenantId }, select: { salespersonId: true } })
+    const saved = await prisma.invoice.findFirst({ where: { id: payload.id, tenantId }, select: { salespersonId: true, invoiceDate: true } })
+    await assertOpenPeriod(tenantId, saved?.invoiceDate, payload.invoice_date || new Date())
     await assertSalesperson(tenantId, payload.salesperson_id, saved?.salespersonId)
     const isProforma = payload.type === "PROFORMA"
     const finalType: InvoiceTypeEnum = isProforma ? "PROFORMA" : "TAX_INVOICE"
@@ -781,6 +784,7 @@ export async function convertProformaToInvoice(
     if (proforma.type !== "PROFORMA") {
       return { success: false, error: "Document is already an official Tax Invoice or Credit Note" }
     }
+    await assertOpenPeriod(tenantId, proforma.invoiceDate)
 
     // Generate next official Tax Invoice sequence
     const newInvoiceNumber = await getNextInvoiceNumber("TAX_INVOICE")
@@ -842,6 +846,7 @@ async function issueDraftInvoice(tenantId: string, id: string): Promise<boolean>
     select: { status: true, type: true, contactId: true, total: true, invoiceNumber: true, invoiceDate: true },
   })
   if (!inv || inv.status !== "DRAFT") return false
+  await assertOpenPeriod(tenantId, inv.invoiceDate)
   const live = inv.type !== "PROFORMA" && !!inv.contactId
   let changed = false
   await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
@@ -924,10 +929,12 @@ export async function deleteInvoice(id: string): Promise<{ error: string | null 
 
   try {
     // Only this business's invoice (checked before anything is deleted)
-    const owned = await prisma.invoice.findFirst({ where: { id, tenantId }, select: { id: true, invoiceNumber: true } })
+    const owned = await prisma.invoice.findFirst({ where: { id, tenantId }, select: { id: true, invoiceNumber: true, invoiceDate: true } })
     if (!owned) return { error: "Invoice not found" }
-    // Its payments are deleted with it (cascade); their journals are voided below
-    const paymentIds: string[] = (await prisma.payment.findMany({ where: { invoiceId: id, tenantId }, select: { id: true } })).map((p: { id: string }) => p.id)
+    // Its payments are deleted with it (cascade); their journals are voided below. None may be in a locked period.
+    const invoicePayments = await prisma.payment.findMany({ where: { invoiceId: id, tenantId }, select: { id: true, paymentDate: true } })
+    await assertOpenPeriod(tenantId, owned.invoiceDate, ...invoicePayments.map((p) => p.paymentDate))
+    const paymentIds: string[] = invoicePayments.map((p) => p.id)
 
     // One transaction: the customer's statement entries for the invoice AND its payments are
     // reversed, then the lines, payments and invoice go. A failure part-way leaves nothing half-deleted.

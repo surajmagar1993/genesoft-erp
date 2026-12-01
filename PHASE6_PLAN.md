@@ -1,6 +1,6 @@
 # Phase 6 plan: Books controls and the rest (from ZOHO_COMPARISON.md)
 
-> **Written:** 2026-12-02 | **Status:** planned, Step 1 next | Comparison: `ZOHO_COMPARISON.md` Part 3 (Phase 6) | Phases 1–5: `PHASE1_PLAN.md` … `PHASE5_PLAN.md` (done)
+> **Written:** 2026-12-02 | **Status:** Step 1 done 2026-12-02, Step 2 next | Comparison: `ZOHO_COMPARISON.md` Part 3 (Phase 6) | Phases 1–5: `PHASE1_PLAN.md` … `PHASE5_PLAN.md` (done)
 
 ## Owner decisions (2026-12-02)
 - **In:** vendor credits; recurring bills and expenses; transaction locking; bank statement import and reconciliation; timesheets billed to clients; approval chains. **Out for now:** help desk, surveys, LMS, OKR, benefits.
@@ -24,7 +24,8 @@
 
 ### Step 0: Plan ✅ 2026-12-02
 
-### Step 1: Transaction locking
+### Step 1: Transaction locking ✅ done 2026-12-02 (no migration)
+> Built: `settings.books.lockDate`; `src/lib/period-lock.ts` (`assertOpenPeriod`/`assertOpenPeriodIn`/`lockProblem`) over the pure `period-lock-rules.ts` (typed dates are their UTC-midnight day; timestamps such as "now" are the business's own day, so documents dated today are never locked; an unreadable date counts as locked). Checked in: invoices (create, edit (old and new date), issue, convert proforma, delete with their payments), credit notes (create, apply (today), refund, void), payments (create, delete), bills (create, edit, delete with payments, status change with payments), expenses (create, status, void), manual journals, pay runs (generate, approve, delete by month end; mark paid today), opening balances. Conversions and recurring documents are dated today, so never locked. The ledger refuses to void or re-post a journal in the locked period (the action rolls back; postToLedger and Rebuild report it). Finance → Lock period (`/finance/lock`, menu): admins set the date (before today), opening a locked period needs a reason; history from the activity log (`PERIOD_LOCK_CHANGED`). Tests `period-lock.test.ts`, `period-lock.int.test.ts`. Shortcut noted in code: the lock is read before each action's transaction.
 - Lock date in `settings.books.lockDate` (no migration); Settings → (Finance) Lock period: admin sets it; moving it back needs a reason; history in the activity log.
 - One check `assertOpenPeriod(tenantId, ...dates)` (`src/lib/period-lock.ts`) on every create/edit/delete/void/status change of invoices, credit notes (and their uses/refunds), payments, bills, bill payments, expenses, journals, payroll runs, and the old date of an edited document too. Ledger rebuild leaves locked periods' journals alone.
 

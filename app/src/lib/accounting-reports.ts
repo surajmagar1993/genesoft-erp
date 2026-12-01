@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import { replaceSourceJournal, type DraftLine } from "@/lib/ledger"
+import { assertOpenPeriod } from "@/lib/period-lock"
 
 /**
  * Ledger reports computed from POSTED journal lines (the source of truth;
@@ -198,6 +199,9 @@ export interface OpeningBalanceInput {
 export async function saveOpeningBalances(tenantId: string, input: OpeningBalanceInput): Promise<{ journalId: string | null; equityAdjustment: number }> {
     const date = new Date(`${input.date}T00:00:00.000Z`)
     if (Number.isNaN(date.getTime())) throw new Error("Choose a valid date")
+    // Neither the new date nor the current opening journal's may be in a locked period
+    const current = await prisma.journalEntry.findFirst({ where: { tenantId, sourceType: "OPENING_BALANCE", sourceId: "opening", status: "POSTED" }, select: { date: true } })
+    await assertOpenPeriod(tenantId, date, current?.date)
     const clean = input.lines
         .map((l) => ({ accountId: l.accountId, debit: round2(Math.max(0, Number(l.debit) || 0)), credit: round2(Math.max(0, Number(l.credit) || 0)) }))
         .filter((l) => l.debit > 0 || l.credit > 0)

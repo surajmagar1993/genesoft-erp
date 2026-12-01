@@ -1,5 +1,6 @@
 "use server"
 
+import { assertOpenPeriod, assertOpenPeriodIn } from "@/lib/period-lock"
 import { roundMoney } from "@/lib/gst-engine"
 import { isRecordId, isUuid } from "@/lib/utils"
 import { prisma } from "@/lib/prisma"
@@ -313,6 +314,7 @@ async function _createCreditNote(input: CreateCreditNoteInput) {
     if (!Object.values(CreditNoteReason).includes(input.reason)) throw new Error("Choose a reason for the credit note")
     if (!Array.isArray(input.items) || input.items.length === 0) throw new Error("At least one line item is required")
     await assertTenantRefs(tenantId, { contact: input.contactId, invoice: input.invoiceId, product: input.items.map((i) => i.productId), warehouse: input.items.map((i) => i.warehouseId) })
+    await assertOpenPeriod(tenantId, input.issueDate || new Date())
     for (const [i, item] of input.items.entries()) {
         if (typeof item.quantity !== "number" || !Number.isFinite(item.quantity) || item.quantity <= 0) throw new Error(`Line ${i + 1}: enter a quantity above zero`)
         if (typeof item.unitPrice !== "number" || !Number.isFinite(item.unitPrice) || item.unitPrice < 0) throw new Error(`Line ${i + 1}: enter a price of zero or more`)
@@ -499,6 +501,7 @@ async function _createCreditNote(input: CreateCreditNoteInput) {
  */
 async function _applyCreditToInvoice(input: ApplyCreditToInvoiceInput) {
     const tenantId = await getTenantManagerId(MODULE)
+    await assertOpenPeriod(tenantId, new Date()) // the application is booked today
     if (!tenantId) throw new Error("Unauthorized tenant context")
 
     const { creditNoteId, invoiceId } = input
@@ -578,6 +581,7 @@ async function _recordCreditNoteRefund(input: RecordCreditNoteRefundInput) {
     const amount = Math.round(Number(input.amount) * 100) / 100
     if (!Number.isFinite(amount) || amount <= 0) throw new Error("Refund amount must be greater than zero")
     if (refundDate && Number.isNaN(new Date(refundDate).getTime())) throw new Error("The refund date isn't a valid date")
+    await assertOpenPeriod(tenantId, refundDate || new Date())
 
     const { refund, creditNote } = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
         // Lock the note, so two saves at the same moment can't refund the same credit twice
@@ -649,6 +653,7 @@ async function _voidCreditNote(creditNoteId: string) {
         if (rows.length === 0) throw new Error("Credit note not found")
         const note = await tx.creditNote.findFirstOrThrow({ where: { id: creditNoteId, tenantId }, include: { refunds: true, items: true } })
         if (note.status === CreditNoteStatus.VOID) throw new Error("This credit note is already voided")
+        await assertOpenPeriodIn(tx, tenantId, note.issueDate)
         if (Number(note.allocatedAmount) > 0 || note.refunds.length > 0) {
             throw new Error("Cannot void a credit note that has already been partially allocated or refunded")
         }
