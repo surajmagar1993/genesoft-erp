@@ -952,6 +952,8 @@ export async function deleteInvoice(id: string): Promise<{ error: string | null 
       await tx.payment.deleteMany({ where: { invoiceId: id, tenantId } })
       // Credit notes used on it get those amounts back
       await releaseCreditUses(tx, tenantId, invoicePayments)
+      // Project hours it billed can be invoiced (or changed) again
+      await tx.projectTimeEntry.updateMany({ where: { tenantId, billedInvoiceId: id }, data: { isBilled: false, billedInvoiceId: null } })
       await tx.invoice.delete({ where: { id, tenantId } })
       // Journals voided and goods put back in the same transaction
       await syncLedgerIn(tx, tenantId, { kind: "invoice", id })

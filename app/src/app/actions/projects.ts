@@ -5,6 +5,7 @@ import { getTenantDefaults } from "@/lib/tenant-defaults"
 import { actionErrorMessage } from "@/lib/safe-action"
 import { planLimitError } from "@/lib/plan-limits"
 import type { Prisma } from "@prisma/client"
+import { addDays, assertWeekOpen, billableEntries } from "@/lib/timesheets"
 import { nextSequence } from "@/lib/sequence"
 import { buildInvoiceLines, contactPlaceOfSupply, type InvoiceLineInput } from "@/lib/invoice-lines"
 import { nextInvoiceNumber } from "@/lib/invoice-number"
@@ -1155,15 +1156,18 @@ export async function logProjectTime(input: LogTimeInput): Promise<{ success: bo
     try {
         const tenantId = await getTenantWriterId(MODULE)
         await assertTenantRefs(tenantId, { project: input.projectId, projectTask: input.taskId, employee: input.employeeId })
+        if (!/^\d{4}-\d{2}-\d{2}/.test(String(input.workDate))) return { success: false, error: "Enter the work date" }
+        const workDate = new Date(`${input.workDate.slice(0, 10)}T00:00:00Z`)
 
         await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+            await assertWeekOpen(tx, tenantId, input.employeeId, workDate)
             await tx.projectTimeEntry.create({
                 data: {
                     tenantId,
                     projectId: input.projectId,
                     taskId: input.taskId || null,
                     employeeId: input.employeeId,
-                    workDate: new Date(input.workDate),
+                    workDate,
                     hours: input.hours,
                     description: input.description,
                     isBillable: input.isBillable ?? true,
@@ -1205,6 +1209,8 @@ export async function deleteProjectTime(id: string): Promise<{ success: boolean;
         })
 
         if (!entry) return { success: false, error: "Time entry not found" }
+        if (entry.isBilled) return { success: false, error: "These hours are on an invoice and can't be deleted" }
+        await assertWeekOpen(prisma, tenantId, entry.employeeId, entry.workDate)
 
         await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
             await tx.projectTimeEntry.delete({
@@ -1240,6 +1246,9 @@ export interface ProjectInvoiceInput {
     mode: "TIME" | "FEE"
     /** Rate for people with no project rate (TIME mode) */
     defaultRate?: number
+    /** TIME mode: only hours worked from / to these days (YYYY-MM-DD, optional) */
+    from?: string
+    to?: string
     /** FEE mode amount (defaults to the budget not yet invoiced) */
     amount?: number
     description?: string
@@ -1262,12 +1271,21 @@ export async function createProjectInvoice(input: ProjectInvoiceInput): Promise<
 
         let lines: InvoiceLineInput[] = []
         const entryIds: string[] = []
+        const billed: { id: string; employeeId: string; workDate: Date }[] = []
         if (input.mode === "TIME") {
-            const entries = await prisma.projectTimeEntry.findMany({
-                where: { tenantId, projectId: project.id, isBillable: true, isBilled: false },
-                select: { id: true, hours: true, employeeId: true, employee: { select: { displayName: true } } },
-            })
-            if (entries.length === 0) return { success: false, error: "No billable hours waiting to be invoiced" }
+            const day = (v: string | undefined, label: string) => {
+                if (!v) return undefined
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || Number.isNaN(Date.parse(v))) throw new Error(`Enter a valid "${label}" date`)
+                return new Date(`${v}T00:00:00Z`)
+            }
+            const from = day(input.from, "worked from")
+            const to = day(input.to, "worked to")
+            if (from && to && from > to) return { success: false, error: "\"Worked from\" must be on or before \"worked to\"" }
+            const entries = await billableEntries(prisma, tenantId, await prisma.projectTimeEntry.findMany({
+                where: { tenantId, projectId: project.id, isBillable: true, isBilled: false, workDate: { gte: from, lt: to && addDays(to, 1) } },
+                select: { id: true, hours: true, employeeId: true, workDate: true, employee: { select: { displayName: true } } },
+            }))
+            if (entries.length === 0) return { success: false, error: "No billable hours waiting to be invoiced (with timesheet approval on, only approved weeks are billed)" }
             const members = await prisma.projectMember.findMany({ where: { tenantId, projectId: project.id }, select: { employeeId: true, hourlyRate: true } })
             const rateOf = new Map(members.map((m) => [m.employeeId, Number(m.hourlyRate || 0)]))
             const byPerson = new Map<string, { name: string; hours: number; ids: string[] }>()
@@ -1281,6 +1299,7 @@ export async function createProjectInvoice(input: ProjectInvoiceInput): Promise<
             for (const [employeeId, p] of byPerson) {
                 const rate = rateOf.get(employeeId) || Number(input.defaultRate || 0)
                 if (!(rate > 0)) { missing.push(p.name); continue }
+                billed.push(...entries.filter((e) => e.employeeId === employeeId))
                 lines.push({ description: `${project.name}: ${p.name} — ${Math.round(p.hours * 100) / 100} h`, quantity: Math.round(p.hours * 100) / 100, unitPrice: rate })
                 entryIds.push(...p.ids)
             }
@@ -1323,7 +1342,9 @@ export async function createProjectInvoice(input: ProjectInvoiceInput): Promise<
                 select: { id: true },
             })
             if (entryIds.length) {
-                const { count } = await tx.projectTimeEntry.updateMany({ where: { tenantId, id: { in: entryIds }, isBilled: false }, data: { isBilled: true } })
+                // Weeks locked, then checked again: a timesheet reopened or rejected since doesn't get billed
+                if ((await billableEntries(tx, tenantId, billed, true)).length !== billed.length) throw new Error("Some of these hours' timesheets just changed. Please try again.")
+                const { count } = await tx.projectTimeEntry.updateMany({ where: { tenantId, id: { in: entryIds }, isBilled: false }, data: { isBilled: true, billedInvoiceId: inv.id } })
                 if (count !== entryIds.length) throw new Error("Some of these hours were just invoiced elsewhere. Please try again.")
             }
             return inv

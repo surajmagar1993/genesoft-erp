@@ -90,7 +90,8 @@ describe("report days follow the business's calendar", () => {
         await prisma.invoice.update({ where: { id }, data: { invoiceDate: new Date("2026-12-02T01:00:00Z") } })
         expect((await openInvoicesAsOf(tenant.id, "2026-12-01")).rows.map((r) => r.date)).toEqual(["2026-12-01"])
         await prisma.invoice.update({ where: { id }, data: { status: "PAID" } })
-        expect((await openInvoicesAsOf(tenant.id, "2026-12-01")).rows).toEqual([])
+        // "Paid" without payments settles only from today on: ask as of a day that is always today or later
+        expect((await openInvoicesAsOf(tenant.id, "2099-12-31")).rows).toEqual([])
     })
 })
 

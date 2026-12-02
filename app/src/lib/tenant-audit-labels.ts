@@ -94,6 +94,7 @@ export const TENANT_ACTION_LABEL: Record<string, string> = {
     APPROVAL_RULE_DELETED: "Approval rule deleted",
     APPROVAL_APPROVED: "Approved",
     APPROVAL_REJECTED: "Rejected",
+    TIMESHEET_REOPENED: "Approved timesheet reopened",
     INVOICE_DELETED: "Invoice deleted",
     INVOICES_MARKED_SENT: "Invoices marked as sent",
     QUOTE_DELETED: "Quote deleted",

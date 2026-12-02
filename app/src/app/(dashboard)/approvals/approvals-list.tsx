@@ -40,7 +40,7 @@ export function ApprovalsList({ rows }: { rows: MyApprovalRow[] }) {
                         <div className="flex flex-wrap items-start justify-between gap-3">
                             <div className="min-w-0">
                                 <Link href={r.link} className="font-medium text-primary underline-offset-4 hover:underline">{r.title}</Link>
-                                <p className="text-sm text-muted-foreground">{r.party ? `${r.party} · ` : ""}<span className="font-medium text-foreground tabular-nums">{r.amount === null || !r.currency ? "Amount not known (no exchange rate)" : formatCurrency(r.amount, r.currency)}</span> · level {r.level} of {r.levels}</p>
+                                <p className="text-sm text-muted-foreground">{r.party ? `${r.party} · ` : ""}{r.docType !== "TIMESHEET" && <><span className="font-medium text-foreground tabular-nums">{r.amount === null || !r.currency ? "Amount not known (no exchange rate)" : formatCurrency(r.amount, r.currency)}</span> · </>}level {r.level} of {r.levels}</p>
                                 <p className="text-xs text-muted-foreground">{r.submittedBy ? `From ${r.submittedBy}, ` : ""}{date(r.submittedAt)}{r.ownOnlyApprover ? " · your own: you're the only approver, so add a note" : ""}</p>
                             </div>
                             {open?.id !== r.id && (

@@ -95,7 +95,8 @@ async function describe(tenantId: string, docType: ApprovalDoc, docId: string): 
         const p = await prisma.purchaseOrder.findFirst({ where: { id: docId, tenantId }, select: { orderNumber: true, currencyCode: true, vendor: { select: { displayName: true } } } })
         return p ? { title: `Purchase order ${p.orderNumber}`, party: p.vendor?.displayName ?? null, currency: p.currencyCode } : null
     }
-    return { title: "Timesheet", party: null, currency: "" }
+    const t = await prisma.timesheet.findFirst({ where: { id: docId, tenantId }, select: { weekStart: true, employee: { select: { displayName: true } } } })
+    return t ? { title: `Timesheet, week of ${new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(t.weekStart)}`, party: t.employee.displayName, currency: "" } : null
 }
 
 /** Requests waiting at a level the signed-in member may decide */
@@ -140,7 +141,8 @@ async function finish(tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[
         if (approved) await tx.purchaseOrder.updateMany({ where: { id: docId, tenantId, status: "DRAFT" }, data: { status: "APPROVED" } })
         return {}
     }
-    // TIMESHEET: Step 5 (timesheets) adds what an approved or rejected timesheet does
+    // TIMESHEET: approved hours can be invoiced; a rejected week can be changed and submitted again
+    await tx.timesheet.updateMany({ where: { id: docId, tenantId, status: "SUBMITTED" }, data: { status: approved ? "APPROVED" : "REJECTED" } })
     return {}
 }
 

@@ -88,6 +88,8 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
     const [billMode, setBillMode] = useState<"TIME" | "FEE">("TIME")
     const [billRate, setBillRate] = useState("")
     const [billAmount, setBillAmount] = useState("")
+    const [billFrom, setBillFrom] = useState("")
+    const [billTo, setBillTo] = useState("")
     const [billing, setBilling] = useState(false)
     const [isPending, startTransition] = useTransition()
     // Straight from the server, so router.refresh() after a change shows it
@@ -1210,7 +1212,10 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                 Detailed log of hours invested by team members on project deliverables.
                             </p>
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap gap-2">
+                            <Button asChild size="sm" variant="outline" className="h-9">
+                                <Link href="/projects/timesheets">Weekly timesheet</Link>
+                            </Button>
                             {currentProject && (
                                 <Button size="sm" variant="outline" className="h-9" onClick={() => setIsBillOpen(true)}>
                                     Create invoice
@@ -1242,6 +1247,16 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                     <div className="space-y-1 pl-6">
                                         <Label htmlFor="bill-rate" className="text-xs">Rate for people without a project rate (optional)</Label>
                                         <Input id="bill-rate" type="number" min={0} value={billRate} onChange={(e) => setBillRate(e.target.value)} className="h-8 w-40" />
+                                        <div className="flex flex-wrap gap-3 pt-1">
+                                            <div className="space-y-1">
+                                                <Label htmlFor="bill-from" className="text-xs">Worked from (optional)</Label>
+                                                <Input id="bill-from" type="date" value={billFrom} onChange={(e) => setBillFrom(e.target.value)} className="h-8 w-40" />
+                                            </div>
+                                            <div className="space-y-1">
+                                                <Label htmlFor="bill-to" className="text-xs">Worked to (optional)</Label>
+                                                <Input id="bill-to" type="date" value={billTo} onChange={(e) => setBillTo(e.target.value)} className="h-8 w-40" />
+                                            </div>
+                                        </div>
                                     </div>
                                 )}
                                 <label className="flex items-center gap-2">
@@ -1267,6 +1282,8 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                             mode: billMode,
                                             defaultRate: billRate ? Number(billRate) : undefined,
                                             amount: billAmount ? Number(billAmount) : undefined,
+                                            from: billFrom || undefined,
+                                            to: billTo || undefined,
                                         })
                                         setBilling(false)
                                         if (!res.success || !res.invoiceId) {

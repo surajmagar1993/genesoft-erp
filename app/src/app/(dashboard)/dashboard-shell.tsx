@@ -67,6 +67,7 @@ import {
     Undo2,
     DoorOpen,
     FileQuestion,
+    CalendarClock,
 } from "lucide-react"
 import {
     Sidebar,
@@ -188,6 +189,7 @@ const navigation = [
             { name: "Performance & Training", href: "/hr/performance", icon: Award },
             { name: "Recruitment", href: "/hr/recruitment", icon: Briefcase },
             { name: "Projects", href: "/projects", icon: FolderKanban },
+            { name: "Timesheets", href: "/projects/timesheets", icon: CalendarClock },
         ],
     },
     {
