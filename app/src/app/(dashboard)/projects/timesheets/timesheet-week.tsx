@@ -44,7 +44,7 @@ export function TimesheetWeekView({ data }: { data: TimesheetWeek }) {
                     <div className="grid gap-1">
                         <Label htmlFor="ts-employee">Person</Label>
                         <Select value={data.employeeId ?? ""} onValueChange={(v) => router.push(href(data.weekStart, v))}>
-                            <SelectTrigger id="ts-employee" className="h-9 w-56"><SelectValue placeholder="Choose a person" /></SelectTrigger>
+                            <SelectTrigger id="ts-employee" className="h-9 w-56"><SelectValue placeholder="Choose a person">{data.employees.find((e) => e.id === data.employeeId)?.name}</SelectValue></SelectTrigger>
                             <SelectContent>{data.employees.map((e) => <SelectItem key={e.id} value={e.id}>{e.name}</SelectItem>)}</SelectContent>
                         </Select>
                     </div>
