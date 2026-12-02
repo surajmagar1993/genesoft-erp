@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { prisma } from "@/lib/prisma"
 import { createContact, importContacts, updateContact } from "@/app/actions/crm/contacts"
 import { importProducts } from "@/app/actions/sales/products"
-import { createBankAccount } from "@/app/actions/finance/bank-reconciliation"
+import { saveBankAccount } from "@/app/actions/finance/bank-reconciliation"
 import { actAs, createTestTenant } from "./helpers"
 
 describe("new records follow the business's own country and currency", () => {
@@ -29,8 +29,8 @@ describe("new records follow the business's own country and currency", () => {
         expect(await importProducts([{ name: "Cable", unit_price: 20 }])).toEqual({ error: null, count: 1 })
         expect((await prisma.product.findFirstOrThrow({ where: { tenantId: tenant.id, name: "Cable" } })).currency).toBe("AED")
 
-        const bank = await createBankAccount({ accountName: "Main", accountNumber: "0001", bankName: "Bank", currencyCode: "" })
-        expect(bank).toMatchObject({ success: true })
+        const ledger = await prisma.account.create({ data: { tenantId: tenant.id, code: "1120", name: "Bank Account", type: "ASSET" } as never })
+        expect(await saveBankAccount(null, { accountName: "Main", accountNumber: "0001", bankName: "Bank", ledgerAccountId: ledger.id })).toMatchObject({ success: true })
         expect((await prisma.bankAccount.findFirstOrThrow({ where: { tenantId: tenant.id } })).currencyCode).toBe("AED")
     })
 

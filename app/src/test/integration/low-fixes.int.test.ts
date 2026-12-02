@@ -113,31 +113,3 @@ describe("L11 rentals", () => {
         expect((await prisma.rentalAgreement.findUniqueOrThrow({ where: { id: ag.id } })).status).toBe("OVERDUE")
     })
 })
-
-describe("L6 bank auto-match", () => {
-    it("matches on amount alone only when one payment fits, and never to cash", async () => {
-        const { autoMatchTransactions } = await import("@/app/actions/finance/bank-reconciliation")
-        const { tenant, user } = await createTestTenant()
-        actAs(user)
-        const customer = await createCustomer(tenant.id)
-        const bank = await prisma.bankAccount.create({ data: { tenantId: tenant.id, accountName: "Current", accountNumber: uid(), bankName: "Bank", currencyCode: tenant.currencyCode } as never })
-        const pay = (amount: number, method: string, day: number) =>
-            prisma.payment.create({ data: { tenantId: tenant.id, contactId: customer.id, amount, paymentMethod: method, type: "INBOUND", paymentDate: new Date(2026, 9, day), currencyCode: tenant.currencyCode } as never })
-        const line = (amount: number, day: number) =>
-            prisma.bankTransaction.create({ data: { tenantId: tenant.id, bankAccountId: bank.id, transactionDate: new Date(2026, 9, day), amount, type: "DEPOSIT", description: "NEFT credit" } as never })
-
-        await pay(500, "BANK_TRANSFER", 2)
-        await pay(500, "BANK_TRANSFER", 3) // two payments of 500: ambiguous
-        await pay(700, "CASH", 2) // cash never reaches the bank
-        const only = await pay(900, "BANK_TRANSFER", 2)
-        const l500 = await line(500, 4)
-        const l700 = await line(700, 4)
-        const l900 = await line(900, 4)
-
-        await autoMatchTransactions(bank.id)
-        const status = async (id: string) => prisma.bankTransaction.findUniqueOrThrow({ where: { id } })
-        expect((await status(l500.id)).status).not.toBe("MATCHED")
-        expect((await status(l700.id)).status).not.toBe("MATCHED")
-        expect(await status(l900.id)).toMatchObject({ status: "MATCHED", paymentId: only.id })
-    })
-})

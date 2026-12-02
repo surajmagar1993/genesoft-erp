@@ -2484,6 +2484,7 @@ model BankAccount {
   isActive  Boolean @default(true) @map("is_active")
   isPrimary Boolean @default(false) @map("is_primary")
   notes     String?
+  csvMapping Json? @map("csv_mapping") // statement CSV columns, saved on the first import
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -2553,6 +2554,7 @@ model BankTransaction {
   reconciledAt    DateTime? @map("reconciled_at")
   matchConfidence String?   @map("match_confidence") // "EXACT", "AMOUNT_ONLY", "RULE", "MANUAL"
   notes           String?
+  importKey       String?   @map("import_key") // date|amount|text|nth: the same line imported twice is skipped
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -2566,6 +2568,7 @@ model BankTransaction {
 
   @@index([tenantId])
   @@index([bankAccountId])
+  @@unique([bankAccountId, importKey])
   @@index([statementId])
   @@index([status])
   @@index([paymentId])

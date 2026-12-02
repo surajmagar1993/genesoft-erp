@@ -24,8 +24,8 @@ export function isComplianceRoute(pathname: string): boolean {
 }
 
 /**
- * Switched-off modules: CRM Emails, WhatsApp and Web Forms, Finance → Bank
- * Reconciliation (2026-11-12), and the thin modules (2026-11-14, owner's
+ * Switched-off modules: CRM Emails, WhatsApp and Web Forms (2026-11-12; Finance → Bank
+ * Reconciliation is back on since Phase 6 Step 6, rebuilt), and the thin modules (2026-11-14, owner's
  * decision before launch): Manufacturing, Inventory → Batch & serial,
  * (HR → Performance & training and Recruitment are back on since Phase 2, rebuilt) Purchase → RFQ, Finance →
  * Budgets and the Report builder. They are out of the menu and the links that
@@ -41,7 +41,6 @@ const PARKED: { route: string; fallback: string }[] = [
     { route: "/crm/emails", fallback: "/crm/contacts" },
     { route: "/crm/whatsapp", fallback: "/crm/contacts" },
     { route: "/crm/forms", fallback: "/crm/contacts" },
-    { route: "/finance/bank-reconciliation", fallback: "/finance/reports" },
     { route: "/manufacturing", fallback: "/reports" },
     { route: "/purchase/rfq", fallback: "/purchase" },
     { route: "/finance/budgets", fallback: "/finance/reports" },

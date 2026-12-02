@@ -34,6 +34,7 @@ const SEQUENCES = {
     purchaseOrder: ["purchase_orders", "order_number"],
     deliveryChallan: ["delivery_challans", "challan_number"],
     workflowRule: ["workflow_rules", "code"],
+    bankStatement: ["bank_statements", "statement_number"],
 } as const
 
 export type SequenceName = keyof typeof SEQUENCES

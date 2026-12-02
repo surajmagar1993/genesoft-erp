@@ -160,7 +160,7 @@
 - [x] Inventory: Barcode / QR Code Support (Code 128 / QR generator & scanner modals) ✅ **(2026-09-12)**
 - [x] Inventory: Stock Adjustments & Multi-Depot Transfers ✅ **(2026-09-10)**
 - [x] Finance: General Ledger (`/finance/expenses`) ✅ **(2026-09-12)** — rebuilt 2026-10 as `/finance/ledger` (`postToLedger`)
-- [x] Finance: Bank Reconciliation (`/finance/bank-reconciliation`) ✅ **(2026-09-12)** — ⏸ switched off 2026-11-12
+- [x] Finance: Bank Reconciliation (`/finance/bank-reconciliation`) ✅ **(2026-09-12)** — ⏸ switched off 2026-11-12 — rebuilt and back on 2026-12-02 (Phase 6 Step 6)
 - [x] Finance: Expense Management (`/finance/expenses`) ✅ **(2026-09-12)**
 - [x] Tax (India): TDS & TCS Calculation Engine, Form 26Q/27Q (`/finance/tds`) ✅ **(2026-09-12)** — 🙈 hidden (`NEXT_PUBLIC_ENABLE_COMPLIANCE_MODULES`), not connected to government systems
 - [x] Tax (India): E-Way Bill Integration (NIC/GSTN JSON exporter & distance calculator) (`/sales/eway-bills`) ✅ **(2026-09-12)** — 🙈 hidden (`NEXT_PUBLIC_ENABLE_COMPLIANCE_MODULES`), not connected to government systems
@@ -284,3 +284,4 @@ Details in `git log`, `BUG_REPORT.md` and `REMAINING_TASKS.md`.
 - **2026-12-02 — Phase 6 Step 3 recurring bills and expenses** (migration 26): Finance → Recurring Bills & Expenses; the daily job makes drafts to check, skips locked days, pauses a schedule whose vendor/account was deleted.
 - **2026-12-02 — Phase 6 Step 4 approval chains** (migration 27): rules by amount (up to 3 levels), Approvals inbox, gates on bills, expenses and purchase orders; never your own; edits start approval again.
 - **2026-12-02 — Phase 6 Step 5 timesheets** (migration 28): Projects → Timesheets (a person's week, Submit / Withdraw / Reopen), approval through the timesheet rule, frozen weeks, invoiced hours locked; with a rule only approved weeks are billed; invoice time for a date range.
+- **2026-12-02 — Phase 6 Step 6 bank reconciliation rebuilt** (migration 29): Finance → Bank Reconciliation is back on: import a bank CSV (columns remembered, duplicates skipped), match lines to journal entries on the bank's ledger account (suggestions), record an expense or transfer from a line, exclude, finish a statement when it adds up; old screen and demo seeding removed.

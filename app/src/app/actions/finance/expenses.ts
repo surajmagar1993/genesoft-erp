@@ -659,6 +659,8 @@ export interface CreateExpenseInput {
 export async function createExpense(data: CreateExpenseInput): Promise<{
     success?: boolean
     expense?: ExpenseRecord
+    expenseId?: string
+    journalEntryId?: string | null
     error?: string
 }> {
     try {
@@ -814,7 +816,7 @@ export async function createExpense(data: CreateExpenseInput): Promise<{
 
         revalidatePath("/finance/expenses")
         revalidatePath("/finance/accounts")
-        return { success: true }
+        return { success: true, expenseId: result.id, journalEntryId: result.journalEntryId }
     } catch (err) {
         console.error("Error in createExpense:", err)
         return { error: errorMessage(err) || "Failed to create expense" }
