@@ -1,5 +1,9 @@
 "use server"
 
+import { getCurrentUser } from "@/lib/current-user"
+
+import { amountInBase, cancelApprovals, gate } from "@/lib/approvals"
+
 import { reportCaught } from "@/lib/error-reporting"
 import { getTenantDefaults } from "@/lib/tenant-defaults"
 import type { Prisma } from "@prisma/client"
@@ -421,6 +425,15 @@ async function _updatePurchaseOrderStatus(id: string, status: PurchaseOrderStatu
     })
     if (!existing) throw new Error("Purchase Order not found")
 
+    // Out of draft (sent or approved): the business's approval rule may need it approved first (the request stays open)
+    if (existing.status === "DRAFT" && status !== "DRAFT" && status !== "CANCELLED") {
+        const amount = await amountInBase(tenantId, Number(existing.total), existing.currencyCode, null)
+        if ((await gate(prisma, { tenantId, docType: "PURCHASE_ORDER", docId: id, amount, submittedBy: (await getCurrentUser())?.id ?? null, unchanged: true })) === "WAITING") {
+            throw new Error("This purchase order needs approval first. It's waiting in Approvals and is marked approved once it is.")
+        }
+    }
+    if (status === "CANCELLED") await cancelApprovals(prisma, tenantId, "PURCHASE_ORDER", id)
+
     const updated = await prisma.purchaseOrder.update({
         where: { id },
         data: { status }
@@ -593,6 +606,11 @@ async function _convertPOToBill(data: string | {
     })
     if (!po) throw new Error("Purchase Order not found")
     if (po.billId) throw new Error("A vendor bill is already linked to this Purchase Order")
+    // Only an order that went out (approved or sent) is billed: a draft may still be waiting for approval
+    if (po.status === "DRAFT" || po.status === "CANCELLED") throw new Error(po.status === "DRAFT" ? "Approve or send the purchase order before billing it" : "A cancelled purchase order can't be billed")
+    // The bill itself also follows the business's bill approval rule (it waits as a draft if needed)
+    const amountForRule = await amountInBase(tenantId, Number(po.total), po.currencyCode, null)
+    const submittedBy = (await getCurrentUser())?.id ?? null
 
     const currentYear = new Date().getFullYear()
     const billNumber = customBillNumber || `BILL-${currentYear}-${po.orderNumber.replace(/^PO-\d+-?/, "")}`
@@ -638,12 +656,15 @@ async function _convertPOToBill(data: string | {
             data: { billId: bill.id }
         })
 
+        if ((await gate(tx, { tenantId, docType: "BILL", docId: bill.id, amount: amountForRule, submittedBy })) === "WAITING") {
+            return tx.bill.update({ where: { id: bill.id }, data: { status: "DRAFT" } })
+        }
         return bill
     })
 
     await postToLedger(tenantId, { kind: "bill", id: result.id })
-    // Supplier statement: same convention as createBill (we owe the supplier → negative)
-    try {
+    // Supplier statement: same convention as createBill (we owe the supplier → negative); a bill waiting for approval isn't on it yet
+    if (result.status !== "DRAFT") try {
         await recordContactTransaction(tenantId, {
             contactId: po.vendorId,
             type: "INVOICE",

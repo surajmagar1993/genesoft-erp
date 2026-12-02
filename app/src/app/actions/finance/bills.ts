@@ -2,6 +2,8 @@
 
 import { assertOpenPeriod, assertOpenPeriodIn, lockProblem } from "@/lib/period-lock"
 import { releaseCreditUses } from "@/lib/credit-uses"
+import { amountInBase, cancelApprovals, gate } from "@/lib/approvals"
+import { takeBillOffStatement } from "@/lib/bill-statement"
 import { removeDocumentAttachments } from "@/lib/attachments-server"
 import { reportCaught } from "@/lib/error-reporting"
 import { getTenantId, getTenantManagerId, getTenantWriterId } from "@/lib/get-tenant-id"
@@ -244,6 +246,11 @@ async function _createBill(data: BillData) {
   const fig = billFigures(data.items, data.discount, data.total)
   data = { ...data, subtotal: fig.subtotal, taxAmount: fig.taxAmount, discount: fig.discount, total: fig.total }
 
+  // Opened straight away: the business's approval rule may say it waits as a draft first
+  const opening = data.status !== "DRAFT" && data.status !== "VOID"
+  const amountForRule = opening ? await amountInBase(tenantId, fig.total, data.currencyCode, null) : null
+  const submittedBy = opening ? (await getCurrentUser())?.id ?? null : null
+  let waiting = false
   // Header and lines together
   const created = await prisma.$transaction(async (tx) => {
     const b = await tx.bill.create({
@@ -263,8 +270,13 @@ async function _createBill(data: BillData) {
       },
     })
     await tx.billItem.createMany({ data: billItemRows(b.id, fig.lines) })
+    if (opening && (await gate(tx, { tenantId, docType: "BILL", docId: b.id, amount: amountForRule, submittedBy })) === "WAITING") {
+      waiting = true
+      return tx.bill.update({ where: { id: b.id }, data: { status: "DRAFT" } })
+    }
     return b
   })
+  if (waiting) data = { ...data, status: "DRAFT" }
   const bill = toRow<PgRow>("Bill", created)
 
   // Create notification for bill creation
@@ -318,14 +330,34 @@ async function _updateBill(id: string, data: Partial<BillData>) {
     throw new Error("Vendor not found")
   }
   if (data.items) await assertTenantRefs(tenantId, { product: data.items.map((i) => i.productId) })
+  // Read before the transaction (the main client inside one waits for a second connection): the amount the approval
+  // rule is checked against, in the business's currency, and who is asking
+  const pre = await prisma.bill.findFirst({ where: { id, tenantId }, select: { discount: true, total: true, currencyCode: true, exchangeRate: true } })
+  const preTotal = data.items ? billFigures(data.items, data.discount ?? Number(pre?.discount ?? 0), data.total).total : Number(pre?.total ?? 0)
+  // A new currency has no locked rate yet: today's
+  const currencyChanges = !!pre && data.currencyCode !== undefined && data.currencyCode !== pre.currencyCode
+  const amountForRule = pre ? await amountInBase(tenantId, preTotal, data.currencyCode ?? pre.currencyCode, currencyChanges ? null : pre.exchangeRate) : null
+  const submittedBy = (await getCurrentUser())?.id ?? null
 
+  let backToDraft = false
   await prisma.$transaction(async (tx) => {
-    const existing = await tx.bill.findFirst({ where: { id, tenantId }, select: { discount: true, billDate: true } })
+    const existing = await tx.bill.findFirst({ where: { id, tenantId }, select: { discount: true, billDate: true, status: true, total: true, contactId: true, currencyCode: true, exchangeRate: true, _count: { select: { payments: true } } } })
     if (!existing) throw new Error("Bill not found")
     await assertOpenPeriodIn(tx, tenantId, existing.billDate, data.billDate)
     // New lines → totals from the server; header-only edits keep the saved totals
     const fig = data.items ? billFigures(data.items, data.discount ?? Number(existing.discount), data.total) : null
     if (fig) Object.assign(data, { subtotal: fig.subtotal, taxAmount: fig.taxAmount, discount: fig.discount, total: fig.total })
+    // A new amount or vendor starts approval again; an open bill that now needs approving goes back to draft
+    const changed = (fig && fig.total !== Number(existing.total)) || (data.contactId !== undefined && data.contactId !== existing.contactId) || (data.currencyCode !== undefined && data.currencyCode !== existing.currencyCode)
+    if (changed) await cancelApprovals(tx, tenantId, "BILL", id, true)
+    const nextStatus = data.status ?? existing.status
+    if (nextStatus !== "DRAFT" && nextStatus !== "VOID" && (changed || existing.status === "DRAFT")) {
+      if ((await gate(tx, { tenantId, docType: "BILL", docId: id, amount: amountForRule, submittedBy })) === "WAITING") {
+        if (existing._count.payments > 0) throw new Error("This change needs approval, but the bill already has payments. Remove them first, or keep the amount, vendor and currency.")
+        if (existing.status !== "DRAFT") backToDraft = true
+        data.status = "DRAFT"
+      }
+    }
     await tx.bill.update({
       where: { id },
       data: {
@@ -346,6 +378,8 @@ async function _updateBill(id: string, data: Partial<BillData>) {
   })
 
   await postToLedger(tenantId, { kind: "bill", id })
+  // Back to draft for approval: off the supplier's statement until it opens again
+  if (backToDraft) await takeBillOffStatement(tenantId, id)
 
   revalidatePath("/finance/bills")
   revalidatePath(`/finance/bills/${id}`)
@@ -424,6 +458,7 @@ export async function deleteBill(id: string): Promise<{ error: string | null }> 
     const count = await prisma.$transaction(async (tx) => {
       const { count } = await tx.bill.deleteMany({ where: { id, tenantId } })
       if (count) await releaseCreditUses(tx, tenantId, billPayments)
+      if (count) await cancelApprovals(tx, tenantId, "BILL", id)
       return count
     })
     if (count === 0) return { error: "Bill not found" }
@@ -469,12 +504,20 @@ export async function deleteBill(id: string): Promise<{ error: string | null }> 
 async function _updateBillStatus(id: string, status: BillStatus) {
   const tenantId = await getTenantManagerId(MODULE)
   // Voiding or reopening a bill re-posts its journal, and its payments' journals follow it
-  const current = await prisma.bill.findFirst({ where: { id, tenantId }, select: { billDate: true, payments: { select: { paymentDate: true, reference: true } } } })
+  const current = await prisma.bill.findFirst({ where: { id, tenantId }, select: { billDate: true, status: true, total: true, currencyCode: true, exchangeRate: true, payments: { select: { paymentDate: true, reference: true } } } })
   await assertOpenPeriod(tenantId, current?.billDate, ...(current?.payments ?? []).map((p) => p.paymentDate))
   if (status === "VOID" && current?.payments.some((p) => p.reference?.startsWith(VENDOR_CREDIT_APPLICATION_PREFIX))) {
     throw new Error("A vendor credit was used on this bill. Delete that use (under Payments) first, so the credit gets it back.")
   }
+  // Out of draft: the business's approval rule may need it approved first (the request stays open)
+  if (current?.status === "DRAFT" && status !== "DRAFT" && status !== "VOID") {
+    const amount = await amountInBase(tenantId, Number(current.total), current.currencyCode, current.exchangeRate)
+    if ((await gate(prisma, { tenantId, docType: "BILL", docId: id, amount, submittedBy: (await getCurrentUser())?.id ?? null })) === "WAITING") {
+      throw new Error("This bill needs approval first. It's waiting in Approvals and opens once approved.")
+    }
+  }
 
+  if (status === "VOID") await cancelApprovals(prisma, tenantId, "BILL", id)
   const { count } = await prisma.bill.updateMany({ where: { id, tenantId }, data: { status } })
   if (count === 0) {
     throw new Error("Failed to update bill status")

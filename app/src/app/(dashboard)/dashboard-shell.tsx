@@ -114,6 +114,7 @@ const navigation = [
             { name: "Dashboard", href: "/reports", icon: LayoutDashboard },
             // All reports by group; each report checks its own module (src/lib/report-catalog.ts)
             { name: "All reports", href: "/reports/all", icon: BarChart3 },
+            { name: "Approvals", href: "/approvals", icon: ShieldCheck },
         ],
     },
     {
@@ -165,6 +166,7 @@ const navigation = [
             { name: "Tax Summary", href: "/finance/tax-summary", icon: Percent },
             { name: "Reports", href: "/finance/reports", icon: BarChart3 },
             { name: "Lock period", href: "/finance/lock", icon: Lock },
+            { name: "Approval Rules", href: "/finance/approval-rules", icon: ListChecks },
         ],
     },
     {

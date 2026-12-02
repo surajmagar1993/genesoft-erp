@@ -150,6 +150,9 @@ model Tenant {
   vendorCreditRefunds    VendorCreditRefund[]
   recurringPurchases     RecurringPurchase[]
   recurringPurchaseRuns  RecurringPurchaseRun[]
+  approvalRules          ApprovalRule[]
+  approvalRequests       ApprovalRequest[]
+  approvalActions        ApprovalAction[]
 
   @@map("tenants")
 }
@@ -4653,4 +4656,67 @@ model RecurringPurchaseRun {
   @@unique([scheduleId, runDate])
   @@index([tenantId])
   @@map("recurring_purchase_runs")
+}
+
+/// A business's approval rule (Phase 6 Step 4): documents of a type reaching the amount need 1–3 levels of approval.
+/// steps: [{ approver: PERSON | ADMIN | MODULE_MANAGER | EMPLOYEE_MANAGER, userId? }]. The highest amount reached applies.
+model ApprovalRule {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  /// EXPENSE | BILL | PURCHASE_ORDER | TIMESHEET
+  docType   String   @map("doc_type")
+  minAmount Decimal  @default(0) @map("min_amount") @db.Decimal(15, 2)
+  steps     Json     @default("[]")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, docType, minAmount])
+  @@map("approval_rules")
+}
+
+/// One document going through approval: the rule's steps as they were when it was submitted
+model ApprovalRequest {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId     String    @map("tenant_id") @db.Uuid
+  docType      String    @map("doc_type")
+  docId        String    @map("doc_id")
+  /// Amount it was submitted for, in the business's currency
+  amount       Decimal   @db.Decimal(15, 2)
+  steps        Json
+  /// 0-based index of the level waiting now
+  currentStep  Int       @default(0) @map("current_step")
+  /// PENDING | APPROVED | REJECTED | CANCELLED
+  status       String    @default("PENDING")
+  submittedBy  String?   @map("submitted_by") @db.Uuid
+  rejectReason String?   @map("reject_reason")
+  decidedAt    DateTime? @map("decided_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  tenant  Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  actions ApprovalAction[]
+
+  @@index([tenantId, status])
+  @@index([tenantId, docType, docId])
+  @@map("approval_requests")
+}
+
+/// Each approve / reject, by whom, at which level
+model ApprovalAction {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  requestId String   @map("request_id") @db.Uuid
+  step      Int
+  userId    String?  @map("user_id") @db.Uuid
+  /// APPROVED | REJECTED
+  action    String
+  note      String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  tenant  Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  request ApprovalRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId])
+  @@map("approval_actions")
 }

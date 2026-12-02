@@ -1,6 +1,8 @@
 "use server"
 
 import { assertOpenPeriod } from "@/lib/period-lock"
+import { getCurrentUser } from "@/lib/current-user"
+import { amountInBase, cancelApprovals, gate, ruleFor } from "@/lib/approvals"
 import { getTenantDefaults } from "@/lib/tenant-defaults"
 import { prisma } from "@/lib/prisma"
 import { nextSequence } from "@/lib/sequence"
@@ -674,9 +676,13 @@ export async function createExpense(data: CreateExpenseInput): Promise<{
 
         const taxAmount = Number(data.taxAmount || 0)
         const totalAmount = Number(data.amount) + taxAmount
-        const status = data.status || (data.isReimbursable ? ExpenseStatus.PENDING_APPROVAL : ExpenseStatus.PAID)
+        let status = data.status || (data.isReimbursable ? ExpenseStatus.PENDING_APPROVAL : ExpenseStatus.PAID)
         const expenseDate = data.expenseDate ? new Date(data.expenseDate) : new Date()
         await assertOpenPeriod(tenantId, expenseDate)
+        // The business's approval rule: an expense it covers waits for approval (nothing posted until then)
+        const amountForRule = await amountInBase(tenantId, totalAmount, data.currencyCode || (await getTenantDefaults(tenantId)).currencyCode, null)
+        const needsApproval = status !== ExpenseStatus.DRAFT && !!(await ruleFor(prisma, tenantId, "EXPENSE", amountForRule))
+        if (needsApproval) status = ExpenseStatus.PENDING_APPROVAL
 
         // Generate sequential expense number
         const year = new Date().getFullYear()
@@ -796,6 +802,7 @@ export async function createExpense(data: CreateExpenseInput): Promise<{
 
             return exp
         })
+        if (needsApproval) await gate(prisma, { tenantId, docType: "EXPENSE", docId: result.id, amount: amountForRule, submittedBy: (await getCurrentUser())?.id ?? null })
 
         fireWorkflowEvent(tenantId, "EXPENSE_SUBMITTED", {
             amount: Number(result.totalAmount),
@@ -834,6 +841,17 @@ export async function updateExpenseStatus(
 
         if (!expense) return { error: "Expense voucher not found" }
         await assertOpenPeriod(tenantId, expense.expenseDate)
+        // Approving or paying one that isn't approved yet: the business's approval rule decides (the request stays open)
+        // (from any state not yet approved: draft, waiting or rejected; a rejected one goes through approval again)
+        if ((status === ExpenseStatus.APPROVED || status === ExpenseStatus.PAID) && expense.status !== ExpenseStatus.APPROVED && expense.status !== ExpenseStatus.PAID) {
+            const amount = await amountInBase(tenantId, Number(expense.totalAmount), expense.currencyCode, null)
+            if (expense.status === ExpenseStatus.REJECTED) await cancelApprovals(prisma, tenantId, "EXPENSE", id, true)
+            if ((await gate(prisma, { tenantId, docType: "EXPENSE", docId: id, amount, submittedBy: (await getCurrentUser())?.id ?? null, unchanged: expense.status !== ExpenseStatus.REJECTED })) === "WAITING") {
+                return { error: "This expense needs approval first. It's waiting in Approvals." }
+            }
+        }
+        // Rejected or voided by hand: its approval stops
+        if (status === ExpenseStatus.REJECTED || status === ExpenseStatus.VOID) await cancelApprovals(prisma, tenantId, "EXPENSE", id)
 
         // Read before the transaction: a lookup on the main client inside it would wait for a second connection
         const taxLabel = Number(expense.taxAmount || 0) > 0 ? inputTaxLabel((await getTenantTaxContext(tenantId)).regime) : ""
@@ -1085,6 +1103,7 @@ export async function voidExpense(id: string): Promise<{ success?: boolean; erro
         if (!expense) return { error: "Expense voucher not found" }
         if (expense.status === ExpenseStatus.VOID) return { error: "Expense is already voided" }
         await assertOpenPeriod(tenantId, expense.expenseDate, expense.journalEntry?.date)
+        await cancelApprovals(prisma, tenantId, "EXPENSE", id) // only once it can really be voided
 
         await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
             // Void linked journal entry and reverse balances

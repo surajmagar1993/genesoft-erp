@@ -6,6 +6,7 @@ import { businessToday } from "@/lib/attendance"
 import { reportCaught } from "@/lib/error-reporting"
 import { isLocked, lockOf } from "@/lib/period-lock"
 import { postToLedger } from "@/lib/ledger"
+import { gate } from "@/lib/approvals"
 
 /**
  * Recurring bills and expenses (Phase 6 Step 3). On each run day the daily job makes a DRAFT bill or expense dated
@@ -81,6 +82,8 @@ async function makeDraft(tx: Prisma.TransactionClient, s: Schedule, runDay: stri
         select: { id: true },
     })
     await tx.recurringPurchaseRun.create({ data: { tenantId: s.tenantId, scheduleId: s.id, runDate: at(runDay), docKind: "EXPENSE", docId: exp.id } })
+    // In the business's currency (schedules are), so the rule's amount compares directly
+    await gate(tx, { tenantId: s.tenantId, docType: "EXPENSE", docId: exp.id, amount: roundMoney(amount + tax), submittedBy: s.createdBy })
     return { kind: "EXPENSE", id: exp.id }
 }
 

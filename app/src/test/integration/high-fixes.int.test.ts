@@ -27,7 +27,7 @@ describe("H1 purchase order → bill", () => {
         const vendor = await prisma.contact.create({ data: { tenantId: tenant.id, displayName: "Supplier" } })
         const po = await prisma.purchaseOrder.create({
             data: {
-                tenantId: tenant.id, vendorId: vendor.id, orderNumber: "PO-2026-0001", subtotal: 1000, taxAmount: 180, discount: 0, total: 1180, currencyCode: "INR",
+                tenantId: tenant.id, vendorId: vendor.id, orderNumber: "PO-2026-0001", status: "APPROVED", subtotal: 1000, taxAmount: 180, discount: 0, total: 1180, currencyCode: "INR",
                 items: { create: [{ description: "Parts", quantity: 10, unitPrice: 100, taxPercent: 18, taxAmount: 180, lineTotal: 1180 }] },
             } as never,
         })

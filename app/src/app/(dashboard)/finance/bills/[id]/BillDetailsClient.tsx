@@ -1,5 +1,6 @@
 "use client"
 import { AttachmentsCard } from "@/components/documents/attachments-card"
+import { ApprovalCard } from "@/components/approval-card"
 import { confirmAction } from "@/components/confirm-dialog"
 import { localeForCurrency } from "@/lib/utils"
 import { COMPLIANCE_MODULES_ENABLED } from "@/lib/features"
@@ -174,7 +175,9 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
                         Record payment
                     </Button>
                 </div>
-            </div>            {/* Quick Stats Banner */}
+            </div>
+            <ApprovalCard docType="BILL" docId={bill.id} />
+            {/* Quick Stats Banner */}
             <div className="grid gap-4 md:grid-cols-4">
                 <Card>
                     <CardContent className="pt-4 pb-3">
