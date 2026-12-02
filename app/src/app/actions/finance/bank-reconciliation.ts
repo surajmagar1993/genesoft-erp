@@ -10,6 +10,7 @@ import { nextSequence } from "@/lib/sequence"
 import { assertOpenPeriodIn } from "@/lib/period-lock"
 import { getTenantDefaults } from "@/lib/tenant-defaults"
 import { isUuid } from "@/lib/utils"
+import { roundMoney } from "@/lib/gst-engine"
 import { csvHeaders, parseStatement, suggestMatches, type CsvMapping, type LedgerCandidate } from "@/lib/bank-statement"
 import { createExpense } from "./expenses"
 
@@ -26,7 +27,7 @@ const MAX_CSV = 1_000_000
 const DONE = ["MATCHED", "RECONCILED"] as const
 
 const ymd = (d: Date) => d.toISOString().slice(0, 10)
-const money = (n: unknown) => Math.round(Number(n) * 100) / 100
+const money = (n: unknown) => roundMoney(Number(n))
 const dayAfter = (d: Date) => new Date(d.getTime() + 86_400_000)
 /** Stored as a size plus DEPOSIT/WITHDRAWAL (rows from before this rebuild too); signed here: money out < 0 */
 const signed = (t: { amount: unknown; type: string }) => money(t.type === "WITHDRAWAL" ? -Math.abs(Number(t.amount)) : Math.abs(Number(t.amount)))
@@ -68,9 +69,9 @@ async function ledgerCandidates(tenantId: string, ledgerId: string, from: Date, 
 }
 
 /** A document edited after matching gets a new journal (the old one is voided): follow it, or let the line go back to unmatched */
-async function followRebuiltJournals(tenantId: string, ledgerId: string, statementId: string) {
+async function followRebuiltJournals(tenantId: string, ledgerId: string, bankAccountId: string) {
     const stale = await prisma.bankTransaction.findMany({
-        where: { tenantId, statementId, status: "MATCHED", journalEntry: { status: { not: "POSTED" } } },
+        where: { tenantId, bankAccountId, status: { in: [...DONE] }, journalEntry: { status: { not: "POSTED" } } },
         include: { journalEntry: { select: { sourceType: true, sourceId: true } } },
     })
     for (const t of stale) {
@@ -78,7 +79,9 @@ async function followRebuiltJournals(tenantId: string, ledgerId: string, stateme
         const next = src?.sourceId ? await prisma.journalEntry.findFirst({ where: { tenantId, sourceType: src.sourceType, sourceId: src.sourceId, status: "POSTED" }, include: { lines: { where: { accountId: ledgerId } } } }) : null
         const same = next && money(next.lines.reduce((s, l) => s + Number(l.debit) - Number(l.credit), 0)) === signed(t)
         const taken = same && (await prisma.bankTransaction.count({ where: { tenantId, journalEntryId: next.id, status: { in: [...DONE] } } })) > 0
-        await prisma.bankTransaction.update({ where: { id: t.id }, data: same && !taken ? { journalEntryId: next.id } : { status: "UNMATCHED", journalEntryId: null, matchedType: null, matchedAt: null } })
+        // A finished statement's line only follows (so the new entry can't be matched twice); it is never unmatched behind the owner's back
+        if (same && !taken) await prisma.bankTransaction.update({ where: { id: t.id }, data: { journalEntryId: next.id } })
+        else if (t.status === "MATCHED") await prisma.bankTransaction.update({ where: { id: t.id }, data: { status: "UNMATCHED", journalEntryId: null, matchedType: null, matchedAt: null } })
     }
 }
 
@@ -101,7 +104,7 @@ async function _getBankingPage(accountId?: string, statementId?: string): Promis
     const current = statements.find((s) => s.id === statementId) ?? statements.find((s) => s.status !== "RECONCILED") ?? statements[0]
     if (!current || !account.ledger) return { ...empty, statements }
     const ledgerId = account.ledger.id
-    if (current.status !== "RECONCILED") await followRebuiltJournals(tenantId, ledgerId, current.id)
+    await followRebuiltJournals(tenantId, ledgerId, account.id)
 
     const start = new Date(`${current.start}T00:00:00Z`)
     const end = new Date(`${current.end}T00:00:00Z`)
@@ -145,7 +148,11 @@ async function _saveBankAccount(id: string | null, input: BankAccountInput): Pro
     if (clash) throw new Error("Another bank account already has this account number")
     const data = { accountName, bankName, accountNumber, chartOfAccountId: input.ledgerAccountId }
     if (id) {
-        if (!isUuid(id) || (await prisma.bankAccount.updateMany({ where: { id, tenantId }, data })).count !== 1) throw new Error("Bank account not found")
+        if (!isUuid(id)) throw new Error("Bank account not found")
+        const before = await prisma.bankAccount.findFirst({ where: { id, tenantId }, select: { chartOfAccountId: true } })
+        if (before && before.chartOfAccountId !== input.ledgerAccountId && (await prisma.bankTransaction.count({ where: { tenantId, bankAccountId: id, status: { in: [...DONE] } } })))
+            throw new Error("Lines of this account are matched to entries on its ledger account: unmatch them (reopen finished statements) before changing it")
+        if ((await prisma.bankAccount.updateMany({ where: { id, tenantId }, data })).count !== 1) throw new Error("Bank account not found")
         revalidatePath(PATH)
         return { id }
     }
@@ -181,14 +188,19 @@ async function _importStatement(accountId: string, csv: string, mapping: CsvMapp
     const fresh = lines.filter((l) => !known.has(l.importKey))
     if (!fresh.length) throw new Error(`All ${lines.length} lines were imported before`)
 
-    // Banks list newest first or oldest first: read balances in date order
-    const ordered = lines[0].date > lines[lines.length - 1].date ? [...lines].reverse() : lines
+    // Banks list newest first or oldest first: the running balance tells (dates can't when a file is one day), else the dates
+    const withBalance = lines.every((l) => l.balance !== null)
+    const newestFirst = withBalance && lines.length > 1
+        ? money(lines[0].balance! + lines[1].amount) !== lines[1].balance
+        : lines[0].date > lines[lines.length - 1].date
+    const ordered = (newestFirst ? [...lines].reverse() : lines).filter((l) => !known.has(l.importKey))
     const prev = await prisma.bankStatement.findFirst({ where: { tenantId, bankAccountId: account.id }, orderBy: { endDate: "desc" } })
     const sum = money(fresh.reduce((s, l) => s + l.amount, 0))
     const first = ordered[0]
     const last = ordered[ordered.length - 1]
-    const opening = first.balance !== null && last.balance !== null ? money(first.balance - first.amount) : money(prev?.closingBalance ?? account.openingBalance)
-    const closing = first.balance !== null && last.balance !== null ? money(last.balance) : money(opening + sum)
+    // From the new lines only, so a file overlapping an earlier import still adds up
+    const opening = withBalance ? money(first.balance! - first.amount) : money(prev?.closingBalance ?? account.openingBalance)
+    const closing = withBalance ? money(last.balance) : money(opening + sum)
     const dates = fresh.map((l) => l.date).sort()
 
     const statementId = await prisma.$transaction(async (tx) => {
@@ -264,8 +276,8 @@ async function _expenseFromLine(lineId: string, expenseAccountId: string, title:
     const line = await prisma.$transaction((tx) => openLine(tx, tenantId, lineId))
     if (line.status !== "UNMATCHED") throw new Error("This line is already matched or excluded")
     if (signed(line) >= 0) throw new Error("Only money going out can be an expense; record money coming in as a transfer or a payment")
-    if (!isUuid(expenseAccountId) || !(await prisma.account.findFirst({ where: { id: expenseAccountId, tenantId, type: "EXPENSE" } }))) throw new Error("Choose an expense account")
-    const account = await prisma.account.findFirstOrThrow({ where: { id: expenseAccountId } })
+    const account = isUuid(expenseAccountId) ? await prisma.account.findFirst({ where: { id: expenseAccountId, tenantId, type: "EXPENSE" } }) : null
+    if (!account) throw new Error("Choose an expense account")
     // shortcut: the line is locked only while checked, so two quick clicks could make two expenses (the second isn't matched); the screen disables the button while saving
     const r = await createExpense({
         title: String(title ?? "").trim().slice(0, 120) || line.description.slice(0, 120),
@@ -317,6 +329,8 @@ async function _transferFromLine(lineId: string, otherAccountId: string) {
 async function _finishStatement(statementId: string) {
     const tenantId = await getTenantManagerId(MODULE)
     if (!isUuid(statementId)) throw new Error("Statement not found")
+    const st = await prisma.bankStatement.findFirst({ where: { id: statementId, tenantId }, select: { bankAccount: { select: { id: true, chartOfAccountId: true } } } })
+    if (st?.bankAccount.chartOfAccountId) await followRebuiltJournals(tenantId, st.bankAccount.chartOfAccountId, st.bankAccount.id)
     const number = await prisma.$transaction(async (tx) => {
         await tx.$queryRaw`select id from bank_statements where id = ${statementId}::uuid and tenant_id = ${tenantId}::uuid for update`
         const s = await tx.bankStatement.findFirst({ where: { id: statementId, tenantId }, include: { transactions: { select: { status: true, amount: true, type: true } } } })
@@ -324,8 +338,10 @@ async function _finishStatement(statementId: string) {
         if (s.status === "RECONCILED") throw new Error("This statement is already finished")
         const open = s.transactions.filter((t) => t.status === "UNMATCHED").length
         if (open) throw new Error(`${open} line${open === 1 ? " is" : "s are"} still unmatched: match or exclude ${open === 1 ? "it" : "them"} first`)
+        const stale = await tx.bankTransaction.count({ where: { tenantId, statementId, status: "MATCHED", journalEntry: { status: { not: "POSTED" } } } })
+        if (stale) throw new Error("An entry a line is matched to was changed since: reload the page and check the matches")
         const diff = money(Number(s.closingBalance) - Number(s.openingBalance) - s.transactions.reduce((t, x) => t + signed(x), 0))
-        if (diff !== 0) throw new Error(`The lines don't add up to the closing balance (difference ${diff.toFixed(2)}): a line may be missing from the file`)
+        if (diff !== 0) throw new Error(`The lines don't add up to the closing balance (difference ${diff}): a line may be missing from the file`)
         await tx.bankTransaction.updateMany({ where: { tenantId, statementId, status: "MATCHED" }, data: { status: "RECONCILED", reconciledAt: new Date() } })
         await tx.bankStatement.update({ where: { id: statementId }, data: { status: "RECONCILED", reconciledAt: new Date(), reconciledBalance: s.closingBalance } })
         return s.statementNumber
@@ -340,12 +356,14 @@ async function _reopenStatement(statementId: string, reason: string) {
     const why = String(reason ?? "").trim().slice(0, 300)
     if (!why) throw new Error("Say why the statement is reopened")
     if (!isUuid(statementId)) throw new Error("Statement not found")
-    const s = await prisma.bankStatement.findFirst({ where: { id: statementId, tenantId, status: "RECONCILED" } })
-    if (!s) throw new Error("Only a finished statement can be reopened")
-    await prisma.$transaction([
-        prisma.bankTransaction.updateMany({ where: { tenantId, statementId, status: "RECONCILED" }, data: { status: "MATCHED", reconciledAt: null } }),
-        prisma.bankStatement.update({ where: { id: statementId }, data: { status: "IN_PROGRESS", reconciledAt: null } }),
-    ])
+    const s = await prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`select id from bank_statements where id = ${statementId}::uuid and tenant_id = ${tenantId}::uuid for update`
+        const s = await tx.bankStatement.findFirst({ where: { id: statementId, tenantId, status: "RECONCILED" } })
+        if (!s) throw new Error("Only a finished statement can be reopened")
+        await tx.bankTransaction.updateMany({ where: { tenantId, statementId, status: "RECONCILED" }, data: { status: "MATCHED", reconciledAt: null } })
+        await tx.bankStatement.update({ where: { id: statementId }, data: { status: "IN_PROGRESS", reconciledAt: null } })
+        return s
+    })
     await logTenantAudit(tenantId, "BANK_STATEMENT_REOPENED", { target: { type: "bank_statement", id: statementId }, metadata: { number: s.statementNumber, reason: why } })
     revalidatePath(PATH)
     return { status: "IN_PROGRESS" }
@@ -355,10 +373,15 @@ async function _reopenStatement(statementId: string, reason: string) {
 async function _deleteStatement(statementId: string) {
     const tenantId = await getTenantManagerId(MODULE)
     if (!isUuid(statementId)) throw new Error("Statement not found")
-    const s = await prisma.bankStatement.findFirst({ where: { id: statementId, tenantId } })
-    if (!s) throw new Error("Statement not found")
-    if (s.status === "RECONCILED") throw new Error("Reopen the statement before deleting it")
-    await prisma.$transaction([prisma.bankTransaction.deleteMany({ where: { tenantId, statementId } }), prisma.bankStatement.delete({ where: { id: statementId } })])
+    const s = await prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`select id from bank_statements where id = ${statementId}::uuid and tenant_id = ${tenantId}::uuid for update`
+        const s = await tx.bankStatement.findFirst({ where: { id: statementId, tenantId } })
+        if (!s) throw new Error("Statement not found")
+        if (s.status === "RECONCILED") throw new Error("Reopen the statement before deleting it")
+        await tx.bankTransaction.deleteMany({ where: { tenantId, statementId } })
+        await tx.bankStatement.delete({ where: { id: statementId } })
+        return s
+    })
     await logTenantAudit(tenantId, "BANK_STATEMENT_DELETED", { target: { type: "bank_statement", id: statementId }, metadata: { number: s.statementNumber } })
     revalidatePath(PATH)
     return { deleted: true }

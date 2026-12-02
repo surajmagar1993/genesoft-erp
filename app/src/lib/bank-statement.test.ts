@@ -18,6 +18,8 @@ describe("bank statement import", () => {
         expect(parseStatementAmount("500 Cr")).toBe(500)
         expect(parseStatementAmount("")).toBe(0)
         expect(parseStatementAmount("abc")).toBeNaN()
+        expect(parseStatementAmount("-")).toBe(0)
+        expect(parseStatementAmount("1.234,50")).toBeNaN() // comma decimals refused, never misread as 1.2345
     })
 
     it("debit/credit columns, duplicates in one file kept apart, bad rows named", () => {

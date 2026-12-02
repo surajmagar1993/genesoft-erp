@@ -3,6 +3,7 @@
  * Amounts are signed from the business's side: money in (deposit) > 0, money out < 0.
  */
 import Papa from "papaparse"
+import { roundMoney } from "./gst-engine"
 
 export type DateOrder = "DMY" | "MDY" | "YMD"
 
@@ -50,7 +51,8 @@ export function parseStatementDate(raw: string, order: DateOrder): string | null
 /** "1,234.50", "₹ 1,234.50", "(1,234.50)", "1234.50 Dr" → signed number; "" → 0; junk → NaN */
 export function parseStatementAmount(raw: string | undefined): number {
     let s = (raw ?? "").trim()
-    if (!s) return 0
+    if (!s || s === "-") return 0
+    if (/,\d{1,2}$/.test(s)) return NaN // a comma decimal ("1.234,50") is refused, never misread
     let sign = 1
     if (/^\(.*\)$/.test(s)) { sign = -1; s = s.slice(1, -1) }
     if (/dr\.?$/i.test(s)) { sign = -1; s = s.replace(/dr\.?$/i, "") }
@@ -83,7 +85,7 @@ export function parseStatement(text: string, m: CsvMapping): { lines: StatementL
         const base = [date, amount.toFixed(2), description.toLowerCase(), (reference ?? "").toLowerCase()].join("|")
         const nth = (seen.get(base) ?? 0) + 1 // two identical charges on one day stay two lines
         seen.set(base, nth)
-        lines.push({ date, description, reference, amount: Math.round(amount * 100) / 100, balance: balance !== null && Number.isFinite(balance) ? balance : null, importKey: `${base}|${nth}` })
+        lines.push({ date, description, reference, amount: roundMoney(amount), balance: balance !== null && Number.isFinite(balance) ? balance : null, importKey: `${base}|${nth}` })
     })
     return { lines, problems }
 }

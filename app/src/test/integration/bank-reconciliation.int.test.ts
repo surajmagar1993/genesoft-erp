@@ -92,6 +92,16 @@ describe("bank reconciliation (Phase 6 Step 6)", () => {
         expect(await unmatchLine(incoming.id)).toMatchObject({ success: false, error: expect.stringMatching(/finished/) })
         expect(await deleteStatement(page.statement!.id)).toMatchObject({ success: false })
         expect(await reopenStatement(page.statement!.id, " ")).toMatchObject({ success: false })
+        // An entry on a finished statement rebuilt later: the line follows it, so the new entry can't be matched again
+        const finishedJournal = (await prisma.bankTransaction.findUniqueOrThrow({ where: { id: incoming.id } })).journalEntryId
+        await prisma.payment.update({ where: { id: payId }, data: { paymentDate: new Date("2026-11-03T00:00:00Z") } })
+        await postToLedger(tenant.id, { kind: "payment", id: payId })
+        page = unwrap(await getBankingPage(bankId, page.statement!.id))
+        expect(page.lines[0]).toMatchObject({ status: "RECONCILED" })
+        expect(page.lines[0].match?.journalId).not.toBe(finishedJournal)
+        expect(page.statement).toMatchObject({ unclearedCount: 0 })
+        // Its ledger account can't change while lines are matched to entries on it
+        expect(await saveBankAccount(bankId, { accountName: "Main", bankName: "Bank", accountNumber: "001", ledgerAccountId: cash.id })).toMatchObject({ success: false, error: expect.stringMatching(/unmatch/) })
         unwrap(await reopenStatement(page.statement!.id, "Wrong charge account"))
         unwrap(await unmatchLine(incoming.id))
         unwrap(await excludeLine(incoming.id, true))
@@ -99,7 +109,10 @@ describe("bank reconciliation (Phase 6 Step 6)", () => {
 
         // With an expense approval rule the expense waits, and the line stays open
         unwrap(await saveApprovalRule(null, { docType: "EXPENSE", minAmount: 0, steps: [{ approver: "ADMIN" }] }))
-        const second = unwrap(await importStatement(bankId, "Date,Narration,Ref,Withdrawal,Deposit,Balance\n10/11/2026,Card fee,,5.00,,1270.00", mapping))
+        // A file overlapping the last import: only the new line is added and the statement still adds up
+        const second = unwrap(await importStatement(bankId, "Date,Narration,Ref,Withdrawal,Deposit,Balance\n06/11/2026,Cash withdrawal,,200.00,,1275.00\n10/11/2026,Card fee,,5.00,,1270.00", mapping))
+        expect(second).toMatchObject({ added: 1, skipped: 1 })
+        expect(unwrap(await getBankingPage(bankId, second.statementId)).statement).toMatchObject({ opening: 1275, closing: 1270, difference: 0 })
         const feeLine = await prisma.bankTransaction.findFirstOrThrow({ where: { tenantId: tenant.id, statementId: second.statementId } })
         expect(unwrap(await expenseFromLine(feeLine.id, charges.id, "Card fee"))).toEqual({ status: "WAITING" })
         expect((await prisma.bankTransaction.findUniqueOrThrow({ where: { id: feeLine.id } })).status).toBe("UNMATCHED")
@@ -108,5 +121,10 @@ describe("bank reconciliation (Phase 6 Step 6)", () => {
         unwrap(await deleteStatement(second.statementId))
         expect(await prisma.bankTransaction.count({ where: { tenantId: tenant.id, statementId: second.statementId } })).toBe(0)
         expect(await prisma.journalEntry.count({ where: { tenantId: tenant.id, status: "POSTED" } })).toBeGreaterThan(2)
+
+        // A one-day file listed newest first: the running balance gives the order
+        const { id: card } = unwrap(await saveBankAccount(null, { accountName: "Card", bankName: "Bank", accountNumber: "002", ledgerAccountId: cash.id }))
+        const day = unwrap(await importStatement(card, "Date,Narration,Ref,Withdrawal,Deposit,Balance\n12/11/2026,Later,,50.00,,950.00\n12/11/2026,Earlier,,,200.00,1000.00", mapping))
+        expect(unwrap(await getBankingPage(card, day.statementId)).statement).toMatchObject({ opening: 800, closing: 950, difference: 0 })
     })
 })
