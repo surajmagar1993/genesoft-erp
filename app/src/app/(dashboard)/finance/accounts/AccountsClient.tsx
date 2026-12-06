@@ -188,8 +188,8 @@ export default function AccountsClient({ initialAccounts }: Props) {
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">{stat.label}</p>
-                  <p className={`text-2xl font-bold mt-1 ${stat.color}`}>{formatCurrency(stat.value, baseCurrency)}</p>
+                  <p className="text-xs text-muted-foreground font-medium">{stat.label}</p>
+                  <p className={`text-2xl font-semibold mt-1 ${stat.color}`}>{formatCurrency(stat.value, baseCurrency)}</p>
                 </div>
                 <div className={`h-10 w-10 rounded-lg ${stat.bg} flex items-center justify-center`}>
                   {stat.icon}

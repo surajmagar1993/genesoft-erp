@@ -10,7 +10,7 @@ export default function AuthLayout({
   return (
     <div className="min-h-screen grid lg:grid-cols-2">
       {/* Left branding panel */}
-      <div className="hidden lg:flex flex-col justify-between bg-gradient-to-br from-primary/20 via-background to-background border-r border-border p-12">
+      <div className="hidden lg:flex flex-col justify-between bg-muted/40 border-r border-border p-12">
         <div className="flex items-center gap-3">
           <Link href="/" aria-label="Genesoft Infotech home">
             <BrandLogo priority className="h-14" />

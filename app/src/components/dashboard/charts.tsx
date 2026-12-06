@@ -67,7 +67,7 @@ export function RevenueChart({ data, currencySymbol = "" }: ChartProps) {
                                 type="monotone" 
                                 dataKey="sales" 
                                 stroke="var(--color-primary, #ea580c)" 
-                                strokeWidth={3}
+                                strokeWidth={2}
                                 fillOpacity={1} 
                                 fill="url(#colorTurnover)" 
                                 animationDuration={1500}
@@ -101,7 +101,7 @@ export function LeadsChart({ data }: ChartProps) {
                             />
                             <YAxis hide />
                             <Tooltip 
-                                cursor={{ fill: 'rgba(234, 88, 12, 0.05)' }}
+                                cursor={{ fill: "currentColor", fillOpacity: 0.05 }}
                                 contentStyle={{ 
                                     backgroundColor: 'rgba(255, 255, 255, 0.9)', 
                                     borderRadius: '12px', 
@@ -118,7 +118,7 @@ export function LeadsChart({ data }: ChartProps) {
                                 {data.map((entry, index) => (
                                     <Cell 
                                         key={`cell-${index}`} 
-                                        fill={index === data.length - 1 ? "var(--color-primary, #ea580c)" : "var(--color-primary, #ea580c66)"} 
+                                        fill={index === data.length - 1 ? "var(--color-primary, #ea580c)" : "var(--color-muted-foreground)"} 
                                     />
                                 ))}
                             </Bar>

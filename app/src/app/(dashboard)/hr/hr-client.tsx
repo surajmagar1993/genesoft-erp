@@ -570,7 +570,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                         </div>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">
+                        <div className="text-2xl font-semibold">
                             {initialData.telemetry.totalEmployees}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -589,7 +589,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                         </div>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">
+                        <div className="text-2xl font-semibold">
                             {initialData.telemetry.presentToday}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -608,7 +608,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                         </div>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">
+                        <div className="text-2xl font-semibold">
                             {initialData.telemetry.pendingLeavesCount}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -627,7 +627,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                         </div>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">
+                        <div className="text-2xl font-semibold">
                             {initialData.telemetry.departmentsCount}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -911,27 +911,27 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                             <div className="grid grid-cols-2 gap-2 sm:grid-cols-6 text-center">
                                 <div className="rounded-lg border p-2.5 bg-muted/20">
                                     <div className="text-xs text-muted-foreground">Total Marked</div>
-                                    <div className="text-lg font-bold">{attendanceStats.totalMarked}</div>
+                                    <div className="text-lg font-semibold">{attendanceStats.totalMarked}</div>
                                 </div>
                                 <div className="rounded-lg border p-2.5 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
                                     <div className="text-xs font-medium">Present</div>
-                                    <div className="text-lg font-bold">{attendanceStats.present}</div>
+                                    <div className="text-lg font-semibold">{attendanceStats.present}</div>
                                 </div>
                                 <div className="rounded-lg border p-2.5 bg-amber-500/10 text-amber-700 dark:text-amber-400">
                                     <div className="text-xs font-medium">Late</div>
-                                    <div className="text-lg font-bold">{attendanceStats.late}</div>
+                                    <div className="text-lg font-semibold">{attendanceStats.late}</div>
                                 </div>
                                 <div className="rounded-lg border p-2.5 bg-purple-500/10 text-purple-700 dark:text-purple-400">
                                     <div className="text-xs font-medium">Half Day</div>
-                                    <div className="text-lg font-bold">{attendanceStats.halfDay}</div>
+                                    <div className="text-lg font-semibold">{attendanceStats.halfDay}</div>
                                 </div>
                                 <div className="rounded-lg border p-2.5 bg-red-500/10 text-red-700 dark:text-red-400">
                                     <div className="text-xs font-medium">Absent</div>
-                                    <div className="text-lg font-bold">{attendanceStats.absent}</div>
+                                    <div className="text-lg font-semibold">{attendanceStats.absent}</div>
                                 </div>
                                 <div className="rounded-lg border p-2.5 bg-sky-500/10 text-sky-700 dark:text-sky-400">
                                     <div className="text-xs font-medium">On Leave</div>
-                                    <div className="text-lg font-bold">{attendanceStats.onLeave}</div>
+                                    <div className="text-lg font-semibold">{attendanceStats.onLeave}</div>
                                 </div>
                             </div>
 
@@ -1155,7 +1155,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                     <div className="space-y-4">
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                             <div>
-                                <h3 className="text-lg font-bold tracking-tight">Departments</h3>
+                                <h3 className="text-lg font-semibold tracking-tight">Departments</h3>
                                 <p className="text-xs text-muted-foreground">
                                     Functional teams and administrative divisions across the company.
                                 </p>
@@ -1208,7 +1208,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                     <div className="space-y-4 pt-4 border-t border-border/40">
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                             <div>
-                                <h3 className="text-lg font-bold tracking-tight">Job Designations</h3>
+                                <h3 className="text-lg font-semibold tracking-tight">Job Designations</h3>
                                 <p className="text-xs text-muted-foreground">
                                     Standard job titles and role specifications mapped to departments.
                                 </p>
@@ -1703,7 +1703,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                             {/* Department & Role Card */}
                             <div className="grid gap-4 sm:grid-cols-2 rounded-lg border p-4 bg-muted/20">
                                 <div>
-                                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-1">
+                                    <span className="text-xs font-semibold text-muted-foreground block mb-1">
                                         Organizational Assignment
                                     </span>
                                     <div className="font-semibold text-base">
@@ -1717,7 +1717,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                     </div>
                                 </div>
                                 <div>
-                                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-1">
+                                    <span className="text-xs font-semibold text-muted-foreground block mb-1">
                                         Employment & Compensation
                                     </span>
                                     <div>
@@ -1728,7 +1728,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                     </div>
                                     <div className="mt-1">
                                         Monthly gross salary:{" "}
-                                        <span className="font-bold text-primary">
+                                        <span className="font-semibold text-primary">
                                             {selectedEmployee.basicSalary
                                                 ? formatCurrency(selectedEmployee.basicSalary, selectedEmployee.currencyCode)
                                                 : "Undisclosed"}
@@ -1739,7 +1739,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
 
                             {/* Contact Details */}
                             <div className="space-y-2 border-t pt-3">
-                                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
+                                <span className="text-xs font-semibold text-muted-foreground block">
                                     Contact & Location
                                 </span>
                                 <div className="grid gap-3 sm:grid-cols-2">
@@ -1767,7 +1767,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                             {/* Emergency Contact */}
                             {Boolean(selectedEmployee.emergencyContact?.name) && (
                                 <div className="space-y-1 border-t pt-3 text-xs">
-                                    <span className="font-semibold text-muted-foreground uppercase tracking-wider block">
+                                    <span className="font-semibold text-muted-foreground block">
                                         Emergency Contact
                                     </span>
                                     <div>

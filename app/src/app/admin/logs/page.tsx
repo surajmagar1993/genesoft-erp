@@ -32,8 +32,8 @@ export default async function SystemLogsPage() {
                 </div>
                 <div className="flex flex-wrap items-center gap-4">
                     <PruneLogsButton />
-                    <div className="flex h-10 items-center justify-center rounded-lg border border-primary/10 bg-muted/20 px-4 text-xs font-bold uppercase tracking-widest gap-2">
-                        <Activity className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400 animate-pulse" />
+                    <div className="flex h-10 items-center justify-center rounded-lg border border-primary/10 bg-muted/20 px-4 text-xs font-semibold gap-2">
+                        <Activity className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                         Live Feed Active
                     </div>
                 </div>
@@ -43,15 +43,15 @@ export default async function SystemLogsPage() {
                 {/* Stats */}
                 <Card className="md:col-span-1 border-primary/10 shadow-lg bg-card/40 backdrop-blur">
                     <CardHeader className="bg-muted/30 border-b">
-                        <CardTitle className="text-sm font-black uppercase tracking-wider text-muted-foreground">
+                        <CardTitle className="text-sm font-semibold text-muted-foreground">
                             Health Status
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="p-6 space-y-6">
                         <div className="space-y-2">
                             <div className="flex items-center justify-between">
-                                <span className="text-xs font-bold">Errors (24h)</span>
-                                <Badge variant="destructive" className="h-5 text-xs font-black">
+                                <span className="text-xs font-semibold">Errors (24h)</span>
+                                <Badge variant="destructive" className="h-5 text-xs font-semibold">
                                     {logs.filter((l) => l.level === 'ERROR' || l.level === 'FATAL').length} Critical
                                 </Badge>
                             </div>
@@ -68,7 +68,7 @@ export default async function SystemLogsPage() {
                                     <CheckCircleIcon className="h-4 w-4" />
                                 </div>
                                 <div>
-                                    <p className="text-xs font-bold leading-none">Database</p>
+                                    <p className="text-xs font-semibold leading-none">Database</p>
                                     <p className="text-xs text-muted-foreground">Connected & Healthy</p>
                                 </div>
                             </div>
@@ -77,7 +77,7 @@ export default async function SystemLogsPage() {
                                     <AlertTriangle className="h-4 w-4" />
                                 </div>
                                 <div>
-                                    <p className="text-xs font-bold leading-none">Email Gateway</p>
+                                    <p className="text-xs font-semibold leading-none">Email Gateway</p>
                                     <p className="text-xs text-muted-foreground">Latency elevated (2.4s)</p>
                                 </div>
                             </div>
@@ -92,7 +92,7 @@ export default async function SystemLogsPage() {
                             <Terminal className="h-5 w-5 text-primary" />
                             <CardTitle>Platform Audit Trail</CardTitle>
                         </div>
-                        <Button variant="ghost" size="sm" className="h-8 px-2 gap-2 text-xs font-bold">
+                        <Button variant="ghost" size="sm" className="h-8 px-2 gap-2 text-xs font-semibold">
                             <Filter className="h-3.5 w-3.5" />
                             Filter
                         </Button>
@@ -110,12 +110,12 @@ export default async function SystemLogsPage() {
                             <TableBody className="font-mono">
                                 {logs.length > 0 ? (
                                     logs.map((log) => (
-                                        <TableRow key={log.id} className="group hover:bg-muted/40 border-primary/5 transition-all">
+                                        <TableRow key={log.id} className="group hover:bg-muted/40 border-primary/5 transition">
                                             <TableCell>
                                                 <Badge 
                                                     variant={getLevelVariant(log.level)} 
                                                     className={cn(
-                                                        "text-xs font-black h-5 uppercase tracking-tighter",
+                                                        "text-xs font-semibold h-5",
                                                         log.level === 'WARN' && "border-amber-500 text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40",
                                                         log.level === 'INFO' && "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800"
                                                     )}
@@ -124,7 +124,7 @@ export default async function SystemLogsPage() {
                                                 </Badge>
                                             </TableCell>
                                             <TableCell>
-                                                <div className="flex items-center gap-2 truncate text-xs font-bold text-foreground opacity-80">
+                                                <div className="flex items-center gap-2 truncate text-xs font-semibold text-foreground opacity-80">
                                                     <Building2 className="h-3 w-3 opacity-50 shrink-0" />
                                                     {log.tenant?.name || "System Core"}
                                                 </div>
@@ -160,7 +160,7 @@ export default async function SystemLogsPage() {
                                                 <div className="h-12 w-12 rounded-full border-2 border-dashed border-primary/20 flex items-center justify-center">
                                                     <Activity className="h-6 w-6 opacity-20" />
                                                 </div>
-                                                <p className="font-bold text-lg opacity-40 uppercase tracking-widest">No Active Telemetry</p>
+                                                <p className="font-semibold text-lg opacity-40">No Active Telemetry</p>
                                             </div>
                                         </TableCell>
                                     </TableRow>

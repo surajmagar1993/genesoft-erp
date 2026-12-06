@@ -226,7 +226,7 @@ export function BarcodeLabelPrinter({
                   <Printer className="h-5 w-5" />
                 </div>
                 <div>
-                  <DialogTitle className="text-xl font-bold text-slate-900 dark:text-slate-100">
+                  <DialogTitle className="text-xl font-semibold text-slate-900 dark:text-slate-100">
                     Barcode & Label Printing Studio
                   </DialogTitle>
                   <p className="text-xs text-slate-500 mt-0.5">
@@ -246,7 +246,7 @@ export function BarcodeLabelPrinter({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
               <div className="space-y-3">
                 <div>
-                  <Label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                  <Label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                     Paper & Label Format
                   </Label>
                   <Select value={format} onValueChange={(val) => setFormat(val as SheetFormat)}>
@@ -266,7 +266,7 @@ export function BarcodeLabelPrinter({
                 </div>
 
                 <div className="flex items-center gap-4 pt-1">
-                  <Label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                  <Label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                     Barcode Graphic:
                   </Label>
                   <div className="flex items-center gap-2">
@@ -296,7 +296,7 @@ export function BarcodeLabelPrinter({
 
               {/* Elements Toggles */}
               <div className="space-y-2.5">
-                <Label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                <Label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                   Label Elements
                 </Label>
                 <div className="grid grid-cols-2 gap-3 text-xs">
@@ -323,7 +323,7 @@ export function BarcodeLabelPrinter({
             {/* Product Quantities Configurator */}
             <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
               <div className="flex items-center justify-between">
-                <Label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                <Label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                   Items to Print ({products.length} products selected)
                 </Label>
                 <div className="flex items-center gap-2">
@@ -349,7 +349,7 @@ export function BarcodeLabelPrinter({
                         <p className="font-semibold text-slate-900 dark:text-slate-100 truncate">
                           {p.name}
                         </p>
-                        <p className="text-[11px] text-slate-500 font-mono">
+                        <p className="text-xs text-slate-500 font-mono">
                           Code: {code} • {formatCurrency(p.unitPrice, p.currency)}
                         </p>
                       </div>
@@ -365,7 +365,7 @@ export function BarcodeLabelPrinter({
                          aria-label="Remove">
                           <Minus className="h-3 w-3" />
                         </Button>
-                        <span className="w-8 text-center font-bold text-slate-900 dark:text-slate-100">
+                        <span className="w-8 text-center font-semibold text-slate-900 dark:text-slate-100">
                           {qty}
                         </span>
                         <Button
@@ -387,10 +387,10 @@ export function BarcodeLabelPrinter({
             {/* Live Visual Print Preview */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                <Label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                   Visual Layout Preview ({currentCfg.name})
                 </Label>
-                <span className="text-[11px] text-slate-400">
+                <span className="text-xs text-slate-400">
                   {currentCfg.type === "a4" ? "Exact A4 proportions" : "Thermal strip preview"}
                 </span>
               </div>
@@ -398,7 +398,7 @@ export function BarcodeLabelPrinter({
               <div className="p-6 bg-slate-100 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
                 <div
                   id="barcode-print-container"
-                  className="bg-white mx-auto shadow-md p-4 transition-all"
+                  className="bg-white mx-auto shadow-md p-4 transition"
                   style={{
                     width: currentCfg.type === "a4" ? "210mm" : `${currentCfg.labelWidthMm * 1.5}mm`,
                     minHeight: currentCfg.type === "a4" ? "297mm" : "auto",
@@ -432,13 +432,13 @@ export function BarcodeLabelPrinter({
                           }}
                         >
                           {showCompany && (
-                            <div className="text-[8px] font-black tracking-wider text-slate-700 uppercase leading-none mb-0.5">
+                            <div className="text-[8px] font-semibold text-slate-700 uppercase leading-none mb-0.5">
                               {companyName}
                             </div>
                           )}
 
                           {showTitle && (
-                            <div className="text-[10px] font-bold text-slate-900 leading-tight max-w-full truncate px-1">
+                            <div className="text-xs font-semibold text-slate-900 leading-tight max-w-full truncate px-1">
                               {item.name}
                             </div>
                           )}
@@ -450,14 +450,14 @@ export function BarcodeLabelPrinter({
                             />
                           </div>
 
-                          <div className="flex items-center justify-between w-full px-1 text-[9px] font-bold text-slate-900 border-t border-slate-100 pt-0.5">
+                          <div className="flex items-center justify-between w-full px-1 text-xs font-semibold text-slate-900 border-t border-slate-100 pt-0.5">
                             {showCodeText && (
                               <span className="font-mono text-[8px] text-slate-500">
                                 {codeValue}
                               </span>
                             )}
                             {showPrice && (
-                              <span className="font-black ml-auto">
+                              <span className="font-semibold ml-auto">
                                 {formatCurrency(item.unitPrice, item.currency)}
                               </span>
                             )}

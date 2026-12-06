@@ -58,7 +58,7 @@ export default async function AdminDashboardPage() {
                 <div className="space-y-1">
                     <div className="flex items-center gap-2">
                          <Zap className="h-6 w-6 text-primary" />
-                         <h1 className="text-4xl font-black tracking-tight text-foreground">SaaS Command Center</h1>
+                         <h1 className="text-4xl font-semibold tracking-tight text-foreground">SaaS Command Center</h1>
                     </div>
                     <p className="text-muted-foreground text-sm font-medium">Real-time intelligence and resource orchestration for Genesoft Platform.</p>
                 </div>
@@ -66,25 +66,24 @@ export default async function AdminDashboardPage() {
                 {/* Cluster Status Pill */}
                 <div className="flex items-center gap-2 bg-card px-4 py-2 rounded-xl border border-primary/10 shadow-sm backdrop-blur">
                     <span className="relative flex h-2.5 w-2.5">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                         <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
                     </span>
-                    <span className="text-xs font-bold text-muted-foreground tracking-wide uppercase">System {health.status}</span>
+                    <span className="text-xs font-semibold text-muted-foreground">System {String(health.status).toLowerCase()}</span>
                 </div>
             </div>
 
             {/* KPI Overview */}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 {cards.map((card) => (
-                    <Card key={card.title} className="relative overflow-hidden border-primary/5 shadow-lg bg-card/40 backdrop-blur-sm group hover:border-primary/20 transition-all">
+                    <Card key={card.title} className="relative overflow-hidden border-primary/5 shadow-lg bg-card/40 backdrop-blur-sm group hover:border-primary/20 transition">
                         <div className="p-6">
                             <div className="flex items-center justify-between space-y-0 pb-2">
-                                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{card.title}</span>
+                                <span className="text-xs font-semibold text-muted-foreground">{card.title}</span>
                                 <div className="p-2 rounded-lg bg-primary/5 text-primary group-hover:bg-primary group-hover:text-white transition-colors">
                                     <card.icon className="h-4 w-4" />
                                 </div>
                             </div>
-                            <div className="text-3xl font-black tracking-tight mt-2 text-foreground">{card.value}</div>
+                            <div className="text-3xl font-semibold tracking-tight mt-2 text-foreground">{card.value}</div>
                             <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1 font-medium">
                                 {card.description}
                             </p>
@@ -100,12 +99,12 @@ export default async function AdminDashboardPage() {
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
                 {quickActions.map((action) => (
                     <Link key={action.title} href={action.href}>
-                        <Card className="hover:bg-muted/50 transition-all cursor-pointer border-primary/5 shadow group overflow-hidden">
+                        <Card className="hover:bg-muted/50 transition cursor-pointer border-primary/5 shadow group overflow-hidden">
                             <CardContent className="p-4 flex flex-col items-center gap-2">
-                                <div className={`p-2 rounded-lg bg-background shadow-inner transition-transform group-hover:scale-110 ${action.color}`}>
+                                <div className={`p-2 rounded-lg bg-background shadow-inner transition-transform ${action.color}`}>
                                     <action.icon size={20} />
                                 </div>
-                                <span className="text-sm font-bold tracking-tight text-center">{action.title}</span>
+                                <span className="text-sm font-semibold tracking-tight text-center">{action.title}</span>
                             </CardContent>
                         </Card>
                     </Link>
@@ -114,14 +113,14 @@ export default async function AdminDashboardPage() {
 
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
                 {/* Recent Tenants */}
-                <Card className="lg:col-span-4 shadow-xl border-primary/5 bg-card/30 backdrop-blur-sm">
+                <Card className="lg:col-span-4 shadow-sm bg-card/30 backdrop-blur-sm">
                     <CardHeader className="border-b bg-muted/20">
                         <div className="flex items-center justify-between">
                             <div>
                                 <CardTitle className="text-xl">Recent Subscriptions</CardTitle>
                                 <CardDescription>Latest businesses to join the platform.</CardDescription>
                             </div>
-                            <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 font-bold">
+                            <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 font-semibold">
                                 Global Growth
                             </Badge>
                         </div>
@@ -131,18 +130,18 @@ export default async function AdminDashboardPage() {
                             {stats.recentTenants.length > 0 ? (
                                 stats.recentTenants.map((tenant) => (
                                     <div key={tenant.id} className="flex items-center gap-4 p-4 hover:bg-muted/30 transition-colors">
-                                        <div className="h-10 w-10 rounded-full bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center font-bold text-primary text-sm shadow-sm">
+                                        <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center font-semibold text-primary text-sm shadow-sm">
                                             {tenant.name.substring(0, 2).toUpperCase()}
                                         </div>
                                         <div className="flex-1 min-w-0">
-                                            <p className="text-sm font-bold truncate text-foreground">{tenant.name}</p>
+                                            <p className="text-sm font-semibold truncate text-foreground">{tenant.name}</p>
                                             <p className="text-xs text-muted-foreground font-medium">Registered {formatDistanceToNow(tenant.createdAt)} ago</p>
                                         </div>
                                         <div className="text-right flex flex-col items-end gap-1">
-                                            <Badge variant={tenant.isTrial ? "secondary" : "default"} className="font-bold text-xs h-5">
+                                            <Badge variant={tenant.isTrial ? "secondary" : "default"} className="font-semibold text-xs h-5">
                                                 {tenant.plan}
                                             </Badge>
-                                            <span className="text-xs text-muted-foreground uppercase tracking-widest font-black">
+                                            <span className="text-xs text-muted-foreground font-semibold">
                                                 {tenant.trialEnded ? "Trial ended" : tenant.isTrial ? "Trial" : tenant.plan === "FREE" ? "Free" : tenant.comped ? "Given free" : "Paid"}
                                             </span>
                                         </div>
@@ -153,7 +152,7 @@ export default async function AdminDashboardPage() {
                             )}
                         </div>
                         <div className="p-4 border-t bg-muted/10 text-center">
-                            <Button variant="ghost" size="sm" className="text-primary font-bold hover:bg-primary/5" asChild>
+                            <Button variant="ghost" size="sm" className="text-primary font-semibold hover:bg-primary/5" asChild>
                                 <Link href="/admin/tenants">View All Tenants</Link>
                             </Button>
                         </div>
@@ -163,7 +162,7 @@ export default async function AdminDashboardPage() {
                 {/* System Logs & Health */}
                 <div className="lg:col-span-3 space-y-6">
                     {/* Database Health Card */}
-                    <Card className="shadow-xl border-primary/5 bg-gradient-to-br from-card/30 to-background backdrop-blur-sm">
+                    <Card className="shadow-sm">
                        <CardHeader className="pb-2">
                            <div className="flex items-center gap-2">
                                <Database className="h-4 w-4 text-primary" />
@@ -173,26 +172,26 @@ export default async function AdminDashboardPage() {
                        <CardContent className="space-y-4">
                            <div className="flex items-center justify-between text-sm">
                                <span className="text-muted-foreground font-medium">Latency</span>
-                               <span className="font-mono text-emerald-700 dark:text-emerald-400 font-bold">{health.latency}</span>
+                               <span className="font-mono text-emerald-700 dark:text-emerald-400 font-semibold">{health.latency}</span>
                            </div>
                            <div className="flex items-center justify-between text-sm">
                                <span className="text-muted-foreground font-medium">Record Count</span>
-                               <span className="font-mono font-bold">{((health.metrics?.tenants ?? 0) + (health.metrics?.users ?? 0) + (health.metrics?.logs ?? 0)).toLocaleString()}</span>
+                               <span className="font-mono font-semibold">{((health.metrics?.tenants ?? 0) + (health.metrics?.users ?? 0) + (health.metrics?.logs ?? 0)).toLocaleString()}</span>
                            </div>
                            <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-                               <div className="h-full bg-emerald-500 w-[95%] shadow-[0_0_8px_rgba(16,185,129,0.4)]" />
+                               <div className="h-full bg-emerald-500 w-[95%]" />
                            </div>
                        </CardContent>
                     </Card>
 
-                    <Card className="shadow-xl border-primary/5 bg-card/30 backdrop-blur-sm">
+                    <Card className="shadow-sm bg-card/30 backdrop-blur-sm">
                         <CardHeader className="border-b bg-muted/20">
                             <div className="flex items-center justify-between">
                                 <div>
                                     <CardTitle className="text-xl">Incident Monitor</CardTitle>
                                     <CardDescription>Recent system events.</CardDescription>
                                 </div>
-                                <Activity className="h-4 w-4 text-primary animate-pulse" />
+                                <Activity className="h-4 w-4 text-primary" />
                             </div>
                         </CardHeader>
                         <CardContent className="p-4">
@@ -201,14 +200,14 @@ export default async function AdminDashboardPage() {
                                     logs.map((log) => (
                                         <div key={log.id} className="flex gap-3 text-sm group">
                                             <div className={`mt-0.5 h-2 w-2 shrink-0 rounded-full ${
-                                                log.level === 'ERROR' || log.level === 'FATAL' ? 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.6)]' : 
+                                                log.level === 'ERROR' || log.level === 'FATAL' ? 'bg-rose-500' : 
                                                 log.level === 'WARN' ? 'bg-amber-500' : 'bg-emerald-500'
                                             }`} />
                                             <div className="space-y-1 min-w-0">
-                                                <p className="font-mono text-xs leading-tight break-words [overflow-wrap:anywhere] text-foreground transition-all group-hover:underline">
+                                                <p className="font-mono text-xs leading-tight break-words [overflow-wrap:anywhere] text-foreground transition group-hover:underline">
                                                     {log.message}
                                                 </p>
-                                                <div className="flex items-center gap-2 text-xs text-muted-foreground font-bold uppercase tracking-wider">
+                                                <div className="flex items-center gap-2 text-xs text-muted-foreground font-semibold">
                                                     <span>{log.tenant?.name || "System"}</span>
                                                     <span>•</span>
                                                     <span>{formatDistanceToNow(new Date(log.timestamp))} ago</span>

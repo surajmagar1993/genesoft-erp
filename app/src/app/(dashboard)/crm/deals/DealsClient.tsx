@@ -177,20 +177,20 @@ export default function DealsClient({ initialDeals, total, page, pageSize }: Pro
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 <Card>
                     <CardContent className="pt-4 pb-3">
-                        <div className="flex items-center gap-2"><DollarSign className="h-4 w-4 text-muted-foreground" /><p className="text-xs text-muted-foreground font-medium uppercase">Active Pipeline</p></div>
-                        <p className="text-2xl font-bold mt-1 text-emerald-700 dark:text-emerald-400">{formatCurrency(activePipelineVal)}</p>
+                        <div className="flex items-center gap-2"><DollarSign className="h-4 w-4 text-muted-foreground" /><p className="text-xs text-muted-foreground font-medium">Active Pipeline</p></div>
+                        <p className="text-2xl font-semibold mt-1 text-emerald-700 dark:text-emerald-400">{formatCurrency(activePipelineVal)}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardContent className="pt-4 pb-3">
-                        <div className="flex items-center gap-2"><DollarSign className="h-4 w-4 text-emerald-400" /><p className="text-xs text-muted-foreground font-medium uppercase">Closed Won</p></div>
-                        <p className="text-2xl font-bold text-primary mt-1">{formatCurrency(closedWonVal)}</p>
+                        <div className="flex items-center gap-2"><DollarSign className="h-4 w-4 text-emerald-400" /><p className="text-xs text-muted-foreground font-medium">Closed Won</p></div>
+                        <p className="text-2xl font-semibold text-primary mt-1">{formatCurrency(closedWonVal)}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardContent className="pt-4 pb-3">
-                        <div className="flex items-center gap-2"><TrendingUp className="h-4 w-4 text-muted-foreground" /><p className="text-xs text-muted-foreground font-medium uppercase">Total Deals</p></div>
-                        <p className="text-2xl font-bold mt-1 uppercase">{total}</p>
+                        <div className="flex items-center gap-2"><TrendingUp className="h-4 w-4 text-muted-foreground" /><p className="text-xs text-muted-foreground font-medium">Total Deals</p></div>
+                        <p className="text-2xl font-semibold mt-1 tabular-nums">{total}</p>
                     </CardContent>
                 </Card>
             </div>
@@ -295,7 +295,7 @@ export default function DealsClient({ initialDeals, total, page, pageSize }: Pro
                                     {colDeals.map((deal) => (
                                         <Card
                                             key={deal.id}
-                                            className="group cursor-pointer hover:border-primary/50 transition-all shadow-sm"
+                                            className="group cursor-pointer hover:border-primary/50 transition shadow-sm"
                                             onClick={() => router.push(`/crm/deals/${deal.id}`)}
                                         >
                                             <CardContent className="p-3">
@@ -307,20 +307,20 @@ export default function DealsClient({ initialDeals, total, page, pageSize }: Pro
                                                 </div>
                                                 <p className="text-xs text-muted-foreground mb-3">{deal.company}</p>
                                                 <div className="flex items-center justify-between mt-auto pt-2 border-t border-border/30">
-                                                    <span className="font-bold text-sm text-primary">{formatCurrency(deal.value)}</span>
+                                                    <span className="font-semibold text-sm text-primary">{formatCurrency(deal.value)}</span>
                                                     <div className="flex items-center gap-1 text-xs text-muted-foreground">
                                                         <Calendar className="h-3 w-3" />
                                                         {deal.expected_close ? new Date(deal.expected_close).toLocaleDateString(undefined, { timeZone: "UTC",  month: "short", day: "numeric" }) : "—"}
                                                     </div>
                                                 </div>
                                                 <div className="w-full bg-secondary h-1.5 rounded-full mt-3 overflow-hidden">
-                                                    <div className={`h-full bg-gradient-to-r ${stage.color}`} style={{ width: `${deal.probability}%` }} />
+                                                    <div className="h-full bg-primary" style={{ width: `${deal.probability}%` }} />
                                                 </div>
                                             </CardContent>
                                         </Card>
                                     ))}
                                     {colDeals.length === 0 && (
-                                        <div className="h-20 border border-dashed rounded-md flex items-center justify-center text-xs text-muted-foreground/50 uppercase tracking-widest">Empty Stage</div>
+                                        <div className="h-20 border border-dashed rounded-md flex items-center justify-center text-xs text-muted-foreground/50">Empty Stage</div>
                                     )}
                                 </div>
                             </div>

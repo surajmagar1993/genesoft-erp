@@ -182,7 +182,7 @@ export function UsersClient({
                                     <Link href={`/admin/tenants/${tenant.id}`} className="truncate hover:underline">{tenant.name}</Link>
                                     {!tenant.isActive && <Badge variant="destructive" className="text-xs">Suspended</Badge>}
                                 </CardTitle>
-                                <CardDescription className="text-xs uppercase font-semibold mt-1">
+                                <CardDescription className="text-xs font-semibold mt-1">
                                     {tenant.plan} · {tenant.countryCode} · {members.length} {members.length === 1 ? "user" : "users"}
                                     {invites.length > 0 && ` · ${invites.length} pending ${invites.length === 1 ? "invite" : "invites"}`}
                                 </CardDescription>
@@ -216,7 +216,7 @@ export function UsersClient({
                                         <TableRow key={u.id} className="hover:bg-primary/5 transition-colors">
                                             <TableCell>
                                                 <div className="flex items-center gap-3">
-                                                    <div className="h-8 w-8 rounded-full bg-gradient-to-br from-primary/20 to-primary/5 border border-primary/20 flex items-center justify-center font-bold text-xs text-primary shrink-0">
+                                                    <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center font-semibold text-xs text-primary shrink-0">
                                                         {(u.fullName || u.email || "U").substring(0, 2).toUpperCase()}
                                                     </div>
                                                     <div className="flex flex-col min-w-0">
@@ -226,7 +226,7 @@ export function UsersClient({
                                                 </div>
                                             </TableCell>
                                             <TableCell>
-                                                <Badge variant="outline" className={`text-xs font-bold uppercase whitespace-nowrap ${badge.className}`}>{badge.label}</Badge>
+                                                <Badge variant="outline" className={`text-xs font-semibold whitespace-nowrap ${badge.className}`}>{badge.label}</Badge>
                                             </TableCell>
                                             <TableCell className="text-xs text-muted-foreground">{u.accessSummary}</TableCell>
                                             <TableCell>
@@ -288,7 +288,7 @@ export function UsersClient({
                                             </div>
                                         </TableCell>
                                         <TableCell>
-                                            <Badge variant="outline" className="text-xs font-bold uppercase whitespace-nowrap">{i.role === "ADMIN" ? "Admin" : "Member"}</Badge>
+                                            <Badge variant="outline" className="text-xs font-semibold whitespace-nowrap">{i.role === "ADMIN" ? "Admin" : "Member"}</Badge>
                                         </TableCell>
                                         <TableCell className="text-xs text-muted-foreground">{i.accessSummary}</TableCell>
                                         <TableCell>

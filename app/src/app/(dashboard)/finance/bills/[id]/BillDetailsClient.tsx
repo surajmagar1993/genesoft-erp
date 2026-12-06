@@ -181,10 +181,10 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
             <div className="grid gap-4 md:grid-cols-4">
                 <Card>
                     <CardContent className="pt-4 pb-3">
-                        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-1">
+                        <p className="text-xs text-muted-foreground font-medium mb-1">
                             {tdsInfo ? "Gross Bill Amount" : "Bill Amount"}
                         </p>
-                        <p className="text-xl font-bold">{formatCurrency(totalBillAmount, bill.currency_code)}</p>
+                        <p className="text-xl font-semibold">{formatCurrency(totalBillAmount, bill.currency_code)}</p>
                     </CardContent>
                 </Card>
 
@@ -192,14 +192,14 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
                     <Card className="bg-amber-500/10 border-amber-500/20 shadow-sm border-2">
                         <CardContent className="pt-4 pb-3">
                             <div className="flex items-center justify-between mb-1">
-                                <p className="text-xs text-amber-700 dark:text-amber-400 font-medium uppercase tracking-wider">
+                                <p className="text-xs text-amber-700 dark:text-amber-400 font-medium">
                                     TDS Withheld ({tdsInfo.sectionCode})
                                 </p>
                                 <Badge variant="outline" className="text-xs bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-300">
                                     {tdsInfo.tdsRate}%
                                 </Badge>
                             </div>
-                            <p className="text-xl font-bold text-amber-700 dark:text-amber-400">
+                            <p className="text-xl font-semibold text-amber-700 dark:text-amber-400">
                                 - {formatCurrency(tdsAmount, bill.currency_code)}
                             </p>
                         </CardContent>
@@ -207,8 +207,8 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
                 ) : (
                     <Card className="bg-emerald-500/10 border-emerald-500/20">
                         <CardContent className="pt-4 pb-3">
-                            <p className="text-xs text-emerald-700 dark:text-emerald-400 font-medium uppercase tracking-wider mb-1">Paid</p>
-                            <p className="text-xl font-bold text-emerald-700 dark:text-emerald-400">
+                            <p className="text-xs text-emerald-700 dark:text-emerald-400 font-medium mb-1">Paid</p>
+                            <p className="text-xl font-semibold text-emerald-700 dark:text-emerald-400">
                               {formatCurrency(totalPaid, bill.currency_code)}
                             </p>
                         </CardContent>
@@ -218,8 +218,8 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
                 {tdsInfo ? (
                     <Card className="bg-emerald-500/10 border-emerald-500/20">
                         <CardContent className="pt-4 pb-3">
-                            <p className="text-xs text-emerald-700 dark:text-emerald-400 font-medium uppercase tracking-wider mb-1">Paid</p>
-                            <p className="text-xl font-bold text-emerald-700 dark:text-emerald-400">
+                            <p className="text-xs text-emerald-700 dark:text-emerald-400 font-medium mb-1">Paid</p>
+                            <p className="text-xl font-semibold text-emerald-700 dark:text-emerald-400">
                               {formatCurrency(totalPaid, bill.currency_code)}
                             </p>
                         </CardContent>
@@ -227,8 +227,8 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
                 ) : (
                     <Card className="bg-orange-500/10 border-orange-500/20 shadow-sm border-2">
                         <CardContent className="pt-4 pb-3">
-                            <p className="text-xs text-orange-700 dark:text-orange-400 font-medium uppercase tracking-wider mb-1">Balance Due</p>
-                            <p className="text-xl font-bold text-orange-700 dark:text-orange-400">
+                            <p className="text-xs text-orange-700 dark:text-orange-400 font-medium mb-1">Balance Due</p>
+                            <p className="text-xl font-semibold text-orange-700 dark:text-orange-400">
                               {formatCurrency(balanceDue, bill.currency_code)}
                             </p>
                         </CardContent>
@@ -238,8 +238,8 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
                 {tdsInfo ? (
                     <Card className="bg-orange-500/10 border-orange-500/20 shadow-sm border-2">
                         <CardContent className="pt-4 pb-3">
-                            <p className="text-xs text-orange-700 dark:text-orange-400 font-medium uppercase tracking-wider mb-1">Net Balance Due</p>
-                            <p className="text-xl font-bold text-orange-700 dark:text-orange-400">
+                            <p className="text-xs text-orange-700 dark:text-orange-400 font-medium mb-1">Net Balance Due</p>
+                            <p className="text-xl font-semibold text-orange-700 dark:text-orange-400">
                               {formatCurrency(balanceDue, bill.currency_code)}
                             </p>
                         </CardContent>
@@ -247,8 +247,8 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
                 ) : (
                     <Card>
                         <CardContent className="pt-4 pb-3">
-                            <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-1">Due Date</p>
-                            <p className="text-xl font-bold">{formatDate(bill.due_date)}</p>
+                            <p className="text-xs text-muted-foreground font-medium mb-1">Due Date</p>
+                            <p className="text-xl font-semibold">{formatDate(bill.due_date)}</p>
                         </CardContent>
                     </Card>
                 )}
@@ -262,7 +262,7 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
                 <div className="md:col-span-1 space-y-6">
                     <Card>
                         <CardHeader className="pb-3 border-b mb-4">
-                            <CardTitle className="text-base flex items-center gap-2 font-bold">
+                            <CardTitle className="text-base flex items-center gap-2 font-semibold">
                                 <FileText className="h-4 w-4 text-primary" /> Bill Summary
                             </CardTitle>
                         </CardHeader>
@@ -297,7 +297,7 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
 
                     <Card>
                         <CardHeader className="pb-3 border-b mb-4">
-                            <CardTitle className="text-base font-bold flex items-center gap-2">
+                            <CardTitle className="text-base font-semibold flex items-center gap-2">
                                 <Wallet className="h-4 w-4 text-primary" /> Vendor Details
                             </CardTitle>
                         </CardHeader>
@@ -362,14 +362,14 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
                                             <span>Less: TDS (Sec {tdsInfo.sectionCode} @ {tdsInfo.tdsRate}%):</span>
                                             <span>- {formatCurrency(tdsAmount, bill.currency_code)}</span>
                                         </div>
-                                        <div className="flex justify-between w-full max-w-[260px] text-lg font-bold border-t pt-2">
+                                        <div className="flex justify-between w-full max-w-[260px] text-lg font-semibold border-t pt-2">
                                             <span>Net Payable:</span>
                                             <span className="text-emerald-700 dark:text-emerald-400">{formatCurrency(netPayable, bill.currency_code)}</span>
                                         </div>
                                     </>
                                 )}
                                 {!tdsInfo && (
-                                    <div className="flex justify-between w-full max-w-[260px] text-lg font-bold border-t pt-2">
+                                    <div className="flex justify-between w-full max-w-[260px] text-lg font-semibold border-t pt-2">
                                         <span>Total:</span>
                                         <span className="text-primary">{formatCurrency(totalBillAmount, bill.currency_code)}</span>
                                     </div>
@@ -408,7 +408,7 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
                                                         <Badge variant="outline">{p.payment_method.replace('_', ' ')}</Badge>
                                                     </TableCell>
                                                     <TableCell className="text-muted-foreground">{p.reference || "—"}</TableCell>
-                                                    <TableCell className="text-right font-bold text-emerald-700 dark:text-emerald-400">{formatCurrency(p.amount, bill.currency_code)}</TableCell>
+                                                    <TableCell className="text-right font-semibold text-emerald-700 dark:text-emerald-400">{formatCurrency(p.amount, bill.currency_code)}</TableCell>
                                                     <TableCell className="text-right">
                                                         <RequireRole min="MANAGER"><Button
                                                             variant="ghost"

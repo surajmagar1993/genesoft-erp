@@ -199,7 +199,7 @@ export function MarketingClient({ initial }: { initial: MarketingOverview }) {
                             <ChipGroup label="Businesses" options={tenantOptions} selected={tenantIds} onToggle={(v) => toggle(tenantIds, setTenantIds, v)} />
                         )}
                         <div className="rounded-lg border bg-muted/40 p-3">
-                            <p className="text-3xl font-bold">{subscriberCount}</p>
+                            <p className="text-3xl font-semibold">{subscriberCount}</p>
                             <p className="text-sm text-muted-foreground">will get this email</p>
                         </div>
                         <p className="text-xs text-muted-foreground">

@@ -516,7 +516,7 @@ export function GanttChartView({
             {/* Milestones Delivery Ribbon (if milestones exist) */}
             {milestones.length > 0 && (
                 <div className="flex items-center gap-3 overflow-x-auto p-2 bg-muted/20 rounded-lg border text-xs">
-                    <span className="font-semibold text-muted-foreground uppercase text-xs tracking-wider whitespace-nowrap flex items-center gap-1">
+                    <span className="font-semibold text-muted-foreground text-xs whitespace-nowrap flex items-center gap-1">
                         <MilestoneIcon className="h-3.5 w-3.5 text-indigo-700 dark:text-indigo-400" />
                         Key Deliverables:
                     </span>
@@ -626,7 +626,7 @@ export function GanttChartView({
                                         style={{ width: `${interval.width}px` }}
                                         className={`flex-shrink-0 border-r px-1 flex flex-col items-center justify-center text-xs transition-colors ${
                                             interval.isToday
-                                                ? "bg-indigo-500/10 font-bold text-indigo-700 dark:text-indigo-400"
+                                                ? "bg-indigo-500/10 font-semibold text-indigo-700 dark:text-indigo-400"
                                                 : interval.isWeekend
                                                 ? "bg-muted/50 text-muted-foreground"
                                                 : "text-muted-foreground"
@@ -642,9 +642,9 @@ export function GanttChartView({
                             {todayOffset !== null && (
                                 <div
                                     style={{ left: `${todayOffset}px` }}
-                                    className="absolute top-0 bottom-0 w-[2px] bg-indigo-500 z-10 pointer-events-none shadow-[0_0_8px_rgba(99,102,241,0.6)]"
+                                    className="absolute top-0 bottom-0 w-[2px] bg-primary z-10 pointer-events-none"
                                 >
-                                    <div className="sticky top-12 -ml-3 px-1.5 py-0.5 rounded bg-indigo-600 text-white text-xs font-bold shadow-xs whitespace-nowrap">
+                                    <div className="sticky top-12 -ml-3 px-1.5 py-0.5 rounded bg-indigo-600 text-white text-xs font-semibold shadow-xs whitespace-nowrap">
                                         Today
                                     </div>
                                 </div>
@@ -688,7 +688,7 @@ export function GanttChartView({
                                             {/* Task Bar Pill */}
                                             <div
                                                 style={{ left: `${left}px`, width: `${width}px` }}
-                                                className={`absolute h-7 rounded-md shadow-xs flex items-center px-2 z-1 cursor-pointer transition-all duration-150 hover:brightness-110 hover:shadow-md group ${
+                                                className={`absolute h-7 rounded-md shadow-xs flex items-center px-2 z-1 cursor-pointer transition duration-150 hover:brightness-110 hover:shadow-md group ${
                                                     isCritical ? "ring-2 ring-amber-500 ring-offset-1" : ""
                                                 } ${
                                                     t.status === "DONE"

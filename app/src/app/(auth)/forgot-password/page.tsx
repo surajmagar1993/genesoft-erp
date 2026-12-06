@@ -27,7 +27,7 @@ export default async function ForgotPasswordPage({
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 mb-4">
           <Mail className="h-6 w-6 text-primary" />
         </div>
-        <h1 className="text-2xl font-bold tracking-tight">Reset password</h1>
+        <h1 className="text-2xl font-semibold">Reset password</h1>
         <p className="text-sm text-muted-foreground">
           Enter your email and we&apos;ll send you a reset link
         </p>

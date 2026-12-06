@@ -117,8 +117,8 @@ function AdminSidebar() {
                                     <ShieldCheck className="text-white dark:text-black size-5" />
                                 </div>
                                 <div className="grid flex-1 text-left text-sm leading-tight">
-                                    <span className="truncate font-bold text-base tracking-tight">Super Admin</span>
-                                    <span className="truncate text-xs uppercase font-bold text-primary tracking-widest">
+                                    <span className="truncate font-semibold text-base tracking-tight">Super Admin</span>
+                                    <span className="truncate text-xs font-semibold text-primary ">
                                         Platform Console
                                     </span>
                                 </div>
@@ -132,7 +132,7 @@ function AdminSidebar() {
             <SidebarContent>
                 {adminNavigation.map((group) => (
                     <SidebarGroup key={group.label}>
-                        <SidebarGroupLabel className="text-xs font-bold uppercase tracking-wider">
+                        <SidebarGroupLabel className="text-xs font-semibold">
                             {group.label}
                         </SidebarGroupLabel>
                         <SidebarGroupContent>
@@ -146,7 +146,7 @@ function AdminSidebar() {
                                                 isActive={isActive}
                                                 tooltip={item.name}
                                                 className={cn(
-                                                    "transition-all duration-200",
+                                                    "transition duration-200",
                                                     isActive && "bg-primary/10 text-primary font-semibold"
                                                 )}
                                             >
@@ -175,13 +175,13 @@ function AdminSidebar() {
                                     className="data-[state=open]:bg-sidebar-accent"
                                 >
                                     <Avatar className="h-8 w-8 rounded-lg shadow-sm border border-primary/20">
-                                        <AvatarFallback className="rounded-lg bg-primary text-primary-foreground text-xs font-black">
+                                        <AvatarFallback className="rounded-lg bg-primary text-primary-foreground text-xs font-semibold">
                                             SA
                                         </AvatarFallback>
                                     </Avatar>
                                     <div className="grid flex-1 text-left text-sm leading-tight">
                                         <span className="truncate font-semibold text-sm">Super Admin</span>
-                                        <span className="truncate text-xs text-muted-foreground uppercase font-bold tracking-tighter">
+                                        <span className="truncate text-xs text-muted-foreground font-semibold">
                                             <UserProfileEmail />
                                         </span>
                                     </div>
@@ -229,7 +229,7 @@ function AdminTopBar() {
                 <Separator orientation="vertical" className="mr-2 h-4" />
                 <div className="flex items-center gap-2">
                     <span className="text-sm font-medium text-muted-foreground tracking-tight">Platform Mode</span>
-                    <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
+                    <div className="h-2 w-2 rounded-full bg-primary" />
                 </div>
             </div>
 

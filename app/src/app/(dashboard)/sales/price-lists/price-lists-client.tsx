@@ -347,7 +347,7 @@ export default function PriceListsClient({
                         </div>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-foreground">
+                        <div className="text-2xl font-semibold text-foreground">
                             {stats.activeRateCards}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -367,7 +367,7 @@ export default function PriceListsClient({
                         </div>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-foreground">
+                        <div className="text-2xl font-semibold text-foreground">
                             {stats.totalItemOverrides}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -387,7 +387,7 @@ export default function PriceListsClient({
                         </div>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-foreground">
+                        <div className="text-2xl font-semibold text-foreground">
                             {stats.avgDiscountPercent}%
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -407,7 +407,7 @@ export default function PriceListsClient({
                         </div>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-foreground">
+                        <div className="text-2xl font-semibold text-foreground">
                             {stats.assignedCustomersCount}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -467,9 +467,9 @@ export default function PriceListsClient({
                         </div>
                     </div>
 
-                    <div className="rounded-xl border bg-card shadow-sm overflow-x-auto">
+                    <div tabIndex={0} role="region" aria-label="Rate cards" className="rounded-xl border bg-card shadow-sm overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                         <table className="w-full text-sm text-left">
-                            <thead className="bg-muted/40 text-muted-foreground font-medium border-b text-xs uppercase tracking-wider">
+                            <thead className="bg-muted/40 text-muted-foreground font-medium border-b text-xs">
                                 <tr>
                                     <th className="py-3.5 px-4">Rate Card</th>
                                     <th className="py-3.5 px-4">Pricing Scheme</th>
@@ -493,7 +493,7 @@ export default function PriceListsClient({
                                         <tr key={pl.id} className="hover:bg-muted/30 transition-colors">
                                             <td className="py-3.5 px-4">
                                                 <div className="flex items-center gap-2">
-                                                    <span className="font-mono text-xs font-bold text-indigo-700 dark:text-indigo-400">
+                                                    <span className="font-mono text-xs font-semibold text-indigo-700 dark:text-indigo-400">
                                                         {pl.code}
                                                     </span>
                                                     {pl.isDefault && (
@@ -522,7 +522,7 @@ export default function PriceListsClient({
                                                     {pl.targetGroup || "ALL"}
                                                 </Badge>
                                             </td>
-                                            <td className="py-3.5 px-4 text-center font-mono font-bold text-emerald-700 dark:text-emerald-400">
+                                            <td className="py-3.5 px-4 text-center font-mono font-semibold text-emerald-700 dark:text-emerald-400">
                                                 {pl.defaultDiscount > 0 ? `${pl.defaultDiscount}%` : "—"}
                                             </td>
                                             <td className="py-3.5 px-4 text-center font-medium">
@@ -587,9 +587,9 @@ export default function PriceListsClient({
                     </div>
 
                     <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
-                        <div className="overflow-x-auto">
+                        <div tabIndex={0} role="region" aria-label="Item prices" className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                             <table className="w-full text-sm text-left">
-                                <thead className="bg-muted/40 text-muted-foreground font-medium border-b text-xs uppercase tracking-wider">
+                                <thead className="bg-muted/40 text-muted-foreground font-medium border-b text-xs">
                                     <tr>
                                         <th className="py-3.5 px-4">Product / SKU</th>
                                         <th className="py-3.5 px-4 text-right">Base Catalog</th>
@@ -619,7 +619,7 @@ export default function PriceListsClient({
                                                         {prod.sku || "NO-SKU"} • {prod.category || "General"}
                                                     </div>
                                                 </td>
-                                                <td className="py-3.5 px-4 text-right font-mono font-bold text-foreground whitespace-nowrap">
+                                                <td className="py-3.5 px-4 text-right font-mono font-semibold text-foreground whitespace-nowrap">
                                                     {formatMoney(prod.basePrice)}
                                                     <span className="text-xs text-muted-foreground block font-sans">
                                                         per {prod.unit}
@@ -636,7 +636,7 @@ export default function PriceListsClient({
                                                     }
                                                     return (
                                                         <td key={pl.id} className="py-3.5 px-4 text-right whitespace-nowrap">
-                                                            <div className="font-mono font-bold text-foreground">
+                                                            <div className="font-mono font-semibold text-foreground">
                                                                 {formatMoney(priceInfo.effectivePrice)}
                                                             </div>
                                                             <div className="flex items-center justify-end gap-1 mt-0.5">
@@ -700,7 +700,7 @@ export default function PriceListsClient({
                                             {pl.targetGroup || "ALL"}
                                         </Badge>
                                     </div>
-                                    <CardTitle className="text-base font-bold mt-1">{pl.name}</CardTitle>
+                                    <CardTitle className="text-base font-semibold mt-1">{pl.name}</CardTitle>
                                     <CardDescription className="text-xs">
                                         {pl.itemCount} specific product override rule{pl.itemCount !== 1 ? "s" : ""}
                                     </CardDescription>
@@ -719,11 +719,11 @@ export default function PriceListsClient({
                                                 <div>
                                                     <div className="font-medium text-foreground">{it.productName}</div>
                                                     <div className="text-xs text-muted-foreground mt-0.5">
-                                                        Min Order: <span className="font-bold">{it.minQuantity} units</span>
+                                                        Min Order: <span className="font-semibold">{it.minQuantity} units</span>
                                                     </div>
                                                 </div>
                                                 <div className="text-right">
-                                                    <div className="font-mono font-bold text-foreground">
+                                                    <div className="font-mono font-semibold text-foreground">
                                                         {formatMoney(it.effectiveUnitPrice)}
                                                     </div>
                                                     {it.discountPercent !== null && (
@@ -827,13 +827,13 @@ export default function PriceListsClient({
 
                             {/* Simulation Results Breakdown */}
                             {simResult && (
-                                <div className="rounded-xl border border-indigo-200 dark:border-indigo-900/50 bg-gradient-to-br from-indigo-50/40 via-background to-purple-50/20 p-6 space-y-6">
+                                <div className="rounded-xl border  p-6 space-y-6">
                                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-indigo-100 dark:border-indigo-900/30">
                                         <div>
-                                            <div className="text-xs font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">
+                                            <div className="text-xs font-semibold text-indigo-700 dark:text-indigo-400">
                                                 Pricing Resolution Summary
                                             </div>
-                                            <div className="text-lg font-bold text-foreground mt-0.5">
+                                            <div className="text-lg font-semibold text-foreground mt-0.5">
                                                 {simResult.productName}
                                             </div>
                                         </div>
@@ -856,13 +856,13 @@ export default function PriceListsClient({
                                         </div>
                                         <div className="p-3 rounded-lg bg-background/60 border">
                                             <span className="text-xs text-muted-foreground block">Effective Contract Unit Price</span>
-                                            <span className="text-xl font-mono font-bold text-indigo-700 dark:text-indigo-400">
+                                            <span className="text-xl font-mono font-semibold text-indigo-700 dark:text-indigo-400">
                                                 {formatMoney(simResult.unitPrice)}
                                             </span>
                                         </div>
                                         <div className="p-3 rounded-lg bg-background/60 border">
                                             <span className="text-xs text-muted-foreground block">Net Line Total</span>
-                                            <span className="text-xl font-mono font-bold text-foreground">
+                                            <span className="text-xl font-mono font-semibold text-foreground">
                                                 {formatMoney(simResult.totalAmount)}
                                             </span>
                                         </div>
@@ -870,7 +870,7 @@ export default function PriceListsClient({
                                             <span className="text-xs text-emerald-700 dark:text-emerald-400 font-medium block">
                                                 Total Customer Savings
                                             </span>
-                                            <span className="text-xl font-mono font-bold text-emerald-700 dark:text-emerald-300">
+                                            <span className="text-xl font-mono font-semibold text-emerald-700 dark:text-emerald-300">
                                                 {formatMoney(simResult.totalSavings)} ({simResult.discountPercent}%)
                                             </span>
                                         </div>

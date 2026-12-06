@@ -47,7 +47,7 @@ export function AdminChatView({ ticketId, initialMessages }: AdminChatViewProps)
             message.isFromAdmin ? "ml-auto items-end" : "mr-auto items-start"
           )}>
             <div className={cn(
-              "flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground px-2",
+              "flex items-center gap-2 text-xs font-semibold text-muted-foreground px-2",
               message.isFromAdmin ? "flex-row-reverse" : "flex-row"
             )}>
               {message.isFromAdmin ? "Genesoft Support" : "Tenant Contact"}
@@ -70,7 +70,7 @@ export function AdminChatView({ ticketId, initialMessages }: AdminChatViewProps)
       <Card className="border-primary/10 shadow-lg overflow-hidden glass">
         <form onSubmit={handleReply}>
           <CardHeader className="py-3 bg-muted/30 border-b">
-            <CardTitle className="text-sm font-bold flex items-center gap-2">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2">
               <MessageSquare className="h-4 w-4" />
               Broadcast Response
             </CardTitle>
@@ -85,7 +85,7 @@ export function AdminChatView({ ticketId, initialMessages }: AdminChatViewProps)
             />
           </CardContent>
           <CardFooter className="bg-muted/30 border-t flex justify-end py-3">
-            <Button type="submit" disabled={isSending} className="gap-2 font-bold shadow-primary/20 shadow-lg">
+            <Button type="submit" disabled={isSending} className="gap-2 font-semibold shadow-primary/20 shadow-lg">
               <Send className="h-4 w-4" />
               {isSending ? "Dispatching..." : "Dispatch Reply"}
             </Button>

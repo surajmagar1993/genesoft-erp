@@ -54,14 +54,14 @@ export default async function SystemHealthPage() {
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-4">
                             <div className={cn(
-                                "h-12 w-12 rounded-full flex items-center justify-center shadow-[0_0_15px_rgba(16,185,129,0.3)]",
+                                "h-12 w-12 rounded-full flex items-center justify-center",
                                 allOk ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-400" : "bg-red-500/20 text-red-700 dark:text-red-400"
                             )}>
                                 <ShieldCheck className="h-6 w-6" />
                             </div>
                             <div>
                                 <h2 className={cn(
-                                    "text-xl font-bold",
+                                    "text-xl font-semibold",
                                     allOk ? "text-emerald-700 dark:text-emerald-400" : "text-red-700 dark:text-red-400"
                                 )}>
                                     {allOk ? "All Checked Services Operational" : `${down.length} Service${down.length === 1 ? "" : "s"} Down: ${down.map((svc) => svc.name).join(", ")}`}
@@ -71,7 +71,7 @@ export default async function SystemHealthPage() {
                                 </p>
                             </div>
                         </div>
-                        <Badge variant="outline" className="font-black">
+                        <Badge variant="outline" className="font-semibold">
                             {services.filter((svc) => svc.status === "Operational").length} / {services.filter((svc) => svc.status !== "Not configured").length} OK
                         </Badge>
                     </div>
@@ -86,8 +86,8 @@ export default async function SystemHealthPage() {
                            <Building2 className="w-5 h-5" />
                         </div>
                         <div>
-                           <p className="text-xs uppercase font-bold text-muted-foreground">Total Tenants</p>
-                           <p className="text-xl font-black">{health.metrics?.tenants || 0}</p>
+                           <p className="text-xs font-semibold text-muted-foreground">Total Tenants</p>
+                           <p className="text-xl font-semibold">{health.metrics?.tenants || 0}</p>
                         </div>
                     </CardContent>
                 </Card>
@@ -97,8 +97,8 @@ export default async function SystemHealthPage() {
                            <Activity className="w-5 h-5" />
                         </div>
                         <div>
-                           <p className="text-xs uppercase font-bold text-muted-foreground">DB Latency</p>
-                           <p className="text-xl font-black">{health.latency}</p>
+                           <p className="text-xs font-semibold text-muted-foreground">DB Latency</p>
+                           <p className="text-xl font-semibold">{health.latency}</p>
                         </div>
                     </CardContent>
                 </Card>
@@ -108,8 +108,8 @@ export default async function SystemHealthPage() {
                            <HardDrive className="w-5 h-5" />
                         </div>
                         <div>
-                           <p className="text-xs uppercase font-bold text-muted-foreground">DB Storage</p>
-                           <p className="text-xl font-black">{health.databaseSize}</p>
+                           <p className="text-xs font-semibold text-muted-foreground">DB Storage</p>
+                           <p className="text-xl font-semibold">{health.databaseSize}</p>
                         </div>
                     </CardContent>
                 </Card>
@@ -119,8 +119,8 @@ export default async function SystemHealthPage() {
                            <Users className="w-5 h-5" />
                         </div>
                         <div>
-                           <p className="text-xs uppercase font-bold text-muted-foreground">Total Users</p>
-                           <p className="text-xl font-black">{health.metrics?.users || 0}</p>
+                           <p className="text-xs font-semibold text-muted-foreground">Total Users</p>
+                           <p className="text-xl font-semibold">{health.metrics?.users || 0}</p>
                         </div>
                     </CardContent>
                 </Card>
@@ -129,10 +129,10 @@ export default async function SystemHealthPage() {
             {/* Service Grid */}
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {services.map((service) => (
-                    <Card key={service.name} className="border-primary/10 bg-card/50 backdrop-blur hover:shadow-xl transition-all group overflow-hidden">
+                    <Card key={service.name} className="border-primary/10 bg-card/50 backdrop-blur hover:shadow-xl transition group overflow-hidden">
                         <CardHeader className="pb-2">
                             <div className="flex items-center justify-between">
-                                <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+                                <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary transition-transform">
                                     <service.icon className="h-4 w-4" />
                                 </div>
                                 <Badge variant="secondary" className={cn(
@@ -150,8 +150,8 @@ export default async function SystemHealthPage() {
                             <div className="flex items-end justify-between gap-4">
                                 <p className="text-xs text-muted-foreground">{service.detail}</p>
                                 <div className="space-y-1 text-right shrink-0">
-                                    <p className="text-xs uppercase font-bold text-muted-foreground tracking-widest">Response</p>
-                                    <p className="text-sm font-black text-primary">{service.latency}</p>
+                                    <p className="text-xs font-semibold text-muted-foreground">Response</p>
+                                    <p className="text-sm font-semibold text-primary">{service.latency}</p>
                                 </div>
                             </div>
                         </CardContent>

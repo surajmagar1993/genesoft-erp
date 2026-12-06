@@ -112,7 +112,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                 billingCycle: invoiceCycle,
             })
             if (res.success) {
-                toast.success(`Platform subscription invoice ${res.invoice?.invoiceNumber} generated!`)
+                toast.success(`Subscription invoice ${res.invoice?.invoiceNumber} created`)
                 setIsInvoicingOpen(false)
                 router.refresh()
             } else {
@@ -213,20 +213,20 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                         </Button>
                     </Link>
                     <div className="flex items-center gap-3 min-w-0">
-                        <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 border border-primary/20 flex items-center justify-center font-bold text-lg text-primary shadow-sm">
+                        <div className="h-12 w-12 rounded-xl bg-muted flex items-center justify-center font-semibold text-lg text-primary shadow-sm">
                             {tenant.name.substring(0, 2).toUpperCase()}
                         </div>
                         <div>
                             <div className="flex flex-wrap items-center gap-2">
                                 <h1 className="text-xl font-semibold tracking-tight">{tenant.name}</h1>
-                                <Badge variant={tenant.isActive ? "default" : "destructive"} className="text-xs font-bold">
+                                <Badge variant={tenant.isActive ? "default" : "destructive"} className="text-xs font-semibold">
                                     {tenant.isActive ? "Active" : closure?.status === "PURGED" ? "Data deleted" : closure ? "Closed" : "Suspended"}
                                 </Badge>
-                                <Badge variant="outline" className="text-xs font-bold border-primary/20 bg-primary/5">
+                                <Badge variant="outline" className="text-xs font-semibold border-primary/20 bg-primary/5">
                                     {tenant.plan}
                                 </Badge>
                                 {tenant.isTrial && (
-                                    <span className="text-xs bg-amber-500/10 text-amber-700 dark:text-amber-400 font-bold px-2 py-0.5 rounded-full uppercase tracking-wider border border-amber-500/20">
+                                    <span className="text-xs bg-amber-500/10 text-amber-700 dark:text-amber-400 font-semibold px-2 py-0.5 rounded-full border border-amber-500/20">
                                         {trialActive(tenant.isTrial, tenant.trialEndsAt) ? "Trial Active" : "Trial Ended"}
                                     </span>
                                 )}
@@ -288,8 +288,8 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                 <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Revenue Billed</div>
-                            <div className="text-xl font-bold mt-1 text-foreground">
+                            <div className="text-xs font-semibold text-muted-foreground">Revenue Billed</div>
+                            <div className="text-xl font-semibold mt-1 text-foreground">
                                 {formatCurrency(tenant.totalRevenue, tenant.currencyCode)}
                             </div>
                         </div>
@@ -302,8 +302,8 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                 <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Total Invoices</div>
-                            <div className="text-xl font-bold mt-1 text-foreground">
+                            <div className="text-xs font-semibold text-muted-foreground">Total Invoices</div>
+                            <div className="text-xl font-semibold mt-1 text-foreground">
                                 {tenant._count?.invoices || 0}
                             </div>
                         </div>
@@ -316,8 +316,8 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                 <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Contacts / Leads</div>
-                            <div className="text-xl font-bold mt-1 text-foreground">
+                            <div className="text-xs font-semibold text-muted-foreground">Contacts / Leads</div>
+                            <div className="text-xl font-semibold mt-1 text-foreground">
                                 {tenant._count?.contacts || 0}
                             </div>
                         </div>
@@ -330,8 +330,8 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                 <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Active Users</div>
-                            <div className="text-xl font-bold mt-1 text-foreground">
+                            <div className="text-xs font-semibold text-muted-foreground">Active Users</div>
+                            <div className="text-xl font-semibold mt-1 text-foreground">
                                 {tenant._count?.users || 0}
                             </div>
                         </div>
@@ -442,7 +442,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                 <div className="flex justify-between py-1.5 border-b border-border/50 items-center">
                                     <span className="text-muted-foreground">Current Plan</span>
                                     <div className="flex items-center gap-2">
-                                        <Badge variant="outline" className="font-bold">{tenant.plan}</Badge>
+                                        <Badge variant="outline" className="font-semibold">{tenant.plan}</Badge>
                                         <select
                                             aria-label="Change plan"
                                             value={tenant.plan}
@@ -543,7 +543,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                                 </TableCell>
                                                 <TableCell>
                                                     <div className="flex items-center gap-1.5">
-                                                        <Badge variant="outline" className="text-xs font-bold">
+                                                        <Badge variant="outline" className="text-xs font-semibold">
                                                             {inv.plan}
                                                         </Badge>
                                                         <span className="text-xs text-muted-foreground">
@@ -557,11 +557,11 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                                         Tax ({inv.taxRate}%): {inv.currency} {Number(inv.taxAmount).toFixed(2)}
                                                     </div>
                                                 </TableCell>
-                                                <TableCell className="text-sm font-bold">
+                                                <TableCell className="text-sm font-semibold">
                                                     {inv.currency} {Number(inv.total).toFixed(2)}
                                                 </TableCell>
                                                 <TableCell>
-                                                    <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 text-xs uppercase font-bold">
+                                                    <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 text-xs font-semibold">
                                                         {inv.status || "PAID"}
                                                     </Badge>
                                                 </TableCell>
@@ -640,7 +640,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                                 {u.email}
                                             </TableCell>
                                             <TableCell>
-                                                <Badge variant="outline" className="text-xs font-bold">
+                                                <Badge variant="outline" className="text-xs font-semibold">
                                                     {u.role}
                                                 </Badge>
                                             </TableCell>
@@ -679,7 +679,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold">{tenant._count?.quotes || 0}</div>
+                            <div className="text-2xl font-semibold">{tenant._count?.quotes || 0}</div>
                             <p className="text-xs text-muted-foreground mt-1">Total estimates generated</p>
                         </CardContent>
                     </Card>
@@ -692,7 +692,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold">{tenant._count?.salesOrders || 0}</div>
+                            <div className="text-2xl font-semibold">{tenant._count?.salesOrders || 0}</div>
                             <p className="text-xs text-muted-foreground mt-1">Confirmed customer orders</p>
                         </CardContent>
                     </Card>
@@ -705,7 +705,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold">{tenant._count?.products || 0}</div>
+                            <div className="text-2xl font-semibold">{tenant._count?.products || 0}</div>
                             <p className="text-xs text-muted-foreground mt-1">Active inventory/service SKUs</p>
                         </CardContent>
                     </Card>
@@ -718,7 +718,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold">{tenant._count?.bills || 0}</div>
+                            <div className="text-2xl font-semibold">{tenant._count?.bills || 0}</div>
                             <p className="text-xs text-muted-foreground mt-1">Accounts payable entries</p>
                         </CardContent>
                     </Card>
@@ -731,7 +731,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold">{tenant._count?.supportTickets || 0}</div>
+                            <div className="text-2xl font-semibold">{tenant._count?.supportTickets || 0}</div>
                             <p className="text-xs text-muted-foreground mt-1">Helpdesk inquiries raised</p>
                         </CardContent>
                     </Card>
@@ -768,7 +768,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                                 {format(inZone(log.createdAt), "MMM d, yyyy (HH:mm)")}
                                             </TableCell>
                                             <TableCell>
-                                                <Badge variant="outline" className="font-mono text-xs font-bold">
+                                                <Badge variant="outline" className="font-mono text-xs font-semibold">
                                                     {log.action}
                                                 </Badge>
                                             </TableCell>
@@ -810,7 +810,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                 <Dialog open={isEditOpen} onOpenChange={(open) => { if (!open) setIsEditOpen(false) }}>
                     <DialogContent showCloseButton={false} className="block bg-card border border-primary/20 rounded-xl shadow-2xl sm:max-w-lg p-6 space-y-4 max-h-[90vh] overflow-y-auto">
                         <div className="flex items-center justify-between border-b pb-3">
-                            <DialogTitle className="text-lg font-bold flex items-center gap-2">
+                            <DialogTitle className="text-lg font-semibold flex items-center gap-2">
                                 <Building2 className="h-5 w-5 text-primary" />
                                 Edit Business Profile
                             </DialogTitle>
@@ -950,7 +950,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                 <Dialog open={isInvoicingOpen} onOpenChange={(open) => { if (!open) setIsInvoicingOpen(false) }}>
                     <DialogContent showCloseButton={false} className="block bg-card border border-border/80 rounded-xl sm:max-w-md p-6 shadow-2xl space-y-4">
                         <div className="flex items-center justify-between border-b pb-3">
-                            <DialogTitle className="text-lg font-bold flex items-center gap-2">
+                            <DialogTitle className="text-lg font-semibold flex items-center gap-2">
                                 <Receipt className="h-5 w-5 text-primary" />
                                 Issue Platform Subscription Invoice
                             </DialogTitle>
@@ -1032,7 +1032,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                     <DialogContent showCloseButton={false} className="block bg-card border border-border/80 rounded-xl sm:max-w-lg p-6 shadow-2xl space-y-4">
                         <div className="flex items-center justify-between border-b pb-3">
                             <div>
-                                <DialogTitle className="text-lg font-bold flex items-center gap-2">
+                                <DialogTitle className="text-lg font-semibold flex items-center gap-2">
                                     <Receipt className="h-5 w-5 text-primary" />
                                     {selectedInvoice.invoiceNumber}
                                 </DialogTitle>
@@ -1069,7 +1069,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                 <span className="text-muted-foreground">Tax ({selectedInvoice.taxRate}%):</span>
                                 <span>{selectedInvoice.currency} {Number(selectedInvoice.taxAmount).toFixed(2)}</span>
                             </div>
-                            <div className="flex justify-between py-1.5 font-bold text-sm text-foreground">
+                            <div className="flex justify-between py-1.5 font-semibold text-sm text-foreground">
                                 <span>Total Paid:</span>
                                 <span className="text-primary">{selectedInvoice.currency} {Number(selectedInvoice.total).toFixed(2)}</span>
                             </div>

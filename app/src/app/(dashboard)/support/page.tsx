@@ -163,7 +163,7 @@ export default function SupportPage() {
                         : "bg-indigo-600 text-white rounded-tr-none"
                     }`}>
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="text-xs font-bold uppercase tracking-wider opacity-70">
+                        <span className="text-xs font-semibold opacity-70">
                           {msg.isFromAdmin ? "Agent Support" : "You"}
                         </span>
                         <span className="text-xs opacity-60">
@@ -215,7 +215,7 @@ export default function SupportPage() {
           <div className="absolute inset-0 bg-white/95 z-50 flex items-center justify-center p-6 animate-in fade-in duration-200">
              <Card className="w-full max-w-lg border-none shadow-none">
                 <CardHeader>
-                   <CardTitle className="text-2xl font-bold">New Support Ticket</CardTitle>
+                   <CardTitle className="text-2xl font-semibold">New Support Ticket</CardTitle>
                    <CardDescription>Tell us what&apos;s wrong and we&apos;ll get back to you within 24 hours.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">

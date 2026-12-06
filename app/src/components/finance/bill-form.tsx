@@ -225,7 +225,7 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">
+          <h2 className="text-3xl font-semibold tracking-tight">
             {mode === "create" ? "New Vendor Bill" : "Edit Bill"}
           </h2>
           <p className="text-sm text-muted-foreground mt-1">
@@ -421,8 +421,8 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
                 </div>
               </div>
               <div className="pt-4 border-t flex justify-between items-center">
-                <span className="font-bold">Total Bill Amount</span>
-                <span className="text-xl font-bold text-indigo-700 dark:text-indigo-400">
+                <span className="font-semibold">Total Bill Amount</span>
+                <span className="text-xl font-semibold text-indigo-700 dark:text-indigo-400">
                   {formatMoney(totals.grandTotal)}
                 </span>
               </div>
@@ -497,7 +497,7 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
                         </div>
                         <div className="flex justify-between font-semibold pt-1 border-t border-amber-500/20 text-foreground">
                           <span>Net Payable to Vendor:</span>
-                          <span className="text-emerald-700 dark:text-emerald-400 font-bold">
+                          <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
                             {formatMoney(
                               Math.max(0, totals.grandTotal - tdsCalc.tdsAmount)
                             )}

@@ -131,7 +131,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                 <div>
                     <div className="flex items-center gap-2">
                         <h1 className="text-xl font-semibold tracking-tight">Platform Security & Governance</h1>
-                        <Badge variant="outline" className="text-xs font-bold border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 gap-1">
+                        <Badge variant="outline" className="text-xs font-semibold border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 gap-1">
                             <ShieldCheck className="h-3 w-3" />
                             Shield Active
                         </Badge>
@@ -142,7 +142,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                 </div>
                 <div className="flex items-center gap-2">
                     {policyForm.maintenanceMode && (
-                        <Badge variant="destructive" className="animate-pulse gap-1">
+                        <Badge variant="destructive" className="gap-1">
                             <AlertTriangle className="h-3 w-3" />
                             Maintenance Lockdown
                         </Badge>
@@ -155,8 +155,8 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                 <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">2FA Policy</div>
-                            <div className="text-xl font-bold mt-1 text-foreground flex items-center gap-2">
+                            <div className="text-xs font-semibold text-muted-foreground">2FA Policy</div>
+                            <div className="text-xl font-semibold mt-1 text-foreground flex items-center gap-2">
                                 {data.settings.enforce2FA ? "Enforced" : "Optional"}
                             </div>
                             <span className="text-xs text-muted-foreground">Admin Accounts</span>
@@ -170,8 +170,8 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                 <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Rate Limit</div>
-                            <div className="text-xl font-bold mt-1 text-foreground">
+                            <div className="text-xs font-semibold text-muted-foreground">Rate Limit</div>
+                            <div className="text-xl font-semibold mt-1 text-foreground">
                                 {data.settings.rateLimitPerMin}
                             </div>
                             <span className="text-xs text-muted-foreground">Requests / minute</span>
@@ -185,8 +185,8 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                 <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Firewall Blocklist</div>
-                            <div className="text-xl font-bold mt-1 text-foreground">
+                            <div className="text-xs font-semibold text-muted-foreground">Firewall Blocklist</div>
+                            <div className="text-xl font-semibold mt-1 text-foreground">
                                 {data.settings.blockedIps.length}
                             </div>
                             <span className="text-xs text-muted-foreground">Blocked IPs</span>
@@ -200,8 +200,8 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                 <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Session Guard</div>
-                            <div className="text-xl font-bold mt-1 text-foreground">
+                            <div className="text-xs font-semibold text-muted-foreground">Session Guard</div>
+                            <div className="text-xl font-semibold mt-1 text-foreground">
                                 {data.settings.sessionTimeoutMinutes}m
                             </div>
                             <span className="text-xs text-muted-foreground">Auto-lockout window</span>
@@ -400,7 +400,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                 <div className="space-y-4">
                     <div className="flex items-center justify-between">
                         <div>
-                            <h2 className="text-base font-bold">Firewall Rules & Blocked IPs</h2>
+                            <h2 className="text-base font-semibold">Firewall Rules & Blocked IPs</h2>
                             <p className="text-xs text-muted-foreground">
                                 Filtered incoming connections blocked by the SaaS gateway.
                             </p>
@@ -430,7 +430,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                                     {data.settings.blockedIps.length > 0 ? (
                                         data.settings.blockedIps.map((item) => (
                                             <TableRow key={item.ip} className="hover:bg-muted/30">
-                                                <TableCell className="font-mono font-bold text-sm text-foreground">
+                                                <TableCell className="font-mono font-semibold text-sm text-foreground">
                                                     {item.ip}
                                                 </TableCell>
                                                 <TableCell className="text-xs text-muted-foreground">
@@ -565,7 +565,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                                                 {format(new Date(evt.createdAt), "MMM d, yyyy (HH:mm)")}
                                             </TableCell>
                                             <TableCell>
-                                                <Badge variant="outline" className="font-mono text-xs font-bold">
+                                                <Badge variant="outline" className="font-mono text-xs font-semibold">
                                                     {evt.action}
                                                 </Badge>
                                             </TableCell>
@@ -597,7 +597,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                 <Dialog open={isAddIpOpen} onOpenChange={(open) => { if (!open) setIsAddIpOpen(false) }}>
                     <DialogContent showCloseButton={false} className="block bg-card border border-primary/20 rounded-xl shadow-2xl sm:max-w-md p-6 space-y-4">
                         <div className="flex items-center justify-between border-b pb-3">
-                            <DialogTitle className="text-lg font-bold flex items-center gap-2">
+                            <DialogTitle className="text-lg font-semibold flex items-center gap-2">
                                 <Ban className="h-5 w-5 text-destructive" />
                                 Add IP to Firewall Blocklist
                             </DialogTitle>

@@ -26,7 +26,7 @@ export default async function JoinPage({ searchParams }: JoinPageProps) {
     return (
       <div className="space-y-6">
         <div className="space-y-2 text-center">
-          <h1 className="text-2xl font-bold tracking-tight">Invitation not available</h1>
+          <h1 className="text-2xl font-semibold">Invitation not available</h1>
         </div>
         <Alert variant="destructive">
           <AlertCircle className="h-4 w-4" />
@@ -42,7 +42,7 @@ export default async function JoinPage({ searchParams }: JoinPageProps) {
   return (
     <div className="space-y-6">
       <div className="space-y-2 text-center">
-        <h1 className="text-2xl font-bold tracking-tight">Join {invite.companyName}</h1>
+        <h1 className="text-2xl font-semibold">Join {invite.companyName}</h1>
         <p className="text-sm text-muted-foreground">
           You&apos;ve been invited as {invite.isAdmin ? 'an admin' : 'a team member'}. Set a password to finish.
         </p>

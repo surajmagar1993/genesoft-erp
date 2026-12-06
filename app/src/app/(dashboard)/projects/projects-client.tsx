@@ -621,7 +621,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                         <FolderKanban className="h-4 w-4 text-blue-700 dark:text-blue-400" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-foreground">
+                        <div className="text-2xl font-semibold text-foreground">
                             {data.telemetry.activeProjects}
                             <span className="text-xs font-normal text-muted-foreground ml-2">
                                 / {data.telemetry.totalProjects} total
@@ -639,7 +639,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                         <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-foreground">
+                        <div className="text-2xl font-semibold text-foreground">
                             {data.telemetry.completedTasks}
                             <span className="text-xs font-normal text-muted-foreground ml-2">
                                 / {data.telemetry.totalTasks} completed
@@ -663,7 +663,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                         <Clock className="h-4 w-4 text-purple-700 dark:text-purple-400" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-foreground">
+                        <div className="text-2xl font-semibold text-foreground">
                             {data.telemetry.totalTrackedHours.toFixed(1)} hrs
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -678,7 +678,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                         <Coins className="h-4 w-4 text-amber-700 dark:text-amber-400" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-foreground">
+                        <div className="text-2xl font-semibold text-foreground">
                             {formatMoney(Number(data.telemetry.totalBudget))}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -802,7 +802,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                             </div>
                                         ) : (
                                             tasksInCol.map((task) => (
-                                                <Card key={task.id} className="p-3 shadow-xs hover:border-primary/50 transition-all group">
+                                                <Card key={task.id} className="p-3 shadow-xs hover:border-primary/50 transition group">
                                                     <div className="flex items-start justify-between gap-1.5 mb-1.5">
                                                         <span className="font-mono text-xs font-semibold text-primary">
                                                             {task.taskCode}
@@ -1055,7 +1055,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                             </div>
                         ) : (
                             scopedMilestones.map((m) => (
-                                <Card key={m.id} className="p-4 shadow-sm hover:border-primary/50 transition-all flex flex-col justify-between">
+                                <Card key={m.id} className="p-4 shadow-sm hover:border-primary/50 transition flex flex-col justify-between">
                                     <div>
                                         <div className="flex items-start justify-between gap-2 mb-2">
                                             <h4 className="font-semibold text-sm text-foreground">{m.title}</h4>
@@ -1345,7 +1345,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                             <TableCell className="text-xs max-w-md truncate">
                                                 {te.description}
                                             </TableCell>
-                                            <TableCell className="text-right font-mono font-bold text-xs">
+                                            <TableCell className="text-right font-mono font-semibold text-xs">
                                                 {te.hours.toFixed(1)}h
                                             </TableCell>
                                             <TableCell>

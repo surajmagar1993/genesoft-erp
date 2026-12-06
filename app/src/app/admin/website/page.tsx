@@ -29,7 +29,7 @@ export default async function WebsiteOverviewPage() {
                             <CardDescription>Contact messages, rental quote requests and job applications.</CardDescription>
                         </CardHeader>
                         <CardContent>
-                            <span className="text-3xl font-bold">{o.newLeads}</span> <span className="text-sm text-muted-foreground">new</span>
+                            <span className="text-3xl font-semibold">{o.newLeads}</span> <span className="text-sm text-muted-foreground">new</span>
                         </CardContent>
                     </Card>
                 </Link>
@@ -77,7 +77,7 @@ export default async function WebsiteOverviewPage() {
                             <CardDescription>Images for pages, portfolio, clients and team.</CardDescription>
                         </CardHeader>
                         <CardContent>
-                            <span className="text-3xl font-bold">{o.media}</span> <span className="text-sm text-muted-foreground">images</span>
+                            <span className="text-3xl font-semibold">{o.media}</span> <span className="text-sm text-muted-foreground">images</span>
                         </CardContent>
                     </Card>
                 </Link>

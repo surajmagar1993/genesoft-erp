@@ -89,7 +89,7 @@ export default function NewTenantPage() {
                 seedAccounts: form.seedAccounts
             }))
 
-            toast.success("Business tenant provisioned successfully!")
+            toast.success("Business created")
             router.push(`/admin/tenants/${newTenant.id}`)
             router.refresh()
         } catch (error) {
@@ -112,7 +112,7 @@ export default function NewTenantPage() {
                 <div>
                     <div className="flex items-center gap-2">
                         <h1 className="text-xl font-semibold tracking-tight">Provision New Business Tenant</h1>
-                        <span className="bg-primary/10 text-primary text-xs font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
+                        <span className="bg-primary/10 text-primary text-xs font-semibold px-2 py-0.5 rounded-full">
                             Super Admin
                         </span>
                     </div>
@@ -290,13 +290,13 @@ export default function NewTenantPage() {
                                     <div
                                         key={p.id}
                                         onClick={() => setForm(prev => ({ ...prev, plan: p.id }))}
-                                        className={`p-3.5 rounded-lg border-2 cursor-pointer transition-all ${
+                                        className={`p-3.5 rounded-lg border-2 cursor-pointer transition ${
                                             isSelected
                                                 ? "border-primary bg-primary/5 shadow-sm"
                                                 : "border-border hover:border-primary/30 hover:bg-muted/20"
                                         }`}
                                     >
-                                        <div className="font-bold text-sm">{p.name}</div>
+                                        <div className="font-semibold text-sm">{p.name}</div>
                                         <div className="text-xs text-muted-foreground mt-1 leading-snug">
                                             {p.desc}
                                         </div>

@@ -285,7 +285,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
             }))
 
             if (res.success) {
-                toast.success(`Vendor bill ${res.billNumber} created in Accounts Payable!`)
+                toast.success(`Bill ${res.billNumber} created`)
                 setIsConvertBillOpen(false)
                 setSelectedPO(null)
                 startTransition(() => {
@@ -428,7 +428,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                         </div>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">
+                        <div className="text-2xl font-semibold">
                             {formatCurrency(initialData.telemetry.totalProcurementSpend)}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -447,7 +447,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                         </div>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">
+                        <div className="text-2xl font-semibold">
                             {initialData.telemetry.openOrdersCount}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -466,7 +466,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                         </div>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">
+                        <div className="text-2xl font-semibold">
                             {initialData.telemetry.pendingReceiptsCount}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -485,7 +485,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                         </div>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">
+                        <div className="text-2xl font-semibold">
                             {initialData.telemetry.activeVendorsCount}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -870,7 +870,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                                 {/* Visual Receipt Progress Bar */}
                                                 <div className="mt-3 w-full bg-muted rounded-full h-2 overflow-hidden">
                                                     <div
-                                                        className="bg-primary h-2 transition-all duration-300 rounded-full"
+                                                        className="bg-primary h-2 transition duration-300 rounded-full"
                                                         style={{ width: `${Math.min(100, percentReceived)}%` }}
                                                     />
                                                 </div>
@@ -1203,7 +1203,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                 </div>
                                 <div className="flex justify-between">
                                     <span className="text-muted-foreground">Bill Amount:</span>
-                                    <span className="font-bold text-primary">
+                                    <span className="font-semibold text-primary">
                                         {formatCurrency(selectedPO.total, selectedPO.currencyCode)}
                                     </span>
                                 </div>
@@ -1287,7 +1287,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                             {/* Vendor & Delivery info card */}
                             <div className="grid gap-4 sm:grid-cols-2 rounded-lg border p-4 bg-muted/20">
                                 <div>
-                                    <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+                                    <h4 className="text-xs font-semibold text-muted-foreground mb-2">
                                         Supplier Details
                                     </h4>
                                     <div className="font-semibold text-base">{selectedPO.vendorName}</div>
@@ -1308,7 +1308,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                     )}
                                 </div>
                                 <div>
-                                    <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+                                    <h4 className="text-xs font-semibold text-muted-foreground mb-2">
                                         Fulfillment & AP Status
                                     </h4>
                                     <div className="text-sm">
@@ -1419,7 +1419,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                         <span>Total Taxes:</span>
                                         <span>{formatCurrency(selectedPO.taxAmount, selectedPO.currencyCode)}</span>
                                     </div>
-                                    <div className="border-t border-border pt-1 flex justify-between font-bold text-base">
+                                    <div className="border-t border-border pt-1 flex justify-between font-semibold text-base">
                                         <span>Grand Total:</span>
                                         <span className="text-primary">
                                             {formatCurrency(selectedPO.total, selectedPO.currencyCode)}

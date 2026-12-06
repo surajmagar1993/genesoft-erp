@@ -82,7 +82,7 @@ export default function PayableClient({ summary, creditors }: PayableClientProps
             <Wallet className="h-4 w-4 text-indigo-700 dark:text-indigo-400" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatCurrency(summary.totalOutstanding, summary.currency)}</div>
+            <div className="text-2xl font-semibold">{formatCurrency(summary.totalOutstanding, summary.currency)}</div>
             <p className="text-xs text-muted-foreground mt-1">
               Due to {creditors.length} vendors
             </p>
@@ -95,7 +95,7 @@ export default function PayableClient({ summary, creditors }: PayableClientProps
             <AlertCircle className="h-4 w-4 text-amber-700 dark:text-amber-400" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-amber-700 dark:text-amber-400">{formatCurrency(summary.totalOverdue, summary.currency)}</div>
+            <div className="text-2xl font-semibold text-amber-700 dark:text-amber-400">{formatCurrency(summary.totalOverdue, summary.currency)}</div>
             <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">
               {summary.totalOutstanding > 0 
                 ? `${((summary.totalOverdue / summary.totalOutstanding) * 100).toFixed(1)}% of total payables`
@@ -110,7 +110,7 @@ export default function PayableClient({ summary, creditors }: PayableClientProps
             <Calendar className="h-4 w-4 text-blue-700 dark:text-blue-400" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatCurrency(summary.dueNext7Days, summary.currency)}</div>
+            <div className="text-2xl font-semibold">{formatCurrency(summary.dueNext7Days, summary.currency)}</div>
             <p className="text-xs text-muted-foreground mt-1">
               Prepare for cash outflow
             </p>
@@ -123,7 +123,7 @@ export default function PayableClient({ summary, creditors }: PayableClientProps
             <Clock className="h-4 w-4 text-red-700 dark:text-red-400" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatCurrency(summary.agingBuckets[4]?.value ?? 0, summary.currency)}</div>
+            <div className="text-2xl font-semibold">{formatCurrency(summary.agingBuckets[4]?.value ?? 0, summary.currency)}</div>
             <p className="text-xs text-muted-foreground mt-1">
               Critically overdue
             </p>
@@ -148,7 +148,7 @@ export default function PayableClient({ summary, creditors }: PayableClientProps
                   </div>
                   <div className="h-4 w-full bg-gray-100 rounded-full overflow-hidden">
                     <div 
-                      className={`h-full ${bucket.color} transition-all duration-1000 ease-out`}
+                      className={`h-full ${bucket.color} transition duration-1000 ease-out`}
                       style={{ width: `${(bucket.value / maxBucketValue) * 100}%` }}
                     />
                   </div>

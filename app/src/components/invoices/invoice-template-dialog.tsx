@@ -101,7 +101,7 @@ export function InvoiceTemplateDialog({
                 <DialogHeader className="p-4 border-b bg-muted/30">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pr-6">
                         <div>
-                            <DialogTitle className="text-lg font-bold flex items-center gap-2">
+                            <DialogTitle className="text-lg font-semibold flex items-center gap-2">
                                 <Palette className="h-5 w-5 text-primary" /> Invoice Template Studio
                             </DialogTitle>
                             <DialogDescription className="text-xs">
@@ -141,7 +141,7 @@ export function InvoiceTemplateDialog({
                                 <button
                                     key={key}
                                     onClick={() => setSelectedTemplate(key)}
-                                    className={`flex items-center gap-2.5 p-2 rounded-lg border text-left transition-all ${
+                                    className={`flex items-center gap-2.5 p-2 rounded-lg border text-left transition ${
                                         isSelected
                                             ? "border-primary bg-primary/10 shadow-xs ring-1 ring-primary"
                                             : "border-border/60 bg-card hover:bg-muted/50"
@@ -155,7 +155,7 @@ export function InvoiceTemplateDialog({
                                     </div>
                                     <div>
                                         <div className="flex items-center gap-1.5">
-                                            <span className="text-xs font-bold text-foreground">{meta.name}</span>
+                                            <span className="text-xs font-semibold text-foreground">{meta.name}</span>
                                             {isSelected && (
                                                 <Badge variant="secondary" className="text-xs h-4 px-1 bg-primary text-primary-foreground">
                                                     Active

@@ -108,7 +108,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                 templateKey: whatsAppTemplate,
             })
             if (res.success) {
-                toast.success("simulated" in res && res.simulated ? "WhatsApp message simulated & recorded in timeline!" : "WhatsApp message dispatched successfully!")
+                toast.success("simulated" in res && res.simulated ? "WhatsApp message simulated and added to the timeline" : "WhatsApp message sent")
                 setOpenWhatsAppModal(false)
             } else {
                 toast.error(res.error || "Failed to dispatch WhatsApp message")
@@ -231,7 +231,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                         </Button>
                         <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
-                                <h2 className="text-2xl font-bold tracking-tight">{invoice.invoice_number}</h2>
+                                <h2 className="text-2xl font-semibold tracking-tight">{invoice.invoice_number}</h2>
                                 <Badge variant={status.variant}>{status.label}</Badge>
                                 {invoice.type === "PROFORMA" && (
                                     <Badge variant="outline" className="border-amber-500/50 text-amber-700 dark:text-amber-400">Proforma</Badge>

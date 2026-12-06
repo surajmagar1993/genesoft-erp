@@ -82,12 +82,12 @@ export default async function TenantsPage(props: {
                                 <TableRow key={tenant.id} className="group hover:bg-primary/5 transition-colors">
                                     <TableCell>
                                         <Link href={`/admin/tenants/${tenant.id}`} className="flex items-center gap-3 group-hover:text-primary transition-colors">
-                                            <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center font-bold text-primary group-hover:scale-110 transition-transform">
+                                            <div className="h-9 w-9 rounded-lg bg-muted flex items-center justify-center font-semibold text-primary transition-transform">
                                                 {tenant.name.substring(0, 2).toUpperCase()}
                                             </div>
                                             <div className="flex flex-col">
                                                 <span className="font-semibold text-sm hover:underline">{tenant.name}</span>
-                                                <span className="text-xs text-muted-foreground uppercase font-bold tracking-tight">
+                                                <span className="text-xs text-muted-foreground font-semibold tracking-tight">
                                                     ID: {tenant.id.split('-')[0]}...
                                                 </span>
                                             </div>
@@ -99,7 +99,7 @@ export default async function TenantsPage(props: {
                                                 {tenant.plan}
                                             </Badge>
                                             {tenant.isTrial && (
-                                                <span className="text-xs text-amber-700 dark:text-amber-400 font-bold uppercase tracking-widest">
+                                                <span className="text-xs text-amber-700 dark:text-amber-400 font-semibold">
                                                     {trialActive(tenant.isTrial, tenant.trialEndsAt) ? "Trial Active" : "Trial Ended"}
                                                 </span>
                                             )}
@@ -107,7 +107,7 @@ export default async function TenantsPage(props: {
                                     </TableCell>
                                     <TableCell>
                                         <div className="flex items-center gap-2">
-                                            <div className={`h-2.5 w-2.5 rounded-full ${tenant.isActive ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]' : 'bg-rose-500'}`} />
+                                            <div className={`h-2.5 w-2.5 rounded-full ${tenant.isActive ? 'bg-emerald-500' : 'bg-rose-500'}`} />
                                             <span className="text-sm font-medium">
                                                 {tenant.isActive ? "Active" : "Suspended"}
                                             </span>

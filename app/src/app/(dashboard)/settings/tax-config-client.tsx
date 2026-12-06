@@ -89,7 +89,7 @@ export default function TaxConfigClient() {
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div>
-                    <h2 className="text-xl font-bold">Tax Groups</h2>
+                    <h2 className="text-xl font-semibold">Tax Groups</h2>
                     <p className="text-sm text-muted-foreground">Manage the tax rates for your products and quotes.</p>
                 </div>
                 <Button onClick={() => setIsAdding(!isAdding)} variant={isAdding ? "outline" : "default"}>
@@ -106,7 +106,7 @@ export default function TaxConfigClient() {
                     <CardContent className="space-y-4">
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Group Name</label>
+                                <label className="text-xs font-semibold text-muted-foreground">Group Name</label>
                                 <Input 
                                     placeholder="Enter tax group name" 
                                     value={newGroup.name} 
@@ -114,7 +114,7 @@ export default function TaxConfigClient() {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Country Code</label>
+                                <label className="text-xs font-semibold text-muted-foreground">Country Code</label>
                                 <Input 
                                     placeholder="Country code" 
                                     value={newGroup.country_code} 
@@ -124,7 +124,7 @@ export default function TaxConfigClient() {
                         </div>
 
                         <div className="space-y-3">
-                            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">Components</label>
+                            <label className="text-xs font-semibold text-muted-foreground block">Components</label>
                             {newGroup.rates.map((rate, idx) => (
                                 <div key={idx} className="flex gap-2 items-center animate-in slide-in-from-left-2 duration-200">
                                     <Input 
@@ -170,7 +170,7 @@ export default function TaxConfigClient() {
 
             <div className="grid gap-4 md:grid-cols-2">
                 {taxGroups.map((group) => (
-                    <Card key={group.id} className="relative group hover:shadow-lg transition-all border-border/60">
+                    <Card key={group.id} className="relative group hover:shadow-lg transition border-border/60">
                         <CardHeader className="pb-2">
                             <div className="flex justify-between items-start">
                                 <div className="space-y-1">
@@ -193,10 +193,10 @@ export default function TaxConfigClient() {
                                             <ShieldCheck className="h-3.5 w-3.5 text-primary opacity-60" />
                                             {rate.name}
                                         </span>
-                                        <span className="font-mono font-bold bg-accent/50 px-1.5 py-0.5 rounded text-xs">{rate.rate}%</span>
+                                        <span className="font-mono font-semibold bg-accent/50 px-1.5 py-0.5 rounded text-xs">{rate.rate}%</span>
                                     </div>
                                 ))}
-                                <div className="pt-2 flex justify-between items-center text-sm font-bold border-t border-dashed mt-2">
+                                <div className="pt-2 flex justify-between items-center text-sm font-semibold border-t border-dashed mt-2">
                                     <span>Total Tax</span>
                                     <span className="text-primary">{group.tax_rates?.reduce((sum, r) => sum + Number(r.rate), 0)}%</span>
                                 </div>

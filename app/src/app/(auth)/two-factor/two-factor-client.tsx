@@ -88,7 +88,7 @@ export function TwoFactorClient({ next }: { next: string }) {
                 <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary">
                     <ShieldCheck className="h-5 w-5" aria-hidden="true" />
                 </div>
-                <h1 className="text-2xl font-bold tracking-tight">
+                <h1 className="text-2xl font-semibold">
                     {stage.kind === "setup" ? "Set up two-factor sign-in" : "Two-factor sign-in"}
                 </h1>
                 <p className="text-sm text-muted-foreground">

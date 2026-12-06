@@ -63,17 +63,17 @@ export default async function SupportInboxPage() {
                                     <TableRow key={ticket.id} className="group hover:bg-primary/5 transition-colors">
                                         <TableCell>
                                             <div className="flex flex-col gap-1">
-                                                <span className="font-bold text-sm tracking-tight group-hover:text-primary transition-colors">
+                                                <span className="font-semibold text-sm tracking-tight group-hover:text-primary transition-colors">
                                                     {ticket.subject}
                                                 </span>
-                                                <div className="flex items-center gap-2 text-xs text-muted-foreground font-bold uppercase tracking-widest">
+                                                <div className="flex items-center gap-2 text-xs text-muted-foreground font-semibold">
                                                     <Building2 className="h-3 w-3" />
                                                     {ticket.tenant.name}
                                                 </div>
                                             </div>
                                         </TableCell>
                                         <TableCell>
-                                            <Badge variant={getStatusVariant(ticket.status)} className="text-xs font-black h-5">
+                                            <Badge variant={getStatusVariant(ticket.status)} className="text-xs font-semibold h-5">
                                                 {ticket.status}
                                             </Badge>
                                         </TableCell>
@@ -95,7 +95,7 @@ export default async function SupportInboxPage() {
                                         </TableCell>
                                         <TableCell className="text-right pr-6">
                                             <Link href={`/admin/support/${ticket.id}`}>
-                                                <Button variant="ghost" size="sm" className="h-8 gap-2 font-bold group-hover:bg-primary group-hover:text-white transition-all">
+                                                <Button variant="ghost" size="sm" className="h-8 gap-2 font-semibold group-hover:bg-primary group-hover:text-white transition">
                                                     Respond
                                                     <ChevronRight className="h-3.5 w-3.5" />
                                                 </Button>

@@ -126,7 +126,7 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
               <Badge variant="outline" className={`text-xs ${currentStageInfo.badgeColor}`}>
                 {currentStageInfo.label}
               </Badge>
-              <span className="text-xl font-bold text-primary ml-1">
+              <span className="text-xl font-semibold text-primary ml-1">
                 {formatCurrency(dealValue)}
               </span>
             </div>
@@ -179,7 +179,7 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
                   key={stage.key}
                   disabled={isPending}
                   onClick={() => handleStageChange(stage.key)}
-                  className={`flex-1 min-w-[120px] group flex flex-col items-center p-2 rounded-lg transition-all text-xs font-medium border ${
+                  className={`flex-1 min-w-[120px] group flex flex-col items-center p-2 rounded-lg transition text-xs font-medium border ${
                     isCurrent
                       ? "bg-primary text-primary-foreground border-primary shadow-sm ring-2 ring-primary/20"
                       : isPast
@@ -210,7 +210,7 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
             <button
               disabled={isPending}
               onClick={() => handleStageChange("CLOSED_LOST")}
-              className={`min-w-[110px] flex flex-col items-center p-2 rounded-lg transition-all text-xs font-medium border ${
+              className={`min-w-[110px] flex flex-col items-center p-2 rounded-lg transition text-xs font-medium border ${
                 deal.stage === "CLOSED_LOST"
                   ? "bg-destructive text-destructive-foreground border-destructive shadow-sm"
                   : "bg-muted/40 text-muted-foreground border-transparent hover:bg-red-500/10 hover:text-red-500"
@@ -238,8 +238,8 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Deal Value</p>
-                <p className="text-2xl font-bold mt-1 text-primary">{formatCurrency(dealValue)}</p>
+                <p className="text-xs text-muted-foreground font-medium">Deal Value</p>
+                <p className="text-2xl font-semibold mt-1 text-primary">{formatCurrency(dealValue)}</p>
               </div>
               <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
                 <DollarSign className="h-5 w-5 text-primary" />
@@ -252,8 +252,8 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Win Probability</p>
-                <p className="text-2xl font-bold mt-1">{probability}%</p>
+                <p className="text-xs text-muted-foreground font-medium">Win Probability</p>
+                <p className="text-2xl font-semibold mt-1">{probability}%</p>
               </div>
               <div className="h-10 w-10 rounded-lg bg-amber-500/10 flex items-center justify-center">
                 <TrendingUp className="h-5 w-5 text-amber-700 dark:text-amber-400" />
@@ -266,8 +266,8 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Weighted Forecast</p>
-                <p className="text-2xl font-bold mt-1 text-emerald-700 dark:text-emerald-400">{formatCurrency(weightedValue)}</p>
+                <p className="text-xs text-muted-foreground font-medium">Weighted Forecast</p>
+                <p className="text-2xl font-semibold mt-1 text-emerald-700 dark:text-emerald-400">{formatCurrency(weightedValue)}</p>
               </div>
               <div className="h-10 w-10 rounded-lg bg-emerald-500/10 flex items-center justify-center">
                 <Briefcase className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
@@ -280,8 +280,8 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Expected Close</p>
-                <p className="text-xl font-bold mt-1">
+                <p className="text-xs text-muted-foreground font-medium">Expected Close</p>
+                <p className="text-xl font-semibold mt-1">
                   {deal.expected_close
                     ? new Date(deal.expected_close).toLocaleDateString(appLocale, { timeZone: "UTC", 
                         day: "2-digit",
@@ -355,7 +355,7 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
 
                   {/* Notes Card */}
                   <div className="mt-4 pt-4 border-t">
-                    <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Deal Notes & Brief</h4>
+                    <h4 className="text-xs font-semibold text-muted-foreground mb-2">Deal Notes & Brief</h4>
                     {deal.notes ? (
                       <div className="p-3.5 rounded-lg border bg-muted/30 text-sm whitespace-pre-wrap leading-relaxed">
                         {deal.notes}
@@ -405,7 +405,7 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
               {deal.contact_name ? (
                 <>
                   <div className="flex items-center gap-3">
-                    <div className="h-9 w-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs shrink-0">
+                    <div className="h-9 w-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-semibold text-xs shrink-0">
                       {deal.contact_name.charAt(0).toUpperCase()}
                     </div>
                     <div>
@@ -465,7 +465,7 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
               {deal.company ? (
                 <>
                   <div className="flex items-center gap-3">
-                    <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-600 text-white flex items-center justify-center font-bold text-xs shrink-0">
+                    <div className="h-9 w-9 rounded-lg bg-muted text-foreground flex items-center justify-center font-semibold text-xs shrink-0">
                       {deal.company.charAt(0).toUpperCase()}
                     </div>
                     <div>

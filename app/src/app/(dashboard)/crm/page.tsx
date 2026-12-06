@@ -72,7 +72,7 @@ export default async function CRMPage() {
             <Target className="h-4 w-4 text-blue-400" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-foreground">{stats.leads}</div>
+            <div className="text-2xl font-semibold text-foreground">{stats.leads}</div>
             <p className="text-xs text-muted-foreground mt-1">
               <Link href="/crm/leads" className="text-blue-700 dark:text-blue-400 hover:underline inline-flex items-center">
                 <ArrowUpRight className="h-3 w-3 mr-1" />
@@ -90,7 +90,7 @@ export default async function CRMPage() {
             <Handshake className="h-4 w-4 text-purple-400" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-foreground">{stats.deals}</div>
+            <div className="text-2xl font-semibold text-foreground">{stats.deals}</div>
             <p className="text-xs text-muted-foreground mt-1">
               <Link href="/crm/deals" className="text-purple-700 dark:text-purple-400 hover:underline inline-flex items-center">
                 <ArrowUpRight className="h-3 w-3 mr-1" />
@@ -108,7 +108,7 @@ export default async function CRMPage() {
             <Users className="h-4 w-4 text-green-400" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-foreground">{stats.contacts}</div>
+            <div className="text-2xl font-semibold text-foreground">{stats.contacts}</div>
             <p className="text-xs text-muted-foreground mt-1">
               <Link href="/crm/contacts" className="text-green-700 dark:text-green-400 hover:underline inline-flex items-center">
                 <ArrowUpRight className="h-3 w-3 mr-1" />
@@ -126,7 +126,7 @@ export default async function CRMPage() {
             <Building2 className="h-4 w-4 text-amber-400" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-foreground">{stats.companies}</div>
+            <div className="text-2xl font-semibold text-foreground">{stats.companies}</div>
             <p className="text-xs text-muted-foreground mt-1">
               <Link href="/crm/contacts?type=COMPANY" className="text-amber-700 dark:text-amber-400 hover:underline inline-flex items-center">
                 <ArrowUpRight className="h-3 w-3 mr-1" />
@@ -143,7 +143,7 @@ export default async function CRMPage() {
         <Link href="/crm/contacts">
           <Card className="bg-card border-border hover:bg-accent transition-colors cursor-pointer group">
             <CardHeader>
-              <Users className="h-8 w-8 text-blue-400 group-hover:scale-110 transition-transform" />
+              <Users className="h-8 w-8 text-muted-foreground" />
               <CardTitle className="pt-2 text-foreground">Customers</CardTitle>
               <CardContent className="p-0 text-muted-foreground text-sm">People and businesses you sell to</CardContent>
             </CardHeader>
@@ -152,7 +152,7 @@ export default async function CRMPage() {
         <Link href="/crm/leads">
           <Card className="bg-card border-border hover:bg-accent transition-colors cursor-pointer group">
             <CardHeader>
-              <Target className="h-8 w-8 text-purple-400 group-hover:scale-110 transition-transform" />
+              <Target className="h-8 w-8 text-muted-foreground" />
               <CardTitle className="pt-2 text-foreground">Leads</CardTitle>
               <CardContent className="p-0 text-muted-foreground text-sm">Track business opportunities</CardContent>
             </CardHeader>
@@ -161,7 +161,7 @@ export default async function CRMPage() {
         <Link href="/crm/deals">
           <Card className="bg-card border-border hover:bg-accent transition-colors cursor-pointer group">
             <CardHeader>
-              <Handshake className="h-8 w-8 text-green-400 group-hover:scale-110 transition-transform" />
+              <Handshake className="h-8 w-8 text-muted-foreground" />
               <CardTitle className="pt-2 text-foreground">Deals</CardTitle>
               <CardContent className="p-0 text-muted-foreground text-sm">Monitor your pipeline</CardContent>
             </CardHeader>
@@ -170,7 +170,7 @@ export default async function CRMPage() {
         <Link href="/crm/contacts?type=COMPANY">
           <Card className="bg-card border-border hover:bg-accent transition-colors cursor-pointer group">
             <CardHeader>
-              <Building2 className="h-8 w-8 text-amber-400 group-hover:scale-110 transition-transform" />
+              <Building2 className="h-8 w-8 text-muted-foreground" />
               <CardTitle className="pt-2 text-foreground">Business customers</CardTitle>
               <CardContent className="p-0 text-muted-foreground text-sm">Customers that are companies</CardContent>
             </CardHeader>
@@ -266,20 +266,20 @@ export default async function CRMPage() {
         <CardContent>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
             <div className="bg-card rounded-lg p-4">
-              <p className="text-muted-foreground text-xs uppercase tracking-wide mb-1">Total Records</p>
-              <p className="text-foreground text-xl font-bold">{stats.leads + stats.deals + stats.contacts}</p>
+              <p className="text-muted-foreground text-xs  mb-1">Total Records</p>
+              <p className="text-foreground text-xl font-semibold">{stats.leads + stats.deals + stats.contacts}</p>
             </div>
             <div className="bg-card rounded-lg p-4">
-              <p className="text-muted-foreground text-xs uppercase tracking-wide mb-1">Leads</p>
-              <p className="text-blue-400 text-xl font-bold">{stats.leads}</p>
+              <p className="text-muted-foreground text-xs  mb-1">Leads</p>
+              <p className="text-blue-400 text-xl font-semibold">{stats.leads}</p>
             </div>
             <div className="bg-card rounded-lg p-4">
-              <p className="text-muted-foreground text-xs uppercase tracking-wide mb-1">Deals</p>
-              <p className="text-purple-400 text-xl font-bold">{stats.deals}</p>
+              <p className="text-muted-foreground text-xs  mb-1">Deals</p>
+              <p className="text-purple-400 text-xl font-semibold">{stats.deals}</p>
             </div>
             <div className="bg-card rounded-lg p-4">
-              <p className="text-muted-foreground text-xs uppercase tracking-wide mb-1">Contacts</p>
-              <p className="text-green-400 text-xl font-bold">{stats.contacts}</p>
+              <p className="text-muted-foreground text-xs  mb-1">Contacts</p>
+              <p className="text-green-400 text-xl font-semibold">{stats.contacts}</p>
             </div>
           </div>
         </CardContent>

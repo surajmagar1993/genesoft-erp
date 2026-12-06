@@ -167,8 +167,8 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
 
             const res = await updateTenantSettings(payload)
             if (res.success) {
-                setStatusMsg({ type: "success", text: "Company profile and branding saved successfully!" })
-                toast.success("Company profile and branding saved successfully!")
+                setStatusMsg({ type: "success", text: "Company profile saved" })
+                toast.success("Company profile saved")
                 router.refresh()
             } else {
                 setStatusMsg({ type: "error", text: res.error || "Failed to update profile." })
@@ -330,7 +330,7 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
 
                         {/* Registered Address */}
                         <div className="border-t pt-4">
-                            <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3 flex items-center gap-2">
+                            <h4 className="text-xs font-semibold text-muted-foreground mb-3 flex items-center gap-2">
                                 <MapPin className="h-3.5 w-3.5" /> Registered Office Address
                             </h4>
                             <div className="space-y-3">

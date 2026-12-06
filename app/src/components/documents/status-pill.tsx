@@ -11,5 +11,5 @@ const TONE_PILL: Record<StatusTone, string> = {
 
 /** A document's status beside its number (readable in light and dark mode) */
 export function StatusPill({ label, tone }: { label: string; tone: StatusTone }) {
-    return <span className={cn("rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide", TONE_PILL[tone])}>{label}</span>
+    return <span className={cn("rounded-full border px-2 py-0.5 text-xs font-semibold ", TONE_PILL[tone])}>{label}</span>
 }

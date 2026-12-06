@@ -292,7 +292,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                     items: lineItems
                 }))
 
-                toast.success(`Delivery Challan ${res.challan.challanNumber} issued successfully!`)
+                toast.success(`Delivery challan ${res.challan.challanNumber} issued`)
                 setIsCreateModalOpen(false)
                 resetCreateForm()
                 router.refresh()
@@ -395,13 +395,13 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <Card className="shadow-sm">
                     <CardHeader className="p-4 pb-2 flex flex-row items-center justify-between space-y-0">
-                        <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        <CardTitle className="text-xs font-semibold text-muted-foreground">
                             Total Challans
                         </CardTitle>
                         <FileText className="h-4 w-4 text-blue-700 dark:text-blue-400" />
                     </CardHeader>
                     <CardContent className="p-4 pt-0">
-                        <div className="text-2xl font-bold text-foreground">
+                        <div className="text-2xl font-semibold text-foreground">
                             {initialData.stats.totalChallansCount}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -412,13 +412,13 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
 
                 <Card className="shadow-sm">
                     <CardHeader className="p-4 pb-2 flex flex-row items-center justify-between space-y-0">
-                        <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        <CardTitle className="text-xs font-semibold text-muted-foreground">
                             In Transit
                         </CardTitle>
                         <Navigation className="h-4 w-4 text-amber-700 dark:text-amber-400" />
                     </CardHeader>
                     <CardContent className="p-4 pt-0">
-                        <div className="text-2xl font-bold text-amber-700 dark:text-amber-400">
+                        <div className="text-2xl font-semibold text-amber-700 dark:text-amber-400">
                             {initialData.stats.inTransitCount}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -429,13 +429,13 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
 
                 <Card className="shadow-sm">
                     <CardHeader className="p-4 pb-2 flex flex-row items-center justify-between space-y-0">
-                        <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        <CardTitle className="text-xs font-semibold text-muted-foreground">
                             Delivered
                         </CardTitle>
                         <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                     </CardHeader>
                     <CardContent className="p-4 pt-0">
-                        <div className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">
+                        <div className="text-2xl font-semibold text-emerald-700 dark:text-emerald-400">
                             {initialData.stats.deliveredCount}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -446,13 +446,13 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
 
                 <Card className="shadow-sm">
                     <CardHeader className="p-4 pb-2 flex flex-row items-center justify-between space-y-0">
-                        <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        <CardTitle className="text-xs font-semibold text-muted-foreground">
                             Total Dispatched
                         </CardTitle>
                         <DollarSign className="h-4 w-4 text-purple-700 dark:text-purple-400" />
                     </CardHeader>
                     <CardContent className="p-4 pt-0">
-                        <div className="text-2xl font-bold text-foreground">
+                        <div className="text-2xl font-semibold text-foreground">
                             {formatCurrency(initialData.stats.totalDispatchedValue)}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
@@ -534,7 +534,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                                 filteredChallans.map(challan => (
                                     <TableRow key={challan.id}>
                                         <TableCell>
-                                            <div className="font-mono text-xs font-bold text-foreground">
+                                            <div className="font-mono text-xs font-semibold text-foreground">
                                                 {challan.challanNumber}
                                             </div>
                                             {challan.convertedInvoiceNumber && (
@@ -826,7 +826,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                         {/* Section C: Line Items */}
                         <div className="space-y-2">
                             <div className="flex items-center justify-between">
-                                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                                <Label className="text-xs font-semibold text-muted-foreground">
                                     Dispatched Goods & Materials
                                 </Label>
                                 <Button
@@ -966,7 +966,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                                         <span>Estimated {taxLabel}{isIndia ? " (Rule 55)" : ""}:</span>
                                         <span className="font-semibold text-foreground">{formatCurrency(computedTotals.taxAmount)}</span>
                                     </div>
-                                    <div className="flex justify-between pt-1 border-t font-bold text-sm text-foreground">
+                                    <div className="flex justify-between pt-1 border-t font-semibold text-sm text-foreground">
                                         <span>Total Declared Value:</span>
                                         <span className="font-mono text-primary">{formatCurrency(computedTotals.totalValue)}</span>
                                     </div>
@@ -1051,7 +1051,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                             <div className="text-purple-700 dark:text-purple-400">
                                 Recipient: {selectedChallan?.recipientName}
                             </div>
-                            <div className="font-mono text-purple-800 dark:text-purple-300 font-bold">
+                            <div className="font-mono text-purple-800 dark:text-purple-300 font-semibold">
                                 Invoice Amount: {selectedChallan ? formatCurrency(selectedChallan.totalValue) : ""}
                             </div>
                         </div>
@@ -1110,10 +1110,10 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                         <div className="p-6 bg-white text-black border rounded-lg shadow-sm print:border-0 print:shadow-none space-y-4 font-sans text-xs">
                             {/* Header Banner */}
                             <div className="border-b pb-4 text-center relative">
-                                <div className="absolute right-0 top-0 border px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider bg-gray-50">
+                                <div className="absolute right-0 top-0 border px-2 py-0.5 rounded text-xs font-semibold bg-gray-50">
                                     {printCopyType === "CONSIGNEE" ? "Original for Consignee" : printCopyType === "TRANSPORTER" ? "Duplicate for Transporter" : "Triplicate for Consignor"}
                                 </div>
-                                <h2 className="text-lg font-extrabold uppercase tracking-wide">
+                                <h2 className="text-lg font-semibold ">
                                     DELIVERY CHALLAN
                                 </h2>
                                 <p className="text-xs text-gray-600">
@@ -1124,16 +1124,16 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                             {/* Metadata Grid */}
                             <div className="grid grid-cols-2 gap-4 border p-3 rounded text-xs">
                                 <div>
-                                    <span className="font-bold text-gray-500 uppercase text-xs block">Challan Details:</span>
-                                    <div><strong>Challan No:</strong> <span className="font-mono font-bold">{selectedChallan.challanNumber}</span></div>
+                                    <span className="font-semibold text-gray-500 uppercase text-xs block">Challan Details:</span>
+                                    <div><strong>Challan No:</strong> <span className="font-mono font-semibold">{selectedChallan.challanNumber}</span></div>
                                     <div><strong>Challan Date:</strong> {format(new Date(selectedChallan.challanDate), "dd/MM/yyyy")}</div>
                                     <div><strong>Purpose of Transport:</strong> <span className="font-semibold text-primary">{reasonLabels[selectedChallan.reason]}</span></div>
                                     <div><strong>Place of Supply:</strong> {selectedChallan.placeOfSupply || "State-wide"}</div>
                                 </div>
                                 <div>
-                                    <span className="font-bold text-gray-500 uppercase text-xs block">Transport Details:</span>
+                                    <span className="font-semibold text-gray-500 uppercase text-xs block">Transport Details:</span>
                                     <div><strong>Mode:</strong> {selectedChallan.transportMode}</div>
-                                    <div><strong>Vehicle Number:</strong> <span className="font-mono font-bold">{selectedChallan.vehicleNumber || "N/A"}</span></div>
+                                    <div><strong>Vehicle Number:</strong> <span className="font-mono font-semibold">{selectedChallan.vehicleNumber || "N/A"}</span></div>
                                     <div><strong>Transporter:</strong> {selectedChallan.transporterName || "Direct / Self"}</div>
                                     <div><strong>LR / GR No:</strong> {selectedChallan.lrNumber || "N/A"}</div>
                                 </div>
@@ -1142,14 +1142,14 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                             {/* Addresses Grid */}
                             <div className="grid grid-cols-2 gap-4 border p-3 rounded text-xs">
                                 <div>
-                                    <span className="font-bold text-gray-500 uppercase text-xs block">Dispatch From (Consignor):</span>
-                                    <div className="font-bold text-sm">{initialData.supplier.name}</div>
+                                    <span className="font-semibold text-gray-500 uppercase text-xs block">Dispatch From (Consignor):</span>
+                                    <div className="font-semibold text-sm">{initialData.supplier.name}</div>
                                     <div className="text-gray-600 mt-0.5">{String(selectedChallan.dispatchAddress?.address || "") || initialData.supplier.address}</div>
                                     {initialData.supplier.taxId && <div className="mt-1"><strong>{initialData.supplier.taxIdLabel}:</strong> {initialData.supplier.taxId}</div>}
                                 </div>
                                 <div>
-                                    <span className="font-bold text-gray-500 uppercase text-xs block">Deliver To (Consignee):</span>
-                                    <div className="font-bold text-sm">{selectedChallan.recipientName}</div>
+                                    <span className="font-semibold text-gray-500 uppercase text-xs block">Deliver To (Consignee):</span>
+                                    <div className="font-semibold text-sm">{selectedChallan.recipientName}</div>
                                     <div className="text-gray-600 mt-0.5">{String(selectedChallan.deliveryAddress?.address || "")}</div>
                                     <div className="mt-1"><strong>{regime?.taxIdLabel || "Tax ID"}:</strong> {selectedChallan.recipientGstin || "Unregistered / Consumer"}</div>
                                     {selectedChallan.recipientPhone && <div><strong>Phone:</strong> {selectedChallan.recipientPhone}</div>}
@@ -1183,10 +1183,10 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                                                 <td className="p-2 border-r text-right font-mono">{formatCurrency(item.unitPrice)}</td>
                                                 <td className="p-2 border-r text-right font-mono">{formatCurrency(item.taxableAmount)}</td>
                                                 <td className="p-2 border-r text-right">{item.taxRate ?? defaultRate}%</td>
-                                                <td className="p-2 text-right font-mono font-bold">{formatCurrency(item.totalAmount)}</td>
+                                                <td className="p-2 text-right font-mono font-semibold">{formatCurrency(item.totalAmount)}</td>
                                             </tr>
                                         ))}
-                                        <tr className="bg-gray-50 font-bold border-t">
+                                        <tr className="bg-gray-50 font-semibold border-t">
                                             <td colSpan={3} className="p-2 text-right border-r">TOTAL:</td>
                                             <td className="p-2 text-right border-r font-mono">{selectedChallan.totalQuantity}</td>
                                             <td className="p-2 border-r"></td>
@@ -1201,7 +1201,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
 
                             {/* Statutory Rule 55 Declaration */}
                             <div className="border p-2.5 rounded bg-gray-50 text-xs space-y-1">
-                                <span className="font-bold uppercase text-gray-700 block">Statutory Rule 55 Declaration:</span>
+                                <span className="font-semibold uppercase text-gray-700 block">Statutory Rule 55 Declaration:</span>
                                 <p className="text-gray-600">
                                     Certified that the particulars given above are true and correct. The goods described above are being transported for the purpose of <strong>{reasonLabels[selectedChallan.reason]}</strong> in accordance with the provisions of Rule 55 of the CGST Rules, 2017 and not as an outright sale at the time of removal.
                                 </p>
@@ -1210,11 +1210,11 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                             {/* Signatures */}
                             <div className="grid grid-cols-2 gap-8 pt-8 text-xs">
                                 <div className="border-t pt-2 text-center">
-                                    <p className="font-bold">Receiver&apos;s / Consignee&apos;s Signature</p>
+                                    <p className="font-semibold">Receiver&apos;s / Consignee&apos;s Signature</p>
                                     <p className="text-xs text-gray-500">(Received goods in good condition)</p>
                                 </div>
                                 <div className="border-t pt-2 text-center">
-                                    <p className="font-bold">For {initialData.supplier.name}</p>
+                                    <p className="font-semibold">For {initialData.supplier.name}</p>
                                     <p className="text-xs text-gray-500">Authorized Signatory</p>
                                 </div>
                             </div>

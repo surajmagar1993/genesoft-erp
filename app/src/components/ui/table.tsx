@@ -86,8 +86,8 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
       data-slot="table-head"
       scope="col"
       className={cn(
-        // Compact list headers (as Zoho Books): small uppercase grey labels on a tinted band
-        "h-9 px-3 text-left align-middle text-[11px] font-semibold uppercase tracking-wide whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
+        // Compact list headers: small sentence-case grey labels on a tinted band (owner decision 2026-12-06, was uppercase)
+        "h-9 px-3 text-left align-middle text-xs font-medium whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
         className
       )}
       {...props}

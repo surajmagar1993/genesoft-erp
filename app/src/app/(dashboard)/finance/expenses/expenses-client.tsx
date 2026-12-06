@@ -469,7 +469,7 @@ export default function ExpensesClient({
                         </div>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-foreground">
+                        <div className="text-2xl font-semibold text-foreground">
                             {formatINR(stats.totalExpenses)}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
@@ -492,7 +492,7 @@ export default function ExpensesClient({
                         </div>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-foreground">
+                        <div className="text-2xl font-semibold text-foreground">
                             {formatINR(stats.pendingApprovalAmount)}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -512,7 +512,7 @@ export default function ExpensesClient({
                         </div>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-xl font-bold text-foreground truncate">
+                        <div className="text-xl font-semibold text-foreground truncate">
                             {stats.topCategoryName}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -532,7 +532,7 @@ export default function ExpensesClient({
                         </div>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-foreground">
+                        <div className="text-2xl font-semibold text-foreground">
                             {formatINR(stats.inputTaxCredit)}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -609,7 +609,7 @@ export default function ExpensesClient({
                     <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm text-left">
-                                <thead className="bg-muted/40 text-muted-foreground font-medium border-b text-xs uppercase tracking-wider">
+                                <thead className="bg-muted/40 text-muted-foreground font-medium border-b text-xs">
                                     <tr>
                                         <th className="py-3.5 px-4">Voucher</th>
                                         <th className="py-3.5 px-4">Date</th>
@@ -681,7 +681,7 @@ export default function ExpensesClient({
                                                     </div>
                                                 </td>
                                                 <td className="py-3.5 px-4 text-right">
-                                                    <div className="font-bold text-foreground">
+                                                    <div className="font-semibold text-foreground">
                                                         {formatINR(exp.totalAmount)}
                                                     </div>
                                                     {exp.taxAmount > 0 && (
@@ -801,7 +801,7 @@ export default function ExpensesClient({
                     <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm text-left">
-                                <thead className="bg-muted/40 text-muted-foreground font-medium border-b text-xs uppercase tracking-wider">
+                                <thead className="bg-muted/40 text-muted-foreground font-medium border-b text-xs">
                                     <tr>
                                         <th className="py-3.5 px-4">Voucher Code</th>
                                         <th className="py-3.5 px-4">Date</th>
@@ -849,10 +849,10 @@ export default function ExpensesClient({
                                                         {je.lines.length} balancing lines
                                                     </div>
                                                 </td>
-                                                <td className="py-3.5 px-4 text-right font-mono font-bold text-foreground">
+                                                <td className="py-3.5 px-4 text-right font-mono font-semibold text-foreground">
                                                     {formatINR(je.totalDebit)}
                                                 </td>
-                                                <td className="py-3.5 px-4 text-right font-mono font-bold text-foreground">
+                                                <td className="py-3.5 px-4 text-right font-mono font-semibold text-foreground">
                                                     {formatINR(je.totalCredit)}
                                                 </td>
                                                 <td className="py-3.5 px-4 text-center">
@@ -924,7 +924,7 @@ export default function ExpensesClient({
                                     <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 p-4 rounded-xl bg-muted/40 border text-sm">
                                         <div>
                                             <span className="text-xs text-muted-foreground block">Account Code</span>
-                                            <span className="font-mono font-bold text-foreground text-base">
+                                            <span className="font-mono font-semibold text-foreground text-base">
                                                 {selectedAccount.code}
                                             </span>
                                         </div>
@@ -936,7 +936,7 @@ export default function ExpensesClient({
                                         </div>
                                         <div>
                                             <span className="text-xs text-muted-foreground block">Current Balance</span>
-                                            <span className="font-mono font-bold text-base text-foreground">
+                                            <span className="font-mono font-semibold text-base text-foreground">
                                                 {formatINR(Number(selectedAccount.balance))}
                                             </span>
                                         </div>
@@ -951,7 +951,7 @@ export default function ExpensesClient({
                                     {/* Ledger Transactions Table */}
                                     <div className="rounded-lg border overflow-hidden">
                                         <table className="w-full text-sm text-left">
-                                            <thead className="bg-muted/40 text-muted-foreground text-xs uppercase tracking-wider border-b">
+                                            <thead className="bg-muted/40 text-muted-foreground text-xs border-b">
                                                 <tr>
                                                     <th className="py-2.5 px-3">Date</th>
                                                     <th className="py-2.5 px-3">Voucher Ref</th>
@@ -990,7 +990,7 @@ export default function ExpensesClient({
                                                             <td className="py-2.5 px-3 text-right font-mono text-xs text-amber-700 dark:text-amber-400 font-medium">
                                                                 {line.credit > 0 ? formatINR(line.credit) : "—"}
                                                             </td>
-                                                            <td className="py-2.5 px-3 text-right font-mono text-xs font-bold text-foreground">
+                                                            <td className="py-2.5 px-3 text-right font-mono text-xs font-semibold text-foreground">
                                                                 {formatINR(line.runningBalance)}
                                                             </td>
                                                         </tr>
@@ -1065,7 +1065,7 @@ export default function ExpensesClient({
                                                     </div>
                                                 </div>
                                                 <div className="text-right">
-                                                    <div className="font-bold font-mono text-foreground">
+                                                    <div className="font-semibold font-mono text-foreground">
                                                         {formatINR(claim.totalAmount)}
                                                     </div>
                                                     <Badge
@@ -1425,7 +1425,7 @@ export default function ExpensesClient({
                         {/* Journal Entry Lines Editor */}
                         <div className="space-y-2 pt-2">
                             <div className="flex items-center justify-between">
-                                <label className="text-xs font-semibold text-foreground uppercase tracking-wider">
+                                <label className="text-xs font-semibold text-foreground">
                                     Journal Lines
                                 </label>
                                 <Button
@@ -1658,7 +1658,7 @@ export default function ExpensesClient({
 
                             <div className="p-3 bg-indigo-50/50 dark:bg-indigo-950/20 rounded-lg border border-indigo-100 dark:border-indigo-900/30 flex justify-between items-center text-sm">
                                 <span className="font-medium text-muted-foreground">Total Voucher Outlay:</span>
-                                <span className="font-mono font-bold text-base text-foreground">
+                                <span className="font-mono font-semibold text-base text-foreground">
                                     {formatINR(selectedExpense.totalAmount)}
                                 </span>
                             </div>

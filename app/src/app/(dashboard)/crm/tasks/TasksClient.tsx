@@ -265,9 +265,9 @@ export default function TasksClient({ initialTasks, total }: Props) {
                             <CardContent className="pt-4 pb-3">
                                 <div className="flex items-center gap-2">
                                     <Icon className="h-4 w-4 text-muted-foreground" />
-                                    <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">{cfg.label}</p>
+                                    <p className="text-xs text-muted-foreground font-medium">{cfg.label}</p>
                                 </div>
-                                <p className="text-2xl font-bold mt-1">{count}</p>
+                                <p className="text-2xl font-semibold mt-1">{count}</p>
                             </CardContent>
                         </Card>
                     )
@@ -343,7 +343,7 @@ export default function TasksClient({ initialTasks, total }: Props) {
                                             </div>
                                         </TableCell>
                                         <TableCell>
-                                            <Badge variant="outline" className={`text-xs uppercase font-bold tracking-tighter ${priority.color}`}>
+                                            <Badge variant="outline" className={`text-xs font-semibold ${priority.color}`}>
                                                 {priority.label}
                                             </Badge>
                                         </TableCell>

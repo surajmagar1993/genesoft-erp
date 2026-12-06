@@ -194,7 +194,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
             {/* Feedback Banner */}
             {actionMessage && (
                 <div
-                    className={`p-4 rounded-xl border flex items-center justify-between text-sm transition-all duration-200 ${
+                    className={`p-4 rounded-xl border flex items-center justify-between text-sm transition duration-200 ${
                         actionMessage.type === "success"
                             ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
                             : "bg-destructive/10 border-destructive/30 text-destructive"
@@ -260,9 +260,8 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 {/* 1. Active Subscriptions */}
                 <Card className="border-border/60 shadow-sm relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-24 h-24 bg-blue-500/5 rounded-full blur-2xl pointer-events-none" />
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                        <CardTitle className="text-xs font-semibold text-muted-foreground">
                             Active Retainers
                         </CardTitle>
                         <div className="p-2 rounded-lg bg-blue-500/10 text-blue-400">
@@ -270,7 +269,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                         </div>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold tracking-tight text-foreground">
+                        <div className="text-2xl font-semibold tracking-tight text-foreground">
                             {data.kpis.activeProfiles}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -281,9 +280,8 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
 
                 {/* 2. Monthly Recurring Revenue (MRR) */}
                 <Card className="border-border/60 shadow-sm relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-500/5 rounded-full blur-2xl pointer-events-none" />
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                        <CardTitle className="text-xs font-semibold text-muted-foreground">
                             Monthly Run Rate (MRR)
                         </CardTitle>
                         <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
@@ -291,7 +289,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                         </div>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold tracking-tight text-emerald-700 dark:text-emerald-400">
+                        <div className="text-2xl font-semibold tracking-tight text-emerald-700 dark:text-emerald-400">
                             {formatCurrency(data.kpis.mrr)}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -302,9 +300,8 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
 
                 {/* 3. Soonest Run Scheduled */}
                 <Card className="border-border/60 shadow-sm relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-24 h-24 bg-purple-500/5 rounded-full blur-2xl pointer-events-none" />
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                        <CardTitle className="text-xs font-semibold text-muted-foreground">
                             Next Run Scheduled
                         </CardTitle>
                         <div className="p-2 rounded-lg bg-purple-500/10 text-purple-400">
@@ -312,7 +309,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                         </div>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold tracking-tight text-foreground">
+                        <div className="text-2xl font-semibold tracking-tight text-foreground">
                             {data.kpis.soonestNextRun ? formatDate(data.kpis.soonestNextRun) : "None"}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -323,9 +320,8 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
 
                 {/* 4. Lifetime Invoices Spawned */}
                 <Card className="border-border/60 shadow-sm relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-24 h-24 bg-amber-500/5 rounded-full blur-2xl pointer-events-none" />
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                        <CardTitle className="text-xs font-semibold text-muted-foreground">
                             Invoices Generated
                         </CardTitle>
                         <div className="p-2 rounded-lg bg-amber-500/10 text-amber-400">
@@ -333,7 +329,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                         </div>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold tracking-tight text-foreground">
+                        <div className="text-2xl font-semibold tracking-tight text-foreground">
                             {data.kpis.lifetimeInvoicesGenerated}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -417,18 +413,18 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                                 return (
                                     <Card
                                         key={profile.id}
-                                        className="border-border/60 shadow-sm hover:border-border transition-all duration-150 flex flex-col justify-between"
+                                        className="border-border/60 shadow-sm hover:border-border transition duration-150 flex flex-col justify-between"
                                     >
                                         <CardHeader className="pb-3">
                                             <div className="flex items-start justify-between gap-3">
                                                 <div className="space-y-1">
                                                     <div className="flex items-center gap-2 flex-wrap">
-                                                        <code className="text-xs font-bold text-primary px-1.5 py-0.5 rounded bg-primary/10 border border-primary/20">
+                                                        <code className="text-xs font-semibold text-primary px-1.5 py-0.5 rounded bg-primary/10 border border-primary/20">
                                                             {profile.profileNumber}
                                                         </code>
                                                         <Badge
                                                             variant="outline"
-                                                            className="text-xs uppercase font-semibold tracking-wider"
+                                                            className="text-xs font-semibold"
                                                         >
                                                             {profile.frequency}
                                                         </Badge>
@@ -444,7 +440,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                                                             {profile.status}
                                                         </Badge>
                                                     </div>
-                                                    <CardTitle className="text-base font-bold leading-snug pt-1">
+                                                    <CardTitle className="text-base font-semibold leading-snug pt-1">
                                                         {profile.title}
                                                     </CardTitle>
                                                     <CardDescription className="text-xs flex items-center gap-1.5">
@@ -456,7 +452,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                                                 </div>
 
                                                 <div className="text-right">
-                                                    <span className="text-lg font-bold text-foreground block">
+                                                    <span className="text-lg font-semibold text-foreground block">
                                                         {formatCurrency(profile.totalAmount, profile.currencyCode)}
                                                     </span>
                                                     <span className="text-xs text-muted-foreground">
@@ -550,7 +546,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                                                     variant="default"
                                                     onClick={() => setRunConfirmProfile(profile)}
                                                     disabled={isPending || profile.status === "CANCELLED"}
-                                                    className="h-8 text-xs gap-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-xs"
+                                                    className="h-8 text-xs gap-1.5 shadow-xs"
                                                 >
                                                     <Play className="h-3 w-3 fill-current" />
                                                     Run Now
@@ -581,7 +577,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
 
                     <div className="border border-border/60 rounded-xl overflow-hidden bg-card shadow-sm">
                         <table className="w-full text-left text-xs">
-                            <thead className="bg-muted/50 border-b border-border/50 text-muted-foreground font-medium uppercase tracking-wider text-xs">
+                            <thead className="bg-muted/50 border-b border-border/50 text-muted-foreground font-medium text-xs">
                                 <tr>
                                     <th className="p-3.5 pl-4">Next Run Date</th>
                                     <th className="p-3.5">Schedule Title</th>
@@ -624,7 +620,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                                                             {p.frequency}
                                                         </Badge>
                                                     </td>
-                                                    <td className="p-3.5 font-bold text-foreground">
+                                                    <td className="p-3.5 font-semibold text-foreground">
                                                         {formatCurrency(p.totalAmount, p.currencyCode)}
                                                     </td>
                                                     <td className="p-3.5">
@@ -675,7 +671,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
 
                     <div className="border border-border/60 rounded-xl overflow-hidden bg-card shadow-sm">
                         <table className="w-full text-left text-xs">
-                            <thead className="bg-muted/50 border-b border-border/50 text-muted-foreground font-medium uppercase tracking-wider text-xs">
+                            <thead className="bg-muted/50 border-b border-border/50 text-muted-foreground font-medium text-xs">
                                 <tr>
                                     <th className="p-3.5 pl-4">Run Date</th>
                                     <th className="p-3.5">Generated Invoice #</th>
@@ -698,7 +694,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                                             <td className="p-3.5 pl-4 font-medium text-foreground">
                                                 {formatDate(exec.executionDate)}
                                             </td>
-                                            <td className="p-3.5 font-bold text-foreground">
+                                            <td className="p-3.5 font-semibold text-foreground">
                                                 {exec.invoice?.invoiceNumber || "INV-NEW"}
                                             </td>
                                             <td className="p-3.5 text-muted-foreground">
@@ -706,7 +702,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                                                     {exec.recurringProfileId.substring(0, 8)}
                                                 </code>
                                             </td>
-                                            <td className="p-3.5 font-bold text-foreground">
+                                            <td className="p-3.5 font-semibold text-foreground">
                                                 {formatCurrency(exec.amount)}
                                             </td>
                                             <td className="p-3.5">
@@ -772,7 +768,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                                                 <span className="font-semibold text-foreground">
                                                     {cadence} ({matching.length} contracts)
                                                 </span>
-                                                <span className="font-bold text-foreground">
+                                                <span className="font-semibold text-foreground">
                                                     {formatCurrency(cadenceSum)} ({percent}%)
                                                 </span>
                                             </div>
@@ -814,7 +810,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                                             </span>
                                         </div>
                                         <div className="text-right">
-                                            <span className="font-bold text-foreground block">
+                                            <span className="font-semibold text-foreground block">
                                                 {formatCurrency(p.totalAmount, p.currencyCode)}
                                             </span>
                                             <Badge variant="outline" className="text-xs">
@@ -858,7 +854,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                                 </div>
                                 <div className="text-muted-foreground">
                                     Amount:{" "}
-                                    <span className="font-bold text-foreground">
+                                    <span className="font-semibold text-foreground">
                                         {formatCurrency(runConfirmProfile.totalAmount, runConfirmProfile.currencyCode)}
                                     </span>
                                 </div>
@@ -884,7 +880,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                         <Button
                             onClick={() => runConfirmProfile && handleExecuteRun(runConfirmProfile)}
                             disabled={isPending}
-                            className="bg-gradient-to-r from-blue-600 to-indigo-600"
+                            className=""
                         >
                             Generate Invoice Now
                         </Button>
@@ -944,7 +940,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                                                     Qty: {i.quantity} × {formatCurrency(i.unitPrice)} • GST: {i.cgstRate + i.sgstRate}%
                                                 </span>
                                             </div>
-                                            <span className="font-bold text-foreground">
+                                            <span className="font-semibold text-foreground">
                                                 {formatCurrency(i.lineTotal)}
                                             </span>
                                         </div>

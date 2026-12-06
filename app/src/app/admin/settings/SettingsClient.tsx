@@ -74,7 +74,7 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                 <div>
                     <div className="flex items-center gap-2">
                         <h1 className="text-xl font-semibold tracking-tight">Platform System Settings</h1>
-                        <Badge variant="outline" className="text-xs font-bold border-primary/20 bg-primary/5">
+                        <Badge variant="outline" className="text-xs font-semibold border-primary/20 bg-primary/5">
                             Global Config
                         </Badge>
                     </div>
@@ -100,8 +100,8 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                                 <CardTitle className="text-base">System-wide Announcement Broadcast</CardTitle>
                             </div>
                             {(initialSettings.bannerMessage || "").trim() ? (
-                                <Badge className="bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20 text-xs uppercase font-bold flex items-center gap-1">
-                                    <Radio className="h-3 w-3 animate-pulse" />
+                                <Badge className="bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20 text-xs font-semibold flex items-center gap-1">
+                                    <Radio className="h-3 w-3" />
                                     Live now
                                 </Badge>
                             ) : (
@@ -116,7 +116,7 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                     </CardHeader>
                     <CardContent className="pt-6 space-y-4">
                         <div className="space-y-2">
-                            <Label htmlFor="bannerMessage" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                            <Label htmlFor="bannerMessage" className="text-xs font-semibold text-muted-foreground">
                                 Broadcast Message
                             </Label>
                             <Textarea
@@ -133,7 +133,7 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                         {/* Live Preview of Banner */}
                         {bannerMessage.trim() && (
                             <div className="space-y-1.5 pt-2">
-                                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                                <span className="text-xs font-semibold text-muted-foreground">
                                     Live Preview (as seen by tenants)
                                 </span>
                                 <div className="p-3.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-900 dark:text-amber-300 flex items-center justify-between text-xs font-semibold shadow-sm">
@@ -141,7 +141,7 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                                         <Megaphone className="h-4 w-4 text-amber-700 dark:text-amber-400 shrink-0" />
                                         <span>{bannerMessage}</span>
                                     </div>
-                                    <span className="text-xs uppercase">Global Notice</span>
+                                    <span className="text-xs">Global Notice</span>
                                 </div>
                             </div>
                         )}
@@ -178,7 +178,7 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                             <div className="space-y-0.5 pr-4">
                                 <div className="flex items-center gap-2">
                                     <UserPlus className="h-4 w-4 text-primary" />
-                                    <Label htmlFor="allowSignups" className="text-sm font-bold">Allow Public Self-Serve Signups</Label>
+                                    <Label htmlFor="allowSignups" className="text-sm font-semibold">Allow Public Self-Serve Signups</Label>
                                 </div>
                                 <p className="text-xs text-muted-foreground">
                                     When enabled, new organizations can register on <code>/register</code>. If disabled, new tenant registration is locked to Super Admin invitation only.
@@ -195,7 +195,7 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                             <div className="space-y-0.5 pr-4">
                                 <div className="flex items-center gap-2">
                                     <AlertTriangle className="h-4 w-4 text-destructive" />
-                                    <Label htmlFor="maintenanceMode" className="text-sm font-bold text-red-700 dark:text-red-400">Platform Maintenance Lockdown</Label>
+                                    <Label htmlFor="maintenanceMode" className="text-sm font-semibold text-red-700 dark:text-red-400">Platform Maintenance Lockdown</Label>
                                 </div>
                                 <p className="text-xs text-muted-foreground">
                                     Activate during critical database migrations. Restricts write operations and alerts tenants that system maintenance is currently in progress.
@@ -228,7 +228,7 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                                     <span className="font-semibold text-muted-foreground">Database Pooler</span>
                                     <Database className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                                 </div>
-                                <div className="font-bold text-foreground">PostgreSQL (Supabase)</div>
+                                <div className="font-semibold text-foreground">PostgreSQL (Supabase)</div>
                                 <div className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">Active & Pooling Connected</div>
                             </div>
 
@@ -237,7 +237,7 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                                     <span className="font-semibold text-muted-foreground">Outbound Mail Engine</span>
                                     <Mail className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
                                 </div>
-                                <div className="font-bold text-foreground">Resend API Gateway</div>
+                                <div className="font-semibold text-foreground">Resend API Gateway</div>
                                 <div className="text-xs text-blue-700 dark:text-blue-400 font-semibold">Transactional v2.0</div>
                             </div>
 
@@ -246,7 +246,7 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                                     <span className="font-semibold text-muted-foreground">Payment Gateways</span>
                                     <ShieldCheck className="h-3.5 w-3.5 text-purple-500" />
                                 </div>
-                                <div className="font-bold text-foreground">Razorpay</div>
+                                <div className="font-semibold text-foreground">Razorpay</div>
                                 <div className="text-xs text-purple-700 dark:text-purple-400 font-semibold">All regions</div>
                             </div>
                         </div>
@@ -258,7 +258,7 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                     <Button
                         type="submit"
                         disabled={isLoading}
-                        className="gap-2 font-bold shadow-md min-w-[180px]"
+                        className="gap-2 font-semibold shadow-md min-w-[180px]"
                     >
                         {isLoading ? (
                             <>

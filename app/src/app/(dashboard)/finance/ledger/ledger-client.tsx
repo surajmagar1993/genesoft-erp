@@ -115,7 +115,7 @@ export function LedgerClient({
 
     const section = (title: string, rows: AccountTotal[], extra: { label: string; value: number }[], total: number) => (
         <div className="space-y-1">
-            <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{title}</h3>
+            <h3 className="text-sm font-semibold  text-muted-foreground">{title}</h3>
             <Table>
                 <TableBody>
                     {rows.map((r) => (

@@ -29,7 +29,7 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
     <div className="space-y-6">
       {/* Heading */}
       <div className="space-y-2 text-center">
-        <h1 className="text-2xl font-bold tracking-tight">Create account</h1>
+        <h1 className="text-2xl font-semibold">Create account</h1>
         <p className="text-sm text-muted-foreground">
           {chosenPlan
             ? `Start with a 15-day free trial. You can activate ${chosenPlan} from Settings → Billing anytime.`

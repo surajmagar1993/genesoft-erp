@@ -263,7 +263,7 @@ export function BarcodeScannerModal({
       })
 
       if (res.success) {
-        toast.success(`Stock ${type === "IN" ? "received" : "dispatched"} successfully!`, {
+        toast.success(`Stock ${type === "IN" ? "received" : "dispatched"}`, {
           description: `${qty} ${scannedProduct.unit} updated. New Total: ${res.newProductQty}`,
         })
         if (onStockUpdated) {
@@ -289,7 +289,7 @@ export function BarcodeScannerModal({
                 <BarcodeIcon className="h-5 w-5" />
               </div>
               <div>
-                <DialogTitle className="text-xl font-bold text-slate-900 dark:text-slate-100">
+                <DialogTitle className="text-xl font-semibold text-slate-900 dark:text-slate-100">
                   Barcode & QR Scanner Desk
                 </DialogTitle>
                 <p className="text-xs text-slate-500">
@@ -361,7 +361,7 @@ export function BarcodeScannerModal({
                 {/* Laser scan animation overlay */}
                 <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center">
                   <div className="w-64 h-36 border-2 border-dashed border-white/80 rounded-lg relative overflow-hidden">
-                    <div className="w-full h-0.5 bg-red-500 shadow-[0_0_10px_#ef4444] animate-pulse top-1/2 absolute" />
+                    <div className="w-full h-0.5 bg-red-500 animate-pulse top-1/2 absolute" />
                   </div>
                   <span className="text-xs font-semibold text-white/90 bg-black/60 px-3 py-1 rounded-full mt-3 backdrop-blur-sm">
                     Center barcode in box to scan
@@ -391,7 +391,7 @@ export function BarcodeScannerModal({
                       {scannedProduct.stockQty > 0 ? `${scannedProduct.stockQty} ${scannedProduct.unit} In Stock` : "Out of Stock"}
                     </Badge>
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 mt-1">
+                  <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100 mt-1">
                     {scannedProduct.name}
                   </h3>
                   <p className="text-xs text-slate-500">
@@ -400,7 +400,7 @@ export function BarcodeScannerModal({
                 </div>
 
                 <div className="text-right">
-                  <span className="text-xl font-black text-slate-900 dark:text-slate-50">
+                  <span className="text-xl font-semibold text-slate-900 dark:text-slate-50">
                     {formatCurrency(scannedProduct.unitPrice, scannedProduct.currency)}
                   </span>
                   <p className="text-xs text-slate-500">Unit Price</p>
@@ -410,7 +410,7 @@ export function BarcodeScannerModal({
               {/* Multi-Warehouse Stock Breakdown */}
               {scannedProduct.warehouseBreakdown && scannedProduct.warehouseBreakdown.length > 0 && (
                 <div className="border-t border-slate-200 dark:border-slate-700/60 pt-3">
-                  <p className="text-xs font-bold text-slate-700 dark:text-slate-300 mb-2 flex items-center gap-1.5">
+                  <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2 flex items-center gap-1.5">
                     <Warehouse className="h-3.5 w-3.5 text-indigo-700 dark:text-indigo-400" />
                     Facility Stock Breakdown
                   </p>
@@ -423,7 +423,7 @@ export function BarcodeScannerModal({
                         role="button"
                       >
                         <span className="font-semibold text-slate-800 dark:text-slate-200 truncate">{wb.warehouseName}</span>
-                        <span className="text-sm font-black text-indigo-700 dark:text-indigo-400 mt-0.5">
+                        <span className="text-sm font-semibold text-indigo-700 dark:text-indigo-400 mt-0.5">
                           {wb.quantity} {scannedProduct.unit}
                         </span>
                       </div>
@@ -436,7 +436,7 @@ export function BarcodeScannerModal({
               {(
                 <div className="border-t border-slate-200 dark:border-slate-700/60 pt-4 space-y-3">
                   <div className="flex items-center justify-between">
-                    <Label className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1">
+                    <Label className="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1">
                       <Zap className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" />
                       Instant Stock Adjustment
                     </Label>

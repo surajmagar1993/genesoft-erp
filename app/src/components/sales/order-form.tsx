@@ -175,7 +175,7 @@ export function OrderForm({ initialData, onSave }: OrderFormProps) {
                     <ArrowLeft className="h-5 w-5" />
                 </Button>
                 <div>
-                    <h2 className="text-3xl font-bold tracking-tight">
+                    <h2 className="text-3xl font-semibold tracking-tight">
                         {mode === "create" ? "New Sales Order" : "Edit Sales Order"}
                     </h2>
                     <p className="text-sm text-muted-foreground mt-1">

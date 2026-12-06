@@ -107,7 +107,7 @@ export function LeadsClient({ data, status, kind }: { data: Data; status: string
             </div>
             <Card className="gap-0 overflow-x-auto py-0">
                 <table className="w-full min-w-[720px] text-sm">
-                    <thead className="bg-muted/40 text-left text-xs uppercase tracking-wide text-muted-foreground">
+                    <thead className="bg-muted/40 text-left text-xs  text-muted-foreground">
                         <tr><th className="px-4 py-2.5">Received</th><th className="px-4 py-2.5">From</th><th className="px-4 py-2.5">Type</th><th className="px-4 py-2.5">Topic</th><th className="px-4 py-2.5">Status</th><th className="px-4 py-2.5"></th></tr>
                     </thead>
                     <tbody className="divide-y">

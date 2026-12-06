@@ -100,10 +100,9 @@ export default function LeadsClient({ initialLeads, total, page, pageSize }: Pro
         <div className="space-y-6 animate-in fade-in duration-700">
             <PageHeader 
                 title="Leads" 
-                description="Manage and nurture your sales prospects"
-                icon={Target}
+                description="People and businesses who might buy from you"
                 action={{
-                    label: "New Lead",
+                    label: "New lead",
                     icon: Plus,
                     onClick: () => router.push("/crm/leads/new")
                 }}
@@ -127,9 +126,9 @@ export default function LeadsClient({ initialLeads, total, page, pageSize }: Pro
                             <CardContent className="pt-4 pb-3">
                                 <div className="flex items-center gap-2">
                                     <Icon className="h-4 w-4 text-muted-foreground" />
-                                    <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">{cfg.label}</p>
+                                    <p className="text-xs text-muted-foreground font-medium">{cfg.label}</p>
                                 </div>
-                                <p className="text-2xl font-bold mt-1">
+                                <p className="text-2xl font-semibold mt-1">
                                     {isActive ? total : initialLeads.filter(l => l.status === key).length}
                                 </p>
                             </CardContent>
@@ -204,7 +203,7 @@ export default function LeadsClient({ initialLeads, total, page, pageSize }: Pro
                                             </Badge>
                                         </TableCell>
                                         <TableCell className="text-center">
-                                            <span className={`font-bold text-sm ${scoreColor(lead.score)}`}>{lead.score}</span>
+                                            <span className={`font-semibold text-sm ${scoreColor(lead.score)}`}>{lead.score}</span>
                                         </TableCell>
                                         <TableCell className="text-sm text-muted-foreground">{lead.assigned_to}</TableCell>
                                         <TableCell className="text-sm text-muted-foreground">

@@ -1,19 +1,6 @@
 import Link from "next/link"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import {
-    AlertTriangle,
-    Banknote,
-    FilePlus2,
-    FileSpreadsheet,
-    HandCoins,
-    LayoutDashboard,
-    Receipt,
-    Target,
-    UserPlus,
-    Users,
-    Package,
-    type LucideIcon,
-} from "lucide-react"
+import { FilePlus2, FileSpreadsheet, HandCoins, Package, UserPlus, Users } from "lucide-react"
 import { getDashboardStats, getRecentActivities, getDashboardTrends } from "@/app/actions/reports/stats"
 import { getTenantSettings } from "@/app/actions/settings/tenant"
 import { hasModuleAccess } from "@/lib/get-tenant-id"
@@ -27,7 +14,6 @@ interface Stat {
     title: string
     value: string
     detail: string
-    icon: LucideIcon
     href: string
     tone?: "warning"
 }
@@ -46,23 +32,22 @@ export default async function DashboardPage() {
     const cards: Stat[] = [
         ...(stats.showMoney
             ? [
-                  { title: "Sales this month", value: money(stats.salesThisMonth), detail: plural(stats.invoicesThisMonth, "invoice") + " issued", icon: Receipt, href: "/sales/invoices" },
-                  { title: "To collect", value: money(stats.toCollect), detail: plural(stats.openInvoices, "unpaid invoice"), icon: HandCoins, href: "/finance/receivable" },
+                  { title: "Sales this month", value: money(stats.salesThisMonth), detail: plural(stats.invoicesThisMonth, "invoice") + " issued", href: "/sales/invoices" },
+                  { title: "To collect", value: money(stats.toCollect), detail: plural(stats.openInvoices, "unpaid invoice"), href: "/finance/receivable" },
                   {
                       title: "Overdue",
                       value: money(stats.overdueAmount),
                       detail: stats.overdueInvoices ? `${plural(stats.overdueInvoices, "invoice")} past due` : "Nothing past its due date",
-                      icon: AlertTriangle,
                       href: "/finance/receivable",
                       tone: stats.overdueInvoices ? ("warning" as const) : undefined,
                   },
-                  { title: "Received this month", value: money(stats.receivedThisMonth), detail: "Payments from customers", icon: Banknote, href: "/finance/payments" },
+                  { title: "Received this month", value: money(stats.receivedThisMonth), detail: "Payments from customers", href: "/finance/payments" },
               ]
             : []),
         ...(stats.showCrm
             ? [
-                  { title: "New leads this month", value: String(stats.newLeadsThisMonth), detail: "Added to the CRM", icon: UserPlus, href: "/crm/leads" },
-                  { title: "Open deals", value: String(stats.openDeals), detail: `${money(stats.pipelineValue)} in the pipeline`, icon: Target, href: "/crm/deals" },
+                  { title: "New leads this month", value: String(stats.newLeadsThisMonth), detail: "Added to the CRM", href: "/crm/leads" },
+                  { title: "Open deals", value: String(stats.openDeals), detail: `${money(stats.pipelineValue)} in the pipeline`, href: "/crm/deals" },
               ]
             : []),
     ]
@@ -80,19 +65,18 @@ export default async function DashboardPage() {
 
     return (
         <div className="space-y-8">
-            <PageHeader title="Dashboard" description={settings?.name ? `How ${settings.name} is doing` : "How your business is doing"} icon={LayoutDashboard} />
+            <PageHeader title="Dashboard" description={settings?.name ? `How ${settings.name} is doing` : "How your business is doing"} />
 
             {cards.length > 0 ? (
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <div className={`grid gap-4 sm:grid-cols-2 ${cards.length % 3 === 0 ? "xl:grid-cols-3" : "xl:grid-cols-4"}`}>
                     {cards.map((stat) => (
                         <Link key={stat.title} href={stat.href} className="group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                            <Card className={`h-full shadow-sm transition-colors group-hover:border-primary/50 ${stat.tone === "warning" ? "border-amber-500/50" : ""}`}>
-                                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                            <Card className="h-full shadow-sm transition-colors group-hover:border-foreground/20">
+                                <CardHeader className="pb-2">
                                     <CardTitle className="text-sm font-medium text-muted-foreground">{stat.title}</CardTitle>
-                                    <stat.icon className={`h-4 w-4 ${stat.tone === "warning" ? "text-amber-700 dark:text-amber-400" : "text-muted-foreground"}`} aria-hidden="true" />
                                 </CardHeader>
                                 <CardContent>
-                                    <div className="text-2xl font-bold tabular-nums">{stat.value}</div>
+                                    <div className={`text-2xl font-semibold tabular-nums ${stat.tone === "warning" ? "text-amber-700 dark:text-amber-400" : ""}`}>{stat.value}</div>
                                     <p className="text-xs text-muted-foreground mt-1">{stat.detail}</p>
                                 </CardContent>
                             </Card>
@@ -108,13 +92,17 @@ export default async function DashboardPage() {
             )}
 
             {(stats.showMoney || stats.showCrm) && (
-                <div className="grid gap-6 lg:grid-cols-2">
-                    {stats.showMoney &&
-                        (hasSales ? (
-                            <RevenueChart data={trends} currencySymbol={stats.currencyCode ? getCurrencySymbol(stats.currencyCode) : ""} />
-                        ) : (
-                            <EmptyChart title="Sales" text="Issued invoices will show here month by month." href="/sales/invoices/new" action="Create an invoice" />
-                        ))}
+                // Sales is the main chart: two thirds of the row when leads sit beside it
+                <div className={`grid gap-6 ${stats.showMoney && stats.showCrm ? "lg:grid-cols-3" : ""}`}>
+                    {stats.showMoney && (
+                        <div className={stats.showCrm ? "lg:col-span-2" : undefined}>
+                            {hasSales ? (
+                                <RevenueChart data={trends} currencySymbol={stats.currencyCode ? getCurrencySymbol(stats.currencyCode) : ""} />
+                            ) : (
+                                <EmptyChart title="Sales" text="Issued invoices will show here month by month." href="/sales/invoices/new" action="Create an invoice" />
+                            )}
+                        </div>
+                    )}
                     {stats.showCrm &&
                         (hasLeads ? (
                             <LeadsChart data={trends} />
@@ -167,9 +155,9 @@ export default async function DashboardPage() {
                                 <Link
                                     key={action.label}
                                     href={action.href}
-                                    className="flex items-center gap-3 p-3 rounded-lg border hover:bg-accent hover:border-primary/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                    className="flex items-center gap-3 p-3 rounded-lg border transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
-                                    <action.icon className="h-5 w-5 text-primary shrink-0" aria-hidden="true" />
+                                    <action.icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                                     <span className="text-sm font-medium">{action.label}</span>
                                 </Link>
                             ))}

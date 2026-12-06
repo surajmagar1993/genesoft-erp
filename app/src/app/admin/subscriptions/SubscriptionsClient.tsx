@@ -89,7 +89,7 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                 <div>
                     <div className="flex items-center gap-2">
                         <h1 className="text-xl font-semibold tracking-tight">Platform Subscriptions & Billing</h1>
-                        <Badge variant="outline" className="text-xs font-bold border-primary/20 bg-primary/5">
+                        <Badge variant="outline" className="text-xs font-semibold border-primary/20 bg-primary/5">
                             Revenue Engine
                         </Badge>
                     </div>
@@ -112,8 +112,8 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                 <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Estimated MRR</div>
-                            <div className="text-xl font-bold mt-1 text-foreground">
+                            <div className="text-xs font-semibold text-muted-foreground">Estimated MRR</div>
+                            <div className="text-xl font-semibold mt-1 text-foreground">
                                 {formatCurrency(data.totalMrr)}
                             </div>
                             <span className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">
@@ -129,8 +129,8 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                 <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Annualized ARR</div>
-                            <div className="text-xl font-bold mt-1 text-foreground">
+                            <div className="text-xs font-semibold text-muted-foreground">Annualized ARR</div>
+                            <div className="text-xl font-semibold mt-1 text-foreground">
                                 {formatCurrency(data.totalMrr * 12)}
                             </div>
                             <span className="text-xs text-blue-700 dark:text-blue-400 font-semibold">Annual Projected</span>
@@ -144,8 +144,8 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                 <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Active Tenants</div>
-                            <div className="text-xl font-bold mt-1 text-foreground">
+                            <div className="text-xs font-semibold text-muted-foreground">Active Tenants</div>
+                            <div className="text-xl font-semibold mt-1 text-foreground">
                                 {data.totalTenants}
                             </div>
                             <span className="text-xs text-muted-foreground">Across all regions</span>
@@ -159,8 +159,8 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                 <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Active Trials</div>
-                            <div className="text-xl font-bold mt-1 text-foreground">
+                            <div className="text-xs font-semibold text-muted-foreground">Active Trials</div>
+                            <div className="text-xl font-semibold mt-1 text-foreground">
                                 {data.tenants.filter(t => trialActive(t.isTrial, t.trialEndsAt)).length}
                             </div>
                             <span className="text-xs text-amber-700 dark:text-amber-400 font-semibold">Not yet ended</span>
@@ -175,16 +175,16 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
             {/* Tier Breakdown Pills */}
             <div className="flex flex-wrap items-center gap-3 p-3.5 rounded-xl border bg-card/40 backdrop-blur text-xs">
                 <span className="font-semibold text-muted-foreground mr-1">Plan Distribution:</span>
-                <span className="px-2.5 py-1 rounded-full bg-slate-500/10 text-slate-700 dark:text-slate-300 font-bold border">
+                <span className="px-2.5 py-1 rounded-full bg-slate-500/10 text-slate-700 dark:text-slate-300 font-semibold border">
                     FREE: {data.planCounts["FREE"] || 0}
                 </span>
-                <span className="px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-700 dark:text-blue-300 font-bold border border-blue-500/20">
+                <span className="px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-700 dark:text-blue-300 font-semibold border border-blue-500/20">
                     BASIC: {data.planCounts["BASIC"] || 0}
                 </span>
-                <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-500/20">
+                <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-semibold border border-emerald-500/20">
                     PRO: {data.planCounts["PRO"] || 0}
                 </span>
-                <span className="px-2.5 py-1 rounded-full bg-purple-500/10 text-purple-700 dark:text-purple-300 font-bold border border-purple-500/20">
+                <span className="px-2.5 py-1 rounded-full bg-purple-500/10 text-purple-700 dark:text-purple-300 font-semibold border border-purple-500/20">
                     ENTERPRISE: {data.planCounts["ENTERPRISE"] || 0}
                 </span>
             </div>
@@ -233,7 +233,7 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                                     <TableRow key={t.id} className="hover:bg-primary/5 transition-colors">
                                         <TableCell>
                                             <Link href={`/admin/tenants/${t.id}`} className="flex items-center gap-3 group">
-                                                <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-primary/20 to-primary/5 border border-primary/20 flex items-center justify-center font-bold text-xs text-primary group-hover:scale-105 transition-transform">
+                                                <div className="h-9 w-9 rounded-lg bg-muted flex items-center justify-center font-semibold text-xs text-primary transition-transform">
                                                     {t.name.substring(0, 2).toUpperCase()}
                                                 </div>
                                                 <div className="flex flex-col min-w-0">
@@ -248,14 +248,14 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                                         </TableCell>
 
                                         <TableCell>
-                                            <Badge variant={t.plan === "FREE" ? "outline" : "default"} className="font-bold text-xs">
+                                            <Badge variant={t.plan === "FREE" ? "outline" : "default"} className="font-semibold text-xs">
                                                 {t.plan}
                                             </Badge>
                                         </TableCell>
 
                                         <TableCell>
                                             <div className="flex items-center gap-1.5">
-                                                <div className={`h-2 w-2 rounded-full ${t.isActive ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]' : 'bg-rose-500'}`} />
+                                                <div className={`h-2 w-2 rounded-full ${t.isActive ? 'bg-emerald-500' : 'bg-rose-500'}`} />
                                                 <span className="text-xs font-medium">
                                                     {t.isActive ? "Active" : "Suspended"}
                                                 </span>
@@ -343,7 +343,7 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                                             </TableCell>
                                             <TableCell>
                                                 <div className="flex items-center gap-1.5">
-                                                    <Badge variant="outline" className="text-xs font-bold">
+                                                    <Badge variant="outline" className="text-xs font-semibold">
                                                         {inv.tier}
                                                     </Badge>
                                                     <span className="text-xs text-muted-foreground">
@@ -351,11 +351,11 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                                                     </span>
                                                 </div>
                                             </TableCell>
-                                            <TableCell className="text-sm font-bold">
+                                            <TableCell className="text-sm font-semibold">
                                                 {inv.currency} {Number(inv.totalAmount || 0).toFixed(2)}
                                             </TableCell>
                                             <TableCell>
-                                                <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 text-xs uppercase font-bold">
+                                                <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 text-xs font-semibold">
                                                     {inv.status || "PAID"}
                                                 </Badge>
                                             </TableCell>

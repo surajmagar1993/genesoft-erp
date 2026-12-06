@@ -24,9 +24,9 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     <div className="space-y-6">
       {/* Heading */}
       <div className="space-y-2 text-center">
-        <h1 className="text-2xl font-bold tracking-tight">Welcome back</h1>
+        <h1 className="text-2xl font-semibold">Sign in</h1>
         <p className="text-sm text-muted-foreground">
-          Sign in to your Genesoft account
+          With your Genesoft email and password
         </p>
       </div>
 
@@ -90,7 +90,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         <div className="absolute inset-0 flex items-center">
           <span className="w-full border-t border-border" />
         </div>
-        <div className="relative flex justify-center text-xs uppercase">
+        <div className="relative flex justify-center text-xs">
           <span className="bg-background px-2 text-muted-foreground">
             New to Genesoft?
           </span>

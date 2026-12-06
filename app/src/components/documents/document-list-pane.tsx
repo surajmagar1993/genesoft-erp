@@ -212,7 +212,7 @@ export function DocumentListPane(props: Props) {
                     <p className="p-6 text-center text-sm text-muted-foreground">Nothing matches.</p>
                 ) : (
                     <>
-                        <label className="flex min-h-8 cursor-pointer items-center gap-2 border-b bg-muted/60 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground pointer-coarse:min-h-11">
+                        <label className="flex min-h-8 cursor-pointer items-center gap-2 border-b bg-muted/60 px-3 py-1.5 text-xs font-semibold  text-muted-foreground pointer-coarse:min-h-11">
                             <input type="checkbox" className="h-4 w-4 accent-[var(--primary)]" checked={allPicked} onChange={() => setPicked(allPicked ? new Set() : new Set(rows.map((r) => r.id)))} />
                             Select all on this page
                         </label>
@@ -236,7 +236,7 @@ export function DocumentListPane(props: Props) {
                                             </div>
                                             <div className="mt-0.5 flex items-center justify-between gap-2 text-xs">
                                                 <span className="truncate text-muted-foreground">{r.subtitle}</span>
-                                                <span className={cn("shrink-0 text-[11px] font-semibold uppercase tracking-wide", TONE[r.status.tone])}>{r.status.label}</span>
+                                                <span className={cn("shrink-0 text-xs font-semibold ", TONE[r.status.tone])}>{r.status.label}</span>
                                             </div>
                                             {r.note && <p className={cn("mt-0.5 text-xs font-medium", TONE[r.note.tone])}>{r.note.text}</p>}
                                         </Link>

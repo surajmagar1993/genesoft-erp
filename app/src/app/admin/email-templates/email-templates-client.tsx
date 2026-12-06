@@ -342,64 +342,64 @@ export function EmailTemplatesClient({ initialData }: Props) {
 
             {/* 4 Telemetry KPI Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <Card className="border-primary/10 shadow-sm hover:border-primary/30 transition-all">
+                <Card className="border-primary/10 shadow-sm hover:border-primary/30 transition">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
-                        <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        <CardTitle className="text-xs font-semibold text-muted-foreground">
                             System Templates
                         </CardTitle>
                         <Mail className="h-4 w-4 text-primary" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{templates.length}</div>
+                        <div className="text-2xl font-semibold">{templates.length}</div>
                         <p className="text-xs text-muted-foreground mt-1">Core transactional presets</p>
                     </CardContent>
                 </Card>
 
-                <Card className="border-primary/10 shadow-sm hover:border-primary/30 transition-all">
+                <Card className="border-primary/10 shadow-sm hover:border-primary/30 transition">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
-                        <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        <CardTitle className="text-xs font-semibold text-muted-foreground">
                             Active Transports
                         </CardTitle>
                         <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">
+                        <div className="text-2xl font-semibold text-emerald-700 dark:text-emerald-400">
                             {templates.filter((t) => t.isActive).length} / {templates.length}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">100% operational dispatch</p>
                     </CardContent>
                 </Card>
 
-                <Card className="border-primary/10 shadow-sm hover:border-primary/30 transition-all">
+                <Card className="border-primary/10 shadow-sm hover:border-primary/30 transition">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
-                        <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        <CardTitle className="text-xs font-semibold text-muted-foreground">
                             Merge Tag Library
                         </CardTitle>
                         <Code2 className="h-4 w-4 text-blue-700 dark:text-blue-400" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-blue-700 dark:text-blue-400">
+                        <div className="text-2xl font-semibold text-blue-700 dark:text-blue-400">
                             {initialData.metrics.totalMergeTags} Tokens
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">Dynamic data variables</p>
                     </CardContent>
                 </Card>
 
-                <Card className="border-primary/10 shadow-sm hover:border-primary/30 transition-all">
+                <Card className="border-primary/10 shadow-sm hover:border-primary/30 transition">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
-                        <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        <CardTitle className="text-xs font-semibold text-muted-foreground">
                             Outbound Gateway
                         </CardTitle>
                         <Sparkles className="h-4 w-4 text-amber-700 dark:text-amber-400" />
                     </CardHeader>
                     <CardContent>
                         <div className="flex items-center gap-2">
-                            <span className="text-xl font-bold">
+                            <span className="text-xl font-semibold">
                                 {gatewayStatus.provider === "RESEND" ? "Resend API" : "Simulated"}
                             </span>
                             <Badge
                                 variant="outline"
-                                className={`text-xs uppercase font-bold px-1.5 py-0 ${
+                                className={`text-xs font-semibold px-1.5 py-0 ${
                                     gatewayStatus.isConfigured
                                         ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20"
                                         : "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20"
@@ -477,7 +477,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 {/* Left Column: Template List (4 cols) */}
                 <div className="lg:col-span-4 space-y-3">
-                    <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground px-1">
+                    <div className="text-xs font-semibold text-muted-foreground px-1">
                         System Transactional Presets ({filteredTemplates.length})
                     </div>
 
@@ -488,7 +488,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
                                 <div
                                     key={t.key}
                                     onClick={() => handleSelectTemplate(t.key)}
-                                    className={`p-4 rounded-xl border transition-all cursor-pointer text-left ${
+                                    className={`p-4 rounded-xl border transition cursor-pointer text-left ${
                                         isSelected
                                             ? "border-primary bg-primary/5 shadow-sm ring-1 ring-primary/20"
                                             : "border-border hover:border-primary/40 bg-card hover:bg-muted/40"
@@ -500,7 +500,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
                                         </div>
                                         <Badge
                                             variant="outline"
-                                            className={`text-xs font-bold px-2 py-0.5 border ${categoryBadgeVariant(t.category)}`}
+                                            className={`text-xs font-semibold px-2 py-0.5 border ${categoryBadgeVariant(t.category)}`}
                                         >
                                             {t.category}
                                         </Badge>
@@ -557,7 +557,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                 <div>
                                     <div className="flex items-center gap-2">
-                                        <CardTitle className="text-lg font-bold">
+                                        <CardTitle className="text-lg font-semibold">
                                             {currentTemplate.name}
                                         </CardTitle>
                                         <Badge
@@ -603,7 +603,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
                         <CardContent className="p-6 space-y-6">
                             {/* Subject Line Editor with Token Injectors */}
                             <div className="space-y-2">
-                                <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center justify-between">
+                                <label className="text-xs font-semibold text-muted-foreground flex items-center justify-between">
                                     <span>Subject Line</span>
                                     <span className="text-xs font-normal text-muted-foreground">
                                         Click a token to inject into subject
@@ -652,7 +652,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
 
                                     <div className="text-xs text-muted-foreground flex items-center gap-1">
                                         <span>Template Key:</span>
-                                        <span className="font-mono font-bold text-foreground">
+                                        <span className="font-mono font-semibold text-foreground">
                                             {currentTemplate.key}
                                         </span>
                                     </div>
@@ -742,7 +742,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
                                     {/* Preview container */}
                                     <div className="flex justify-center bg-slate-950/5 dark:bg-slate-900/40 p-6 rounded-xl border border-dashed min-h-[420px] overflow-auto">
                                         <div
-                                            className={`transition-all bg-white dark:bg-slate-950 rounded-xl shadow-lg border overflow-hidden ${
+                                            className={`transition bg-white dark:bg-slate-950 rounded-xl shadow-lg border overflow-hidden ${
                                                 previewViewport === "mobile"
                                                     ? "w-[375px] max-w-full"
                                                     : "w-[620px] max-w-full"
@@ -786,7 +786,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
                             {/* Merge Tags Reference & Token Dictionary */}
                             <div className="space-y-3 pt-4 border-t">
                                 <div className="flex items-center justify-between">
-                                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                                    <span className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
                                         <Code2 className="h-4 w-4 text-primary" />
                                         Supported Merge Tags for {currentTemplate.name} ({currentTemplate.mergeTags.length})
                                     </span>
@@ -806,7 +806,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
                                             >
                                                 <div className="min-w-0 pr-2">
                                                     <div className="flex items-center gap-2">
-                                                        <code className="text-xs font-bold text-primary font-mono group-hover:underline">
+                                                        <code className="text-xs font-semibold text-primary font-mono group-hover:underline">
                                                             &#123;&#123;{mt.tag}&#125;&#125;
                                                         </code>
                                                         <span className="text-xs text-muted-foreground">
@@ -853,7 +853,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
 
                     <div className="space-y-4 py-2">
                         <div className="space-y-2">
-                            <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                            <label className="text-xs font-semibold text-muted-foreground">
                                 Recipient Email Address
                             </label>
                             <Input
@@ -869,7 +869,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
                         <div className="p-3.5 rounded-lg border bg-muted/30 text-xs space-y-1.5">
                             <div className="flex items-center justify-between">
                                 <span className="font-semibold text-foreground">Active Gateway:</span>
-                                <Badge variant="outline" className="text-xs font-bold">
+                                <Badge variant="outline" className="text-xs font-semibold">
                                     {gatewayStatus.provider}
                                 </Badge>
                             </div>

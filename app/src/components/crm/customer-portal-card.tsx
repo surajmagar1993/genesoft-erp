@@ -70,7 +70,7 @@ export function CustomerPortalCard({ contactId, initial }: { contactId: string; 
     return (
         <Card className="shadow-sm">
             <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider flex items-center gap-2">
+                <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
                     <Globe className="h-4 w-4" aria-hidden="true" /> Customer portal
                 </CardTitle>
             </CardHeader>

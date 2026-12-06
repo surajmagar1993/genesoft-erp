@@ -52,7 +52,7 @@ export default function LeadDetailClient({ lead, initialTasks, initialLogs }: Pr
         toast.error(res.error)
       } else {
         setCurrentScore(nextScore)
-        toast.success(`Lead rank successfully upgraded to ${nextScore} points!`)
+        toast.success(`Lead score now ${nextScore}`)
         router.refresh()
       }
     } catch (err) {
@@ -66,7 +66,7 @@ export default function LeadDetailClient({ lead, initialTasks, initialLogs }: Pr
     try {
       setIsConverting(true)
       const result = unwrap(await convertLeadToDeal(lead.id))
-      toast.success("Lead successfully converted to a Deal!")
+      toast.success("Lead converted to a deal")
       router.push(`/crm/deals/${result.dealId}`)
     } catch (error) {
       toast.error(errorMessage(error) || "Failed to convert lead")
@@ -134,7 +134,7 @@ export default function LeadDetailClient({ lead, initialTasks, initialLogs }: Pr
                         <User className="h-4 w-4 text-primary" />
                       </div>
                       <div>
-                        <p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">Contact Person</p>
+                        <p className="text-xs text-muted-foreground font-semibold">Contact Person</p>
                         <p className="text-sm font-medium mt-0.5">{lead.contact_name}</p>
                       </div>
                     </div>
@@ -143,7 +143,7 @@ export default function LeadDetailClient({ lead, initialTasks, initialLogs }: Pr
                         <Mail className="h-4 w-4 text-primary" />
                       </div>
                       <div>
-                        <p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">Email Address</p>
+                        <p className="text-xs text-muted-foreground font-semibold">Email Address</p>
                         <p className="text-sm font-medium mt-0.5">{lead.email || "No email provided"}</p>
                       </div>
                     </div>
@@ -152,7 +152,7 @@ export default function LeadDetailClient({ lead, initialTasks, initialLogs }: Pr
                         <Phone className="h-4 w-4 text-primary" />
                       </div>
                       <div>
-                        <p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">Phone Number</p>
+                        <p className="text-xs text-muted-foreground font-semibold">Phone Number</p>
                         <p className="text-sm font-medium mt-0.5">{lead.phone || "No phone provided"}</p>
                       </div>
                     </div>
@@ -163,7 +163,7 @@ export default function LeadDetailClient({ lead, initialTasks, initialLogs }: Pr
                         <Globe className="h-4 w-4 text-primary" />
                       </div>
                       <div>
-                        <p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">Lead Source</p>
+                        <p className="text-xs text-muted-foreground font-semibold">Lead Source</p>
                         <p className="text-sm font-medium mt-0.5">{lead.source || "Organic Search"}</p>
                       </div>
                     </div>
@@ -172,7 +172,7 @@ export default function LeadDetailClient({ lead, initialTasks, initialLogs }: Pr
                         <Target className="h-4 w-4 text-primary" />
                       </div>
                       <div>
-                        <p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">Assigned Owner</p>
+                        <p className="text-xs text-muted-foreground font-semibold">Assigned Owner</p>
                         <p className="text-sm font-medium mt-0.5">{lead.assigned_to || "Unassigned"}</p>
                       </div>
                     </div>
@@ -181,7 +181,7 @@ export default function LeadDetailClient({ lead, initialTasks, initialLogs }: Pr
                         <Clock className="h-4 w-4 text-primary" />
                       </div>
                       <div>
-                        <p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">Last Updated</p>
+                        <p className="text-xs text-muted-foreground font-semibold">Last Updated</p>
                         <p className="text-sm font-medium mt-0.5">{new Date(lead.updated_at).toLocaleString()}</p>
                       </div>
                     </div>
@@ -252,10 +252,10 @@ export default function LeadDetailClient({ lead, initialTasks, initialLogs }: Pr
              </CardHeader>
              <CardContent>
                 <div className="flex flex-col items-center justify-center py-4 bg-background rounded-xl border border-primary/10 shadow-sm">
-                   <span className={`text-5xl font-black ${currentScore >= 70 ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}`}>
+                   <span className={`text-5xl font-semibold ${currentScore >= 70 ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}`}>
                      {currentScore}<span className="text-2xl">%</span>
                    </span>
-                   <p className="text-xs text-muted-foreground uppercase tracking-widest font-bold mt-2">Conversion Probability</p>
+                   <p className="text-xs text-muted-foreground font-semibold mt-2">Conversion Probability</p>
                 </div>
                 <div className="mt-6 space-y-4">
                   <div className="flex items-center justify-between text-sm">

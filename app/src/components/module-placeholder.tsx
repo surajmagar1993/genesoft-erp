@@ -42,7 +42,6 @@ export function ModulePlaceholder({
                 <div className="grid md:grid-cols-5 gap-8 items-start">
                     {/* Info Card */}
                     <Card className="md:col-span-3 border-primary/10 shadow-xl bg-card/45 backdrop-blur-md overflow-hidden relative group">
-                        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-primary/50 via-primary to-primary/30" />
                         
                         <CardHeader className="space-y-4">
                             <div className="flex items-center gap-3">
@@ -70,7 +69,7 @@ export function ModulePlaceholder({
                                 </div>
                                 <div className="h-2 w-full bg-primary/10 rounded-full overflow-hidden">
                                     <div 
-                                        className="h-full bg-gradient-to-r from-primary to-primary/60 rounded-full transition-all duration-1000"
+                                        className="h-full bg-primary rounded-full"
                                         style={{ width: `${progress}%` }}
                                     />
                                 </div>

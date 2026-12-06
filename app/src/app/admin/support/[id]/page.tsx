@@ -30,7 +30,7 @@ export default async function TicketDetailPage({ params }: { params: Promise<{ i
                     </Link>
                     <div>
                         <div className="flex items-center gap-2">
-                             <Badge variant="outline" className="text-xs font-bold">
+                             <Badge variant="outline" className="text-xs font-semibold">
                                 {ticket.status}
                              </Badge>
                              <h1 className="text-xl font-semibold tracking-tight">{ticket.subject}</h1>

@@ -256,7 +256,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                     ]
                 }))
 
-                toast.success("Rental agreement created and asset checked out!")
+                toast.success("Rental agreement created, asset checked out")
                 setIsNewAgreementOpen(false)
                 router.refresh()
             } catch (err: unknown) {
@@ -291,7 +291,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                     description: newAsset.description || undefined,
                 }))
 
-                toast.success("Rental asset registered successfully!")
+                toast.success("Rental asset added")
                 setIsNewAssetOpen(false)
                 setNewAsset({
                     name: "",
@@ -349,7 +349,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                     inspectedBy: returnForm.inspectedBy || undefined,
                 }))
 
-                toast.success("Return processed, damages reconciled, and asset updated!")
+                toast.success("Return recorded and asset updated")
                 setIsReturnModalOpen(false)
                 router.refresh()
             } catch (err: unknown) {
@@ -516,7 +516,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
             {data.stats.overdueAgreements > 0 && (
                 <div className="rounded-xl border border-destructive/50 bg-destructive/10 p-4 flex items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
-                        <AlertCircle className="h-5 w-5 text-destructive animate-bounce" />
+                        <AlertCircle className="h-5 w-5 text-destructive" />
                         <div>
                             <p className="font-semibold text-red-700 dark:text-red-400">
                                 Attention Required: {data.stats.overdueAgreements} Rental Agreement(s) Overdue
@@ -547,7 +547,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                         <Package className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{data.stats.totalAssets} Units</div>
+                        <div className="text-2xl font-semibold">{data.stats.totalAssets} Units</div>
                         <div className="flex items-center justify-between text-xs text-muted-foreground mt-2">
                             <span className="text-emerald-700 dark:text-emerald-400 font-medium">{data.stats.availableAssets} Available</span>
                             <span className="text-blue-700 dark:text-blue-400 font-medium">{data.stats.rentedAssets} Rented</span>
@@ -568,7 +568,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                         <Clock className="h-4 w-4 text-blue-700 dark:text-blue-400" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{data.stats.activeAgreements} Active</div>
+                        <div className="text-2xl font-semibold">{data.stats.activeAgreements} Active</div>
                         <p className="text-xs text-muted-foreground mt-1">
                             Contract Value: <span className="font-semibold text-foreground">{formatMoney(Number(data.stats.totalContractValue))}</span>
                         </p>
@@ -585,7 +585,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                         <ShieldCheck className="h-4 w-4 text-purple-700 dark:text-purple-400" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{formatMoney(Number(data.stats.totalDepositHeld))}</div>
+                        <div className="text-2xl font-semibold">{formatMoney(Number(data.stats.totalDepositHeld))}</div>
                         <p className="text-xs text-muted-foreground mt-1">
                             Held in escrow against damage & overdue risk
                         </p>
@@ -602,7 +602,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                         <ShieldAlert className="h-4 w-4 text-amber-700 dark:text-amber-400" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{formatMoney(Number(data.stats.totalDamageFeesCollected))}</div>
+                        <div className="text-2xl font-semibold">{formatMoney(Number(data.stats.totalDamageFeesCollected))}</div>
                         <p className="text-xs text-muted-foreground mt-1">
                             Collected fees across {data.returns.length} return inspection(s)
                         </p>
@@ -977,7 +977,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                                                     <div className="flex justify-between text-xs text-muted-foreground">
                                                         <span>Lease progress: {percent}%</span>
                                                         <span className={isOverdue ? "text-destructive font-semibold" : ""}>
-                                                            {isOverdue ? "Return Overdue!" : `${Math.ceil((end - now) / (1000 * 60 * 60 * 24))} days remaining`}
+                                                            {isOverdue ? "Return overdue" : `${Math.ceil((end - now) / (1000 * 60 * 60 * 24))} days remaining`}
                                                         </span>
                                                     </div>
                                                     <div className="w-full bg-muted rounded-full h-2">
@@ -1177,7 +1177,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                         {/* Financial calculation card */}
                         {selectedAssetForNewAgreement && (
                             <div className="rounded-xl border bg-muted/40 p-3 space-y-2">
-                                <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                                <div className="text-xs font-semibold text-muted-foreground">
                                     Contract Financial Estimation
                                 </div>
                                 <div className="grid grid-cols-3 gap-2 text-sm">
@@ -1187,7 +1187,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                                     </div>
                                     <div>
                                         <span className="text-xs text-muted-foreground block">Total Rent:</span>
-                                        <span className="font-bold text-primary">{formatMoney(Number(estimatedAgreementTotal))}</span>
+                                        <span className="font-semibold text-primary">{formatMoney(Number(estimatedAgreementTotal))}</span>
                                     </div>
                                     <div>
                                         <span className="text-xs text-muted-foreground block">Deposit Required:</span>

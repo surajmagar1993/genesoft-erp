@@ -23,7 +23,7 @@ export default async function ReportsHomePage() {
             ) : (
                 groups.map((g) => (
                     <section key={g.group} aria-labelledby={`g-${g.group}`} className="space-y-2">
-                        <h2 id={`g-${g.group}`} className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{g.group}</h2>
+                        <h2 id={`g-${g.group}`} className="text-sm font-semibold  text-muted-foreground">{g.group}</h2>
                         <ul className="grid gap-2 sm:grid-cols-2">
                             {g.reports.map((r) => (
                                 <li key={r.href}>

@@ -518,11 +518,11 @@ export function WorkflowsClient({
 
             {/* KPI Ribbon */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <Card className="border border-border/60 shadow-sm bg-gradient-to-br from-card to-card/80">
+                <Card className="border border-border/60 shadow-sm">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
-                            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Total Workflows</p>
-                            <h3 className="text-2xl font-bold mt-1 text-foreground">{stats.totalRules}</h3>
+                            <p className="text-xs font-semibold text-muted-foreground">Total Workflows</p>
+                            <h3 className="text-2xl font-semibold mt-1 text-foreground">{stats.totalRules}</h3>
                             <p className="text-xs text-muted-foreground mt-0.5">
                                 {stats.activeRules} active · {stats.totalRules - stats.activeRules} paused
                             </p>
@@ -533,14 +533,13 @@ export function WorkflowsClient({
                     </CardContent>
                 </Card>
 
-                <Card className="border border-border/60 shadow-sm bg-gradient-to-br from-card to-card/80">
+                <Card className="border border-border/60 shadow-sm">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
-                            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Active Automations</p>
-                            <h3 className="text-2xl font-bold mt-1 text-emerald-700 dark:text-emerald-400 flex items-center gap-2">
+                            <p className="text-xs font-semibold text-muted-foreground">Active Automations</p>
+                            <h3 className="text-2xl font-semibold mt-1 text-emerald-700 dark:text-emerald-400 flex items-center gap-2">
                                 {stats.activeRules}
                                 <span className="relative flex h-2 w-2">
-                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                                     <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                                 </span>
                             </h3>
@@ -554,11 +553,11 @@ export function WorkflowsClient({
                     </CardContent>
                 </Card>
 
-                <Card className="border border-border/60 shadow-sm bg-gradient-to-br from-card to-card/80">
+                <Card className="border border-border/60 shadow-sm">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
-                            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Dispatched Runs</p>
-                            <h3 className="text-2xl font-bold mt-1 text-foreground">{stats.totalExecutions}</h3>
+                            <p className="text-xs font-semibold text-muted-foreground">Dispatched Runs</p>
+                            <h3 className="text-2xl font-semibold mt-1 text-foreground">{stats.totalExecutions}</h3>
                             <p className="text-xs text-muted-foreground mt-0.5">
                                 Last 30 days execution log
                             </p>
@@ -569,11 +568,11 @@ export function WorkflowsClient({
                     </CardContent>
                 </Card>
 
-                <Card className="border border-border/60 shadow-sm bg-gradient-to-br from-card to-card/80">
+                <Card className="border border-border/60 shadow-sm">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
-                            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Health & Success Rate</p>
-                            <h3 className="text-2xl font-bold mt-1 text-foreground">{stats.successRate}%</h3>
+                            <p className="text-xs font-semibold text-muted-foreground">Health & Success Rate</p>
+                            <h3 className="text-2xl font-semibold mt-1 text-foreground">{stats.successRate}%</h3>
                             <div className="w-24 h-1.5 bg-muted rounded-full overflow-hidden mt-1.5">
                                 <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${stats.successRate}%` }}></div>
                             </div>
@@ -657,12 +656,12 @@ export function WorkflowsClient({
                                 return (
                                     <Card
                                         key={rule.id}
-                                        className={`border transition-all duration-200 hover:shadow-md ${rule.isActive ? catColor.border : "border-border/60 opacity-80"}`}
+                                        className={`border transition duration-200 hover:shadow-md ${rule.isActive ? catColor.border : "border-border/60 opacity-80"}`}
                                     >
                                         <CardHeader className="p-4 pb-3">
                                             <div className="flex items-center justify-between gap-2">
                                                 <div className="flex items-center gap-2">
-                                                    <span className="font-mono text-xs font-bold text-muted-foreground px-1.5 py-0.5 rounded bg-muted">
+                                                    <span className="font-mono text-xs font-semibold text-muted-foreground px-1.5 py-0.5 rounded bg-muted">
                                                         {rule.code}
                                                     </span>
                                                     {meta && (
@@ -722,7 +721,7 @@ export function WorkflowsClient({
                                         <CardContent className="p-4 pt-1 space-y-2.5 text-xs">
                                             {/* Conditions preview */}
                                             <div className="p-2.5 rounded-lg bg-muted/40 border border-border/50 space-y-1">
-                                                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                                                <p className="text-xs font-semibold text-muted-foreground">
                                                     Criteria ({rule.conditions.length})
                                                 </p>
                                                 <div className="flex flex-wrap gap-1">
@@ -740,7 +739,7 @@ export function WorkflowsClient({
 
                                             {/* Actions preview */}
                                             <div className="p-2.5 rounded-lg bg-muted/40 border border-border/50 space-y-1">
-                                                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                                                <p className="text-xs font-semibold text-muted-foreground">
                                                     Actions Pipeline ({rule.actions.length})
                                                 </p>
                                                 <div className="flex flex-wrap gap-1.5">
@@ -819,7 +818,7 @@ export function WorkflowsClient({
                         <div className="border border-border/60 rounded-xl overflow-hidden bg-card shadow-sm">
                             <div className="overflow-x-auto">
                                 <table className="w-full text-xs text-left">
-                                    <thead className="bg-muted/50 text-muted-foreground border-b border-border/60 uppercase font-semibold text-xs">
+                                    <thead className="bg-muted/50 text-muted-foreground border-b border-border/60 font-semibold text-xs">
                                         <tr>
                                             <th className="px-4 py-3">Timestamp</th>
                                             <th className="px-4 py-3">Workflow Rule</th>
@@ -995,7 +994,7 @@ export function WorkflowsClient({
                                                     {simResult.status === "SKIPPED" && <AlertCircle className="h-5 w-5" />}
                                                     {simResult.status === "FAILED" && <XCircle className="h-5 w-5" />}
                                                     <div>
-                                                        <h5 className="font-bold text-xs uppercase tracking-wide">
+                                                        <h5 className="font-semibold text-xs ">
                                                             {simResult.status}: {simResult.conditionMet ? "All Conditions Satisfied" : "Conditions Not Met"}
                                                         </h5>
                                                         <p className="text-xs opacity-80">
@@ -1003,7 +1002,7 @@ export function WorkflowsClient({
                                                         </p>
                                                     </div>
                                                 </div>
-                                                <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-background/50 border border-border/40">
+                                                <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-background/50 border border-border/40">
                                                     {simResult.durationMs}ms
                                                 </span>
                                             </div>
@@ -1026,7 +1025,7 @@ export function WorkflowsClient({
                                                                     <CheckCircle2 className="h-3.5 w-3.5" />
                                                                 </div>
                                                                 <div className="space-y-0.5">
-                                                                    <span className="font-mono font-bold text-xs text-foreground">
+                                                                    <span className="font-mono font-semibold text-xs text-foreground">
                                                                         {act.actionType}
                                                                     </span>
                                                                     <p className="text-xs text-muted-foreground">{act.summary}</p>
@@ -1049,7 +1048,7 @@ export function WorkflowsClient({
             <Dialog open={isBuilderOpen} onOpenChange={setIsBuilderOpen}>
                 <DialogContent className="sm:max-w-2xl max-h-[85vh] overflow-y-auto">
                     <DialogHeader>
-                        <DialogTitle className="text-base font-bold flex items-center gap-2">
+                        <DialogTitle className="text-base font-semibold flex items-center gap-2">
                             <Zap className="h-4 w-4 text-primary" />
                             {editingRuleId ? "Edit Workflow Rule" : "Create New Workflow Rule"}
                         </DialogTitle>
@@ -1083,7 +1082,7 @@ export function WorkflowsClient({
 
                         {/* Trigger Selection */}
                         <div className="space-y-1.5 p-3 rounded-xl bg-muted/40 border border-border/60">
-                            <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                            <Label className="text-xs font-semibold text-muted-foreground">
                                 Step 1: Select Event Trigger
                             </Label>
                             <Select
@@ -1103,7 +1102,7 @@ export function WorkflowsClient({
                                 <SelectContent className="text-xs max-h-60">
                                     {(["SALES", "CRM", "INVENTORY", "FINANCE", "HR", "SUPPORT"] as TriggerCategory[]).map(cat => (
                                         <div key={cat}>
-                                            <div className="px-2 py-1 text-xs font-bold text-muted-foreground uppercase bg-muted/40 tracking-wider">
+                                            <div className="px-2 py-1 text-xs font-semibold text-muted-foreground bg-muted/40 ">
                                                 {cat} Events
                                             </div>
                                             {TRIGGER_CATALOG.filter(t => t.category === cat).map(t => (
@@ -1123,7 +1122,7 @@ export function WorkflowsClient({
                         {/* Conditions Builder */}
                         <div className="space-y-2 p-3 rounded-xl bg-muted/40 border border-border/60">
                             <div className="flex items-center justify-between">
-                                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                                <Label className="text-xs font-semibold text-muted-foreground">
                                     Step 2: Rule Criteria / Conditions ({formConditions.length})
                                 </Label>
                                 <Button
@@ -1202,7 +1201,7 @@ export function WorkflowsClient({
                         {/* Actions Builder */}
                         <div className="space-y-2 p-3 rounded-xl bg-muted/40 border border-border/60">
                             <div className="flex items-center justify-between">
-                                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                                <Label className="text-xs font-semibold text-muted-foreground">
                                     Step 3: Action Pipeline ({formActions.length})
                                 </Label>
                                 <Button
@@ -1221,7 +1220,7 @@ export function WorkflowsClient({
                                     <div key={i} className="bg-background p-3 rounded-lg border border-border/60 space-y-2.5">
                                         <div className="flex items-center justify-between">
                                             <div className="flex items-center gap-2">
-                                                <span className="h-5 w-5 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center">
+                                                <span className="h-5 w-5 rounded-full bg-primary/10 text-primary text-xs font-semibold flex items-center justify-center">
                                                     {i + 1}
                                                 </span>
                                                 <Select
@@ -1258,7 +1257,7 @@ export function WorkflowsClient({
                                         {act.actionType === "SEND_NOTIFICATION" && (
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-1">
                                                 <div>
-                                                    <Label className="text-xs text-muted-foreground uppercase font-bold">Recipient Role</Label>
+                                                    <Label className="text-xs text-muted-foreground font-semibold">Recipient Role</Label>
                                                     <Select
                                                         value={act.params.recipientRole || "ADMIN"}
                                                         onValueChange={val => updateActionParam(i, "recipientRole", val)}
@@ -1277,7 +1276,7 @@ export function WorkflowsClient({
                                                     </Select>
                                                 </div>
                                                 <div>
-                                                    <Label className="text-xs text-muted-foreground uppercase font-bold">Message Content</Label>
+                                                    <Label className="text-xs text-muted-foreground font-semibold">Message Content</Label>
                                                     <Input aria-label="Message Content"
                                                         value={act.params.message || ""}
                                                         onChange={e => updateActionParam(i, "message", e.target.value)}
@@ -1291,7 +1290,7 @@ export function WorkflowsClient({
                                         {act.actionType === "SEND_EMAIL" && (
                                             <div className="space-y-1.5 pt-1">
                                                 <div>
-                                                    <Label className="text-xs text-muted-foreground uppercase font-bold">Subject Line</Label>
+                                                    <Label className="text-xs text-muted-foreground font-semibold">Subject Line</Label>
                                                     <Input aria-label="Subject Line"
                                                         value={act.params.emailSubject || ""}
                                                         onChange={e => updateActionParam(i, "emailSubject", e.target.value)}
@@ -1300,7 +1299,7 @@ export function WorkflowsClient({
                                                     />
                                                 </div>
                                                 <div>
-                                                    <Label className="text-xs text-muted-foreground uppercase font-bold">Email Message</Label>
+                                                    <Label className="text-xs text-muted-foreground font-semibold">Email Message</Label>
                                                     <Textarea aria-label="Email Message"
                                                         value={act.params.emailBody || ""}
                                                         onChange={e => updateActionParam(i, "emailBody", e.target.value)}
@@ -1315,7 +1314,7 @@ export function WorkflowsClient({
                                         {act.actionType === "CREATE_TASK" && (
                                             <div className="grid grid-cols-3 gap-2 pt-1">
                                                 <div className="col-span-2">
-                                                    <Label className="text-xs text-muted-foreground uppercase font-bold">Task Title</Label>
+                                                    <Label className="text-xs text-muted-foreground font-semibold">Task Title</Label>
                                                     <Input aria-label="Task Title"
                                                         value={act.params.taskTitle || ""}
                                                         onChange={e => updateActionParam(i, "taskTitle", e.target.value)}
@@ -1324,7 +1323,7 @@ export function WorkflowsClient({
                                                     />
                                                 </div>
                                                 <div>
-                                                    <Label className="text-xs text-muted-foreground uppercase font-bold">Priority</Label>
+                                                    <Label className="text-xs text-muted-foreground font-semibold">Priority</Label>
                                                     <Select
                                                         value={act.params.taskPriority || "MEDIUM"}
                                                         onValueChange={val => updateActionParam(i, "taskPriority", val)}
@@ -1345,7 +1344,7 @@ export function WorkflowsClient({
 
                                         {act.actionType === "CALL_WEBHOOK" && (
                                             <div className="pt-1">
-                                                <Label className="text-xs text-muted-foreground uppercase font-bold">Endpoint Webhook URL</Label>
+                                                <Label className="text-xs text-muted-foreground font-semibold">Endpoint Webhook URL</Label>
                                                 <Input aria-label="Endpoint Webhook URL"
                                                     value={act.params.webhookUrl || ""}
                                                     onChange={e => updateActionParam(i, "webhookUrl", e.target.value)}
@@ -1357,7 +1356,7 @@ export function WorkflowsClient({
 
                                         {act.actionType === "UPDATE_STATUS" && (
                                             <div className="pt-1">
-                                                <Label className="text-xs text-muted-foreground uppercase font-bold">New Status Code</Label>
+                                                <Label className="text-xs text-muted-foreground font-semibold">New Status Code</Label>
                                                 <Input aria-label="New Status Code"
                                                     value={act.params.newStatus || ""}
                                                     onChange={e => updateActionParam(i, "newStatus", e.target.value)}
@@ -1408,7 +1407,7 @@ export function WorkflowsClient({
             <Dialog open={isRecipesOpen} onOpenChange={setIsRecipesOpen}>
                 <DialogContent className="sm:max-w-3xl max-h-[85vh] overflow-y-auto">
                     <DialogHeader>
-                        <DialogTitle className="text-base font-bold flex items-center gap-2">
+                        <DialogTitle className="text-base font-semibold flex items-center gap-2">
                             <Sparkles className="h-4 w-4 text-primary" />
                             Pre-built Automation Recipes
                         </DialogTitle>
@@ -1429,7 +1428,7 @@ export function WorkflowsClient({
                                             {rec.actions.length} Actions
                                         </Badge>
                                     </div>
-                                    <CardTitle className="text-xs font-bold mt-1.5">{rec.name}</CardTitle>
+                                    <CardTitle className="text-xs font-semibold mt-1.5">{rec.name}</CardTitle>
                                     <CardDescription className="text-xs line-clamp-2">
                                         {rec.description}
                                     </CardDescription>
@@ -1455,7 +1454,7 @@ export function WorkflowsClient({
             <Dialog open={isInspectOpen} onOpenChange={setIsInspectOpen}>
                 <DialogContent className="max-w-lg">
                     <DialogHeader>
-                        <DialogTitle className="text-base font-bold flex items-center gap-2">
+                        <DialogTitle className="text-base font-semibold flex items-center gap-2">
                             <Activity className="h-4 w-4 text-primary" />
                             Execution Audit Inspector
                         </DialogTitle>
@@ -1468,26 +1467,26 @@ export function WorkflowsClient({
                         <div className="space-y-3 py-2 text-xs">
                             <div className="grid grid-cols-2 gap-2 p-3 rounded-lg bg-muted/40 border border-border/50">
                                 <div>
-                                    <p className="text-xs text-muted-foreground uppercase font-bold">Rule Name</p>
+                                    <p className="text-xs text-muted-foreground font-semibold">Rule Name</p>
                                     <p className="font-semibold">{inspectExecution.workflowName}</p>
                                 </div>
                                 <div>
-                                    <p className="text-xs text-muted-foreground uppercase font-bold">Status</p>
+                                    <p className="text-xs text-muted-foreground font-semibold">Status</p>
                                     <p className="font-semibold">{inspectExecution.status}</p>
                                 </div>
                                 <div>
-                                    <p className="text-xs text-muted-foreground uppercase font-bold">Trigger Event</p>
+                                    <p className="text-xs text-muted-foreground font-semibold">Trigger Event</p>
                                     <p className="font-mono">{inspectExecution.triggerEvent}</p>
                                 </div>
                                 <div>
-                                    <p className="text-xs text-muted-foreground uppercase font-bold">Duration</p>
+                                    <p className="text-xs text-muted-foreground font-semibold">Duration</p>
                                     <p className="font-mono">{inspectExecution.executionDurationMs || 0}ms</p>
                                 </div>
                             </div>
 
                             {inspectExecution.errorDetails && (
                                 <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300">
-                                    <p className="font-bold text-xs">Audit Diagnostic Note:</p>
+                                    <p className="font-semibold text-xs">Audit Diagnostic Note:</p>
                                     <p className="text-xs mt-0.5">{inspectExecution.errorDetails}</p>
                                 </div>
                             )}
@@ -1499,7 +1498,7 @@ export function WorkflowsClient({
                                 ) : (
                                     inspectExecution.executedActions.map((act, i) => (
                                         <div key={i} className="p-2.5 rounded-lg border border-border/60 bg-muted/20 text-xs">
-                                            <span className="font-mono font-bold text-xs text-primary">{act.actionType}</span>
+                                            <span className="font-mono font-semibold text-xs text-primary">{act.actionType}</span>
                                             <p className="text-xs text-muted-foreground mt-0.5">{act.summary}</p>
                                         </div>
                                     ))
