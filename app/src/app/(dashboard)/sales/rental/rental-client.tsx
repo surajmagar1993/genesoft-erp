@@ -5,7 +5,6 @@ import { useTaxRegime } from "@/hooks/use-tax-regime"
 import { useState, useTransition, useMemo } from "react"
 import { useRouter } from "next/navigation"
 import {
-    Home,
     Plus,
     Search,
     Calendar,
@@ -438,7 +437,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
     const getStatusBadge = (status: RentalStatus) => {
         switch (status) {
             case RentalStatus.ACTIVE:
-                return <Badge className="bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800">Active</Badge>
+                return <Badge variant="secondary" className="">Active</Badge>
             case RentalStatus.OVERDUE:
                 return <Badge variant="destructive">Overdue</Badge>
             case RentalStatus.RETURNED:
@@ -455,7 +454,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
             case RentalAssetStatus.AVAILABLE:
                 return <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800">Available</Badge>
             case RentalAssetStatus.RENTED:
-                return <Badge className="bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800">Rented Out</Badge>
+                return <Badge variant="secondary" className="">Rented out</Badge>
             case RentalAssetStatus.MAINTENANCE:
                 return <Badge className="bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800">Maintenance</Badge>
             default:
@@ -468,13 +467,13 @@ export function RentalClient({ initialData }: RentalClientProps) {
             case AssetCondition.EXCELLENT:
                 return <Badge variant="outline" className="text-emerald-700 dark:text-emerald-400 border-emerald-300">Excellent</Badge>
             case AssetCondition.GOOD:
-                return <Badge variant="outline" className="text-blue-700 dark:text-blue-400 border-blue-300">Good</Badge>
+                return <Badge variant="outline" className="">Good</Badge>
             case AssetCondition.FAIR:
                 return <Badge variant="outline" className="text-amber-700 dark:text-amber-400 border-amber-300">Fair</Badge>
             case AssetCondition.DAMAGED:
                 return <Badge variant="destructive">Damaged</Badge>
             case AssetCondition.UNDER_MAINTENANCE:
-                return <Badge variant="outline" className="text-purple-700 dark:text-purple-400 border-purple-300">Servicing</Badge>
+                return <Badge variant="outline" className="">Servicing</Badge>
             default:
                 return <Badge variant="outline">{condition}</Badge>
         }
@@ -486,11 +485,10 @@ export function RentalClient({ initialData }: RentalClientProps) {
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div>
                     <h1 className="text-xl font-semibold tracking-tight flex items-center gap-2">
-                        <Home className="h-8 w-8 text-primary" />
-                        Rental & Asset Leasing
+                        Rentals
                     </h1>
                     <p className="text-muted-foreground text-sm">
-                        Manage asset availability, draft rental agreements, track active leases, process returns with damage inspection, and automate tax invoicing.
+                        Assets you rent out, agreements, returns and their invoices
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -500,14 +498,14 @@ export function RentalClient({ initialData }: RentalClientProps) {
                         className="gap-1.5"
                     >
                         <Package className="h-4 w-4" />
-                        Register Asset
+                        Register asset
                     </Button>
                     <Button
                         onClick={() => setIsNewAgreementOpen(true)}
                         className="gap-1.5"
                     >
                         <Plus className="h-4 w-4" />
-                        New Rental Agreement
+                        New rental agreement
                     </Button>
                 </div>
             </div>
@@ -534,7 +532,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                             setAgreementStatusFilter(RentalStatus.OVERDUE)
                         }}
                     >
-                        Review Overdue Contracts
+                        Review overdue contracts
                     </Button>
                 </div>
             )}
@@ -543,14 +541,14 @@ export function RentalClient({ initialData }: RentalClientProps) {
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 <Card className="shadow-xs hover:border-primary/50 transition-colors">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Fleet Availability</CardTitle>
-                        <Package className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
+                        <CardTitle className="text-sm font-medium">Fleet availability</CardTitle>
+                        <Package className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-semibold">{data.stats.totalAssets} Units</div>
                         <div className="flex items-center justify-between text-xs text-muted-foreground mt-2">
                             <span className="text-emerald-700 dark:text-emerald-400 font-medium">{data.stats.availableAssets} Available</span>
-                            <span className="text-blue-700 dark:text-blue-400 font-medium">{data.stats.rentedAssets} Rented</span>
+                            <span className="font-medium">{data.stats.rentedAssets} Rented</span>
                             <span className="text-amber-700 dark:text-amber-400 font-medium">{data.stats.maintenanceAssets} Service</span>
                         </div>
                         <div className="w-full bg-muted rounded-full h-1.5 mt-2">
@@ -564,8 +562,8 @@ export function RentalClient({ initialData }: RentalClientProps) {
 
                 <Card className="shadow-xs hover:border-primary/50 transition-colors">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Active Leases</CardTitle>
-                        <Clock className="h-4 w-4 text-blue-700 dark:text-blue-400" />
+                        <CardTitle className="text-sm font-medium">Active leases</CardTitle>
+                        <Clock className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-semibold">{data.stats.activeAgreements} Active</div>
@@ -573,7 +571,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                             Contract Value: <span className="font-semibold text-foreground">{formatMoney(Number(data.stats.totalContractValue))}</span>
                         </p>
                         <div className="text-xs text-muted-foreground flex items-center gap-1 mt-2">
-                            <TrendingUp className="h-3 w-3 text-emerald-700 dark:text-emerald-400" />
+                            <TrendingUp className="h-3 w-3 text-muted-foreground" />
                             Live pipeline in active lease terms
                         </div>
                     </CardContent>
@@ -581,8 +579,8 @@ export function RentalClient({ initialData }: RentalClientProps) {
 
                 <Card className="shadow-xs hover:border-primary/50 transition-colors">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Security Deposits Held</CardTitle>
-                        <ShieldCheck className="h-4 w-4 text-purple-700 dark:text-purple-400" />
+                        <CardTitle className="text-sm font-medium">Security deposits held</CardTitle>
+                        <ShieldCheck className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-semibold">{formatMoney(Number(data.stats.totalDepositHeld))}</div>
@@ -590,7 +588,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                             Held in escrow against damage & overdue risk
                         </p>
                         <div className="text-xs text-muted-foreground flex items-center gap-1 mt-2">
-                            <RotateCcw className="h-3 w-3 text-purple-700 dark:text-purple-400" />
+                            <RotateCcw className="h-3 w-3 text-muted-foreground" />
                             Reconciled automatically upon return
                         </div>
                     </CardContent>
@@ -598,8 +596,8 @@ export function RentalClient({ initialData }: RentalClientProps) {
 
                 <Card className="shadow-xs hover:border-primary/50 transition-colors">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Damages & Penalties</CardTitle>
-                        <ShieldAlert className="h-4 w-4 text-amber-700 dark:text-amber-400" />
+                        <CardTitle className="text-sm font-medium">Damages & penalties</CardTitle>
+                        <ShieldAlert className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-semibold">{formatMoney(Number(data.stats.totalDamageFeesCollected))}</div>
@@ -607,7 +605,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                             Collected fees across {data.returns.length} return inspection(s)
                         </p>
                         <div className="text-xs text-muted-foreground flex items-center gap-1 mt-2">
-                            <Wrench className="h-3 w-3 text-amber-700 dark:text-amber-400" />
+                            <Wrench className="h-3 w-3 text-muted-foreground" />
                             {data.stats.maintenanceAssets} asset(s) under scheduled service
                         </div>
                     </CardContent>
@@ -627,7 +625,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                     </TabsTrigger>
                     <TabsTrigger value="schedule" className="gap-2">
                         <Calendar className="h-4 w-4" />
-                        Schedule & Timeline
+                        Schedule & timeline
                     </TabsTrigger>
                     <TabsTrigger value="returns" className="gap-2">
                         <RotateCcw className="h-4 w-4" />
@@ -650,10 +648,10 @@ export function RentalClient({ initialData }: RentalClientProps) {
                             </div>
                             <Select value={agreementStatusFilter} onValueChange={setAgreementStatusFilter}>
                                 <SelectTrigger aria-label="Filter by status" className="w-[160px]">
-                                    <SelectValue placeholder="All Statuses" />
+                                    <SelectValue placeholder="All statuses" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="all">All Statuses</SelectItem>
+                                    <SelectItem value="all">All statuses</SelectItem>
                                     <SelectItem value={RentalStatus.ACTIVE}>Active</SelectItem>
                                     <SelectItem value={RentalStatus.OVERDUE}>Overdue</SelectItem>
                                     <SelectItem value={RentalStatus.RETURNED}>Returned</SelectItem>
@@ -671,8 +669,8 @@ export function RentalClient({ initialData }: RentalClientProps) {
                                         <TableHead>Agreement #</TableHead>
                                         <TableHead>Customer</TableHead>
                                         <TableHead>Rental Item(s)</TableHead>
-                                        <TableHead>Duration / Dates</TableHead>
-                                        <TableHead>Total Rent</TableHead>
+                                        <TableHead>Duration / dates</TableHead>
+                                        <TableHead>Total rent</TableHead>
                                         <TableHead>Deposit</TableHead>
                                         <TableHead>Status</TableHead>
                                         <TableHead className="text-right">Actions</TableHead>
@@ -746,7 +744,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                                                                 onClick={() => handleOpenReturnModal(ag)}
                                                             >
                                                                 <RotateCcw className="h-3 w-3" />
-                                                                Return Gear
+                                                                Return gear
                                                             </Button>
                                                         )}
 
@@ -754,7 +752,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                                                             <Button
                                                                 size="sm"
                                                                 variant="outline"
-                                                                className="h-7 text-xs gap-1 text-blue-700 dark:text-blue-400 hover:text-blue-700"
+                                                                className="h-7 text-xs gap-1"
                                                                 onClick={() => handleConvertToInvoice(ag)}
                                                                 disabled={isPending}
                                                             >
@@ -763,7 +761,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                                                             </Button>
                                                         ) : (
                                                             <Badge variant="secondary" className="text-xs gap-1">
-                                                                <Receipt className="h-3 w-3 text-blue-700 dark:text-blue-400" />
+                                                                <Receipt className="h-3 w-3 text-muted-foreground" />
                                                                 {ag.invoiceNumber}
                                                             </Badge>
                                                         )}
@@ -804,10 +802,10 @@ export function RentalClient({ initialData }: RentalClientProps) {
                             </div>
                             <Select value={assetCategoryFilter} onValueChange={setAssetCategoryFilter}>
                                 <SelectTrigger aria-label="Filter by category" className="w-[160px]">
-                                    <SelectValue placeholder="All Categories" />
+                                    <SelectValue placeholder="All categories" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="all">All Categories</SelectItem>
+                                    <SelectItem value="all">All categories</SelectItem>
                                     {categories.map(cat => (
                                         <SelectItem key={cat} value={cat}>{cat}</SelectItem>
                                     ))}
@@ -815,12 +813,12 @@ export function RentalClient({ initialData }: RentalClientProps) {
                             </Select>
                             <Select value={assetStatusFilter} onValueChange={setAssetStatusFilter}>
                                 <SelectTrigger aria-label="Filter by status" className="w-[150px]">
-                                    <SelectValue placeholder="All Statuses" />
+                                    <SelectValue placeholder="All statuses" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="all">All Statuses</SelectItem>
+                                    <SelectItem value="all">All statuses</SelectItem>
                                     <SelectItem value={RentalAssetStatus.AVAILABLE}>Available</SelectItem>
-                                    <SelectItem value={RentalAssetStatus.RENTED}>Rented Out</SelectItem>
+                                    <SelectItem value={RentalAssetStatus.RENTED}>Rented out</SelectItem>
                                     <SelectItem value={RentalAssetStatus.MAINTENANCE}>Maintenance</SelectItem>
                                 </SelectContent>
                             </Select>
@@ -833,11 +831,11 @@ export function RentalClient({ initialData }: RentalClientProps) {
                                 <TableHeader>
                                     <TableRow>
                                         <TableHead>Code</TableHead>
-                                        <TableHead>Asset Name</TableHead>
+                                        <TableHead>Asset name</TableHead>
                                         <TableHead>Category</TableHead>
-                                        <TableHead>Depot Location</TableHead>
-                                        <TableHead>Daily Rate</TableHead>
-                                        <TableHead>Weekly / Monthly</TableHead>
+                                        <TableHead>Depot location</TableHead>
+                                        <TableHead>Daily rate</TableHead>
+                                        <TableHead>Weekly / monthly</TableHead>
                                         <TableHead>Deposit</TableHead>
                                         <TableHead>Condition</TableHead>
                                         <TableHead>Status</TableHead>
@@ -930,7 +928,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                         <CardHeader>
                             <CardTitle className="text-base flex items-center gap-2">
                                 <Calendar className="h-4 w-4 text-primary" />
-                                Active & Upcoming Lease Timelines
+                                Active & upcoming lease timelines
                             </CardTitle>
                             <CardDescription>
                                 Monitor scheduled rental checkout durations, return milestones, and active contract timelines.
@@ -1001,8 +999,8 @@ export function RentalClient({ initialData }: RentalClientProps) {
                     <Card>
                         <CardHeader>
                             <CardTitle className="text-base flex items-center gap-2">
-                                <RotateCcw className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
-                                Return Inspection & Damage Reconciliation Ledger
+                                <RotateCcw className="h-4 w-4 text-muted-foreground" />
+                                Return inspection & damage reconciliation ledger
                             </CardTitle>
                             <CardDescription>
                                 Formal inspection reports, recorded return conditions, assessed damage fees, and settled security deposit reconciliations.
@@ -1012,15 +1010,15 @@ export function RentalClient({ initialData }: RentalClientProps) {
                             <Table>
                                 <TableHeader>
                                     <TableRow>
-                                        <TableHead>Return Date</TableHead>
+                                        <TableHead>Return date</TableHead>
                                         <TableHead>Agreement #</TableHead>
                                         <TableHead>Customer</TableHead>
                                         <TableHead>Asset</TableHead>
                                         <TableHead>Condition</TableHead>
-                                        <TableHead>Inspection & Damage Notes</TableHead>
-                                        <TableHead>Fees Assessed</TableHead>
-                                        <TableHead>Deposit Refunded</TableHead>
-                                        <TableHead className="text-right">Inspected By</TableHead>
+                                        <TableHead>Inspection & damage notes</TableHead>
+                                        <TableHead>Fees assessed</TableHead>
+                                        <TableHead>Deposit refunded</TableHead>
+                                        <TableHead className="text-right">Inspected by</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -1083,7 +1081,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
                             <FileText className="h-5 w-5 text-primary" />
-                            Draft New Rental Agreement
+                            Draft new rental agreement
                         </DialogTitle>
                         <DialogDescription>
                             Select the hiring customer, choose available rental gear, set checkout dates, and review calculated rental value and security deposit.
@@ -1098,7 +1096,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                                 value={newAgreement.contactId}
                                 onValueChange={val => setNewAgreement(prev => ({ ...prev, contactId: val }))}
                             >
-                                <SelectTrigger aria-label="Hiring Customer / Organization">
+                                <SelectTrigger aria-label="Hiring customer / organization">
                                     <SelectValue placeholder="Select client account..." />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1118,7 +1116,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                                 value={newAgreement.assetId}
                                 onValueChange={val => setNewAgreement(prev => ({ ...prev, assetId: val }))}
                             >
-                                <SelectTrigger aria-label="Select Rental Asset">
+                                <SelectTrigger aria-label="Select rental asset">
                                     <SelectValue placeholder="Choose available asset from fleet..." />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1141,28 +1139,28 @@ export function RentalClient({ initialData }: RentalClientProps) {
                         {/* Dates & Billing Cycle */}
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div className="space-y-1.5">
-                                <Label>Start Date</Label>
-                                <Input aria-label="Start Date"
+                                <Label>Start date</Label>
+                                <Input aria-label="Start date"
                                     type="date"
                                     value={newAgreement.startDate}
                                     onChange={e => setNewAgreement(prev => ({ ...prev, startDate: e.target.value }))}
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <Label>Expected Return Date</Label>
-                                <Input aria-label="Expected Return Date"
+                                <Label>Expected return date</Label>
+                                <Input aria-label="Expected return date"
                                     type="date"
                                     value={newAgreement.endDate}
                                     onChange={e => setNewAgreement(prev => ({ ...prev, endDate: e.target.value }))}
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <Label>Billing Cycle</Label>
+                                <Label>Billing cycle</Label>
                                 <Select
                                     value={newAgreement.billingCycle}
                                     onValueChange={val => setNewAgreement(prev => ({ ...prev, billingCycle: val as RentalBillingCycle }))}
                                 >
-                                    <SelectTrigger aria-label="Billing Cycle">
+                                    <SelectTrigger aria-label="Billing cycle">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -1178,7 +1176,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                         {selectedAssetForNewAgreement && (
                             <div className="rounded-xl border bg-muted/40 p-3 space-y-2">
                                 <div className="text-xs font-semibold text-muted-foreground">
-                                    Contract Financial Estimation
+                                    Contract financial estimation
                                 </div>
                                 <div className="grid grid-cols-3 gap-2 text-sm">
                                     <div>
@@ -1191,7 +1189,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                                     </div>
                                     <div>
                                         <span className="text-xs text-muted-foreground block">Deposit Required:</span>
-                                        <span className="font-semibold text-purple-700 dark:text-purple-400">{formatMoney(Number(selectedAssetForNewAgreement.securityDeposit))}</span>
+                                        <span className="font-semibold">{formatMoney(Number(selectedAssetForNewAgreement.securityDeposit))}</span>
                                     </div>
                                 </div>
                             </div>
@@ -1199,8 +1197,8 @@ export function RentalClient({ initialData }: RentalClientProps) {
 
                         {/* Terms & Notes */}
                         <div className="space-y-1.5">
-                            <Label>Contract Terms & Operational Liabilities</Label>
-                            <Textarea aria-label="Contract Terms & Operational Liabilities"
+                            <Label>Contract terms & operational liabilities</Label>
+                            <Textarea aria-label="Contract terms & operational liabilities"
                                 rows={2}
                                 value={newAgreement.terms}
                                 onChange={e => setNewAgreement(prev => ({ ...prev, terms: e.target.value }))}
@@ -1235,7 +1233,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
                             <Package className="h-5 w-5 text-primary" />
-                            Register Rental Asset
+                            Register rental asset
                         </DialogTitle>
                         <DialogDescription>
                             Add new machinery, vehicles, studio tech, or equipment into the leasing catalog.
@@ -1246,7 +1244,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div className="space-y-1.5">
                                 <Label>Asset Name *</Label>
-                                <Input aria-label="Asset Name"
+                                <Input aria-label="Asset name"
                                     placeholder="Enter asset name"
                                     value={newAsset.name}
                                     onChange={e => setNewAsset(prev => ({ ...prev, name: e.target.value }))}
@@ -1272,8 +1270,8 @@ export function RentalClient({ initialData }: RentalClientProps) {
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <Label>Serial Number / VIN</Label>
-                                <Input aria-label="Serial Number / VIN"
+                                <Label>Serial number / VIN</Label>
+                                <Input aria-label="Serial number / VIN"
                                     placeholder="Enter serial number or VIN"
                                     value={newAsset.serialNumber}
                                     onChange={e => setNewAsset(prev => ({ ...prev, serialNumber: e.target.value }))}
@@ -1284,7 +1282,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div className="space-y-1.5">
                                 <Label>Daily Rate *</Label>
-                                <Input aria-label="Daily Rate"
+                                <Input aria-label="Daily rate"
                                     type="number"
                                     placeholder="Daily rate"
                                     value={newAsset.dailyRate || ""}
@@ -1292,8 +1290,8 @@ export function RentalClient({ initialData }: RentalClientProps) {
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <Label>Weekly Rate</Label>
-                                <Input aria-label="Weekly Rate"
+                                <Label>Weekly rate</Label>
+                                <Input aria-label="Weekly rate"
                                     type="number"
                                     placeholder="Optional"
                                     value={newAsset.weeklyRate || ""}
@@ -1301,8 +1299,8 @@ export function RentalClient({ initialData }: RentalClientProps) {
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <Label>Monthly Rate</Label>
-                                <Input aria-label="Monthly Rate"
+                                <Label>Monthly rate</Label>
+                                <Input aria-label="Monthly rate"
                                     type="number"
                                     placeholder="Optional"
                                     value={newAsset.monthlyRate || ""}
@@ -1313,8 +1311,8 @@ export function RentalClient({ initialData }: RentalClientProps) {
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div className="space-y-1.5">
-                                <Label>Security Deposit</Label>
-                                <Input aria-label="Security Deposit"
+                                <Label>Security deposit</Label>
+                                <Input aria-label="Security deposit"
                                     type="number"
                                     placeholder="Deposit amount"
                                     value={newAsset.securityDeposit || ""}
@@ -1322,12 +1320,12 @@ export function RentalClient({ initialData }: RentalClientProps) {
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <Label>Depot Warehouse</Label>
+                                <Label>Depot warehouse</Label>
                                 <Select
                                     value={newAsset.warehouseId}
                                     onValueChange={val => setNewAsset(prev => ({ ...prev, warehouseId: val }))}
                                 >
-                                    <SelectTrigger aria-label="Depot Warehouse">
+                                    <SelectTrigger aria-label="Depot warehouse">
                                         <SelectValue placeholder="Select facility depot..." />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -1342,8 +1340,8 @@ export function RentalClient({ initialData }: RentalClientProps) {
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label>Description / Specifications</Label>
-                            <Textarea aria-label="Description / Specifications"
+                            <Label>Description / specifications</Label>
+                            <Textarea aria-label="Description / specifications"
                                 rows={2}
                                 placeholder="Technical specifications, capacity, maintenance schedule..."
                                 value={newAsset.description}
@@ -1369,8 +1367,8 @@ export function RentalClient({ initialData }: RentalClientProps) {
                 <DialogContent className="sm:max-w-[560px]">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <RotateCcw className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
-                            Return Gear & Damage Inspection
+                            <RotateCcw className="h-5 w-5 text-muted-foreground" />
+                            Return gear & damage inspection
                         </DialogTitle>
                         <DialogDescription>
                             Inspect returning equipment, record condition, compute damage or late fees, and settle security deposit refund.
@@ -1384,7 +1382,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                                     Agreement #{selectedAgreementForReturn.agreementNumber} — {selectedAgreementForReturn.contactName}
                                 </div>
                                 <div className="text-muted-foreground">
-                                    Total Security Deposit Held: <span className="font-semibold text-purple-700 dark:text-purple-400">{formatMoney(Number(selectedAgreementForReturn.securityDeposit))}</span>
+                                    Total Security Deposit Held: <span className="font-semibold">{formatMoney(Number(selectedAgreementForReturn.securityDeposit))}</span>
                                 </div>
                             </div>
 
@@ -1395,7 +1393,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                                     value={selectedAssetIdForReturn}
                                     onValueChange={setSelectedAssetIdForReturn}
                                 >
-                                    <SelectTrigger aria-label="Asset Being Returned">
+                                    <SelectTrigger aria-label="Asset being returned">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -1410,8 +1408,8 @@ export function RentalClient({ initialData }: RentalClientProps) {
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div className="space-y-1.5">
-                                    <Label>Return Date</Label>
-                                    <Input aria-label="Return Date"
+                                    <Label>Return date</Label>
+                                    <Input aria-label="Return date"
                                         type="date"
                                         value={returnForm.returnDate}
                                         onChange={e => setReturnForm(prev => ({ ...prev, returnDate: e.target.value }))}
@@ -1423,7 +1421,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                                         value={returnForm.condition}
                                         onValueChange={val => setReturnForm(prev => ({ ...prev, condition: val as AssetCondition }))}
                                     >
-                                        <SelectTrigger aria-label="Condition on Return">
+                                        <SelectTrigger aria-label="Condition on return">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -1431,15 +1429,15 @@ export function RentalClient({ initialData }: RentalClientProps) {
                                             <SelectItem value={AssetCondition.GOOD}>Good (Normal Wear)</SelectItem>
                                             <SelectItem value={AssetCondition.FAIR}>Fair (Minor scuffs)</SelectItem>
                                             <SelectItem value={AssetCondition.DAMAGED}>Damaged (Requires Repair)</SelectItem>
-                                            <SelectItem value={AssetCondition.UNDER_MAINTENANCE}>Under Maintenance</SelectItem>
+                                            <SelectItem value={AssetCondition.UNDER_MAINTENANCE}>Under maintenance</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
                             </div>
 
                             <div className="space-y-1.5">
-                                <Label>Inspection & Damage Notes</Label>
-                                <Textarea aria-label="Inspection & Damage Notes"
+                                <Label>Inspection & damage notes</Label>
+                                <Textarea aria-label="Inspection & damage notes"
                                     rows={2}
                                     placeholder="Describe any scratch, dent, electrical issue, or missing accessories..."
                                     value={returnForm.damageNotes}
@@ -1449,8 +1447,8 @@ export function RentalClient({ initialData }: RentalClientProps) {
 
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div className="space-y-1.5">
-                                    <Label>Damage Fee</Label>
-                                    <Input aria-label="Damage Fee"
+                                    <Label>Damage fee</Label>
+                                    <Input aria-label="Damage fee"
                                         type="number"
                                         value={returnForm.damageFee || ""}
                                         onChange={e => {
@@ -1464,8 +1462,8 @@ export function RentalClient({ initialData }: RentalClientProps) {
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <Label>Late Return Fee</Label>
-                                    <Input aria-label="Late Return Fee"
+                                    <Label>Late return fee</Label>
+                                    <Input aria-label="Late return fee"
                                         type="number"
                                         value={returnForm.lateFee || ""}
                                         onChange={e => {
@@ -1479,8 +1477,8 @@ export function RentalClient({ initialData }: RentalClientProps) {
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <Label>Deposit Refund</Label>
-                                    <Input aria-label="Deposit Refund"
+                                    <Label>Deposit refund</Label>
+                                    <Input aria-label="Deposit refund"
                                         type="number"
                                         value={returnForm.depositRefunded || ""}
                                         onChange={e => setReturnForm(prev => ({ ...prev, depositRefunded: Number(e.target.value) }))}
@@ -1489,8 +1487,8 @@ export function RentalClient({ initialData }: RentalClientProps) {
                             </div>
 
                             <div className="space-y-1.5">
-                                <Label>Inspecting Technician / Officer</Label>
-                                <Input aria-label="Inspecting Technician / Officer"
+                                <Label>Inspecting technician / officer</Label>
+                                <Input aria-label="Inspecting technician / officer"
                                     placeholder="Enter inspector's name"
                                     value={returnForm.inspectedBy}
                                     onChange={e => setReturnForm(prev => ({ ...prev, inspectedBy: e.target.value }))}
@@ -1527,8 +1525,8 @@ export function RentalClient({ initialData }: RentalClientProps) {
 
                         <div className="space-y-3 py-2">
                             <div className="space-y-1.5">
-                                <Label>Asset Name</Label>
-                                <Input aria-label="Asset Name"
+                                <Label>Asset name</Label>
+                                <Input aria-label="Asset name"
                                     value={selectedAssetForEdit.name}
                                     onChange={e => setSelectedAssetForEdit(prev => prev ? { ...prev, name: e.target.value } : null)}
                                 />
@@ -1543,8 +1541,8 @@ export function RentalClient({ initialData }: RentalClientProps) {
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <Label>Serial Number</Label>
-                                    <Input aria-label="Serial Number"
+                                    <Label>Serial number</Label>
+                                    <Input aria-label="Serial number"
                                         value={selectedAssetForEdit.serialNumber || ""}
                                         onChange={e => setSelectedAssetForEdit(prev => prev ? { ...prev, serialNumber: e.target.value } : null)}
                                     />
@@ -1553,16 +1551,16 @@ export function RentalClient({ initialData }: RentalClientProps) {
 
                             <div className="grid grid-cols-2 gap-3">
                                 <div className="space-y-1.5">
-                                    <Label>Daily Rate</Label>
-                                    <Input aria-label="Daily Rate"
+                                    <Label>Daily rate</Label>
+                                    <Input aria-label="Daily rate"
                                         type="number"
                                         value={selectedAssetForEdit.dailyRate}
                                         onChange={e => setSelectedAssetForEdit(prev => prev ? { ...prev, dailyRate: Number(e.target.value) } : null)}
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <Label>Security Deposit</Label>
-                                    <Input aria-label="Security Deposit"
+                                    <Label>Security deposit</Label>
+                                    <Input aria-label="Security deposit"
                                         type="number"
                                         value={selectedAssetForEdit.securityDeposit}
                                         onChange={e => setSelectedAssetForEdit(prev => prev ? { ...prev, securityDeposit: Number(e.target.value) } : null)}
@@ -1585,22 +1583,22 @@ export function RentalClient({ initialData }: RentalClientProps) {
                                             <SelectItem value={AssetCondition.GOOD}>Good</SelectItem>
                                             <SelectItem value={AssetCondition.FAIR}>Fair</SelectItem>
                                             <SelectItem value={AssetCondition.DAMAGED}>Damaged</SelectItem>
-                                            <SelectItem value={AssetCondition.UNDER_MAINTENANCE}>Under Maintenance</SelectItem>
+                                            <SelectItem value={AssetCondition.UNDER_MAINTENANCE}>Under maintenance</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
                                 <div className="space-y-1.5">
-                                    <Label>Availability Status</Label>
+                                    <Label>Availability status</Label>
                                     <Select
                                         value={selectedAssetForEdit.status}
                                         onValueChange={val => setSelectedAssetForEdit(prev => prev ? { ...prev, status: val as RentalAssetStatus } : null)}
                                     >
-                                        <SelectTrigger aria-label="Availability Status">
+                                        <SelectTrigger aria-label="Availability status">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
                                             <SelectItem value={RentalAssetStatus.AVAILABLE}>Available</SelectItem>
-                                            <SelectItem value={RentalAssetStatus.RENTED}>Rented Out</SelectItem>
+                                            <SelectItem value={RentalAssetStatus.RENTED}>Rented out</SelectItem>
                                             <SelectItem value={RentalAssetStatus.MAINTENANCE}>Maintenance</SelectItem>
                                         </SelectContent>
                                     </Select>

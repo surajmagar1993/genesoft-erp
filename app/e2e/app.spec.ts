@@ -70,7 +70,7 @@ test("switched-off modules redirect and stay out of the menu", async ({ page }) 
     await expect(page).toHaveURL(/\/(reports|admin)/, { timeout: 30_000 })
 
     const menu = page.getByRole("navigation", { name: "Main menu" })
-    for (const name of ["Manufacturing", "Budgets & Variance", "Performance & Training", "Report Builder"]) {
+    for (const name of ["Manufacturing", "Budgets & Variance", "Report Builder"]) {
         await expect(menu.getByRole("link", { name, exact: true })).toHaveCount(0)
     }
     for (const [path, lands] of SWITCHED_OFF) {

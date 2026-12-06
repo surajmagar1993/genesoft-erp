@@ -222,19 +222,19 @@ export function BarcodeLabelPrinter({
           <DialogHeader className="p-6 pb-4 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="p-2 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400">
+                <div className="p-2 rounded-lg">
                   <Printer className="h-5 w-5" />
                 </div>
                 <div>
                   <DialogTitle className="text-xl font-semibold text-slate-900 dark:text-slate-100">
-                    Barcode & Label Printing Studio
+                    Barcode & label printing studio
                   </DialogTitle>
                   <p className="text-xs text-slate-500 mt-0.5">
                     Generate standard A4 adhesive sheets or direct thermal rolls for inventory & shelf tags.
                   </p>
                 </div>
               </div>
-              <Badge variant="outline" className="px-3 py-1 font-semibold text-xs border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-400">
+              <Badge variant="outline" className="px-3 py-1 font-semibold text-xs">
                 {labelItems.length} {labelItems.length === 1 ? "Label" : "Labels"} to Print
               </Badge>
             </div>
@@ -247,10 +247,10 @@ export function BarcodeLabelPrinter({
               <div className="space-y-3">
                 <div>
                   <Label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Paper & Label Format
+                    Paper & label format
                   </Label>
                   <Select value={format} onValueChange={(val) => setFormat(val as SheetFormat)}>
-                    <SelectTrigger aria-label="Paper & Label Format" className="mt-1 bg-white dark:bg-slate-800">
+                    <SelectTrigger aria-label="Paper & label format" className="mt-1 bg-white dark:bg-slate-800">
                       <SelectValue placeholder="Select format" />
                     </SelectTrigger>
                     <SelectContent>
@@ -297,24 +297,24 @@ export function BarcodeLabelPrinter({
               {/* Elements Toggles */}
               <div className="space-y-2.5">
                 <Label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Label Elements
+                  Label elements
                 </Label>
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div className="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
-                    <span>Company Name</span>
-                    <Switch aria-label="Label Elements" checked={showCompany} onCheckedChange={setShowCompany} />
+                    <span>Company name</span>
+                    <Switch aria-label="Company name" checked={showCompany} onCheckedChange={setShowCompany} />
                   </div>
                   <div className="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
-                    <span>Product Title</span>
-                    <Switch checked={showTitle} onCheckedChange={setShowTitle} />
+                    <span>Product title</span>
+                    <Switch aria-label="Product title" checked={showTitle} onCheckedChange={setShowTitle} />
                   </div>
                   <div className="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
                     <span>Price / MRP</span>
-                    <Switch checked={showPrice} onCheckedChange={setShowPrice} />
+                    <Switch aria-label="Price" checked={showPrice} onCheckedChange={setShowPrice} />
                   </div>
                   <div className="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
-                    <span>Code / SKU Text</span>
-                    <Switch checked={showCodeText} onCheckedChange={setShowCodeText} />
+                    <span>Code / SKU text</span>
+                    <Switch aria-label="Code / SKU text" checked={showCodeText} onCheckedChange={setShowCodeText} />
                   </div>
                 </div>
               </div>
@@ -328,10 +328,10 @@ export function BarcodeLabelPrinter({
                 </Label>
                 <div className="flex items-center gap-2">
                   <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => setAllQty(1)}>
-                    Set 1 All
+                    Set all to 1
                   </Button>
                   <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => setAllQty(5)}>
-                    Set 5 All
+                    Set all to 5
                   </Button>
                   <Button variant="ghost" size="sm" className="h-7 text-xs text-rose-700 dark:text-rose-400 hover:text-rose-600" onClick={() => setAllQty(0)}>
                     Clear
@@ -480,7 +480,7 @@ export function BarcodeLabelPrinter({
               <Button
                 variant="default"
                 size="sm"
-                className="gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5"
+                className="gap-2 font-semibold px-5"
                 onClick={handlePrint}
                 disabled={labelItems.length === 0}
               >

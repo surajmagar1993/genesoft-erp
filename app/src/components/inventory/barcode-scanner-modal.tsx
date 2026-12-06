@@ -285,12 +285,12 @@ export function BarcodeScannerModal({
         <DialogHeader className="p-6 pb-3 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400">
+              <div className="p-2 rounded-lg">
                 <BarcodeIcon className="h-5 w-5" />
               </div>
               <div>
                 <DialogTitle className="text-xl font-semibold text-slate-900 dark:text-slate-100">
-                  Barcode & QR Scanner Desk
+                  Barcode & QR scanner desk
                 </DialogTitle>
                 <p className="text-xs text-slate-500">
                   Hardware wedge scanner auto-detection, camera scanning, and rapid stock operations.
@@ -306,7 +306,7 @@ export function BarcodeScannerModal({
                 onClick={() => setSoundEnabled(!soundEnabled)}
                 title={soundEnabled ? "Sound enabled" : "Muted"}
               >
-                {soundEnabled ? <Volume2 className="h-4 w-4 text-indigo-700 dark:text-indigo-400" /> : <VolumeX className="h-4 w-4" />}
+                {soundEnabled ? <Volume2 className="h-4 w-4 text-muted-foreground" /> : <VolumeX className="h-4 w-4" />}
               </Button>
             </div>
           </div>
@@ -317,7 +317,7 @@ export function BarcodeScannerModal({
           <div className="space-y-3">
             <div className="flex gap-2">
               <div className="relative flex-1">
-                <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder="Scan with barcode gun or type SKU / Barcode..."
                   className="pl-9 bg-slate-50 dark:bg-slate-800 font-mono text-sm"
@@ -335,7 +335,7 @@ export function BarcodeScannerModal({
               <Button
                 type="button"
                 variant="default"
-                className="bg-indigo-600 hover:bg-indigo-700 text-white gap-2 font-semibold text-xs"
+                className="gap-2 font-semibold text-xs"
                 onClick={() => handleLookup(manualCode)}
                 disabled={isLoading}
               >
@@ -348,14 +348,14 @@ export function BarcodeScannerModal({
                 className="gap-2 text-xs"
                 onClick={cameraActive ? stopCamera : startCamera}
               >
-                {cameraActive ? <CameraOff className="h-4 w-4" /> : <Camera className="h-4 w-4 text-indigo-700 dark:text-indigo-400" />}
+                {cameraActive ? <CameraOff className="h-4 w-4" /> : <Camera className="h-4 w-4 text-muted-foreground" />}
                 {cameraActive ? "Stop Camera" : "Use Camera"}
               </Button>
             </div>
 
             {/* Camera Viewfinder */}
             {cameraActive && (
-              <div className="relative rounded-xl overflow-hidden bg-black aspect-video flex items-center justify-center border-2 border-indigo-500 shadow-lg">
+              <div className="relative rounded-xl overflow-hidden bg-black aspect-video flex items-center justify-center border-2 shadow-lg">
                 <video ref={videoRef} className="w-full h-full object-cover" playsInline muted />
                 
                 {/* Laser scan animation overlay */}
@@ -372,7 +372,7 @@ export function BarcodeScannerModal({
 
             {cameraError && (
               <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" />
+                <AlertTriangle className="h-4 w-4 shrink-0 text-muted-foreground" />
                 <span>Camera Notice: {cameraError}. Use hardware barcode scanner or manual search.</span>
               </div>
             )}
@@ -384,7 +384,7 @@ export function BarcodeScannerModal({
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="text-xs bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-400 border-indigo-200 dark:border-indigo-800 font-mono">
+                    <Badge variant="outline" className="text-xs font-mono">
                       {scannedProduct.barcode || scannedProduct.sku || "NO CODE"}
                     </Badge>
                     <Badge variant={scannedProduct.stockQty > 0 ? "default" : "destructive"} className="text-xs">
@@ -403,7 +403,7 @@ export function BarcodeScannerModal({
                   <span className="text-xl font-semibold text-slate-900 dark:text-slate-50">
                     {formatCurrency(scannedProduct.unitPrice, scannedProduct.currency)}
                   </span>
-                  <p className="text-xs text-slate-500">Unit Price</p>
+                  <p className="text-xs text-slate-500">Unit price</p>
                 </div>
               </div>
 
@@ -411,22 +411,23 @@ export function BarcodeScannerModal({
               {scannedProduct.warehouseBreakdown && scannedProduct.warehouseBreakdown.length > 0 && (
                 <div className="border-t border-slate-200 dark:border-slate-700/60 pt-3">
                   <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2 flex items-center gap-1.5">
-                    <Warehouse className="h-3.5 w-3.5 text-indigo-700 dark:text-indigo-400" />
-                    Facility Stock Breakdown
+                    <Warehouse className="h-3.5 w-3.5 text-muted-foreground" />
+                    Facility stock breakdown
                   </p>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
                     {scannedProduct.warehouseBreakdown.map((wb) => (
-                      <div
+                      <button
+                        type="button"
+                        aria-pressed={selectedWarehouseId === wb.warehouseId}
                         key={wb.warehouseId}
-                        className={`p-2 rounded-lg border flex flex-col ${selectedWarehouseId === wb.warehouseId ? "bg-indigo-50/50 dark:bg-indigo-950/30 border-indigo-300 dark:border-indigo-700" : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"}`}
+                        className={`p-2 rounded-lg border flex flex-col text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${selectedWarehouseId === wb.warehouseId ? "bg-primary/10 border-primary" : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"}`}
                         onClick={() => setSelectedWarehouseId(wb.warehouseId)}
-                        role="button"
                       >
                         <span className="font-semibold text-slate-800 dark:text-slate-200 truncate">{wb.warehouseName}</span>
-                        <span className="text-sm font-semibold text-indigo-700 dark:text-indigo-400 mt-0.5">
+                        <span className="text-sm font-semibold mt-0.5">
                           {wb.quantity} {scannedProduct.unit}
                         </span>
-                      </div>
+                      </button>
                     ))}
                   </div>
                 </div>
@@ -437,8 +438,8 @@ export function BarcodeScannerModal({
                 <div className="border-t border-slate-200 dark:border-slate-700/60 pt-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <Label className="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1">
-                      <Zap className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" />
-                      Instant Stock Adjustment
+                      <Zap className="h-3.5 w-3.5 text-muted-foreground" />
+                      Instant stock adjustment
                     </Label>
                     <span className="text-xs text-slate-500">Target Warehouse: {warehouses.find(w => w.id === selectedWarehouseId)?.name || "Default"}</span>
                   </div>
@@ -457,7 +458,7 @@ export function BarcodeScannerModal({
                     </div>
                     <div className="sm:col-span-2">
                       <Input
-                        placeholder="Reason / Reference"
+                        placeholder="Reason / reference"
                         className="bg-white dark:bg-slate-800 text-xs"
                         value={actionReason}
                         onChange={(e) => setActionReason(e.target.value)}
@@ -494,9 +495,9 @@ export function BarcodeScannerModal({
             </div>
           ) : (
             <div className="p-8 text-center border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50/50 dark:bg-slate-800/20">
-              <Package className="h-10 w-10 text-slate-400 mx-auto mb-2 opacity-50" />
+              <Package className="h-10 w-10 text-muted-foreground mx-auto mb-2 opacity-50" />
               <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-                Awaiting Barcode Input
+                Awaiting barcode input
               </p>
               <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1">
                 Scan any product with your USB/Bluetooth barcode scanner gun, switch on the camera, or type an SKU above to inspect stock and make adjustments.

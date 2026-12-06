@@ -13,7 +13,7 @@ export default async function PriceListsPage() {
         return (
             <div className="flex-1 p-8">
                 <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-6 text-destructive">
-                    <h3 className="font-semibold text-lg">Error Loading Price Lists</h3>
+                    <h3 className="font-semibold text-lg">Error loading price lists</h3>
                     <p className="text-sm mt-1">{res.error}</p>
                 </div>
             </div>

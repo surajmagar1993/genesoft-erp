@@ -138,7 +138,7 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
                     <section aria-labelledby="sec-basic" className="rounded-lg border bg-card p-4 sm:p-6 space-y-4">
 <h3 id="sec-basic" className="text-base font-semibold">1. Basic Info</h3>
                         <div className="space-y-2">
-                            <Label>Item Type</Label>
+                            <Label>Item type</Label>
                             <div className="flex gap-2">
                                 {(["PRODUCT", "SERVICE"] as const).map((t) => (
                                     <Badge
@@ -147,7 +147,7 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
                                         className="cursor-pointer px-4 py-1.5 text-sm"
                                         onClick={() => update("type", t)}
                                     >
-                                        {t === "PRODUCT" ? "📦 Physical Product" : "🛠️ Service"}
+                                        {t === "PRODUCT" ? "Goods" : "Service"}
                                     </Badge>
                                 ))}
                             </div>
@@ -184,7 +184,7 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="modelNo">Model Number</Label>
+                                <Label htmlFor="modelNo">Model number</Label>
                                 <Input
                                     id="modelNo"
                                     value={form.modelNo}
@@ -196,7 +196,7 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
 
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label htmlFor="serialNo">Serial Number</Label>
+                                <Label htmlFor="serialNo">Serial number</Label>
                                 <Input
                                     id="serialNo"
                                     value={form.serialNo}
@@ -205,7 +205,7 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="sku">SKU / Item Code</Label>
+                                <Label htmlFor="sku">SKU / item code</Label>
                                 <Input
                                     id="sku"
                                     value={form.sku}
@@ -220,7 +220,7 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                 <div>
                                     <Label htmlFor="barcode" className="font-semibold flex items-center gap-1.5 text-slate-900 dark:text-slate-100">
-                                        <BarcodeIcon className="h-4 w-4 text-indigo-700 dark:text-indigo-400" />
+                                        <BarcodeIcon className="h-4 w-4 text-muted-foreground" />
                                         Barcode / EAN / UPC
                                     </Label>
                                     <p className="text-xs text-muted-foreground mt-0.5">
@@ -232,7 +232,7 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
                                         type="button"
                                         variant="outline"
                                         size="sm"
-                                        className="h-7 text-xs gap-1 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800"
+                                        className="h-7 text-xs gap-1"
                                         onClick={generateBarcode}
                                     >
                                         <Sparkles className="h-3 w-3" />
@@ -286,7 +286,7 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
 
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label htmlFor="hsnSacCode">HSN / SAC Code</Label>
+                                <Label htmlFor="hsnSacCode">{regime?.mode === "IN_GST" ? "HSN / SAC code" : "Item tax code"}</Label>
                                 <Input
                                     id="hsnSacCode"
                                     value={form.hsnSacCode}
@@ -310,7 +310,7 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
                     <section aria-labelledby="sec-specs" className="rounded-lg border bg-card p-4 sm:p-6 space-y-4">
 <h3 id="sec-specs" className="text-base font-semibold">2. Specifications</h3>
                         <div className="space-y-2">
-                            <Label>Custom Attributes</Label>
+                            <Label>Custom attributes</Label>
                             <p className="text-sm text-muted-foreground pb-2">
                                 Add individual specifications based on the product requirement (e.g., Processor, RAM for Laptops).
                             </p>
@@ -369,7 +369,7 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
 <h3 id="sec-pricing" className="text-base font-semibold">3. Pricing &amp; Inventory</h3>
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label htmlFor="unitPrice">Unit Price</Label>
+                                <Label htmlFor="unitPrice">Unit price</Label>
                                 <div className="relative">
                                     <span className="absolute left-3 top-2.5 text-sm text-muted-foreground">
                                         {form.currency || regime?.currency}
@@ -396,7 +396,7 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
 
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label htmlFor="unit">Base Unit of Measurement</Label>
+                                <Label htmlFor="unit">Base unit of measurement</Label>
                                 <Input
                                     id="unit"
                                     value={form.unit}
@@ -406,7 +406,7 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
                             </div>
                             {form.type === "PRODUCT" && (
                                 <div className="space-y-2">
-                                    <Label htmlFor="stockQty">Current Stock Qty</Label>
+                                    <Label htmlFor="stockQty">Current stock qty</Label>
                                     <Input
                                         id="stockQty"
                                         type="number"
@@ -423,12 +423,12 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
 <h3 id="sec-meta" className="text-base font-semibold">4. Status &amp; Meta</h3>
                         <div className="flex items-center justify-between rounded-lg border p-4">
                             <div className="space-y-0.5">
-                                <Label className="text-base">Active Status</Label>
+                                <Label className="text-base">Active status</Label>
                                 <p className="text-sm text-muted-foreground">
                                     Determines if this item can be selected in new Quotes or Invoices.
                                 </p>
                             </div>
-                            <Switch aria-label="Active Status"
+                            <Switch aria-label="Active status"
                                 checked={form.isActive}
                                 onCheckedChange={(v) => update("isActive", v)}
                             />
