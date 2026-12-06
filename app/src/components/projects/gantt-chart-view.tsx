@@ -402,10 +402,10 @@ export function GanttChartView({
 
                     <Select value={filterMilestone} onValueChange={setFilterMilestone}>
                         <SelectTrigger aria-label="Filter by milestone" className="w-full sm:w-36 h-8 text-xs">
-                            <SelectValue placeholder="All Milestones" />
+                            <SelectValue placeholder="All milestones" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="all">All Milestones</SelectItem>
+                            <SelectItem value="all">All milestones</SelectItem>
                             <SelectItem value="none">Unassigned</SelectItem>
                             {milestones.map((m) => (
                                 <SelectItem key={m.id} value={m.id}>
@@ -417,24 +417,24 @@ export function GanttChartView({
 
                     <Select value={filterStatus} onValueChange={setFilterStatus}>
                         <SelectTrigger aria-label="Filter by status" className="w-full sm:w-32 h-8 text-xs">
-                            <SelectValue placeholder="All Statuses" />
+                            <SelectValue placeholder="All statuses" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="all">All Statuses</SelectItem>
+                            <SelectItem value="all">All statuses</SelectItem>
                             <SelectItem value="BACKLOG">Backlog</SelectItem>
-                            <SelectItem value="TODO">To Do</SelectItem>
-                            <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
-                            <SelectItem value="IN_REVIEW">In Review</SelectItem>
+                            <SelectItem value="TODO">To do</SelectItem>
+                            <SelectItem value="IN_PROGRESS">In progress</SelectItem>
+                            <SelectItem value="IN_REVIEW">In review</SelectItem>
                             <SelectItem value="DONE">Done</SelectItem>
                         </SelectContent>
                     </Select>
 
                     <Select value={filterAssignee} onValueChange={setFilterAssignee}>
                         <SelectTrigger aria-label="Filter by assignee" className="w-full sm:w-36 h-8 text-xs">
-                            <SelectValue placeholder="All Assignees" />
+                            <SelectValue placeholder="All assignees" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="all">All Assignees</SelectItem>
+                            <SelectItem value="all">All assignees</SelectItem>
                             {members.map((m) => (
                                 <SelectItem key={m.employeeId} value={m.employeeId}>
                                     {m.employeeName}
@@ -485,7 +485,7 @@ export function GanttChartView({
                         title="Highlight tasks determining project delivery date"
                     >
                         <Flame className="h-3.5 w-3.5" />
-                        Critical Path
+                        Critical path
                     </Button>
 
                     {/* Jump to Today */}
@@ -496,7 +496,7 @@ export function GanttChartView({
                         className="h-8 text-xs gap-1"
                         title="Center timeline on today"
                     >
-                        <CalendarDays className="h-3.5 w-3.5 text-indigo-700 dark:text-indigo-400" />
+                        <CalendarDays className="h-3.5 w-3.5 text-muted-foreground" />
                         Today
                     </Button>
 
@@ -517,7 +517,7 @@ export function GanttChartView({
             {milestones.length > 0 && (
                 <div className="flex items-center gap-3 overflow-x-auto p-2 bg-muted/20 rounded-lg border text-xs">
                     <span className="font-semibold text-muted-foreground text-xs whitespace-nowrap flex items-center gap-1">
-                        <MilestoneIcon className="h-3.5 w-3.5 text-indigo-700 dark:text-indigo-400" />
+                        <MilestoneIcon className="h-3.5 w-3.5 text-muted-foreground" />
                         Key Deliverables:
                     </span>
                     <div className="flex items-center gap-2">
@@ -525,7 +525,7 @@ export function GanttChartView({
                             <Badge
                                 key={m.id}
                                 variant="secondary"
-                                className="gap-1.5 py-1 px-2.5 bg-card border font-normal shadow-2xs whitespace-nowrap cursor-pointer hover:border-indigo-400 transition-colors"
+                                className="gap-1.5 py-1 px-2.5 bg-card border font-normal shadow-2xs whitespace-nowrap cursor-pointer transition-colors"
                                 onClick={() => setFilterMilestone(m.id)}
                             >
                                 <span className={`h-2 w-2 rounded-full ${
@@ -550,7 +550,7 @@ export function GanttChartView({
                     <div className="w-[320px] flex-shrink-0 border-r bg-card z-10 flex flex-col shadow-xs">
                         {/* WBS Header */}
                         <div className="h-12 border-b px-4 flex items-center justify-between bg-muted/40 font-semibold text-xs text-muted-foreground">
-                            <span>Task / Work Item</span>
+                            <span>Task / work item</span>
                             <span>Assignee</span>
                         </div>
 
@@ -600,7 +600,7 @@ export function GanttChartView({
                                                         {t.assignedEmployeeName.split(" ")[0]}
                                                     </Badge>
                                                 ) : (
-                                                    <span className="text-xs text-muted-foreground/60 italic">
+                                                    <span className="text-xs text-muted-foreground/60">
                                                         Unassigned
                                                     </span>
                                                 )}
@@ -644,7 +644,7 @@ export function GanttChartView({
                                     style={{ left: `${todayOffset}px` }}
                                     className="absolute top-0 bottom-0 w-[2px] bg-primary z-10 pointer-events-none"
                                 >
-                                    <div className="sticky top-12 -ml-3 px-1.5 py-0.5 rounded bg-indigo-600 text-white text-xs font-semibold shadow-xs whitespace-nowrap">
+                                    <div className="sticky top-12 -ml-3 px-1.5 py-0.5 rounded text-xs font-semibold shadow-xs whitespace-nowrap">
                                         Today
                                     </div>
                                 </div>
@@ -681,7 +681,7 @@ export function GanttChartView({
                                                     className="absolute z-10 pointer-events-none -top-1"
                                                     title={`Milestone: ${t.milestoneTitle}`}
                                                 >
-                                                    <div className="h-3 w-3 rotate-45 bg-indigo-600 border border-white shadow-xs" />
+                                                    <div className="h-3 w-3 rotate-45 border border-white shadow-xs" />
                                                 </div>
                                             )}
 
@@ -748,29 +748,29 @@ export function GanttChartView({
                             <span className="text-muted-foreground">Done</span>
                         </div>
                         <div className="flex items-center gap-1.5">
-                            <span className="h-3 w-3 rounded bg-blue-600" />
-                            <span className="text-muted-foreground">In Progress</span>
+                            <span className="h-3 w-3 rounded" />
+                            <span className="text-muted-foreground">In progress</span>
                         </div>
                         <div className="flex items-center gap-1.5">
-                            <span className="h-3 w-3 rounded bg-purple-600" />
+                            <span className="h-3 w-3 rounded" />
                             <span className="text-muted-foreground">Review</span>
                         </div>
                         <div className="flex items-center gap-1.5">
                             <span className="h-3 w-3 rounded bg-slate-700 dark:bg-slate-800" />
-                            <span className="text-muted-foreground">To Do</span>
+                            <span className="text-muted-foreground">To do</span>
                         </div>
                         <div className="flex items-center gap-1.5">
                             <span className="h-3 w-3 rounded bg-rose-600" />
                             <span className="text-muted-foreground">Blocked</span>
                         </div>
                         <div className="flex items-center gap-1.5">
-                            <div className="h-2.5 w-2.5 rotate-45 bg-indigo-600" />
-                            <span className="text-muted-foreground">Milestone Target</span>
+                            <div className="h-2.5 w-2.5 rotate-45" />
+                            <span className="text-muted-foreground">Milestone target</span>
                         </div>
                         {showCriticalPath && (
                             <div className="flex items-center gap-1.5">
                                 <span className="h-3 w-3 rounded ring-2 ring-amber-500 bg-transparent" />
-                                <span className="text-amber-700 dark:text-amber-400 font-semibold">Critical Path</span>
+                                <span className="text-amber-700 dark:text-amber-400 font-semibold">Critical path</span>
                             </div>
                         )}
                     </div>
@@ -788,7 +788,7 @@ export function GanttChartView({
                 <DialogContent className="sm:max-w-[480px]">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <CalendarIcon className="h-5 w-5 text-indigo-700 dark:text-indigo-400" />
+                            <CalendarIcon className="h-5 w-5 text-muted-foreground" />
                             Reschedule Task ({rescheduleTask?.taskCode})
                         </DialogTitle>
                         <DialogDescription className="truncate">
@@ -800,8 +800,8 @@ export function GanttChartView({
                         <div className="space-y-4 py-2">
                             <div className="grid grid-cols-2 gap-3">
                                 <div className="space-y-1">
-                                    <Label className="text-xs font-semibold">Start Date</Label>
-                                    <Input aria-label="Start Date"
+                                    <Label className="text-xs font-semibold">Start date</Label>
+                                    <Input aria-label="Start date"
                                         type="date"
                                         value={rescheduleForm.startDate}
                                         onChange={(e) => setRescheduleForm({ ...rescheduleForm, startDate: e.target.value })}
@@ -810,8 +810,8 @@ export function GanttChartView({
                                 </div>
 
                                 <div className="space-y-1">
-                                    <Label className="text-xs font-semibold">Due Date</Label>
-                                    <Input aria-label="Due Date"
+                                    <Label className="text-xs font-semibold">Due date</Label>
+                                    <Input aria-label="Due date"
                                         type="date"
                                         value={rescheduleForm.dueDate}
                                         onChange={(e) => setRescheduleForm({ ...rescheduleForm, dueDate: e.target.value })}
@@ -822,7 +822,7 @@ export function GanttChartView({
 
                             {/* Quick 1-Click Postpone Buttons */}
                             <div className="space-y-1.5">
-                                <Label className="text-xs text-muted-foreground">Quick Date Adjustments</Label>
+                                <Label className="text-xs text-muted-foreground">Quick date adjustments</Label>
                                 <div className="flex items-center gap-2">
                                     <Button
                                         type="button"
@@ -866,9 +866,9 @@ export function GanttChartView({
                                         </SelectTrigger>
                                         <SelectContent>
                                             <SelectItem value="BACKLOG">Backlog</SelectItem>
-                                            <SelectItem value="TODO">To Do</SelectItem>
-                                            <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
-                                            <SelectItem value="IN_REVIEW">In Review</SelectItem>
+                                            <SelectItem value="TODO">To do</SelectItem>
+                                            <SelectItem value="IN_PROGRESS">In progress</SelectItem>
+                                            <SelectItem value="IN_REVIEW">In review</SelectItem>
                                             <SelectItem value="DONE">Done</SelectItem>
                                         </SelectContent>
                                     </Select>
@@ -894,16 +894,16 @@ export function GanttChartView({
                             </div>
 
                             <div className="space-y-1">
-                                <Label className="text-xs font-semibold">Linked Milestone</Label>
+                                <Label className="text-xs font-semibold">Linked milestone</Label>
                                 <Select
                                     value={rescheduleForm.milestoneId}
                                     onValueChange={(val) => setRescheduleForm({ ...rescheduleForm, milestoneId: val })}
                                 >
-                                    <SelectTrigger aria-label="Linked Milestone" className="text-xs">
+                                    <SelectTrigger aria-label="Linked milestone" className="text-xs">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="none">No Milestone</SelectItem>
+                                        <SelectItem value="none">No milestone</SelectItem>
                                         {milestones.map((m) => (
                                             <SelectItem key={m.id} value={m.id}>
                                                 {m.title}
@@ -926,7 +926,7 @@ export function GanttChartView({
                                     type="button"
                                     onClick={handleSaveReschedule}
                                     disabled={isSaving}
-                                    className="bg-indigo-600 hover:bg-indigo-700 text-white"
+                                    className=""
                                 >
                                     {isSaving ? <RefreshCw className="h-4 w-4 animate-spin mr-2" /> : null}
                                     Save Changes

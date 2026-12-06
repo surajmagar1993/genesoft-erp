@@ -379,8 +379,8 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                 )
             case "ON_LEAVE":
                 return (
-                    <Badge variant="outline" className="border-sky-500/40 bg-sky-50/50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-400">
-                        On Leave
+                    <Badge variant="outline">
+                        On leave
                     </Badge>
                 )
             case "RESIGNED":
@@ -416,8 +416,8 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                 )
             case "HALF_DAY":
                 return (
-                    <Badge variant="outline" className="border-purple-500/40 bg-purple-50/50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-400">
-                        Half Day
+                    <Badge variant="outline">
+                        Half day
                     </Badge>
                 )
             case "ABSENT":
@@ -428,13 +428,13 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                 )
             case "ON_LEAVE":
                 return (
-                    <Badge variant="outline" className="border-sky-500/40 bg-sky-50/50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-400">
-                        On Leave
+                    <Badge variant="outline">
+                        On leave
                     </Badge>
                 )
             case "HOLIDAY":
                 return (
-                    <Badge variant="outline" className="border-blue-500/40 bg-blue-50/50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400">
+                    <Badge variant="outline">
                         Holiday
                     </Badge>
                 )
@@ -480,13 +480,10 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div>
                     <div className="flex items-center gap-2">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                            <Users className="h-5 w-5" />
-                        </div>
                         <div>
-                            <h1 className="text-xl font-semibold tracking-tight">HR & Workforce Management</h1>
+                            <h1 className="text-xl font-semibold tracking-tight">HR</h1>
                             <p className="text-sm text-muted-foreground">
-                                Manage employee profiles, departments, daily attendance rosters, and leave approvals.
+                                Employees, departments, attendance and leave
                             </p>
                         </div>
                     </div>
@@ -509,17 +506,17 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                         variant="outline"
                         size="sm"
                         asChild
-                        className="bg-primary/10 text-primary hover:bg-primary/15 border-primary/20"
+                       
                     >
                         <Link href="/hr/portal">
                             <UserCheck className="mr-2 h-4 w-4" />
-                            Employee Portal
+                            Employee portal
                         </Link>
                     </Button>
                     {parts.performance && <Button variant="outline" size="sm" asChild>
                         <Link href="/hr/performance">
                             <Award className="mr-2 h-4 w-4" />
-                            Performance & Training
+                            Performance & training
                         </Link>
                     </Button>}
                     {parts.recruitment && <Button variant="outline" size="sm" asChild>
@@ -534,7 +531,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                         onClick={() => handleOpenAttendanceFor()}
                     >
                         <Clock className="mr-2 h-4 w-4" />
-                        Mark Attendance
+                        Mark attendance
                     </Button>
                     <Button
                         variant="outline"
@@ -547,12 +544,12 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                         }}
                     >
                         <Calendar className="mr-2 h-4 w-4" />
-                        Apply Leave
+                        Apply leave
                     </Button>
                     <Button size="sm" asChild>
                         <Link href="/hr/employees/new">
                             <UserPlus className="mr-2 h-4 w-4" />
-                            Add Employee
+                            Add employee
                         </Link>
                     </Button>
                 </div>
@@ -563,11 +560,9 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                 <Card className="border-border/60 shadow-xs">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <CardTitle className="text-sm font-medium text-muted-foreground">
-                            Total Headcount
+                            Total headcount
                         </CardTitle>
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-500/10 text-blue-700 dark:text-blue-400">
-                            <Users className="h-4 w-4" />
-                        </div>
+                        <Users className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-semibold">
@@ -582,11 +577,9 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                 <Card className="border-border/60 shadow-xs">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <CardTitle className="text-sm font-medium text-muted-foreground">
-                            Present Today
+                            Present today
                         </CardTitle>
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
-                            <UserCheck className="h-4 w-4" />
-                        </div>
+                        <UserCheck className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-semibold">
@@ -601,11 +594,9 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                 <Card className="border-border/60 shadow-xs">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <CardTitle className="text-sm font-medium text-muted-foreground">
-                            Pending Leaves
+                            Pending leaves
                         </CardTitle>
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400">
-                            <CalendarDays className="h-4 w-4" />
-                        </div>
+                        <CalendarDays className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-semibold">
@@ -620,11 +611,9 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                 <Card className="border-border/60 shadow-xs">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <CardTitle className="text-sm font-medium text-muted-foreground">
-                            Departments & Teams
+                            Departments & teams
                         </CardTitle>
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-purple-500/10 text-purple-700 dark:text-purple-400">
-                            <Building2 className="h-4 w-4" />
-                        </div>
+                        <Building2 className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-semibold">
@@ -670,7 +659,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                             <span>Organization</span>
                         </TabsTrigger>
                         <TabsTrigger value="payroll" className="flex items-center gap-2">
-                            <DollarSign className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
+                            <DollarSign className="h-4 w-4 text-muted-foreground" />
                             <span>Payroll</span>
                             {payrollData && payrollData.telemetry.pendingApprovals > 0 && (
                                 <Badge variant="secondary" className="ml-1 px-1.5 py-0 text-xs bg-emerald-500/20 text-emerald-700 dark:text-emerald-400">
@@ -687,7 +676,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                         <CardHeader className="pb-3">
                             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                                 <div>
-                                    <CardTitle>Employee Roster</CardTitle>
+                                    <CardTitle>Employee roster</CardTitle>
                                     <CardDescription>
                                         Verified workforce profiles, reporting hierarchy, and job assignments.
                                     </CardDescription>
@@ -707,7 +696,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                             <SelectValue placeholder="Department" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="all">All Departments</SelectItem>
+                                            <SelectItem value="all">All departments</SelectItem>
                                             {initialData.departments.map((d) => (
                                                 <SelectItem key={d.id} value={d.id}>
                                                     {d.name}
@@ -720,10 +709,10 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                             <SelectValue placeholder="Status" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="all">All Statuses</SelectItem>
+                                            <SelectItem value="all">All statuses</SelectItem>
                                             <SelectItem value="ACTIVE">Active</SelectItem>
                                             <SelectItem value="PROBATION">Probation</SelectItem>
-                                            <SelectItem value="ON_LEAVE">On Leave</SelectItem>
+                                            <SelectItem value="ON_LEAVE">On leave</SelectItem>
                                             <SelectItem value="RESIGNED">Resigned</SelectItem>
                                             <SelectItem value="TERMINATED">Terminated</SelectItem>
                                         </SelectContent>
@@ -746,7 +735,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                     <Button size="sm" asChild>
                                         <Link href="/hr/employees/new">
                                             <UserPlus className="mr-2 h-4 w-4" />
-                                            Add Employee
+                                            Add employee
                                         </Link>
                                     </Button>
                                 </div>
@@ -757,9 +746,9 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                             <TableRow>
                                                 <TableHead>Employee</TableHead>
                                                 <TableHead>Contact</TableHead>
-                                                <TableHead>Department & Role</TableHead>
+                                                <TableHead>Department & role</TableHead>
                                                 <TableHead>Type</TableHead>
-                                                <TableHead>Joined Date</TableHead>
+                                                <TableHead>Joined date</TableHead>
                                                 <TableHead>Status</TableHead>
                                                 <TableHead className="text-right">Actions</TableHead>
                                             </TableRow>
@@ -804,8 +793,8 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                                                     {emp.departmentName}
                                                                 </Badge>
                                                             ) : (
-                                                                <span className="text-xs text-muted-foreground italic">
-                                                                    No Department
+                                                                <span className="text-xs text-muted-foreground">
+                                                                    No department
                                                                 </span>
                                                             )}
                                                             <div className="text-xs text-muted-foreground">
@@ -832,7 +821,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                                                     setSelectedEmployee(emp)
                                                                     setIsViewEmployeeOpen(true)
                                                                 }}
-                                                                title="View 360 Profile"
+                                                                title="View 360 profile"
                                                             >
                                                                 <Eye className="h-4 w-4" />
                                                             </Button>
@@ -840,7 +829,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                                                 variant="ghost"
                                                                 size="icon"
                                                                 className="h-8 w-8"
-                                                                title="Edit Profile"
+                                                                title="Edit profile"
                                                                 aria-label={`Edit ${emp.displayName}`}
                                                                 asChild
                                                             >
@@ -875,7 +864,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                         <CardHeader className="pb-3">
                             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                                 <div>
-                                    <CardTitle>Attendance Register</CardTitle>
+                                    <CardTitle>Attendance register</CardTitle>
                                     <CardDescription>
                                         Daily presence tracking, shift hours, and punctuality monitoring.
                                     </CardDescription>
@@ -901,7 +890,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                         onClick={() => handleOpenAttendanceFor()}
                                     >
                                         <Clock className="mr-2 h-4 w-4" />
-                                        Record Entry
+                                        Record entry
                                     </Button>
                                 </div>
                             </div>
@@ -910,7 +899,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                             {/* Daily Statistics Summary Bar */}
                             <div className="grid grid-cols-2 gap-2 sm:grid-cols-6 text-center">
                                 <div className="rounded-lg border p-2.5 bg-muted/20">
-                                    <div className="text-xs text-muted-foreground">Total Marked</div>
+                                    <div className="text-xs text-muted-foreground">Total marked</div>
                                     <div className="text-lg font-semibold">{attendanceStats.totalMarked}</div>
                                 </div>
                                 <div className="rounded-lg border p-2.5 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
@@ -921,16 +910,16 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                     <div className="text-xs font-medium">Late</div>
                                     <div className="text-lg font-semibold">{attendanceStats.late}</div>
                                 </div>
-                                <div className="rounded-lg border p-2.5 bg-purple-500/10 text-purple-700 dark:text-purple-400">
-                                    <div className="text-xs font-medium">Half Day</div>
+                                <div className="rounded-lg border p-2.5">
+                                    <div className="text-xs font-medium">Half day</div>
                                     <div className="text-lg font-semibold">{attendanceStats.halfDay}</div>
                                 </div>
                                 <div className="rounded-lg border p-2.5 bg-red-500/10 text-red-700 dark:text-red-400">
                                     <div className="text-xs font-medium">Absent</div>
                                     <div className="text-lg font-semibold">{attendanceStats.absent}</div>
                                 </div>
-                                <div className="rounded-lg border p-2.5 bg-sky-500/10 text-sky-700 dark:text-sky-400">
-                                    <div className="text-xs font-medium">On Leave</div>
+                                <div className="rounded-lg border p-2.5">
+                                    <div className="text-xs font-medium">On leave</div>
                                     <div className="text-lg font-semibold">{attendanceStats.onLeave}</div>
                                 </div>
                             </div>
@@ -944,7 +933,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                     </p>
                                     <Button size="sm" onClick={() => handleOpenAttendanceFor()}>
                                         <Plus className="mr-2 h-4 w-4" />
-                                        Record Attendance Now
+                                        Record attendance now
                                     </Button>
                                 </div>
                             ) : (
@@ -957,7 +946,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                                 <TableHead>Status</TableHead>
                                                 <TableHead>Check-In</TableHead>
                                                 <TableHead>Check-Out</TableHead>
-                                                <TableHead>Working Hours</TableHead>
+                                                <TableHead>Working hours</TableHead>
                                                 <TableHead>Notes</TableHead>
                                                 <TableHead className="text-right">Actions</TableHead>
                                             </TableRow>
@@ -1019,7 +1008,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                         <CardHeader className="pb-3">
                             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                                 <div>
-                                    <CardTitle>Leave Requests & Approvals</CardTitle>
+                                    <CardTitle>Leave requests & approvals</CardTitle>
                                     <CardDescription>
                                         Track vacation requests, sick leaves, and custom manager approval decisions.
                                     </CardDescription>
@@ -1030,8 +1019,8 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                             <SelectValue placeholder="Status" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="all">All Requests</SelectItem>
-                                            <SelectItem value="PENDING">Pending Only</SelectItem>
+                                            <SelectItem value="all">All requests</SelectItem>
+                                            <SelectItem value="PENDING">Pending only</SelectItem>
                                             <SelectItem value="APPROVED">Approved</SelectItem>
                                             <SelectItem value="REJECTED">Rejected</SelectItem>
                                         </SelectContent>
@@ -1046,7 +1035,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                         }}
                                     >
                                         <Calendar className="mr-2 h-4 w-4" />
-                                        Apply Leave
+                                        Apply leave
                                     </Button>
                                 </div>
                             </div>
@@ -1069,7 +1058,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                         }}
                                     >
                                         <Plus className="mr-2 h-4 w-4" />
-                                        Submit Leave Request
+                                        Submit leave request
                                     </Button>
                                 </div>
                             ) : (
@@ -1078,7 +1067,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                         <TableHeader>
                                             <TableRow>
                                                 <TableHead>Employee</TableHead>
-                                                <TableHead>Leave Type</TableHead>
+                                                <TableHead>Leave type</TableHead>
                                                 <TableHead>Period</TableHead>
                                                 <TableHead className="text-center">Days</TableHead>
                                                 <TableHead>Reason</TableHead>
@@ -1134,7 +1123,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                                                 </Button></RequireRole>
                                                             </div>
                                                         ) : (
-                                                            <span className="text-xs text-muted-foreground italic">
+                                                            <span className="text-xs text-muted-foreground">
                                                                 Resolved
                                                             </span>
                                                         )}
@@ -1166,7 +1155,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                 onClick={() => setIsDepartmentDialogOpen(true)}
                             >
                                 <Plus className="mr-2 h-4 w-4" />
-                                Add Department
+                                Add department
                             </Button>
                         </div>
 
@@ -1208,7 +1197,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                     <div className="space-y-4 pt-4 border-t border-border/40">
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                             <div>
-                                <h3 className="text-lg font-semibold tracking-tight">Job Designations</h3>
+                                <h3 className="text-lg font-semibold tracking-tight">Job designations</h3>
                                 <p className="text-xs text-muted-foreground">
                                     Standard job titles and role specifications mapped to departments.
                                 </p>
@@ -1219,7 +1208,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                 onClick={() => setIsDesignationDialogOpen(true)}
                             >
                                 <Plus className="mr-2 h-4 w-4" />
-                                Add Designation
+                                Add designation
                             </Button>
                         </div>
 
@@ -1227,7 +1216,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                             <Table>
                                 <TableHeader>
                                     <TableRow>
-                                        <TableHead>Designation Title</TableHead>
+                                        <TableHead>Designation title</TableHead>
                                         <TableHead>Department</TableHead>
                                         <TableHead>Description</TableHead>
                                         <TableHead className="text-right">Headcount</TableHead>
@@ -1282,7 +1271,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
                             <Clock className="h-5 w-5 text-primary" />
-                            Record Attendance Log
+                            Record attendance log
                         </DialogTitle>
                         <DialogDescription>
                             Mark check-in/out timestamps and presence status for employee.
@@ -1329,15 +1318,15 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                     <SelectContent>
                                         <SelectItem value="PRESENT">Present</SelectItem>
                                         <SelectItem value="LATE">Late</SelectItem>
-                                        <SelectItem value="HALF_DAY">Half Day</SelectItem>
+                                        <SelectItem value="HALF_DAY">Half day</SelectItem>
                                         <SelectItem value="ABSENT">Absent</SelectItem>
-                                        <SelectItem value="ON_LEAVE">On Leave</SelectItem>
+                                        <SelectItem value="ON_LEAVE">On leave</SelectItem>
                                         <SelectItem value="HOLIDAY">Holiday</SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
                             <div className="space-y-1">
-                                <Label htmlFor="att-cin">Check-In Time</Label>
+                                <Label htmlFor="att-cin">Check-In time</Label>
                                 <Input
                                     id="att-cin"
                                     type="time"
@@ -1346,7 +1335,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                 />
                             </div>
                             <div className="space-y-1">
-                                <Label htmlFor="att-cout">Check-Out Time</Label>
+                                <Label htmlFor="att-cout">Check-Out time</Label>
                                 <Input
                                     id="att-cout"
                                     type="time"
@@ -1357,7 +1346,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                         </div>
 
                         <div className="space-y-1">
-                            <Label htmlFor="att-n">Notes / Remarks</Label>
+                            <Label htmlFor="att-n">Notes / remarks</Label>
                             <Input
                                 id="att-n"
                                 placeholder="Add notes"
@@ -1384,7 +1373,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                 ) : (
                                     <>
                                         <Check className="mr-2 h-4 w-4" />
-                                        Save Attendance
+                                        Save attendance
                                     </>
                                 )}
                             </Button>
@@ -1399,7 +1388,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
                             <Calendar className="h-5 w-5 text-primary" />
-                            Submit Leave Application
+                            Submit leave application
                         </DialogTitle>
                         <DialogDescription>
                             Apply for time off or formal vacation leave for manager approval.
@@ -1452,7 +1441,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
 
                         <div className="grid gap-3 sm:grid-cols-2">
                             <div className="space-y-1">
-                                <Label htmlFor="lv-st">Start Date</Label>
+                                <Label htmlFor="lv-st">Start date</Label>
                                 <Input
                                     id="lv-st"
                                     type="date"
@@ -1462,7 +1451,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                 />
                             </div>
                             <div className="space-y-1">
-                                <Label htmlFor="lv-ed">End Date</Label>
+                                <Label htmlFor="lv-ed">End date</Label>
                                 <Input
                                     id="lv-ed"
                                     type="date"
@@ -1475,7 +1464,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                         </div>
 
                         <div className="space-y-1">
-                            <Label htmlFor="lv-rsn">Reason for Leave</Label>
+                            <Label htmlFor="lv-rsn">Reason for leave</Label>
                             <Textarea
                                 id="lv-rsn"
                                 placeholder="Explain time-off requirements..."
@@ -1504,7 +1493,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                 ) : (
                                     <>
                                         <Check className="mr-2 h-4 w-4" />
-                                        Submit Request
+                                        Submit request
                                     </>
                                 )}
                             </Button>
@@ -1519,7 +1508,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
                             <Building2 className="h-5 w-5 text-primary" />
-                            Create Department
+                            Create department
                         </DialogTitle>
                         <DialogDescription>
                             Add an organizational functional division to categorize employees.
@@ -1528,7 +1517,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
 
                     <form onSubmit={handleCreateDeptSubmit} className="space-y-4">
                         <div className="space-y-1">
-                            <Label htmlFor="d-name">Department Name</Label>
+                            <Label htmlFor="d-name">Department name</Label>
                             <Input
                                 id="d-name"
                                 placeholder="Enter department name"
@@ -1539,7 +1528,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                         </div>
 
                         <div className="space-y-1">
-                            <Label htmlFor="d-code">Department Code</Label>
+                            <Label htmlFor="d-code">Department code</Label>
                             <Input
                                 id="d-code"
                                 placeholder="Enter short code"
@@ -1549,7 +1538,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                         </div>
 
                         <div className="space-y-1">
-                            <Label htmlFor="d-mgr">Department Head / Manager</Label>
+                            <Label htmlFor="d-mgr">Department head / manager</Label>
                             <Select value={deptManagerId} onValueChange={setDeptManagerId}>
                                 <SelectTrigger id="d-mgr">
                                     <SelectValue placeholder="Select manager" />
@@ -1593,7 +1582,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                 ) : (
                                     <>
                                         <Check className="mr-2 h-4 w-4" />
-                                        Create Department
+                                        Create department
                                     </>
                                 )}
                             </Button>
@@ -1608,7 +1597,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
                             <Briefcase className="h-5 w-5 text-primary" />
-                            Create Designation
+                            Create designation
                         </DialogTitle>
                         <DialogDescription>
                             Define a standard job role or position title.
@@ -1617,7 +1606,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
 
                     <form onSubmit={handleCreateDesigSubmit} className="space-y-4">
                         <div className="space-y-1">
-                            <Label htmlFor="des-title">Job Title</Label>
+                            <Label htmlFor="des-title">Job title</Label>
                             <Input
                                 id="des-title"
                                 placeholder="Enter designation title"
@@ -1644,7 +1633,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                         </div>
 
                         <div className="space-y-1">
-                            <Label htmlFor="des-desc">Role Description</Label>
+                            <Label htmlFor="des-desc">Role description</Label>
                             <Textarea
                                 id="des-desc"
                                 placeholder="Enter role responsibilities..."
@@ -1672,7 +1661,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                 ) : (
                                     <>
                                         <Check className="mr-2 h-4 w-4" />
-                                        Create Designation
+                                        Create designation
                                     </>
                                 )}
                             </Button>
@@ -1704,7 +1693,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                             <div className="grid gap-4 sm:grid-cols-2 rounded-lg border p-4 bg-muted/20">
                                 <div>
                                     <span className="text-xs font-semibold text-muted-foreground block mb-1">
-                                        Organizational Assignment
+                                        Organizational assignment
                                     </span>
                                     <div className="font-semibold text-base">
                                         {selectedEmployee.designationTitle || "Staff Role"}
@@ -1718,7 +1707,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                 </div>
                                 <div>
                                     <span className="text-xs font-semibold text-muted-foreground block mb-1">
-                                        Employment & Compensation
+                                        Employment & compensation
                                     </span>
                                     <div>
                                         Type:{" "}
@@ -1740,7 +1729,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                             {/* Contact Details */}
                             <div className="space-y-2 border-t pt-3">
                                 <span className="text-xs font-semibold text-muted-foreground block">
-                                    Contact & Location
+                                    Contact & location
                                 </span>
                                 <div className="grid gap-3 sm:grid-cols-2">
                                     <div className="flex items-center gap-2">
@@ -1768,7 +1757,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                             {Boolean(selectedEmployee.emergencyContact?.name) && (
                                 <div className="space-y-1 border-t pt-3 text-xs">
                                     <span className="font-semibold text-muted-foreground block">
-                                        Emergency Contact
+                                        Emergency contact
                                     </span>
                                     <div>
                                         {String(selectedEmployee.emergencyContact?.name ?? "")} •{" "}
@@ -1791,7 +1780,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                 <Button size="sm" asChild>
                                     <Link href={`/hr/employees/${selectedEmployee.id}/edit`}>
                                         <Pencil className="mr-1 h-3.5 w-3.5" />
-                                        Edit Profile
+                                        Edit profile
                                     </Link>
                                 </Button>
                             </DialogFooter>

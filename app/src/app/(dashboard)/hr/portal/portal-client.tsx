@@ -230,14 +230,14 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                     {employee.employeeNumber}
                                 </Badge>
                             </div>
-                            <p className="text-xs text-indigo-200 mt-1 flex items-center gap-2">
+                            <p className="text-xs mt-1 flex items-center gap-2">
                                 <Briefcase className="h-3.5 w-3.5" />
                                 <span>{employee.designationTitle || "Staff Member"}</span>
                                 <span>•</span>
                                 <Building2 className="h-3.5 w-3.5" />
                                 <span>{employee.departmentName || "General Operations"}</span>
                             </p>
-                            <div className="flex items-center gap-4 mt-2 text-xs text-indigo-200/80">
+                            <div className="flex items-center gap-4 mt-2 text-xs">
                                 <span className="flex items-center gap-1"><Mail className="h-3 w-3" /> {employee.email}</span>
                                 {employee.phone && <span className="flex items-center gap-1"><Phone className="h-3 w-3" /> {employee.phone}</span>}
                                 {employee.managerName && <span>Reporting to: <strong className="text-white">{employee.managerName}</strong></span>}
@@ -248,7 +248,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                     {/* Manager preview switcher */}
                     {data.allEmployees.length > 1 && (
                         <div className="bg-white/10 backdrop-blur-md rounded-lg p-2 border border-white/15 w-full md:w-auto min-w-[220px]">
-                            <Label className="text-xs font-semibold text-indigo-200 block mb-1">
+                            <Label className="text-xs font-semibold block mb-1">
                                 Manager View: Switch Employee
                             </Label>
                             <Select
@@ -277,9 +277,9 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                 <Card>
                     <CardHeader className="p-4 pb-2">
                         <CardDescription className="text-xs flex items-center gap-1">
-                            <Clock className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" /> Logged Hours (MTD)
+                            <Clock className="h-3.5 w-3.5 text-muted-foreground" /> Logged Hours (MTD)
                         </CardDescription>
-                        <CardTitle className="text-2xl font-semibold font-mono text-foreground">
+                        <CardTitle className="text-2xl font-semibold tabular-nums text-foreground">
                             {monthlyStats.totalHours} hrs
                         </CardTitle>
                     </CardHeader>
@@ -291,9 +291,9 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                 <Card>
                     <CardHeader className="p-4 pb-2">
                         <CardDescription className="text-xs flex items-center gap-1">
-                            <CalendarDays className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" /> Available Leaves
+                            <CalendarDays className="h-3.5 w-3.5 text-muted-foreground" /> Available leaves
                         </CardDescription>
-                        <CardTitle className="text-2xl font-semibold font-mono text-emerald-700 dark:text-emerald-400">
+                        <CardTitle className="text-2xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
                             {leaveBalances.reduce((a, b) => a + (b.available ?? 0), 0)} days
                         </CardTitle>
                     </CardHeader>
@@ -305,9 +305,9 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                 <Card>
                     <CardHeader className="p-4 pb-2">
                         <CardDescription className="text-xs flex items-center gap-1">
-                            <CheckSquare className="h-3.5 w-3.5 text-purple-700 dark:text-purple-400" /> Active Tasks
+                            <CheckSquare className="h-3.5 w-3.5 text-muted-foreground" /> Active tasks
                         </CardDescription>
-                        <CardTitle className="text-2xl font-semibold font-mono text-foreground">
+                        <CardTitle className="text-2xl font-semibold tabular-nums text-foreground">
                             {tasks.filter(t => t.status !== "DONE").length}
                         </CardTitle>
                     </CardHeader>
@@ -319,9 +319,9 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                 <Card>
                     <CardHeader className="p-4 pb-2">
                         <CardDescription className="text-xs flex items-center gap-1">
-                            <DollarSign className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" /> Last Take-Home
+                            <DollarSign className="h-3.5 w-3.5 text-muted-foreground" /> Last Take-Home
                         </CardDescription>
-                        <CardTitle className="text-2xl font-semibold font-mono text-foreground">
+                        <CardTitle className="text-2xl font-semibold tabular-nums text-foreground">
                             {payslips[0] ? `${formatMoney(Number(payslips[0].netSalary))}` : "—"}
                         </CardTitle>
                     </CardHeader>
@@ -369,7 +369,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
             <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
                 <TabsList className="bg-muted/60 p-1">
                     <TabsTrigger value="attendance" className="flex items-center gap-1.5 text-xs">
-                        <Clock className="h-3.5 w-3.5" /> Shift &amp; Clock Desk
+                        <Clock className="h-3.5 w-3.5" /> Shift &amp; clock desk
                     </TabsTrigger>
                     <TabsTrigger value="leaves" className="flex items-center gap-1.5 text-xs">
                         <CalendarDays className="h-3.5 w-3.5" /> Leave Management ({leaveRequests.length})
@@ -397,7 +397,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                             <CardHeader className="pb-3">
                                 <CardTitle className="text-base flex items-center justify-between">
                                     <span className="flex items-center gap-2">
-                                        <Clock className="h-4 w-4 text-primary" /> Real-Time Web Timeclock
+                                        <Clock className="h-4 w-4 text-primary" /> Real-Time web timeclock
                                     </span>
                                     <Badge variant="outline" className="text-xs text-primary border-primary/30">
                                         LIVE
@@ -432,7 +432,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                     </div>
                                     <div className="flex justify-between items-center py-1.5 border-b">
                                         <span className="text-muted-foreground">Working Hours Today:</span>
-                                        <span className="font-mono font-semibold text-primary">
+                                        <span className="tabular-nums font-semibold text-primary">
                                             {todayAttendance?.workingHours ? `${todayAttendance.workingHours} hrs` : "—"}
                                         </span>
                                     </div>
@@ -474,7 +474,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                     )}
                                     {isClockedOutToday && (
                                         <div className="p-3 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-lg text-center text-xs text-emerald-800 dark:text-emerald-300 font-medium">
-                                            ✓ Day logged. Ask for a correction below if the times are wrong.
+                                            Day logged. Ask for a correction below if the times are wrong.
                                         </div>
                                     )}
                                 </div>
@@ -530,7 +530,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                     <Card>
                         <CardHeader className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b">
                             <div>
-                                <CardTitle className="text-base">Leave Applications &amp; History</CardTitle>
+                                <CardTitle className="text-base">Leave applications &amp; history</CardTitle>
                                 <CardDescription className="text-xs">
                                     Review submitted time-off requests and manager approval status.
                                 </CardDescription>
@@ -540,7 +540,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                 onClick={() => setOpenLeaveModal(true)}
                                 className="h-8 text-xs gap-1.5"
                             >
-                                <Plus className="h-3.5 w-3.5" /> Apply for Leave
+                                <Plus className="h-3.5 w-3.5" /> Apply for leave
                             </Button>
                         </CardHeader>
                         <CardContent className="p-0">
@@ -548,7 +548,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                 <table className="w-full text-xs text-left">
                                     <thead className="bg-muted/40 border-b text-muted-foreground text-xs">
                                         <tr>
-                                            <th className="py-2.5 px-4">Leave Type</th>
+                                            <th className="py-2.5 px-4">Leave type</th>
                                             <th className="py-2.5 px-4">Dates</th>
                                             <th className="py-2.5 px-4 text-center">Days</th>
                                             <th className="py-2.5 px-4">Reason</th>
@@ -573,7 +573,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                                         {format(new Date(req.startDate), "dd MMM yyyy")}
                                                         {req.startDate !== req.endDate && ` - ${format(new Date(req.endDate), "dd MMM yyyy")}`}
                                                     </td>
-                                                    <td className="py-2.5 px-4 text-center font-mono font-semibold">
+                                                    <td className="py-2.5 px-4 text-center tabular-nums font-semibold">
                                                         {req.days}d
                                                     </td>
                                                     <td className="py-2.5 px-4 text-muted-foreground max-w-xs truncate">
@@ -613,7 +613,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                     <Card>
                         <CardHeader className="p-4 border-b">
                             <CardTitle className="text-base flex items-center justify-between">
-                                <span>Monthly Payslips &amp; Tax Records</span>
+                                <span>Monthly payslips &amp; tax records</span>
                                 <Badge variant="secondary" className="text-xs">
                                     {payslips.length} Slips Available
                                 </Badge>
@@ -627,10 +627,10 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                 <table className="w-full text-xs text-left">
                                     <thead className="bg-muted/40 border-b text-muted-foreground text-xs">
                                         <tr>
-                                            <th className="py-2.5 px-4">Slip Number</th>
-                                            <th className="py-2.5 px-4">Pay Period</th>
-                                            <th className="py-2.5 px-4 text-right">Gross Pay</th>
-                                            <th className="py-2.5 px-4 text-right">Total Deductions</th>
+                                            <th className="py-2.5 px-4">Slip number</th>
+                                            <th className="py-2.5 px-4">Pay period</th>
+                                            <th className="py-2.5 px-4 text-right">Gross pay</th>
+                                            <th className="py-2.5 px-4 text-right">Total deductions</th>
                                             <th className="py-2.5 px-4 text-right">Net Take-Home</th>
                                             <th className="py-2.5 px-4 text-center">Status</th>
                                             <th className="py-2.5 px-4 text-right">Action</th>
@@ -652,13 +652,13 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                                     <td className="py-2.5 px-4 font-medium text-foreground">
                                                         {format(new Date(slip.periodYear, slip.periodMonth - 1, 1), "MMMM yyyy")}
                                                     </td>
-                                                    <td className="py-2.5 px-4 text-right font-mono">
+                                                    <td className="py-2.5 px-4 text-right tabular-nums">
                                                         {formatMoney(Number(slip.totalGross))}
                                                     </td>
-                                                    <td className="py-2.5 px-4 text-right font-mono text-rose-700 dark:text-rose-400">
+                                                    <td className="py-2.5 px-4 text-right tabular-nums text-rose-700 dark:text-rose-400">
                                                         - {formatMoney(Number(slip.totalDeductions))}
                                                     </td>
-                                                    <td className="py-2.5 px-4 text-right font-mono font-semibold text-foreground">
+                                                    <td className="py-2.5 px-4 text-right tabular-nums font-semibold text-foreground">
                                                         {formatMoney(Number(slip.netSalary))}
                                                     </td>
                                                     <td className="py-2.5 px-4 text-center">
@@ -673,7 +673,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                                             className="h-7 text-xs gap-1"
                                                             onClick={() => setSelectedPayslip(slip)}
                                                         >
-                                                            <FileText className="h-3 w-3" /> View Slip
+                                                            <FileText className="h-3 w-3" /> View slip
                                                         </Button>
                                                     </td>
                                                 </tr>
@@ -702,7 +702,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                     <Card>
                         <CardHeader className="p-4 border-b">
                             <CardTitle className="text-base flex items-center justify-between">
-                                <span>Assigned Project Deliverables</span>
+                                <span>Assigned project deliverables</span>
                                 <Badge variant="secondary" className="text-xs">
                                     {tasks.length} Total Tasks
                                 </Badge>
@@ -716,12 +716,12 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                 <table className="w-full text-xs text-left">
                                     <thead className="bg-muted/40 border-b text-muted-foreground text-xs">
                                         <tr>
-                                            <th className="py-2.5 px-4">Task Code</th>
+                                            <th className="py-2.5 px-4">Task code</th>
                                             <th className="py-2.5 px-4">Title</th>
                                             <th className="py-2.5 px-4">Project</th>
-                                            <th className="py-2.5 px-4">Due Date</th>
+                                            <th className="py-2.5 px-4">Due date</th>
                                             <th className="py-2.5 px-4 text-center">Priority</th>
-                                            <th className="py-2.5 px-4 text-right">Status Action</th>
+                                            <th className="py-2.5 px-4 text-right">Status action</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-border/60">
@@ -772,9 +772,9 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                                             </SelectTrigger>
                                                             <SelectContent>
                                                                 <SelectItem value="BACKLOG">Backlog</SelectItem>
-                                                                <SelectItem value="TODO">To Do</SelectItem>
-                                                                <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
-                                                                <SelectItem value="IN_REVIEW">In Review</SelectItem>
+                                                                <SelectItem value="TODO">To do</SelectItem>
+                                                                <SelectItem value="IN_PROGRESS">In progress</SelectItem>
+                                                                <SelectItem value="IN_REVIEW">In review</SelectItem>
                                                                 <SelectItem value="DONE">Done</SelectItem>
                                                             </SelectContent>
                                                         </Select>
@@ -795,7 +795,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                 <DialogContent className="sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <CalendarDays className="h-5 w-5 text-primary" /> Apply for Leave
+                            <CalendarDays className="h-5 w-5 text-primary" /> Apply for leave
                         </DialogTitle>
                         <DialogDescription className="text-xs">
                             Submit a time-off request for manager approval.
@@ -831,8 +831,8 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
 
                         <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-semibold">Start Date</Label>
-                                <Input aria-label="Start Date" min={leaveMin} max={leaveMax}
+                                <Label className="text-xs font-semibold">Start date</Label>
+                                <Input aria-label="Start date" min={leaveMin} max={leaveMax}
                                     type="date"
                                     value={leaveForm.startDate}
                                     onChange={(e) => setLeaveForm({ ...leaveForm, startDate: e.target.value })}
@@ -841,8 +841,8 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-semibold">End Date</Label>
-                                <Input aria-label="End Date" min={leaveMin} max={leaveMax}
+                                <Label className="text-xs font-semibold">End date</Label>
+                                <Input aria-label="End date" min={leaveMin} max={leaveMax}
                                     type="date"
                                     value={leaveForm.halfDay ? leaveForm.startDate : leaveForm.endDate}
                                     disabled={leaveForm.halfDay}
@@ -855,12 +855,12 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
 
                         <div className="p-2.5 bg-muted/40 rounded-lg text-xs flex justify-between items-center text-muted-foreground">
                             <span>Calculated Business Days:</span>
-                            <span className="font-semibold text-foreground font-mono">{calculatedLeaveDays} Day(s)</span>
+                            <span className="font-semibold text-foreground tabular-nums">{calculatedLeaveDays} Day(s)</span>
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label className="text-xs font-semibold">Reason for Leave</Label>
-                            <Textarea aria-label="Reason for Leave"
+                            <Label className="text-xs font-semibold">Reason for leave</Label>
+                            <Textarea aria-label="Reason for leave"
                                 placeholder="State the reason for taking time off..."
                                 value={leaveForm.reason}
                                 onChange={(e) => setLeaveForm({ ...leaveForm, reason: e.target.value })}
@@ -921,12 +921,12 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                             {/* Employee Info Header */}
                             <div className="grid grid-cols-2 p-3 bg-muted/40 rounded-lg gap-2 text-slate-700 dark:text-slate-300">
                                 <div>
-                                    <p className="text-xs text-muted-foreground font-semibold">Employee Name</p>
+                                    <p className="text-xs text-muted-foreground font-semibold">Employee name</p>
                                     <p className="font-semibold text-foreground text-sm">{employee.displayName}</p>
                                     <p className="text-xs text-muted-foreground mt-0.5">ID: {employee.employeeNumber}</p>
                                 </div>
                                 <div className="text-right">
-                                    <p className="text-xs text-muted-foreground font-semibold">Department &amp; Title</p>
+                                    <p className="text-xs text-muted-foreground font-semibold">Department &amp; title</p>
                                     <p className="font-medium text-foreground">{employee.designationTitle}</p>
                                     <p className="text-xs text-muted-foreground mt-0.5">{employee.departmentName}</p>
                                 </div>
@@ -941,7 +941,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                     </p>
                                     <div className="space-y-1.5 text-xs">
                                         <div className="flex justify-between">
-                                            <span className="text-muted-foreground">Basic Salary</span>
+                                            <span className="text-muted-foreground">Basic salary</span>
                                             <span className="font-mono font-medium">{formatMoney(Number(selectedPayslip.basicSalary))}</span>
                                         </div>
                                         <div className="flex justify-between">
@@ -949,11 +949,11 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                             <span className="font-mono font-medium">{formatMoney(Number(selectedPayslip.hra))}</span>
                                         </div>
                                         <div className="flex justify-between">
-                                            <span className="text-muted-foreground">Special Allowance</span>
+                                            <span className="text-muted-foreground">Special allowance</span>
                                             <span className="font-mono font-medium">{formatMoney(Number(selectedPayslip.specialAllowance))}</span>
                                         </div>
                                         <div className="pt-2 border-t flex justify-between font-semibold text-emerald-700 dark:text-emerald-400">
-                                            <span>Total Gross</span>
+                                            <span>Total gross</span>
                                             <span className="font-mono">{formatMoney(Number(selectedPayslip.totalGross))}</span>
                                         </div>
                                     </div>
@@ -962,7 +962,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                 {/* Deductions */}
                                 <div className="p-3 border rounded-lg space-y-2">
                                     <p className="font-semibold text-rose-700 dark:text-rose-400 text-xs border-b pb-1">
-                                        Statutory Deductions
+                                        Statutory deductions
                                     </p>
                                     <div className="space-y-1.5 text-xs">
                                         <div className="flex justify-between">
@@ -974,7 +974,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                             <span className="font-mono font-medium">{formatMoney(Number(selectedPayslip.esiEmployee))}</span>
                                         </div>
                                         <div className="flex justify-between">
-                                            <span className="text-muted-foreground">Professional Tax</span>
+                                            <span className="text-muted-foreground">Professional tax</span>
                                             <span className="font-mono font-medium">{formatMoney(Number(selectedPayslip.professionalTax))}</span>
                                         </div>
                                         <div className="flex justify-between">
@@ -982,7 +982,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                             <span className="font-mono font-medium">{formatMoney(Number(selectedPayslip.tdsDeduction))}</span>
                                         </div>
                                         <div className="pt-2 border-t flex justify-between font-semibold text-rose-700 dark:text-rose-400">
-                                            <span>Total Deductions</span>
+                                            <span>Total deductions</span>
                                             <span className="font-mono">{formatMoney(Number(selectedPayslip.totalDeductions))}</span>
                                         </div>
                                     </div>
@@ -991,13 +991,13 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
 
                             {/* Net Take-Home Callout */}
                             <div className="p-4 rounded-lg bg-primary/10 border border-primary/30 flex justify-between items-baseline">
-                                <span className="font-semibold text-sm text-foreground">Net Salary Payable</span>
+                                <span className="font-semibold text-sm text-foreground">Net salary payable</span>
                                 <span className="text-2xl font-semibold font-mono text-primary">
                                     {formatMoney(Number(selectedPayslip.netSalary))}
                                 </span>
                             </div>
 
-                            <p className="text-xs text-muted-foreground italic text-center">
+                            <p className="text-xs text-muted-foreground text-center">
                                 This is a computer-generated salary payslip authorized by the organization&apos;s payroll department.
                             </p>
                         </div>

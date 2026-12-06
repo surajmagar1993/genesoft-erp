@@ -442,9 +442,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Open purchase orders
                         </CardTitle>
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full">
-                            <ShoppingCart className="h-4 w-4" />
-                        </div>
+                        <ShoppingCart className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-semibold">
@@ -480,9 +478,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Active suppliers
                         </CardTitle>
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full">
-                            <Building2 className="h-4 w-4" />
-                        </div>
+                        <Building2 className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-semibold">

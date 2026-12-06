@@ -244,11 +244,11 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
     const getProjectStatusBadge = (status: ProjectStatus) => {
         switch (status) {
             case "PLANNING":
-                return <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800">Planning</Badge>
+                return <Badge variant="outline" className="">Planning</Badge>
             case "IN_PROGRESS":
-                return <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800">In Progress</Badge>
+                return <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800">In progress</Badge>
             case "ON_HOLD":
-                return <Badge variant="outline" className="bg-zinc-100 text-zinc-700 border-zinc-300 dark:bg-zinc-800 dark:text-zinc-300">On Hold</Badge>
+                return <Badge variant="outline" className="bg-zinc-100 text-zinc-700 border-zinc-300 dark:bg-zinc-800 dark:text-zinc-300">On hold</Badge>
             case "COMPLETED":
                 return <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">Completed</Badge>
             case "CANCELLED":
@@ -263,7 +263,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
             case "HIGH":
                 return <Badge variant="outline" className="bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/40 dark:text-orange-400 text-xs font-semibold">High</Badge>
             case "MEDIUM":
-                return <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 text-xs">Medium</Badge>
+                return <Badge variant="outline" className="text-xs">Medium</Badge>
             case "LOW":
                 return <Badge variant="outline" className="bg-zinc-100 text-zinc-600 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 text-xs">Low</Badge>
         }
@@ -545,11 +545,10 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div>
                     <h1 className="text-xl font-semibold tracking-tight text-foreground flex items-center gap-2">
-                        <FolderKanban className="h-7 w-7 text-primary" />
-                        Projects & Task Delivery
+                        Projects
                     </h1>
                     <p className="text-sm text-muted-foreground mt-1">
-                        Agile sprint boards, deliverable milestones, team resource allocation, and billable timesheets.
+                        Tasks, milestones, people and billable time
                     </p>
                 </div>
 
@@ -587,7 +586,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                         onClick={() => setIsLogTimeOpen(true)}
                     >
                         <Clock className="h-4 w-4 mr-1.5" />
-                        Log Hours
+                        Log hours
                     </Button>
 
                     <Button
@@ -597,7 +596,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                         onClick={() => setIsCreateTaskOpen(true)}
                     >
                         <Plus className="h-4 w-4 mr-1.5" />
-                        Add Task
+                        Add task
                     </Button>
 
                     <Button
@@ -607,7 +606,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                     >
                         <Link href="/projects/new">
                             <Plus className="h-4 w-4 mr-1.5" />
-                            New Project
+                            New project
                         </Link>
                     </Button>
                 </div>
@@ -617,8 +616,8 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <Card className="shadow-sm">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Active Projects</CardTitle>
-                        <FolderKanban className="h-4 w-4 text-blue-700 dark:text-blue-400" />
+                        <CardTitle className="text-sm font-medium">Active projects</CardTitle>
+                        <FolderKanban className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-semibold text-foreground">
@@ -628,15 +627,15 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                             </span>
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
-                            {data.telemetry.completedProjects} delivered successfully
+                            {data.telemetry.completedProjects} completed
                         </p>
                     </CardContent>
                 </Card>
 
                 <Card className="shadow-sm">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Task Velocity</CardTitle>
-                        <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
+                        <CardTitle className="text-sm font-medium">Tasks done</CardTitle>
+                        <CheckCircle2 className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-semibold text-foreground">
@@ -651,7 +650,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                 className="h-1.5"
                             />
                             <p className="text-xs text-muted-foreground">
-                                {data.telemetry.inProgressTasks} active in flight • {data.telemetry.backlogTasks} queued
+                                {data.telemetry.inProgressTasks} in progress, {data.telemetry.backlogTasks} waiting
                             </p>
                         </div>
                     </CardContent>
@@ -659,8 +658,8 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
 
                 <Card className="shadow-sm">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Tracked Effort</CardTitle>
-                        <Clock className="h-4 w-4 text-purple-700 dark:text-purple-400" />
+                        <CardTitle className="text-sm font-medium">Tracked effort</CardTitle>
+                        <Clock className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-semibold text-foreground">
@@ -674,15 +673,15 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
 
                 <Card className="shadow-sm">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Portfolio Budget</CardTitle>
-                        <Coins className="h-4 w-4 text-amber-700 dark:text-amber-400" />
+                        <CardTitle className="text-sm font-medium">Budget</CardTitle>
+                        <Coins className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-semibold text-foreground">
                             {formatMoney(Number(data.telemetry.totalBudget))}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
-                            Across active client contracts
+                            Across active projects
                         </p>
                     </CardContent>
                 </Card>
@@ -693,15 +692,15 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                 <TabsList className="bg-muted/60 p-1">
                     <TabsTrigger value="kanban" className="flex items-center gap-1.5">
                         <FolderKanban className="h-4 w-4" />
-                        Kanban Board
+                        Board
                     </TabsTrigger>
                     <TabsTrigger value="gantt" className="flex items-center gap-1.5">
                         <Calendar className="h-4 w-4" />
-                        Gantt & Timeline
+                        Gantt & timeline
                     </TabsTrigger>
                     <TabsTrigger value="projects" className="flex items-center gap-1.5">
                         <Layers className="h-4 w-4" />
-                        Projects Directory ({data.projects.length})
+                        All projects ({data.projects.length})
                     </TabsTrigger>
                     <TabsTrigger value="milestones" className="flex items-center gap-1.5">
                         <Milestone className="h-4 w-4" />
@@ -709,11 +708,11 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                     </TabsTrigger>
                     <TabsTrigger value="team" className="flex items-center gap-1.5">
                         <Users className="h-4 w-4" />
-                        Resource Allocation
+                        Resource allocation
                     </TabsTrigger>
                     <TabsTrigger value="timesheet" className="flex items-center gap-1.5">
                         <Timer className="h-4 w-4" />
-                        Time Tracking & Logs ({scopedTimeEntries.length})
+                        Time logs ({scopedTimeEntries.length})
                     </TabsTrigger>
                 </TabsList>
 
@@ -738,7 +737,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                     <SelectValue placeholder="Priority" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="all">All Priorities</SelectItem>
+                                    <SelectItem value="all">All priorities</SelectItem>
                                     <SelectItem value="URGENT">Urgent</SelectItem>
                                     <SelectItem value="HIGH">High</SelectItem>
                                     <SelectItem value="MEDIUM">Medium</SelectItem>
@@ -763,9 +762,9 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                             const tasksInCol = kanbanColumns[colKey] || []
                             const colTitles: Record<ProjectTaskStatus, { title: string; color: string; border: string }> = {
                                 BACKLOG: { title: "Backlog", color: "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300", border: "border-zinc-200 dark:border-zinc-800" },
-                                TODO: { title: "To Do", color: "bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300", border: "border-blue-200 dark:border-blue-900" },
-                                IN_PROGRESS: { title: "In Progress", color: "bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300", border: "border-amber-200 dark:border-amber-900" },
-                                IN_REVIEW: { title: "In Review", color: "bg-purple-50 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300", border: "border-purple-200 dark:border-purple-900" },
+                                TODO: { title: "To do", color: "", border: "" },
+                                IN_PROGRESS: { title: "In progress", color: "bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300", border: "border-amber-200 dark:border-amber-900" },
+                                IN_REVIEW: { title: "In review", color: "", border: "" },
                                 DONE: { title: "Done", color: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300", border: "border-emerald-200 dark:border-emerald-900" },
                             }
 
@@ -826,7 +825,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                                         </span>
                                                         {task.milestoneTitle && (
                                                             <span className="px-1 py-0.5 bg-muted rounded truncate max-w-[110px]" title={task.milestoneTitle}>
-                                                                🎯 {task.milestoneTitle}
+                                                                {task.milestoneTitle}
                                                             </span>
                                                         )}
                                                     </div>
@@ -853,9 +852,9 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                                             </SelectTrigger>
                                                             <SelectContent>
                                                                 <SelectItem value="BACKLOG">Backlog</SelectItem>
-                                                                <SelectItem value="TODO">To Do</SelectItem>
-                                                                <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
-                                                                <SelectItem value="IN_REVIEW">In Review</SelectItem>
+                                                                <SelectItem value="TODO">To do</SelectItem>
+                                                                <SelectItem value="IN_PROGRESS">In progress</SelectItem>
+                                                                <SelectItem value="IN_REVIEW">In review</SelectItem>
                                                                 <SelectItem value="DONE">Done</SelectItem>
                                                             </SelectContent>
                                                         </Select>
@@ -910,13 +909,13 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
 
                             <Select value={statusFilter} onValueChange={setStatusFilter}>
                                 <SelectTrigger aria-label="Filter by status" className="w-36 h-9">
-                                    <SelectValue placeholder="All Status" />
+                                    <SelectValue placeholder="All status" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="all">All Statuses</SelectItem>
+                                    <SelectItem value="all">All statuses</SelectItem>
                                     <SelectItem value="PLANNING">Planning</SelectItem>
-                                    <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
-                                    <SelectItem value="ON_HOLD">On Hold</SelectItem>
+                                    <SelectItem value="IN_PROGRESS">In progress</SelectItem>
+                                    <SelectItem value="ON_HOLD">On hold</SelectItem>
                                     <SelectItem value="COMPLETED">Completed</SelectItem>
                                     <SelectItem value="CANCELLED">Cancelled</SelectItem>
                                 </SelectContent>
@@ -930,7 +929,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                         >
                             <Link href="/projects/new">
                                 <Plus className="h-4 w-4 mr-1.5" />
-                                Create Project
+                                Create project
                             </Link>
                         </Button>
                     </div>
@@ -941,9 +940,9 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                             <TableHeader>
                                 <TableRow>
                                     <TableHead className="w-[110px]">Code</TableHead>
-                                    <TableHead>Project & Scope</TableHead>
+                                    <TableHead>Project & scope</TableHead>
                                     <TableHead>Client</TableHead>
-                                    <TableHead>Lead Manager</TableHead>
+                                    <TableHead>Lead manager</TableHead>
                                     <TableHead>Priority</TableHead>
                                     <TableHead>Status</TableHead>
                                     <TableHead className="w-40">Progress</TableHead>
@@ -976,7 +975,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                                 {p.clientName ? (
                                                     <span className="text-xs font-medium">{p.clientName}</span>
                                                 ) : (
-                                                    <span className="text-xs text-muted-foreground italic">Internal</span>
+                                                    <span className="text-xs text-muted-foreground">Internal</span>
                                                 )}
                                             </TableCell>
                                             <TableCell>
@@ -996,7 +995,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                                     <Progress value={p.completionPercentage} className="h-1.5" aria-label={`${p.name} completion`} />
                                                 </div>
                                             </TableCell>
-                                            <TableCell className="text-right font-mono text-xs font-medium">
+                                            <TableCell className="text-right tabular-nums text-xs font-medium">
                                                 {p.budget ? `${formatMoney(Number(p.budget))}` : "—"}
                                             </TableCell>
                                             <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
@@ -1023,7 +1022,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                 <TabsContent value="milestones" className="space-y-4">
                     <div className="flex items-center justify-between bg-card p-3 rounded-lg border">
                         <div>
-                            <h3 className="text-sm font-semibold">Project Milestones & Key Results</h3>
+                            <h3 className="text-sm font-semibold">Project milestones & key results</h3>
                             <p className="text-xs text-muted-foreground">
                                 High-level deliverable deadlines and client phase acceptance markers.
                             </p>
@@ -1034,7 +1033,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                             onClick={() => setIsCreateMilestoneOpen(true)}
                         >
                             <Plus className="h-4 w-4 mr-1.5" />
-                            Add Milestone
+                            Add milestone
                         </Button>
                     </div>
 
@@ -1050,7 +1049,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                     onClick={() => setIsCreateMilestoneOpen(true)}
                                 >
                                     <Plus className="h-4 w-4 mr-1.5" />
-                                    Define First Milestone
+                                    Define first milestone
                                 </Button>
                             </div>
                         ) : (
@@ -1124,7 +1123,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                 <TabsContent value="team" className="space-y-4">
                     <div className="flex items-center justify-between bg-card p-3 rounded-lg border">
                         <div>
-                            <h3 className="text-sm font-semibold">Staff Resource Allocation</h3>
+                            <h3 className="text-sm font-semibold">Staff resource allocation</h3>
                             <p className="text-xs text-muted-foreground">
                                 Manage team members, project roles, and hourly charge-out rates from the employee directory.
                             </p>
@@ -1135,7 +1134,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                             onClick={() => setIsAddMemberOpen(true)}
                         >
                             <Plus className="h-4 w-4 mr-1.5" />
-                            Allocate Team Member
+                            Allocate team member
                         </Button>
                     </div>
 
@@ -1144,11 +1143,11 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                             <TableHeader>
                                 <TableRow>
                                     <TableHead>Employee</TableHead>
-                                    <TableHead>Staff Number</TableHead>
+                                    <TableHead>Staff number</TableHead>
                                     <TableHead>Department</TableHead>
-                                    <TableHead>Project Role</TableHead>
-                                    <TableHead className="text-right">Hourly Rate</TableHead>
-                                    <TableHead>Allocation Date</TableHead>
+                                    <TableHead>Project role</TableHead>
+                                    <TableHead className="text-right">Hourly rate</TableHead>
+                                    <TableHead>Allocation date</TableHead>
                                     <TableHead className="text-right">Actions</TableHead>
                                 </TableRow>
                             </TableHeader>
@@ -1177,7 +1176,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                                     {m.role}
                                                 </Badge>
                                             </TableCell>
-                                            <TableCell className="text-right font-mono text-xs font-semibold">
+                                            <TableCell className="text-right tabular-nums text-xs font-semibold">
                                                 {m.hourlyRate ? `${formatMoney(Number(m.hourlyRate))}/hr` : "—"}
                                             </TableCell>
                                             <TableCell className="text-xs text-muted-foreground">
@@ -1207,7 +1206,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                 <TabsContent value="timesheet" className="space-y-4">
                     <div className="flex items-center justify-between bg-card p-3 rounded-lg border">
                         <div>
-                            <h3 className="text-sm font-semibold">Timesheet Ledger</h3>
+                            <h3 className="text-sm font-semibold">Timesheet ledger</h3>
                             <p className="text-xs text-muted-foreground">
                                 Detailed log of hours invested by team members on project deliverables.
                             </p>
@@ -1227,7 +1226,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                 onClick={() => setIsLogTimeOpen(true)}
                             >
                                 <Clock className="h-4 w-4 mr-1.5" />
-                                Log Work Hours
+                                Log work hours
                             </Button>
                         </div>
                     </div>
@@ -1307,8 +1306,8 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                     <TableHead className="w-28">Date</TableHead>
                                     <TableHead>Employee</TableHead>
                                     <TableHead>Project</TableHead>
-                                    <TableHead>Task Ref</TableHead>
-                                    <TableHead>Work Summary</TableHead>
+                                    <TableHead>Task ref</TableHead>
+                                    <TableHead>Work summary</TableHead>
                                     <TableHead className="text-right">Hours</TableHead>
                                     <TableHead>Billing</TableHead>
                                     <TableHead className="text-right">Actions</TableHead>
@@ -1339,13 +1338,13 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                                         {te.taskCode}
                                                     </span>
                                                 ) : (
-                                                    <span className="text-xs text-muted-foreground italic">General</span>
+                                                    <span className="text-xs text-muted-foreground">General</span>
                                                 )}
                                             </TableCell>
                                             <TableCell className="text-xs max-w-md truncate">
                                                 {te.description}
                                             </TableCell>
-                                            <TableCell className="text-right font-mono font-semibold text-xs">
+                                            <TableCell className="text-right tabular-nums font-semibold text-xs">
                                                 {te.hours.toFixed(1)}h
                                             </TableCell>
                                             <TableCell>
@@ -1385,7 +1384,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
             <Dialog open={isCreateTaskOpen} onOpenChange={setIsCreateTaskOpen}>
                 <DialogContent className="sm:max-w-[520px]">
                     <DialogHeader>
-                        <DialogTitle>Create Task</DialogTitle>
+                        <DialogTitle>Create task</DialogTitle>
                         <DialogDescription>
                             Add a deliverable item to a project board with priority and assignee.
                         </DialogDescription>
@@ -1475,7 +1474,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
 
                         <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1.5">
-                                <Label htmlFor="task-est">Estimated Hours</Label>
+                                <Label htmlFor="task-est">Estimated hours</Label>
                                 <Input
                                     id="task-est"
                                     type="number"
@@ -1486,7 +1485,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                             </div>
 
                             <div className="space-y-1.5">
-                                <Label htmlFor="task-due">Due Date</Label>
+                                <Label htmlFor="task-due">Due date</Label>
                                 <Input
                                     id="task-due"
                                     type="date"
@@ -1515,7 +1514,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
             <Dialog open={isCreateMilestoneOpen} onOpenChange={setIsCreateMilestoneOpen}>
                 <DialogContent className="sm:max-w-[480px]">
                     <DialogHeader>
-                        <DialogTitle>Define Project Milestone</DialogTitle>
+                        <DialogTitle>Define project milestone</DialogTitle>
                         <DialogDescription>
                             Mark key deliverable deadlines and phase sign-offs.
                         </DialogDescription>
@@ -1553,7 +1552,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label htmlFor="ms-deliverable">Key Deliverable</Label>
+                            <Label htmlFor="ms-deliverable">Key deliverable</Label>
                             <Input
                                 id="ms-deliverable"
                                 placeholder="Enter key deliverable"
@@ -1564,7 +1563,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
 
                         <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1.5">
-                                <Label htmlFor="ms-due">Due Date</Label>
+                                <Label htmlFor="ms-due">Due date</Label>
                                 <Input
                                     id="ms-due"
                                     type="date"
@@ -1584,7 +1583,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="PENDING">Pending</SelectItem>
-                                        <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
+                                        <SelectItem value="IN_PROGRESS">In progress</SelectItem>
                                         <SelectItem value="COMPLETED">Completed</SelectItem>
                                         <SelectItem value="DELAYED">Delayed</SelectItem>
                                     </SelectContent>
@@ -1611,7 +1610,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
             <Dialog open={isAddMemberOpen} onOpenChange={setIsAddMemberOpen}>
                 <DialogContent className="sm:max-w-[480px]">
                     <DialogHeader>
-                        <DialogTitle>Allocate Team Member</DialogTitle>
+                        <DialogTitle>Allocate team member</DialogTitle>
                         <DialogDescription>
                             Assign a staff employee from HR to this project with a designated role.
                         </DialogDescription>
@@ -1658,7 +1657,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
 
                         <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1.5">
-                                <Label htmlFor="member-role">Project Role</Label>
+                                <Label htmlFor="member-role">Project role</Label>
                                 <Input
                                     id="member-role"
                                     placeholder="Enter project role"
@@ -1668,7 +1667,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                             </div>
 
                             <div className="space-y-1.5">
-                                <Label htmlFor="member-rate">Hourly Rate</Label>
+                                <Label htmlFor="member-rate">Hourly rate</Label>
                                 <Input
                                     id="member-rate"
                                     type="number"
@@ -1698,7 +1697,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
             <Dialog open={isLogTimeOpen} onOpenChange={setIsLogTimeOpen}>
                 <DialogContent className="sm:max-w-[480px]">
                     <DialogHeader>
-                        <DialogTitle>Log Work Hours</DialogTitle>
+                        <DialogTitle>Log work hours</DialogTitle>
                         <DialogDescription>
                             Record time invested on a project task for billing and effort tracking.
                         </DialogDescription>
@@ -1725,12 +1724,12 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label>Linked Task</Label>
+                            <Label>Linked task</Label>
                             <Select
                                 value={newTimeLog.taskId}
                                 onValueChange={(val) => setNewTimeLog(t => ({ ...t, taskId: val === "general" ? "" : val }))}
                             >
-                                <SelectTrigger aria-label="Linked Task">
+                                <SelectTrigger aria-label="Linked task">
                                     <SelectValue placeholder="General (No specific task)" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1783,7 +1782,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label htmlFor="log-date">Work Date</Label>
+                            <Label htmlFor="log-date">Work date</Label>
                             <Input
                                 id="log-date"
                                 type="date"
