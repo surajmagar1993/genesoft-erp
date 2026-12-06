@@ -20,7 +20,7 @@ export async function GET() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={logo} width={420} height={171} alt="" />
                 <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-                    <div style={{ fontSize: 60, fontWeight: 700, lineHeight: 1.1, maxWidth: 980 }}>Technology that keeps your business moving.</div>
+                    <div style={{ fontSize: 60, fontWeight: 600, lineHeight: 1.1, maxWidth: 980 }}>Software, marketing and office IT from one team in Pune</div>
                     <div style={{ fontSize: 30, color: "#D9D4CC" }}>Software · Digital Marketing · IT Rentals · IT Support</div>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 26, color: "#A39E96" }}>

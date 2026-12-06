@@ -47,13 +47,13 @@ export function EnquiryForm({ topic = "General", title = "Send us a message", sh
         return (
             <div className="flex flex-col items-center gap-3 rounded-[20px] border border-s-border bg-s-card p-8 text-center" role="status">
                 <CheckCircle2 className="h-10 w-10 text-s-whatsapp" aria-hidden="true" />
-                <h2 className="font-display text-2xl font-bold text-s-ink">Thanks, we&apos;ve got it</h2>
+                <h2 className="font-display text-2xl font-semibold text-s-ink">Thanks, we&apos;ve got it</h2>
                 <p className="max-w-md text-s-text">We&apos;ll reply to the email address you gave us within one working day. Need us sooner?</p>
                 <a
                     href={whatsappHref(whatsapp, "Hello, I just sent an enquiry on your website.")}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-2 inline-flex h-12 items-center gap-2 rounded-[10px] bg-s-whatsapp px-5 font-bold text-white"
+                    className="mt-2 inline-flex h-12 items-center gap-2 rounded-[10px] bg-s-whatsapp px-5 font-semibold text-white"
                 >
                     <MessageCircle className="h-5 w-5" aria-hidden="true" /> WhatsApp us
                 </a>
@@ -63,7 +63,7 @@ export function EnquiryForm({ topic = "General", title = "Send us a message", sh
 
     return (
         <form onSubmit={onSubmit} className="grid gap-4 rounded-[20px] border border-s-border bg-s-card p-6 sm:grid-cols-2 md:p-8">
-            <h2 className="font-display text-2xl font-bold text-s-ink sm:col-span-2">{title}</h2>
+            <h2 className="font-display text-2xl font-semibold text-s-ink sm:col-span-2">{title}</h2>
             {error && (
                 <div role="alert" className="flex items-start gap-2 rounded-[10px] border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200 sm:col-span-2">
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> {error}
@@ -112,7 +112,7 @@ export function EnquiryForm({ topic = "General", title = "Send us a message", sh
             <button
                 type="submit"
                 disabled={isPending}
-                className="h-[52px] rounded-[10px] bg-s-orange font-bold text-s-on-orange transition hover:brightness-95 disabled:opacity-60 sm:col-span-2"
+                className="h-[52px] rounded-[10px] bg-s-orange font-semibold text-s-on-orange transition-colors hover:brightness-95 disabled:opacity-60 sm:col-span-2"
             >
                 {isPending ? "Sending…" : "Send enquiry"}
             </button>

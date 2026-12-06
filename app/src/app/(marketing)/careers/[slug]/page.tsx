@@ -45,17 +45,17 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
                         <span key={t} className="rounded-full bg-s-band px-3 py-1.5 text-sm font-semibold text-s-ink">{t}</span>
                     ))}
                 </div>
-                <h2 className="pt-2 font-display text-xl font-bold text-s-ink">About the role</h2>
+                <h2 className="pt-2 font-display text-xl font-semibold text-s-ink">About the role</h2>
                 <p className="whitespace-pre-line text-lg leading-relaxed">{text(d.about)}</p>
                 {list(d.responsibilities).length > 0 && (
                     <>
-                        <h2 className="pt-2 font-display text-xl font-bold text-s-ink">You&apos;ll work on</h2>
+                        <h2 className="pt-2 font-display text-xl font-semibold text-s-ink">You&apos;ll work on</h2>
                         <ul className="flex list-disc flex-col gap-1.5 pl-5 leading-relaxed">{list(d.responsibilities).map((r) => <li key={r}>{r}</li>)}</ul>
                     </>
                 )}
                 {list(d.requirements).length > 0 && (
                     <>
-                        <h2 className="pt-2 font-display text-xl font-bold text-s-ink">You&apos;ll bring</h2>
+                        <h2 className="pt-2 font-display text-xl font-semibold text-s-ink">You&apos;ll bring</h2>
                         <ul className="flex list-disc flex-col gap-1.5 pl-5 leading-relaxed">{list(d.requirements).map((r) => <li key={r}>{r}</li>)}</ul>
                     </>
                 )}

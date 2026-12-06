@@ -31,13 +31,13 @@ export default async function CareersPage() {
                             <Link
                                 key={j.id}
                                 href={`/careers/${j.slug}`}
-                                className="flex flex-col justify-between gap-2 rounded-2xl border border-s-border bg-s-card p-5 transition hover:border-s-orange sm:flex-row sm:items-center"
+                                className="flex flex-col justify-between gap-2 rounded-2xl border border-s-border bg-s-card p-5 transition-colors hover:border-s-orange sm:flex-row sm:items-center"
                             >
                                 <span className="flex flex-col gap-1">
                                     <strong className="font-display text-lg text-s-ink">{text(j.data.title)}</strong>
                                     <span className="text-sm text-s-muted">{[text(j.data.department), text(j.data.type), text(j.data.location), text(j.data.experience)].filter(Boolean).join(" · ")}</span>
                                 </span>
-                                <span className="font-bold text-s-orange-text">View and apply →</span>
+                                <span className="font-semibold text-s-orange-text">View and apply →</span>
                             </Link>
                         ))}
                         <p className="pt-2 text-sm text-s-muted">
@@ -52,7 +52,7 @@ export default async function CareersPage() {
                     </p>
                     <a
                         href={`mailto:${site.careersEmail}?subject=${encodeURIComponent("CV for Genesoft Infotech")}`}
-                        className="mt-2 inline-flex min-h-[52px] max-w-full items-center gap-2 rounded-[10px] bg-s-orange px-6 py-3 font-bold text-s-on-orange [overflow-wrap:anywhere] hover:brightness-95"
+                        className="mt-2 inline-flex min-h-[52px] max-w-full items-center gap-2 rounded-[10px] bg-s-orange px-6 py-3 font-semibold text-s-on-orange [overflow-wrap:anywhere] hover:brightness-95"
                     >
                         <Mail className="h-5 w-5 shrink-0" aria-hidden="true" /> <span>Email your CV to {site.careersEmail}</span>
                     </a>

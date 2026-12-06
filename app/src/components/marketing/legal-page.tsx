@@ -39,7 +39,7 @@ function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
     return (
         <div className="overflow-x-auto rounded-lg border border-s-border">
             <table className="w-full min-w-[520px] text-left text-sm">
-                <thead className="bg-s-band text-xs uppercase tracking-wide text-s-muted">
+                <thead className="bg-s-band text-xs text-s-muted">
                     <tr>
                         {head.map((h) => (
                             <th key={h} className="px-3 py-2 font-semibold">{h}</th>
@@ -129,7 +129,7 @@ export async function LegalPage({ pageKey }: { pageKey: string }) {
             <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[240px_minmax(0,1fr)] xl:gap-20">
                 <nav aria-label="On this page" className="hidden lg:block">
                     <div className="sticky top-24">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-s-muted">On this page</p>
+                        <p className="text-xs font-semibold text-s-muted">On this page</p>
                         <ol className="mt-3 space-y-2 text-sm">
                             {sections.map((s, i) => (
                                 <li key={s.id}>

@@ -68,7 +68,7 @@ export default async function UnsubscribePage({
                 <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-s-card shadow-sm ring-1 ring-s-border">
                     {icon}
                 </div>
-                <h1 className="text-balance text-3xl font-bold tracking-tight text-s-ink">{title}</h1>
+                <h1 className="text-balance text-3xl font-semibold tracking-tight text-s-ink">{title}</h1>
                 <p className="mt-4 text-s-text">{body}</p>
                 {showButton && (
                     <form action={unsubscribeWithToken} className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">

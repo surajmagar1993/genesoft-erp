@@ -9,8 +9,8 @@ import { SiteThemeSync } from "@/components/marketing/site-theme"
 // (revalidatePath in actions/website.ts); otherwise it is rebuilt at most hourly.
 export const revalidate = 3600
 
-const sora = Sora({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-sora", display: "swap" })
-const manrope = Manrope({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-manrope", display: "swap" })
+const sora = Sora({ subsets: ["latin"], weight: ["500", "600"], variable: "--font-sora", display: "swap" })
+const manrope = Manrope({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-manrope", display: "swap" })
 
 /**
  * Public website (genesoftinfotech.com). Its own light/dark theme follows the

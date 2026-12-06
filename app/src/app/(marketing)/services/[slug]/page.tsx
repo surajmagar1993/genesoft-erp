@@ -57,7 +57,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                     </div>
                 </div>
                 <aside className="flex flex-col gap-3.5 rounded-[20px] border border-s-border bg-s-card p-7">
-                    <h2 className="font-display text-xl font-bold text-s-ink">What you get</h2>
+                    <h2 className="font-display text-xl font-semibold text-s-ink">What you get</h2>
                     <ul className="flex flex-col gap-2.5">
                         {s.getList.map((g) => (
                             <li key={g} className="flex items-start gap-2.5">
@@ -100,7 +100,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                     <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
                         {PROCESS.map((p, i) => (
                             <li key={p.title} className="flex flex-col gap-2 rounded-2xl border border-s-border bg-s-card p-5">
-                                <span className="text-sm font-bold text-s-orange-text">Step {i + 1}</span>
+                                <span className="text-sm font-semibold text-s-orange-text">Step {i + 1}</span>
                                 <span className="font-display font-semibold text-s-ink">{p.title}</span>
                                 <span className="text-sm leading-relaxed">{p.text}</span>
                             </li>
@@ -126,7 +126,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                     <div className="flex flex-col gap-3">
                         {s.faqs.map((f) => (
                             <details key={f.q} className="group rounded-[14px] border border-s-border bg-s-card px-5 py-4 [&_summary::-webkit-details-marker]:hidden">
-                                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-bold text-s-ink">
+                                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-s-ink">
                                     {f.q}
                                     <span className="text-xl leading-none text-s-muted transition-transform group-open:rotate-45" aria-hidden="true">+</span>
                                 </summary>

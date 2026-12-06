@@ -20,11 +20,11 @@ export default async function SitemapPage() {
     const groups = [...GROUPS, { title: "Legal", links: (await getLegalLinks()).map((l) => [l.href, l.label]) }]
     return (
         <div className={`${SITE_CONTAINER} py-16`}>
-            <h1 className="text-4xl font-bold tracking-tight text-s-ink">Sitemap</h1>
+            <h1 className="text-4xl font-semibold tracking-tight text-s-ink">Sitemap</h1>
             <div className="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
                 {groups.map((g) => (
                     <section key={g.title}>
-                        <h2 className="text-sm font-semibold uppercase tracking-wide text-s-muted">{g.title}</h2>
+                        <h2 className="text-sm font-semibold text-s-muted">{g.title}</h2>
                         <ul className="mt-3 space-y-2">
                             {g.links.map(([href, label]) => (
                                 <li key={href}><Link href={href} className="text-s-orange-text hover:underline">{label}</Link></li>

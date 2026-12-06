@@ -82,7 +82,7 @@ export default function LandingPage() {
                         <span className="inline-flex items-center gap-2 rounded-full border border-s-border bg-s-card px-3 py-1 text-xs font-medium text-s-orange-text">
                             Built for India, the Gulf, the UK, the US and Australia
                         </span>
-                        <h1 className="text-balance text-4xl font-bold leading-tight tracking-tight text-s-ink md:text-5xl xl:text-6xl">
+                        <h1 className="text-balance text-4xl font-semibold leading-tight tracking-tight text-s-ink md:text-5xl xl:text-6xl">
                             Run sales, stock and accounts in one place.
                         </h1>
                         <p className="max-w-xl text-lg leading-relaxed text-s-text xl:text-xl">
@@ -112,8 +112,8 @@ export default function LandingPage() {
                         <div className="rounded-xl border border-s-border bg-s-card p-6 shadow-xl shadow-black/5">
                             <div className="flex items-start justify-between border-b border-s-border pb-4">
                                 <div>
-                                    <p className="text-xs font-semibold uppercase tracking-wide text-s-orange-text">Tax Invoice</p>
-                                    <p className="mt-1 text-sm font-semibold text-s-ink">INV-0042</p>
+                                    <p className="text-xs font-semibold text-s-orange-text">Tax invoice</p>
+                                    <p className="mt-1 font-mono text-sm text-s-ink">INV-2026-0042</p>
                                 </div>
                                 <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">Paid</span>
                             </div>
@@ -143,13 +143,13 @@ export default function LandingPage() {
             <section id="features" className="scroll-mt-20 py-20">
                 <div className={SITE_CONTAINER}>
                     <div className="mx-auto max-w-2xl text-center">
-                        <h2 className="text-3xl font-bold tracking-tight text-s-ink xl:text-4xl">Everything a growing business runs on</h2>
+                        <h2 className="text-3xl font-semibold tracking-tight text-s-ink xl:text-4xl">Everything a growing business runs on</h2>
                         <p className="mt-3 text-s-text xl:text-lg">One login, one set of records. Sales, stock and accounts stay in step without re-typing.</p>
                     </div>
                     <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:gap-6">
                         {FEATURES.map(({ icon: Icon, title, text }) => (
                             <div key={title} className="rounded-xl border border-s-border bg-s-card p-5 transition-shadow hover:shadow-md xl:p-6">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-s-orange-tint text-s-orange-text">
+                                <div className="flex text-s-muted">
                                     <Icon className="h-5 w-5" />
                                 </div>
                                 <h3 className="mt-4 font-semibold text-s-ink">{title}</h3>
@@ -164,7 +164,7 @@ export default function LandingPage() {
             <section id="countries" className="scroll-mt-20 border-y border-s-border bg-s-band py-20">
                 <div className={SITE_CONTAINER}>
                     <div className="mx-auto max-w-2xl text-center">
-                        <h2 className="text-3xl font-bold tracking-tight text-s-ink xl:text-4xl">The right tax for your country</h2>
+                        <h2 className="text-3xl font-semibold tracking-tight text-s-ink xl:text-4xl">The right tax for your country</h2>
                         <p className="mt-3 text-s-text xl:text-lg">
                             Choose your country when you sign up. Invoices, quotes and bills then use your tax, currency and number format automatically.
                         </p>
@@ -192,7 +192,7 @@ export default function LandingPage() {
             {/* Trust */}
             <section className="py-20">
                 <div className={SITE_CONTAINER}>
-                    <h2 className="text-center text-3xl font-bold tracking-tight text-s-ink xl:text-4xl">Built to be trusted with your business</h2>
+                    <h2 className="text-center text-3xl font-semibold tracking-tight text-s-ink xl:text-4xl">Built to be trusted with your business</h2>
                     <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
                         {TRUST.map(({ icon: Icon, title, text }) => (
                             <div key={title}>
@@ -208,11 +208,11 @@ export default function LandingPage() {
             {/* Steps */}
             <section className="border-y border-s-border bg-s-band py-20">
                 <div className={SITE_CONTAINER}>
-                    <h2 className="text-center text-3xl font-bold tracking-tight text-s-ink xl:text-4xl">Get started in three steps</h2>
+                    <h2 className="text-center text-3xl font-semibold tracking-tight text-s-ink xl:text-4xl">Get started in three steps</h2>
                     <ol className="mt-12 grid gap-6 md:grid-cols-3">
                         {STEPS.map((s) => (
                             <li key={s.n} className="rounded-xl border border-s-border bg-s-card p-6">
-                                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-s-orange text-sm font-semibold text-s-on-orange">{s.n}</span>
+                                <span className="font-mono text-sm tabular-nums text-s-muted">{String(s.n).padStart(2, "0")}</span>
                                 <h3 className="mt-4 font-semibold text-s-ink">{s.title}</h3>
                                 <p className="mt-1.5 text-sm leading-relaxed text-s-text">{s.text}</p>
                             </li>
@@ -224,7 +224,7 @@ export default function LandingPage() {
             {/* FAQ */}
             <section className="py-20">
                 <div className={SITE_CONTAINER}>
-                    <h2 className="text-center text-3xl font-bold tracking-tight text-s-ink xl:text-4xl">Questions people ask</h2>
+                    <h2 className="text-center text-3xl font-semibold tracking-tight text-s-ink xl:text-4xl">Questions people ask</h2>
                     <div className="mt-10 grid items-start gap-4 lg:grid-cols-2">
                         {FAQ.map((item) => (
                             <details key={item.q} className="group rounded-xl border border-s-border bg-s-card p-5 [&_summary::-webkit-details-marker]:hidden">
@@ -241,14 +241,14 @@ export default function LandingPage() {
 
             {/* CTA */}
             <section className={`${SITE_CONTAINER} pb-20`}>
-                <div className="rounded-2xl bg-s-orange px-6 py-14 text-center text-s-on-orange md:px-12 xl:py-20">
-                    <h2 className="text-3xl font-bold tracking-tight xl:text-4xl">Try Genesoft ERP free for 15 days</h2>
-                    <p className="mx-auto mt-3 max-w-xl text-s-on-orange/80">No card needed. Set up your company in minutes and send your first invoice today.</p>
+                <div className="rounded-2xl border border-s-border bg-s-card px-6 py-14 text-center md:px-12 xl:py-20">
+                    <h2 className="text-3xl font-semibold tracking-tight text-s-ink xl:text-4xl">Try Genesoft ERP free for 15 days</h2>
+                    <p className="mx-auto mt-3 max-w-xl text-s-text">No card needed. Set up your company in minutes and send your first invoice today.</p>
                     <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-                        <Button asChild size="lg" className="bg-s-card text-s-orange-text hover:bg-s-orange-tint">
+                        <Button asChild size="lg" className="bg-s-orange text-s-on-orange hover:brightness-95">
                             <Link href="/register">Start free trial</Link>
                         </Button>
-                        <Button asChild size="lg" variant="outline" className="border-s-on-orange bg-transparent text-s-on-orange hover:bg-black/10 hover:text-s-on-orange">
+                        <Button asChild size="lg" variant="outline" className="border-s-border-strong bg-transparent text-s-ink hover:bg-s-band">
                             <Link href="/contact">Talk to us</Link>
                         </Button>
                     </div>

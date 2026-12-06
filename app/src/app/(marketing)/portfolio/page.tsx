@@ -53,7 +53,7 @@ export default async function PortfolioPage({ searchParams }: { searchParams: Pr
                         <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-s-orange-tint text-s-orange-text">
                             <FolderOpen className="h-7 w-7" aria-hidden="true" />
                         </span>
-                        <h2 className="font-display text-2xl font-bold text-s-ink">Case studies are on their way</h2>
+                        <h2 className="font-display text-2xl font-semibold text-s-ink">Case studies are on their way</h2>
                         <p className="max-w-xl text-lg">We&apos;re writing up recent projects with our clients&apos; permission. Want to hear about work similar to yours? Ask us.</p>
                         <div className="mt-2 flex flex-col gap-3 sm:flex-row">
                             <SiteButton href="/contact">Ask about our work</SiteButton>

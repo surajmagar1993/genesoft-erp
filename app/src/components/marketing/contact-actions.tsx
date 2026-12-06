@@ -28,14 +28,14 @@ export async function PhoneActionBar() {
         <>
             <div className="h-[72px] md:hidden" aria-hidden="true" />
             <div className="fixed inset-x-0 bottom-0 z-40 flex h-[72px] gap-2.5 border-t border-s-border bg-s-card px-4 py-3 md:hidden">
-                <Link href="/contact" className="flex flex-1 items-center justify-center rounded-[10px] bg-s-orange font-bold text-s-on-orange">
+                <Link href="/contact" className="flex flex-1 items-center justify-center rounded-[10px] bg-s-orange font-semibold text-s-on-orange">
                     Get a quote
                 </Link>
                 <a
                     href={whatsappHref(whatsapp, WA_TEXT)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex flex-1 items-center justify-center gap-2 rounded-[10px] bg-s-whatsapp font-bold text-white"
+                    className="flex flex-1 items-center justify-center gap-2 rounded-[10px] bg-s-whatsapp font-semibold text-white"
                 >
                     <MessageCircle className="h-5 w-5" aria-hidden="true" /> WhatsApp
                 </a>

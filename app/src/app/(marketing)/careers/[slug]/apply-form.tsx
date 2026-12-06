@@ -31,7 +31,7 @@ export function ApplyForm({ job, title }: { job: string; title: string }) {
         return (
             <div className="flex flex-col items-center gap-3 rounded-[20px] border border-s-border bg-s-card p-8 text-center" role="status">
                 <CheckCircle2 className="h-10 w-10 text-s-whatsapp" aria-hidden="true" />
-                <h2 className="font-display text-2xl font-bold text-s-ink">Application sent</h2>
+                <h2 className="font-display text-2xl font-semibold text-s-ink">Application sent</h2>
                 <p className="text-s-text">Thanks for applying for {title}. We&apos;ll be in touch if your profile is a match.</p>
             </div>
         )
@@ -39,7 +39,7 @@ export function ApplyForm({ job, title }: { job: string; title: string }) {
 
     return (
         <form onSubmit={onSubmit} className="flex flex-col gap-4 rounded-[20px] border border-s-border bg-s-card p-6 md:p-8">
-            <h2 className="font-display text-2xl font-bold text-s-ink">Apply</h2>
+            <h2 className="font-display text-2xl font-semibold text-s-ink">Apply</h2>
             {error && (
                 <div role="alert" className="flex items-start gap-2 rounded-[10px] border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200">
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> {error}
@@ -60,7 +60,7 @@ export function ApplyForm({ job, title }: { job: string; title: string }) {
                 <input type="checkbox" required className="mt-0.5 h-5 w-5 shrink-0 accent-[#EF7F1A]" />
                 <span>I agree to the <Link href="/privacy" className="font-semibold text-s-orange-text hover:underline">Privacy Policy</Link>. My CV is kept only as long as needed to consider me.</span>
             </label>
-            <button type="submit" disabled={isPending} className="h-[52px] rounded-[10px] bg-s-orange font-bold text-s-on-orange transition hover:brightness-95 disabled:opacity-60">
+            <button type="submit" disabled={isPending} className="h-[52px] rounded-[10px] bg-s-orange font-semibold text-s-on-orange transition-colors hover:brightness-95 disabled:opacity-60">
                 {isPending ? "Sending…" : "Send application"}
             </button>
         </form>

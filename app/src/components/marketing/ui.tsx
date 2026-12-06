@@ -6,13 +6,11 @@ import { cn } from "@/lib/utils"
  * (globals.css) so they work in light and dark. Buttons: one orange primary
  * per group, with dark text (white on this orange is too faint).
  */
-type Variant = "primary" | "secondary" | "dark" | "onOrange"
+type Variant = "primary" | "secondary"
 
 const VARIANTS: Record<Variant, string> = {
-    primary: "bg-s-orange text-s-on-orange font-bold hover:brightness-95",
+    primary: "bg-s-orange text-s-on-orange font-semibold hover:brightness-95",
     secondary: "border border-s-border-strong text-s-ink font-semibold hover:bg-s-band",
-    dark: "bg-s-on-orange text-white font-bold hover:brightness-110",
-    onOrange: "border-2 border-s-on-orange text-s-on-orange font-bold hover:bg-black/10",
 }
 
 export function SiteButton({
@@ -29,7 +27,7 @@ export function SiteButton({
     external?: boolean
 }) {
     const cls = cn(
-        "inline-flex h-[52px] items-center justify-center gap-2 rounded-[10px] px-6 text-base transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-s-orange focus-visible:ring-offset-2",
+        "inline-flex h-[52px] items-center justify-center gap-2 rounded-[10px] px-6 text-base transition-[color,background-color,border-color,filter] duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-s-orange focus-visible:ring-offset-2",
         VARIANTS[variant],
         className
     )
@@ -45,19 +43,34 @@ export function SiteButton({
 }
 
 export function Eyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
-    return <span className={cn("text-[13px] font-bold uppercase tracking-[0.08em] text-s-orange-text", className)}>{children}</span>
+    return <span className={cn("text-sm font-medium text-s-orange-text", className)}>{children}</span>
 }
 
 export function H1({ children, className }: { children: React.ReactNode; className?: string }) {
-    return <h1 className={cn("text-balance font-display text-4xl font-bold leading-[1.08] tracking-tight text-s-ink md:text-5xl xl:text-6xl", className)}>{children}</h1>
+    return <h1 className={cn("text-balance font-display text-4xl font-semibold leading-[1.08] tracking-tight text-s-ink md:text-5xl xl:text-6xl", className)}>{children}</h1>
 }
 
 export function H2({ children, className }: { children: React.ReactNode; className?: string }) {
-    return <h2 className={cn("text-balance font-display text-3xl font-bold tracking-tight text-s-ink xl:text-4xl", className)}>{children}</h2>
+    return <h2 className={cn("text-balance font-display text-3xl font-semibold tracking-tight text-s-ink xl:text-4xl", className)}>{children}</h2>
 }
 
 export function Lead({ children, className }: { children: React.ReactNode; className?: string }) {
     return <p className={cn("text-lg leading-relaxed text-s-text xl:text-xl", className)}>{children}</p>
+}
+
+/** "How we work" steps: numbered in mono, separated by hairlines (home and services pages) */
+export function ProcessSteps({ steps }: { steps: { title: string; text: string }[] }) {
+    return (
+        <ol className="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+            {steps.map((p, i) => (
+                <li key={p.title} className="flex flex-col gap-2 border-t border-s-border pt-4">
+                    <span className="font-mono text-sm tabular-nums text-s-muted">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="font-display font-semibold text-s-ink">{p.title}</span>
+                    <span className="text-sm leading-relaxed">{p.text}</span>
+                </li>
+            ))}
+        </ol>
+    )
 }
 
 /** Form field classes */

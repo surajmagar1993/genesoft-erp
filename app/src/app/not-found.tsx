@@ -19,11 +19,11 @@ export default function NotFound() {
             </header>
             <main className="flex flex-1 items-center justify-center px-4 py-20">
                 <div className="max-w-md text-center">
-                    <p className="text-sm font-semibold text-blue-700">404</p>
-                    <h1 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">Page not found</h1>
+                    <p className="text-sm font-semibold text-primary">404</p>
+                    <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">Page not found</h1>
                     <p className="mt-3 text-slate-600">The page you were looking for doesn&apos;t exist or has moved.</p>
                     <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-                        <Button asChild className="bg-blue-600 text-white hover:bg-blue-700">
+                        <Button asChild>
                             <Link href="/">Go to the homepage</Link>
                         </Button>
                         <Button asChild variant="outline" className="border-slate-300 bg-white text-slate-800 hover:bg-slate-50">
@@ -31,9 +31,9 @@ export default function NotFound() {
                         </Button>
                     </div>
                     <p className="mt-8 text-sm text-slate-500">
-                        Need help? <Link href="/contact" className="text-blue-700 hover:underline">Contact us</Link> ·{" "}
-                        <Link href="/sitemap" className="text-blue-700 hover:underline">All pages</Link> ·{" "}
-                        <Link href="/privacy" className="text-blue-700 hover:underline">Privacy Policy</Link>
+                        Need help? <Link href="/contact" className="text-primary hover:underline">Contact us</Link> ·{" "}
+                        <Link href="/sitemap" className="text-primary hover:underline">All pages</Link> ·{" "}
+                        <Link href="/privacy" className="text-primary hover:underline">Privacy Policy</Link>
                     </p>
                 </div>
             </main>

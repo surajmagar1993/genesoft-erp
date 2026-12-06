@@ -62,7 +62,7 @@ export function PlanCards({ plans, currency, locale }: { plans: PricedPlan[]; cu
                             <h2 className="text-lg font-semibold text-s-ink">{plan.name}</h2>
                             <p className="mt-1 min-h-10 text-sm text-s-text">{plan.tagline}</p>
                             <div className="mt-5">
-                                <span className="text-3xl font-bold tracking-tight text-s-ink">{plan.monthly === 0 ? "Free" : money(price)}</span>
+                                <span className="text-3xl font-semibold tracking-tight text-s-ink">{plan.monthly === 0 ? "Free" : money(price)}</span>
                                 {plan.monthly > 0 && <span className="text-sm text-s-muted"> / month</span>}
                                 {plan.monthly > 0 && cycle === "ANNUAL" && (
                                     <p className="mt-1 text-xs text-s-muted">{money(plan.annual)} billed yearly</p>

@@ -83,7 +83,7 @@ function NavMenu({ label, active, children }: { label: string; active: boolean; 
 function MenuItem({ href, label, text, icon }: MenuLink & { icon?: React.ReactNode }) {
     return (
         <Link href={href} className="flex items-start gap-3 rounded-xl p-3 transition-colors hover:bg-s-band">
-            {icon && <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-s-orange-tint text-s-orange-text">{icon}</span>}
+            {icon && <span className="flex shrink-0 text-s-muted">{icon}</span>}
             <span className="flex flex-col">
                 <span className="font-semibold text-s-ink">{label}</span>
                 {text && <span className="text-sm text-s-muted">{text}</span>}
@@ -114,7 +114,7 @@ export function PublicNavbar() {
                         {SERVICES.map((s) => (
                             <MenuItem key={s.slug} href={`/services/${s.slug}`} label={s.name} text={s.short.split(",")[0]} icon={<ServiceIcon name={s.icon} className="h-5 w-5" />} />
                         ))}
-                        <Link href="/services" className="mt-1 block rounded-xl px-3 py-2.5 text-sm font-bold text-s-orange-text hover:bg-s-band">
+                        <Link href="/services" className="mt-1 block rounded-xl px-3 py-2.5 text-sm font-semibold text-s-orange-text hover:bg-s-band">
                             All services →
                         </Link>
                     </NavMenu>
@@ -143,7 +143,7 @@ export function PublicNavbar() {
                     </Link>
                     <Link
                         href="/contact"
-                        className="hidden h-11 items-center rounded-[10px] bg-s-orange px-[18px] text-[15px] font-bold text-s-on-orange transition hover:brightness-95 sm:flex"
+                        className="hidden h-11 items-center rounded-[10px] bg-s-orange px-[18px] text-[15px] font-semibold text-s-on-orange transition-colors hover:brightness-95 sm:flex"
                     >
                         Get a quote
                     </Link>
@@ -218,7 +218,7 @@ export function PublicNavbar() {
                             <Link href="/login" className="flex h-[50px] items-center justify-center rounded-[10px] border border-s-border-strong font-semibold text-s-ink">
                                 Sign in to Genesoft ERP
                             </Link>
-                            <Link href="/contact" className="flex h-[50px] items-center justify-center rounded-[10px] bg-s-orange font-bold text-s-on-orange">
+                            <Link href="/contact" className="flex h-[50px] items-center justify-center rounded-[10px] bg-s-orange font-semibold text-s-on-orange">
                                 Get a quote
                             </Link>
                         </div>

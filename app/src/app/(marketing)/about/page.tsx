@@ -45,7 +45,7 @@ export default async function AboutPage() {
                     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                         {VALUES.map(({ icon: Icon, title, text }) => (
                             <div key={title} className="flex flex-col gap-3 rounded-2xl border border-s-border bg-s-card p-6">
-                                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-s-orange-tint text-s-orange-text">
+                                <span className="flex text-s-muted">
                                     <Icon className="h-5 w-5" aria-hidden="true" />
                                 </span>
                                 <h3 className="font-display text-lg font-semibold text-s-ink">{title}</h3>
@@ -82,19 +82,19 @@ export default async function AboutPage() {
 
             <section className={`${SITE_CONTAINER} grid gap-6 py-20 lg:grid-cols-2`}>
                 <div className="flex flex-col gap-3 rounded-[20px] border border-s-border bg-s-card p-8">
-                    <h2 className="font-display text-2xl font-bold text-s-ink">Visit us</h2>
+                    <h2 className="font-display text-2xl font-semibold text-s-ink">Visit us</h2>
                     <p className="flex items-start gap-2 text-lg leading-relaxed">
                         <MapPin className="mt-1 h-5 w-5 shrink-0 text-s-orange-text" aria-hidden="true" />
                         {site.addressLine1}, {site.addressLine2}
                     </p>
-                    <a href={mapsHref(site)} target="_blank" rel="noopener noreferrer" className="font-bold text-s-orange-text hover:underline">Open in Google Maps →</a>
+                    <a href={mapsHref(site)} target="_blank" rel="noopener noreferrer" className="font-semibold text-s-orange-text hover:underline">Open in Google Maps →</a>
                 </div>
-                <div className="flex flex-col items-start justify-center gap-4 rounded-[20px] bg-s-orange p-8 text-s-on-orange">
-                    <h2 className="font-display text-2xl font-bold">Let&apos;s work together</h2>
+                <div className="flex flex-col items-start justify-center gap-4 rounded-[20px] border border-s-border bg-s-card p-8">
+                    <h2 className="font-display text-2xl font-semibold text-s-ink">Let&apos;s work together</h2>
                     <p className="text-lg leading-relaxed">Tell us what you need and we&apos;ll reply within one working day.</p>
                     <div className="flex flex-col gap-3 sm:flex-row">
-                        <SiteButton href="/contact" variant="dark">Get a quote</SiteButton>
-                        <SiteButton href="/register" variant="onOrange">Try Genesoft ERP</SiteButton>
+                        <SiteButton href="/contact">Get a quote</SiteButton>
+                        <SiteButton href="/register" variant="secondary">Try Genesoft ERP</SiteButton>
                     </div>
                 </div>
             </section>

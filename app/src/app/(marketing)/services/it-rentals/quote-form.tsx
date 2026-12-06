@@ -53,13 +53,13 @@ export function RentalQuoteForm({ categories, whatsapp = PLATFORM.whatsapp }: { 
         return (
             <div className="flex flex-col items-center gap-3 rounded-[20px] border border-s-border bg-s-card p-8 text-center" role="status">
                 <CheckCircle2 className="h-10 w-10 text-s-whatsapp" aria-hidden="true" />
-                <h2 className="font-display text-2xl font-bold text-s-ink">Quote request sent</h2>
+                <h2 className="font-display text-2xl font-semibold text-s-ink">Quote request sent</h2>
                 <p className="max-w-md text-s-text">We&apos;ll check stock and email your quote within one working day. Want to talk it through now?</p>
                 <a
                     href={whatsappHref(whatsapp, "Hello, I just requested an IT rental quote on your website.")}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-2 inline-flex h-12 items-center gap-2 rounded-[10px] bg-s-whatsapp px-5 font-bold text-white"
+                    className="mt-2 inline-flex h-12 items-center gap-2 rounded-[10px] bg-s-whatsapp px-5 font-semibold text-white"
                 >
                     <MessageCircle className="h-5 w-5" aria-hidden="true" /> WhatsApp us
                 </a>
@@ -107,7 +107,7 @@ export function RentalQuoteForm({ categories, whatsapp = PLATFORM.whatsapp }: { 
                     <button
                         type="button"
                         onClick={() => setLines((ls) => [...ls, { id: Date.now(), category: options[0], quantity: "1", specs: "" }])}
-                        className="inline-flex h-10 items-center gap-1.5 self-start rounded-[10px] border border-dashed border-s-border-strong px-3.5 text-sm font-bold text-s-orange-text hover:bg-s-band"
+                        className="inline-flex h-10 items-center gap-1.5 self-start rounded-[10px] border border-dashed border-s-border-strong px-3.5 text-sm font-semibold text-s-orange-text hover:bg-s-band"
                     >
                         <Plus className="h-4 w-4" aria-hidden="true" /> Add another item
                     </button>
@@ -146,7 +146,7 @@ export function RentalQuoteForm({ categories, whatsapp = PLATFORM.whatsapp }: { 
                 <input type="checkbox" required className="mt-0.5 h-5 w-5 shrink-0 accent-[#EF7F1A]" />
                 <span>I agree to the <Link href="/privacy" className="font-semibold text-s-orange-text hover:underline">Privacy Policy</Link> and to being contacted about this quote.</span>
             </label>
-            <button type="submit" disabled={isPending} className="h-[52px] rounded-[10px] bg-s-orange font-bold text-s-on-orange transition hover:brightness-95 disabled:opacity-60">
+            <button type="submit" disabled={isPending} className="h-[52px] rounded-[10px] bg-s-orange font-semibold text-s-on-orange transition-colors hover:brightness-95 disabled:opacity-60">
                 {isPending ? "Sending…" : "Send quote request"}
             </button>
         </form>

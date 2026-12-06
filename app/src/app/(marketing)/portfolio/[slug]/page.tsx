@@ -59,19 +59,19 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
                 <div className="grid gap-8 lg:grid-cols-3">
                     {story.map(([k, v]) => (
                         <section key={k} className="flex flex-col gap-2.5">
-                            <h2 className="font-display text-2xl font-bold text-s-ink">{k}</h2>
+                            <h2 className="font-display text-2xl font-semibold text-s-ink">{k}</h2>
                             <p className="whitespace-pre-line text-lg leading-relaxed">{v}</p>
                         </section>
                     ))}
                 </div>
             )}
             {text(d.link) && (
-                <a href={text(d.link)} target="_blank" rel="noopener noreferrer" className="self-start font-bold text-s-orange-text hover:underline">Visit the project →</a>
+                <a href={text(d.link)} target="_blank" rel="noopener noreferrer" className="self-start font-semibold text-s-orange-text hover:underline">Visit the project →</a>
             )}
             <div className="flex flex-col items-center justify-between gap-4 border-t border-s-border pt-8 sm:flex-row">
-                {prev ? <Link href={`/portfolio/${prev.slug}`} className="font-bold text-s-orange-text hover:underline">← {text(prev.data.title)}</Link> : <span />}
+                {prev ? <Link href={`/portfolio/${prev.slug}`} className="font-semibold text-s-orange-text hover:underline">← {text(prev.data.title)}</Link> : <span />}
                 <SiteButton href={`/contact?topic=${encodeURIComponent(service?.topic || "General")}`}>Start a similar project</SiteButton>
-                {next ? <Link href={`/portfolio/${next.slug}`} className="font-bold text-s-orange-text hover:underline">{text(next.data.title)} →</Link> : <span />}
+                {next ? <Link href={`/portfolio/${next.slug}`} className="font-semibold text-s-orange-text hover:underline">{text(next.data.title)} →</Link> : <span />}
             </div>
         </article>
     )

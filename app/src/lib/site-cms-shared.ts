@@ -134,8 +134,8 @@ export const PAGE_DEFS: PageDef[] = [
             { name: "points", label: "Ticks under the buttons", type: "lines", help: "Up to 3, one per line" },
         ],
         defaults: {
-            eyebrow: "Software · Marketing · IT Rentals · IT Support",
-            heading: "Technology that keeps your business moving.",
+            eyebrow: "",
+            heading: "Software, marketing and office IT from one team in Pune",
             lead: `From Pune, ${PLATFORM.brandName} builds custom software, grows your brand online, rents you the IT equipment you need, and keeps it all running. One team, one point of contact.`,
             points: ["Free first consultation", "Clear quote before we start", "Support after launch"],
         },

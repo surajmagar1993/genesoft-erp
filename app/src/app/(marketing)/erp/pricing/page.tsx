@@ -44,7 +44,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
         <>
             <section className="border-b border-s-border bg-gradient-to-b from-s-orange-tint/50 to-s-bg">
                 <div className="mx-auto max-w-3xl px-4 py-16 text-center md:px-6">
-                    <h1 className="text-balance text-4xl font-bold tracking-tight text-s-ink md:text-5xl xl:text-6xl">Simple pricing that grows with you</h1>
+                    <h1 className="text-balance text-4xl font-semibold tracking-tight text-s-ink md:text-5xl xl:text-6xl">Simple pricing that grows with you</h1>
                     <p className="mt-4 text-lg text-s-text">
                         Start with a 15-day free trial. No card needed. Pay monthly, or yearly and save 20%.
                     </p>

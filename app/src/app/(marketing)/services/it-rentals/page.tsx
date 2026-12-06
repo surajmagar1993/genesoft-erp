@@ -32,10 +32,10 @@ export default async function ItRentalsPage() {
                         <nav aria-label="Breadcrumb" className="text-sm text-[#A39E96]">
                             <Link href="/" className="hover:text-white">Home</Link> / <Link href="/services" className="hover:text-white">Services</Link> / <span className="font-semibold text-[#F6F3EE]">IT Rentals</span>
                         </nav>
-                        <h1 className="text-balance font-display text-4xl font-bold leading-[1.08] text-[#F6F3EE] md:text-5xl xl:text-6xl">{text(c.heading)}</h1>
+                        <h1 className="text-balance font-display text-4xl font-semibold leading-[1.08] text-[#F6F3EE] md:text-5xl xl:text-6xl">{text(c.heading)}</h1>
                         <p className="max-w-[640px] text-lg leading-relaxed xl:text-xl">{text(c.intro)}</p>
                         <div className="flex flex-col gap-3 sm:flex-row">
-                            <a href="#quote" className="inline-flex h-[52px] items-center justify-center rounded-[10px] bg-[#F28C33] px-6 font-bold text-s-on-orange hover:brightness-95">Request a quote</a>
+                            <a href="#quote" className="inline-flex h-[52px] items-center justify-center rounded-[10px] bg-[#F28C33] px-6 font-semibold text-s-on-orange hover:brightness-95">Request a quote</a>
                             <a
                                 href={whatsappHref(site.whatsapp, "Hello, I'd like a quote for IT equipment on rent.")}
                                 target="_blank"
@@ -67,13 +67,13 @@ export default async function ItRentalsPage() {
                         return (
                             <div key={cat.name} className="flex flex-col gap-2.5 rounded-2xl border border-s-border bg-s-card p-6">
                                 <div className="flex items-center gap-3">
-                                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-s-orange-tint text-s-orange-text">
+                                    <span className="flex text-s-muted">
                                         <Icon className="h-5 w-5" aria-hidden="true" />
                                     </span>
                                     <h3 className="font-display text-lg font-semibold text-s-ink">{cat.name}</h3>
                                 </div>
                                 <p className="leading-relaxed">{cat.text}</p>
-                                <a href="#quote" className="font-bold text-s-orange-text hover:underline">Add to quote →</a>
+                                <a href="#quote" className="font-semibold text-s-orange-text hover:underline">Add to quote →</a>
                             </div>
                         )
                     })}
@@ -86,7 +86,7 @@ export default async function ItRentalsPage() {
                     <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                         {RENTAL_STEPS.map((s, i) => (
                             <li key={s.title} className="flex flex-col gap-2 rounded-2xl bg-s-card p-6">
-                                <span className="font-bold text-s-orange-text">Step {i + 1}</span>
+                                <span className="font-semibold text-s-orange-text">Step {i + 1}</span>
                                 <span className="font-display font-semibold text-s-ink">{s.title}</span>
                                 <span className="leading-relaxed">{s.text}</span>
                             </li>

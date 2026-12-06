@@ -177,6 +177,11 @@
   --ring: oklch(0.45 0 0);
   color-scheme: light;
 }
+
+/* The website loads its fonts up to 600; keep <strong> on a real weight instead of a faked bold */
+@layer base {
+    .site strong, .site b { font-weight: 600; }
+}
 .site.dark {
   --s-bg: #121110;
   --s-card: #1B1A18;
