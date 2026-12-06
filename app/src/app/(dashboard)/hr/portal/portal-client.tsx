@@ -277,7 +277,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                 <Card>
                     <CardHeader className="p-4 pb-2">
                         <CardDescription className="text-xs flex items-center gap-1">
-                            <Clock className="h-3.5 w-3.5 text-muted-foreground" /> Logged Hours (MTD)
+                            <Clock className="h-3.5 w-3.5 text-muted-foreground" /> Hours this month
                         </CardDescription>
                         <CardTitle className="text-2xl font-semibold tabular-nums text-foreground">
                             {monthlyStats.totalHours} hrs
@@ -319,7 +319,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                 <Card>
                     <CardHeader className="p-4 pb-2">
                         <CardDescription className="text-xs flex items-center gap-1">
-                            <DollarSign className="h-3.5 w-3.5 text-muted-foreground" /> Last Take-Home
+                            <DollarSign className="h-3.5 w-3.5 text-muted-foreground" /> Last take-home pay
                         </CardDescription>
                         <CardTitle className="text-2xl font-semibold tabular-nums text-foreground">
                             {payslips[0] ? `${formatMoney(Number(payslips[0].netSalary))}` : "—"}
@@ -397,7 +397,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                             <CardHeader className="pb-3">
                                 <CardTitle className="text-base flex items-center justify-between">
                                     <span className="flex items-center gap-2">
-                                        <Clock className="h-4 w-4 text-primary" /> Real-Time web timeclock
+                                        <Clock className="h-4 w-4 text-primary" /> Web timeclock
                                     </span>
                                     <Badge variant="outline" className="text-xs text-primary border-primary/30">
                                         LIVE
@@ -619,7 +619,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                 </Badge>
                             </CardTitle>
                             <CardDescription className="text-xs">
-                                View official salary disbursement slips with statutory PF, ESI, and TDS breakdowns.
+                                Your salary slips with earnings and deductions
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="p-0">
@@ -631,7 +631,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                             <th className="py-2.5 px-4">Pay period</th>
                                             <th className="py-2.5 px-4 text-right">Gross pay</th>
                                             <th className="py-2.5 px-4 text-right">Total deductions</th>
-                                            <th className="py-2.5 px-4 text-right">Net Take-Home</th>
+                                            <th className="py-2.5 px-4 text-right">Net take-home pay</th>
                                             <th className="py-2.5 px-4 text-center">Status</th>
                                             <th className="py-2.5 px-4 text-right">Action</th>
                                         </tr>

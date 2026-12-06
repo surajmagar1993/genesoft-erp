@@ -538,7 +538,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                                 <div>
                                     <CardTitle className="text-base font-semibold">Employee payslips</CardTitle>
                                     <CardDescription className="text-xs">
-                                        Itemized earnings, statutory tax/PF deductions, and printable pay vouchers.
+                                        Earnings, deductions and printable slips
                                     </CardDescription>
                                 </div>
 
@@ -784,7 +784,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                             Run monthly payroll cycle
                         </DialogTitle>
                         <DialogDescription className="text-xs">
-                            Select month and disbursement date. The engine will automatically pull attendance logs, calculate statutory deductions, and generate draft payslips.
+                            Choose the month and pay date. Attendance, leave and deductions are worked out and draft slips are made for you to check.
                         </DialogDescription>
                     </DialogHeader>
 
@@ -845,7 +845,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                                 <span className="font-mono text-emerald-700 dark:text-emerald-400 font-semibold">{initialData.activeEmployees.length} staff</span>
                             </div>
                             <p className="text-xs text-muted-foreground">
-                                All active staff without a custom salary structure will automatically receive standard statutory compensation.
+                                Staff without their own salary structure get the standard one.
                             </p>
                         </div>
 
@@ -908,7 +908,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="DIRECT_DEPOSIT">Direct bank transfer / NEFT / RTGS</SelectItem>
+                                    <SelectItem value="DIRECT_DEPOSIT">Bank transfer</SelectItem>
                                     <SelectItem value="ACH">ACH direct credit</SelectItem>
                                     <SelectItem value="CHECK">Corporate cheque</SelectItem>
                                     <SelectItem value="CASH">Cash disbursement</SelectItem>
@@ -956,7 +956,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                             Create salary compensation template
                         </DialogTitle>
                         <DialogDescription className="text-xs">
-                            Define standard wage components, statutory deduction rates, and allowances.
+                            Salary parts, deduction rates and allowances
                         </DialogDescription>
                     </DialogHeader>
 
@@ -1032,7 +1032,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                             </h4>
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div className="space-y-1.5">
-                                    <Label className="text-xs font-medium">PF Rate % *</Label>
+                                    <Label className="text-xs font-medium">PF rate % *</Label>
                                     <Input aria-label="PF Rate %"
                                         type="number"
                                         step="any"

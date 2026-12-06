@@ -7,7 +7,7 @@ import { ModuleGate } from "@/components/auth/module-gate"
 export const dynamic = "force-dynamic"
 
 export const metadata = {
-    title: "HR & Workforce Management | Genesoft ERP",
+    title: "HR | Genesoft ERP",
     description: "Employee directory, organizational departments, job designations, attendance rosters, leave approvals, and payroll.",
 }
 

@@ -4,7 +4,7 @@ import { ProjectsClient } from "./projects-client"
 export const dynamic = "force-dynamic"
 
 export const metadata = {
-    title: "Projects & Task Delivery | Genesoft ERP",
+    title: "Projects | Genesoft ERP",
     description: "Agile Kanban sprint boards, deliverable milestones, resource allocation, and billable time tracking.",
 }
 

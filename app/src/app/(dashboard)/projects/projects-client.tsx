@@ -244,7 +244,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
     const getProjectStatusBadge = (status: ProjectStatus) => {
         switch (status) {
             case "PLANNING":
-                return <Badge variant="outline" className="">Planning</Badge>
+                return <Badge variant="outline">Planning</Badge>
             case "IN_PROGRESS":
                 return <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800">In progress</Badge>
             case "ON_HOLD":

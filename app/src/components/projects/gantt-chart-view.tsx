@@ -496,7 +496,7 @@ export function GanttChartView({
                         className="h-8 text-xs gap-1"
                         title="Center timeline on today"
                     >
-                        <CalendarDays className="h-3.5 w-3.5 text-muted-foreground" />
+                        <CalendarDays className="h-3.5 w-3.5 text-indigo-700 dark:text-indigo-400" />
                         Today
                     </Button>
 
@@ -517,15 +517,15 @@ export function GanttChartView({
             {milestones.length > 0 && (
                 <div className="flex items-center gap-3 overflow-x-auto p-2 bg-muted/20 rounded-lg border text-xs">
                     <span className="font-semibold text-muted-foreground text-xs whitespace-nowrap flex items-center gap-1">
-                        <MilestoneIcon className="h-3.5 w-3.5 text-muted-foreground" />
-                        Key Deliverables:
+                        <MilestoneIcon className="h-3.5 w-3.5 text-indigo-700 dark:text-indigo-400" />
+                        Key deliverables:
                     </span>
                     <div className="flex items-center gap-2">
                         {milestones.map((m) => (
                             <Badge
                                 key={m.id}
                                 variant="secondary"
-                                className="gap-1.5 py-1 px-2.5 bg-card border font-normal shadow-2xs whitespace-nowrap cursor-pointer transition-colors"
+                                className="gap-1.5 py-1 px-2.5 bg-card border font-normal shadow-2xs whitespace-nowrap cursor-pointer hover:border-indigo-400 transition-colors"
                                 onClick={() => setFilterMilestone(m.id)}
                             >
                                 <span className={`h-2 w-2 rounded-full ${
@@ -600,7 +600,7 @@ export function GanttChartView({
                                                         {t.assignedEmployeeName.split(" ")[0]}
                                                     </Badge>
                                                 ) : (
-                                                    <span className="text-xs text-muted-foreground/60">
+                                                    <span className="text-xs text-muted-foreground/60 italic">
                                                         Unassigned
                                                     </span>
                                                 )}
@@ -644,7 +644,7 @@ export function GanttChartView({
                                     style={{ left: `${todayOffset}px` }}
                                     className="absolute top-0 bottom-0 w-[2px] bg-primary z-10 pointer-events-none"
                                 >
-                                    <div className="sticky top-12 -ml-3 px-1.5 py-0.5 rounded text-xs font-semibold shadow-xs whitespace-nowrap">
+                                    <div className="sticky top-12 -ml-3 px-1.5 py-0.5 rounded bg-primary text-primary-foreground text-xs font-semibold shadow-xs whitespace-nowrap">
                                         Today
                                     </div>
                                 </div>
@@ -681,7 +681,7 @@ export function GanttChartView({
                                                     className="absolute z-10 pointer-events-none -top-1"
                                                     title={`Milestone: ${t.milestoneTitle}`}
                                                 >
-                                                    <div className="h-3 w-3 rotate-45 border border-white shadow-xs" />
+                                                    <div className="h-3 w-3 rotate-45 bg-foreground border border-background shadow-xs" />
                                                 </div>
                                             )}
 
@@ -748,24 +748,24 @@ export function GanttChartView({
                             <span className="text-muted-foreground">Done</span>
                         </div>
                         <div className="flex items-center gap-1.5">
-                            <span className="h-3 w-3 rounded" />
+                            <span className="h-3 w-3 rounded bg-blue-600" />
                             <span className="text-muted-foreground">In progress</span>
                         </div>
                         <div className="flex items-center gap-1.5">
-                            <span className="h-3 w-3 rounded" />
+                            <span className="h-3 w-3 rounded bg-purple-600" />
                             <span className="text-muted-foreground">Review</span>
                         </div>
                         <div className="flex items-center gap-1.5">
-                            <span className="h-3 w-3 rounded bg-slate-700 dark:bg-slate-800" />
+                            <span className="h-3 w-3 rounded bg-amber-600" />
                             <span className="text-muted-foreground">To do</span>
                         </div>
                         <div className="flex items-center gap-1.5">
-                            <span className="h-3 w-3 rounded bg-rose-600" />
-                            <span className="text-muted-foreground">Blocked</span>
+                            <span className="h-3 w-3 rounded bg-slate-700 dark:bg-slate-800" />
+                            <span className="text-muted-foreground">Backlog</span>
                         </div>
                         <div className="flex items-center gap-1.5">
-                            <div className="h-2.5 w-2.5 rotate-45" />
-                            <span className="text-muted-foreground">Milestone target</span>
+                            <div className="h-2.5 w-2.5 rotate-45 bg-foreground" />
+                            <span className="text-muted-foreground">Milestone</span>
                         </div>
                         {showCriticalPath && (
                             <div className="flex items-center gap-1.5">
@@ -788,7 +788,7 @@ export function GanttChartView({
                 <DialogContent className="sm:max-w-[480px]">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <CalendarIcon className="h-5 w-5 text-muted-foreground" />
+                            <CalendarIcon className="h-5 w-5 text-indigo-700 dark:text-indigo-400" />
                             Reschedule Task ({rescheduleTask?.taskCode})
                         </DialogTitle>
                         <DialogDescription className="truncate">
@@ -926,10 +926,9 @@ export function GanttChartView({
                                     type="button"
                                     onClick={handleSaveReschedule}
                                     disabled={isSaving}
-                                    className=""
                                 >
                                     {isSaving ? <RefreshCw className="h-4 w-4 animate-spin mr-2" /> : null}
-                                    Save Changes
+                                    Save changes
                                 </Button>
                             </DialogFooter>
                         </div>

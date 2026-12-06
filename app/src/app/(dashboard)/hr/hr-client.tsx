@@ -379,7 +379,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                 )
             case "ON_LEAVE":
                 return (
-                    <Badge variant="outline">
+                    <Badge variant="outline" className="border-sky-500/40 bg-sky-50/50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-400">
                         On leave
                     </Badge>
                 )
@@ -416,7 +416,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                 )
             case "HALF_DAY":
                 return (
-                    <Badge variant="outline">
+                    <Badge variant="outline" className="border-purple-500/40 bg-purple-50/50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-400">
                         Half day
                     </Badge>
                 )
@@ -428,13 +428,13 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                 )
             case "ON_LEAVE":
                 return (
-                    <Badge variant="outline">
+                    <Badge variant="outline" className="border-sky-500/40 bg-sky-50/50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-400">
                         On leave
                     </Badge>
                 )
             case "HOLIDAY":
                 return (
-                    <Badge variant="outline">
+                    <Badge variant="outline" className="border-blue-500/40 bg-blue-50/50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400">
                         Holiday
                     </Badge>
                 )
@@ -506,7 +506,6 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                         variant="outline"
                         size="sm"
                         asChild
-                       
                     >
                         <Link href="/hr/portal">
                             <UserCheck className="mr-2 h-4 w-4" />
@@ -910,7 +909,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                     <div className="text-xs font-medium">Late</div>
                                     <div className="text-lg font-semibold">{attendanceStats.late}</div>
                                 </div>
-                                <div className="rounded-lg border p-2.5">
+                                <div className="rounded-lg border p-2.5 bg-purple-500/10 text-purple-700 dark:text-purple-400">
                                     <div className="text-xs font-medium">Half day</div>
                                     <div className="text-lg font-semibold">{attendanceStats.halfDay}</div>
                                 </div>
@@ -918,7 +917,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                     <div className="text-xs font-medium">Absent</div>
                                     <div className="text-lg font-semibold">{attendanceStats.absent}</div>
                                 </div>
-                                <div className="rounded-lg border p-2.5">
+                                <div className="rounded-lg border p-2.5 bg-sky-500/10 text-sky-700 dark:text-sky-400">
                                     <div className="text-xs font-medium">On leave</div>
                                     <div className="text-lg font-semibold">{attendanceStats.onLeave}</div>
                                 </div>
@@ -1326,7 +1325,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                 </Select>
                             </div>
                             <div className="space-y-1">
-                                <Label htmlFor="att-cin">Check-In time</Label>
+                                <Label htmlFor="att-cin">Check-in time</Label>
                                 <Input
                                     id="att-cin"
                                     type="time"
@@ -1335,7 +1334,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                 />
                             </div>
                             <div className="space-y-1">
-                                <Label htmlFor="att-cout">Check-Out time</Label>
+                                <Label htmlFor="att-cout">Check-out time</Label>
                                 <Input
                                     id="att-cout"
                                     type="time"
