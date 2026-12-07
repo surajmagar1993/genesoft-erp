@@ -1,0 +1,210 @@
+import { describe, expect, it } from "vitest"
+import { prisma } from "@/lib/prisma"
+import { billNextPeriod, cancelRentalInvoice, issueRentalInvoice, receiveRentalUnits, saveRentalInvoice } from "@/lib/rental-invoices"
+import { createRentalAsset, deleteRentalAsset } from "@/app/actions/rental"
+import { unwrap } from "@/lib/action-result"
+import { deleteInvoice, markInvoicesSent, updateInvoice } from "@/app/actions/sales/invoices"
+import { actAs, createCustomer, createTestTenant } from "./helpers"
+
+const unwrapError = (r: unknown) => { try { unwrap(r as never); return "" } catch (e) { return e instanceof Error ? e.message : String(e) } }
+const err = async (p: Promise<unknown>) => { try { await p; return "" } catch (e) { return e instanceof Error ? e.message : String(e) } }
+
+async function setup(country = "IN", currency = "INR") {
+    const { tenant, user } = await createTestTenant({ country, currency, plan: "PRO" })
+    actAs(user)
+    const customer = await createCustomer(tenant.id)
+    const wh = await prisma.warehouse.create({ data: { tenantId: tenant.id, name: "Main", code: "MAIN", isDefault: true } })
+    // 20 laptops of one model, each its own item with its own serial number (owner decision 3)
+    for (let i = 0; i < 20; i++) {
+        const p = await prisma.product.create({ data: { tenantId: tenant.id, name: "Laptop i5 16 GB", modelNo: "LT-5", serialNo: `SN${1000 + i}`, stockQty: 1 } })
+        await prisma.warehouseStock.create({ data: { tenantId: tenant.id, warehouseId: wh.id, productId: p.id, quantity: 1 } })
+    }
+    return { tenant, customer, wh }
+}
+
+const base = (contactId: string) => ({
+    contactId,
+    invoiceDate: "2026-12-01",
+    paymentTerms: "NET_15" as const,
+    period: { kind: "MONTH" as const, from: "2026-12-01" },
+    lines: [{ model: { modelNo: "lt-5" }, quantity: 20, rate: 1500 }],
+    issue: true,
+})
+
+describe("rental invoices", () => {
+    it("20 units of one model: serials picked from inventory, listed in the description, units out of stock, statement and journal", async () => {
+        const { tenant, customer } = await setup()
+        const inv = await saveRentalInvoice(tenant.id, base(customer.id))
+        expect(inv.invoiceNumber).toMatch(/^RNT-2026-27-0001$/)
+
+        const saved = await prisma.invoice.findUniqueOrThrow({ where: { id: inv.id }, include: { items: { include: { units: true } } } })
+        expect(saved).toMatchObject({ kind: "RENTAL", status: "SENT", rentalPeriod: "MONTH" })
+        expect(saved.rentalTo!.toISOString().slice(0, 10)).toBe("2026-12-31")
+        expect(saved.dueDate.toISOString().slice(0, 10)).toBe("2026-12-16")
+        expect(saved.items).toHaveLength(1)
+        expect(saved.items[0].description).toBe("Laptop i5 16 GB\nRental 1 Dec 2026 – 31 Dec 2026\nS/N: SN1000–SN1019 (20)")
+        expect(saved.items[0].hsnSacCode).toBe("9973")
+        expect(saved.items[0].productId).toBeNull()
+        expect(saved.items[0].units).toHaveLength(20)
+        expect(Number(saved.subtotal)).toBe(30000)
+        expect(Number(saved.total)).toBe(35400) // 18% GST
+
+        // Every unit is out: rented, a hire each, its item out of stock
+        expect(await prisma.rentalAsset.count({ where: { tenantId: tenant.id, status: "RENTED" } })).toBe(20)
+        expect(await prisma.rentalHire.count({ where: { tenantId: tenant.id, returnedAt: null } })).toBe(20)
+        expect(Number((await prisma.product.aggregate({ where: { tenantId: tenant.id }, _sum: { stockQty: true } }))._sum.stockQty)).toBe(0)
+        // Customer statement and a balanced journal
+        expect(Number((await prisma.contact.findUniqueOrThrow({ where: { id: customer.id } })).balance)).toBe(35400)
+        const lines = await prisma.journalEntryLine.findMany({ where: { journalEntry: { tenantId: tenant.id, sourceId: inv.id, status: "POSTED" } } })
+        expect(lines.reduce((s, l) => s + Number(l.debit) - Number(l.credit), 0)).toBeCloseTo(0, 2)
+        expect(lines.reduce((s, l) => s + Number(l.debit), 0)).toBe(35400)
+
+        // Nothing left to rent: a second invoice is refused and nothing is saved
+        expect(await err(saveRentalInvoice(tenant.id, { ...base(customer.id), lines: [{ model: { modelNo: "LT-5" }, quantity: 1, rate: 1500 }] }))).toMatch(/Only 0 free units/)
+        expect(await prisma.invoice.count({ where: { tenantId: tenant.id } })).toBe(1)
+    })
+
+    it("a unit can't go out twice: two drafts with the same unit, the second issue is refused and changes nothing", async () => {
+        const { tenant, customer } = await setup()
+        const one = { ...base(customer.id), issue: false, lines: [{ model: { modelNo: "LT-5" }, quantity: 1, rate: 1500, serials: ["SN1005"] }] }
+        const a = await saveRentalInvoice(tenant.id, one)
+        const b = await saveRentalInvoice(tenant.id, one)
+        expect(b.invoiceNumber).toBe("RNT-2026-27-0002")
+        await issueRentalInvoice(tenant.id, a.id)
+        expect(await err(issueRentalInvoice(tenant.id, b.id))).toMatch(/SN1005 is already out on rent/)
+        expect((await prisma.invoice.findUniqueOrThrow({ where: { id: b.id } })).status).toBe("DRAFT")
+        expect(Number((await prisma.contact.findUniqueOrThrow({ where: { id: customer.id } })).balance)).toBe(1770)
+        expect(await err(issueRentalInvoice(tenant.id, a.id))).toMatch(/already been issued/)
+        // A serial nobody has, and the same unit twice
+        expect(await err(saveRentalInvoice(tenant.id, { ...one, lines: [{ model: { modelNo: "LT-5" }, quantity: 1, rate: 1, serials: ["NOPE"] }] }))).toMatch(/No unit or inventory item has serial number NOPE/)
+        expect(await err(saveRentalInvoice(tenant.id, { ...one, lines: [{ model: { modelNo: "LT-5" }, quantity: 2, rate: 1, serials: ["SN1001", "sn1001"] }] }))).toMatch(/twice/)
+    })
+
+    it("partial return, then the next period bills only the units still out; damage goes on a charges invoice at 18% with SAC 9973", async () => {
+        const { tenant, customer } = await setup()
+        const inv = await saveRentalInvoice(tenant.id, { ...base(customer.id), lines: [{ model: { modelNo: "LT-5" }, quantity: 3, rate: 1500 }] })
+        const units = await prisma.rentalAsset.findMany({ where: { tenantId: tenant.id, status: "RENTED" }, orderBy: { serialNumber: "asc" } })
+        expect(units.map((u) => u.serialNumber)).toEqual(["SN1000", "SN1001", "SN1002"])
+
+        const back = await receiveRentalUnits(tenant.id, { returnDate: "2026-12-20", units: [{ assetId: units[0].id, condition: "DAMAGED", damageFee: 1000, notes: "Cracked screen" }] })
+        expect(back.returned).toBe(1)
+        const charges = await prisma.invoice.findUniqueOrThrow({ where: { id: back.chargesInvoiceId! }, include: { items: true } })
+        expect(charges).toMatchObject({ kind: "RENTAL_CHARGES", status: "SENT", invoiceNumber: "RNT-2026-27-0002" })
+        expect(charges.items[0]).toMatchObject({ description: "Damage charge: Laptop i5 16 GB (S/N SN1000). Cracked screen", hsnSacCode: "9973" })
+        expect(Number(charges.total)).toBe(1180)
+        expect(await prisma.rentalAsset.findUniqueOrThrow({ where: { id: units[0].id } })).toMatchObject({ status: "MAINTENANCE", condition: "DAMAGED" })
+        expect(Number((await prisma.product.findFirstOrThrow({ where: { tenantId: tenant.id, serialNo: "SN1000" } })).stockQty)).toBe(1)
+        expect(await err(receiveRentalUnits(tenant.id, { returnDate: "2026-12-20", units: [{ assetId: units[0].id, condition: "GOOD" }] }))).toMatch(/isn't out on rent/)
+
+        const next = await billNextPeriod(tenant.id, inv.id, "2027-01-01")
+        const n = await prisma.invoice.findUniqueOrThrow({ where: { id: next.id }, include: { items: { include: { units: true } } } })
+        expect(n).toMatchObject({ status: "DRAFT", rentalPrevInvoiceId: inv.id })
+        expect(n.rentalFrom!.toISOString().slice(0, 10)).toBe("2027-01-01")
+        expect(n.rentalTo!.toISOString().slice(0, 10)).toBe("2027-01-31")
+        expect(n.items[0].description).toBe("Laptop i5 16 GB\nRental 1 Jan 2027 – 31 Jan 2027\nS/N: SN1001, SN1002 (2)")
+        expect(Number(n.items[0].quantity)).toBe(2)
+        expect(Number(n.items[0].unitPrice)).toBe(1500)
+        expect(await err(billNextPeriod(tenant.id, inv.id))).toMatch(/already been billed/)
+
+        // Issuing it doesn't move stock again; the hires are paid to the end of January
+        await issueRentalInvoice(tenant.id, next.id)
+        expect(await prisma.stockMovement.count({ where: { tenantId: tenant.id, reason: { startsWith: "Rental out" } } })).toBe(3)
+        const hires = await prisma.rentalHire.findMany({ where: { tenantId: tenant.id, returnedAt: null } })
+        expect(hires.map((h) => h.paidUntil.toISOString().slice(0, 10))).toEqual(["2027-01-31", "2027-01-31"])
+    })
+
+    it.each([
+        ["IN", "INR", 18, "9973"], ["AE", "AED", 5, null], ["SA", "SAR", 15, null], ["GB", "GBP", 20, null], ["US", "USD", 7.25, null], ["AU", "AUD", 10, null],
+    ])("in %s: the rental is taxed at the business's rate, SAC only in India, custom period priced per day", async (country, currency, rate, sac) => {
+        const { tenant, customer } = await setup(country as string, currency as string)
+        const inv = await saveRentalInvoice(tenant.id, {
+            ...base(customer.id),
+            period: { kind: "CUSTOM", from: "2026-12-01", to: "2026-12-10" },
+            lines: [{ model: { modelNo: "LT-5" }, quantity: 2, rate: 100 }],
+        })
+        const saved = await prisma.invoice.findUniqueOrThrow({ where: { id: inv.id }, include: { items: true } })
+        expect(saved.items[0].hsnSacCode).toBe(sac)
+        expect(saved.items[0].description).toContain("(10 days at 100.00 a day)")
+        expect(Number(saved.subtotal)).toBe(2000)
+        expect(Number(saved.total)).toBe(Math.round(2000 * (1 + (rate as number) / 100) * 100) / 100)
+        expect(saved.currencyCode).toBe(currency)
+    })
+
+    it("another business's customer or unit is refused", async () => {
+        const { tenant, customer } = await setup()
+        const other = await setup()
+        expect(await err(saveRentalInvoice(other.tenant.id, base(customer.id)))).toMatch(/Customer not found/)
+        await saveRentalInvoice(tenant.id, { ...base(customer.id), lines: [{ model: { modelNo: "LT-5" }, quantity: 1, rate: 1 }] })
+        const mine = await prisma.rentalAsset.findFirstOrThrow({ where: { tenantId: tenant.id } })
+        expect(await err(saveRentalInvoice(other.tenant.id, { ...base(other.customer.id), lines: [{ model: { modelNo: "LT-5" }, quantity: 1, rate: 1, assetIds: [mine.id] }] }))).toMatch(/chosen unit wasn't found/)
+        expect(await err(receiveRentalUnits(other.tenant.id, { returnDate: "2026-12-05", units: [{ assetId: mine.id, condition: "GOOD" }] }))).toMatch(/isn't out on rent/)
+    })
+
+    it("the invoice screens leave rental invoices to Rentals: Mark as sent issues a rental draft with its units, edit and delete of an issued one are refused, a draft deletes cleanly", async () => {
+        const { tenant, customer } = await setup()
+        const one = { ...base(customer.id), issue: false, lines: [{ model: { modelNo: "LT-5" }, quantity: 2, rate: 1500 }] }
+        const a = await saveRentalInvoice(tenant.id, one)
+        expect(await markInvoicesSent([a.id])).toMatchObject({ success: true, data: { done: 1 } })
+        expect(await prisma.rentalAsset.count({ where: { tenantId: tenant.id, status: "RENTED" } })).toBe(2)
+        expect((await updateInvoice({ id: a.id } as never)).error).toMatch(/changed in Rentals/)
+        expect((await deleteInvoice(a.id)).error).toMatch(/Cancel it in Rentals/)
+
+        const draft = await saveRentalInvoice(tenant.id, one)
+        expect((await deleteInvoice(draft.id)).error).toBeNull()
+        expect(await prisma.invoiceLineUnit.count({ where: { tenantId: tenant.id } })).toBe(2)
+    })
+
+    it("a period is billed once: a second next-period draft can't be issued; a custom period keeps its per-day rate", async () => {
+        const { tenant, customer } = await setup()
+        const inv = await saveRentalInvoice(tenant.id, { ...base(customer.id), period: { kind: "CUSTOM", from: "2026-12-01", to: "2026-12-07" }, lines: [{ model: { modelNo: "LT-5" }, quantity: 1, rate: 142.86 }] })
+        const next = await billNextPeriod(tenant.id, inv.id, "2026-12-08")
+        const n = await prisma.invoice.findUniqueOrThrow({ where: { id: next.id }, include: { items: true } })
+        expect(n.items[0].description).toContain("Rental 8 Dec 2026 – 14 Dec 2026 (7 days at 142.86 a day)")
+        expect(Number(n.items[0].unitPrice)).toBe(1000.02)
+        // A second draft for the same period (made directly) can't be issued once the first is
+        const unit = await prisma.rentalAsset.findFirstOrThrow({ where: { tenantId: tenant.id, status: "RENTED" } })
+        const dup = await saveRentalInvoice(tenant.id, { ...base(customer.id), issue: false, prevInvoiceId: inv.id, period: { kind: "CUSTOM", from: "2026-12-08", to: "2026-12-14" }, lines: [{ model: { assetName: "x" }, quantity: 1, rate: 1, assetIds: [unit.id] }] })
+        await issueRentalInvoice(tenant.id, next.id)
+        expect(await err(issueRentalInvoice(tenant.id, dup.id))).toMatch(/billed for it already/)
+        expect(Number((await prisma.contact.findUniqueOrThrow({ where: { id: customer.id } })).balance)).toBe(2360.04) // each invoice rounds its own tax: 2 × 1180.02
+        // prevInvoiceId must be this customer's issued rental
+        const other = await createCustomer(tenant.id, "Someone else")
+        expect(await err(saveRentalInvoice(tenant.id, { ...base(other.id), issue: false, prevInvoiceId: inv.id }))).toMatch(/continues wasn't found/)
+        expect(await err(saveRentalInvoice(tenant.id, { ...base(customer.id), invoiceDate: "2026-12-7" }))).toMatch(/invoice date/)
+    })
+
+    it("cancel: an issued rental frees its units and puts them back in stock; a next period gives paid-until back; refused with payments or a later period", async () => {
+        const { tenant, customer } = await setup()
+        const inv = await saveRentalInvoice(tenant.id, { ...base(customer.id), lines: [{ model: { modelNo: "LT-5" }, quantity: 2, rate: 1500 }] })
+        const next = await billNextPeriod(tenant.id, inv.id, "2027-01-01")
+        await issueRentalInvoice(tenant.id, next.id)
+        expect(await err(cancelRentalInvoice(tenant.id, inv.id))).toMatch(/next period's invoice first/)
+
+        await cancelRentalInvoice(tenant.id, next.id)
+        expect((await prisma.rentalHire.findMany({ where: { tenantId: tenant.id } })).map((h) => h.paidUntil.toISOString().slice(0, 10))).toEqual(["2026-12-31", "2026-12-31"])
+        expect(Number((await prisma.contact.findUniqueOrThrow({ where: { id: customer.id } })).balance)).toBe(3540)
+        expect(await prisma.journalEntry.count({ where: { tenantId: tenant.id, sourceId: next.id, status: "POSTED" } })).toBe(0)
+
+        await prisma.payment.create({ data: { tenantId: tenant.id, invoiceId: inv.id, contactId: customer.id, amount: 100, type: "INBOUND", paymentDate: new Date("2026-12-02"), paymentMethod: "CASH", currencyCode: "INR" } })
+        expect(await err(cancelRentalInvoice(tenant.id, inv.id))).toMatch(/payments/)
+        await prisma.payment.deleteMany({ where: { invoiceId: inv.id } })
+
+        await cancelRentalInvoice(tenant.id, inv.id)
+        expect(await prisma.rentalAsset.count({ where: { tenantId: tenant.id, status: "AVAILABLE" } })).toBe(2)
+        expect(await prisma.rentalHire.count({ where: { tenantId: tenant.id } })).toBe(0)
+        expect(Number((await prisma.product.aggregate({ where: { tenantId: tenant.id }, _sum: { stockQty: true } }))._sum.stockQty)).toBe(20)
+        expect(Number((await prisma.contact.findUniqueOrThrow({ where: { id: customer.id } })).balance)).toBe(0)
+        expect(await err(cancelRentalInvoice(tenant.id, inv.id))).toMatch(/already cancelled/)
+        // The units can go out again
+        await saveRentalInvoice(tenant.id, { ...base(customer.id), lines: [{ model: { modelNo: "LT-5" }, quantity: 2, rate: 1500 }] })
+    })
+
+    it("units: a serial number is on one unit only; a unit on rental invoices is retired, not deleted", async () => {
+        const { tenant, customer } = await setup()
+        expect(unwrapError(await createRentalAsset({ name: "Laptop", category: "IT", dailyRate: 1, serialNumber: "x-1" }))).toBe("")
+        expect(unwrapError(await createRentalAsset({ name: "Laptop", category: "IT", dailyRate: 1, serialNumber: " X-1 " }))).toMatch(/Serial number X-1 is already on AST-/)
+        await saveRentalInvoice(tenant.id, { ...base(customer.id), issue: false, lines: [{ model: { modelNo: "LT-5" }, quantity: 1, rate: 1 }] })
+        const used = await prisma.invoiceLineUnit.findFirstOrThrow({ where: { tenantId: tenant.id } })
+        expect(unwrapError(await deleteRentalAsset(used.assetId))).toMatch(/Retired/)
+    })
+})

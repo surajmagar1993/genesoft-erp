@@ -60,29 +60,29 @@ async function shiftStock(db: Db, tenantId: string, productId: string, warehouse
 /**
  * A rental asset made from an inventory item is one unit of it: while it is out on rent the unit
  * leaves stock, and it comes back when the asset is returned or the agreement cancelled.
- * Movements carry the agreement number and name the asset, so each asset goes out and back
- * once per agreement however often this is called.
+ * Movements carry the reference (the agreement or rental invoice number that sent it out) and name
+ * the asset, so each asset goes out and back once per reference however often this is called.
  */
 export async function moveRentalStock(
     db: Db,
     tenantId: string,
     asset: { productId: string | null; warehouseId: string | null; assetCode: string },
-    agreementNumber: string,
+    reference: string,
     direction: "out" | "back"
 ): Promise<void> {
     if (!asset.productId) return
     const outReason = `Rental out ${asset.assetCode}`
     const moves = await db.stockMovement.findMany({
-        where: { tenantId, productId: asset.productId, referenceNo: agreementNumber, reason: { in: [outReason, `Rental return ${asset.assetCode}`] } },
+        where: { tenantId, productId: asset.productId, referenceNo: reference, reason: { in: [outReason, `Rental return ${asset.assetCode}`] } },
         select: { reason: true, warehouseId: true },
     })
     const outs = moves.filter((m) => m.reason === outReason)
     const isOut = outs.length > moves.length - outs.length
     if (direction === "out" && !isOut) {
         const warehouse = asset.warehouseId ?? (await defaultWarehouseId(db, tenantId))
-        await shiftStock(db, tenantId, asset.productId, warehouse, -1, outReason, agreementNumber, "Rentals")
+        await shiftStock(db, tenantId, asset.productId, warehouse, -1, outReason, reference, "Rentals")
     } else if (direction === "back" && isOut) {
-        await shiftStock(db, tenantId, asset.productId, outs[outs.length - 1].warehouseId, 1, `Rental return ${asset.assetCode}`, agreementNumber, "Rentals")
+        await shiftStock(db, tenantId, asset.productId, outs[outs.length - 1].warehouseId, 1, `Rental return ${asset.assetCode}`, reference, "Rentals")
     }
 }
 
@@ -100,12 +100,13 @@ export async function syncInvoiceStock(tenantId: string, ref: { invoiceId?: stri
     const inv = ref.invoiceId
         ? await db.invoice.findFirst({
               where: { id: ref.invoiceId, tenantId },
-              select: { invoiceNumber: true, status: true, type: true, items: { select: { productId: true, quantity: true } } },
+              select: { invoiceNumber: true, status: true, type: true, kind: true, items: { select: { productId: true, quantity: true } } },
           })
         : null
     const number = inv?.invoiceNumber ?? ref.invoiceNumber
     if (!number) return
-    const live = inv && LIVE_INVOICE.includes(inv.status) && (inv.type === "TAX_INVOICE" || inv.type === "DEBIT_NOTE")
+    // Rental invoices move units out and back through moveRentalStock, never as a sale
+    const live = inv && inv.kind === "STANDARD" && LIVE_INVOICE.includes(inv.status) && (inv.type === "TAX_INVOICE" || inv.type === "DEBIT_NOTE")
 
     const target = new Map<string, number>()
     if (live) {

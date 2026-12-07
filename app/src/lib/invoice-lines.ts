@@ -25,9 +25,11 @@ export async function buildInvoiceLines(
     lines: InvoiceLineInput[],
     placeOfSupply?: string | null,
     /** A document discount (e.g. the sales order's), taken off before tax like on invoices */
-    docDiscount?: { discount?: number; discountType?: "PERCENT" | "FIXED" | string | null }
+    docDiscount?: { discount?: number; discountType?: "PERCENT" | "FIXED" | string | null },
+    /** Pass when already loaded, e.g. inside a transaction (no second connection) */
+    taxContext?: TenantTaxContext
 ) {
-    const ctx: TenantTaxContext = await getTenantTaxContext(tenantId)
+    const ctx: TenantTaxContext = taxContext ?? (await getTenantTaxContext(tenantId))
     const supplyType = supplyTypeFor(ctx, ctx.supplierState, placeOfSupply || ctx.supplierState)
     const parsed = lines.map((l) => {
         const qty = Number(l.quantity)

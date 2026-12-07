@@ -719,6 +719,8 @@ async function _createRentalAsset(input: CreateRentalAssetInput) {
         throw new Error("Choose an active stock item (not a service)")
     }
 
+    await assertSerialFree(tenantId, input.serialNumber)
+
     // Generate asset code if not supplied
     let assetCode = input.assetCode?.trim()
     if (!assetCode) {
@@ -748,6 +750,14 @@ async function _createRentalAsset(input: CreateRentalAssetInput) {
     return newAsset
 }
 
+/** A serial number belongs to one unit of the business (unique in the database too): say which unit has it */
+async function assertSerialFree(tenantId: string, serial: string | null | undefined, exceptId?: string) {
+    const s = serial?.trim()
+    if (!s) return
+    const taken = await prisma.rentalAsset.findFirst({ where: { tenantId, serialNumber: { equals: s, mode: "insensitive" }, ...(exceptId ? { id: { not: exceptId } } : {}) }, select: { assetCode: true } })
+    if (taken) throw new Error(`Serial number ${s} is already on ${taken.assetCode}`)
+}
+
 /**
  * Update an existing rental asset.
  */
@@ -755,6 +765,7 @@ async function _updateRentalAsset(id: string, input: UpdateRentalAssetInput) {
     const tenantId = await getTenantWriterId(MODULE)
     await assertTenantRefs(tenantId, { warehouse: input.warehouseId })
     if (!tenantId) throw new Error("Unauthorized tenant context")
+    if (input.serialNumber !== undefined) await assertSerialFree(tenantId, input.serialNumber, id)
 
     const updated = await prisma.rentalAsset.update({
         where: { id, tenantId },
@@ -803,6 +814,11 @@ async function _deleteRentalAsset(id: string) {
 
     if (hasActiveAgreements || asset.status === RentalAssetStatus.RENTED) {
         throw new Error("Cannot delete asset that is currently rented or linked to an active agreement")
+    }
+
+    // Rental invoices keep the units they rented (their serials stay on the invoice): retire it instead
+    if ((await prisma.invoiceLineUnit.count({ where: { tenantId, assetId: id } })) || (await prisma.rentalHire.count({ where: { tenantId, assetId: id } }))) {
+        throw new Error("This unit is on rental invoices, so it can't be deleted. Set its status to Retired instead.")
     }
 
     await prisma.rentalAsset.delete({

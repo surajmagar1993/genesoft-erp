@@ -29,6 +29,8 @@ import { syncLedgerIn } from "@/lib/ledger"
 import { syncInvoiceStock } from "@/lib/stock"
 import { nextInvoiceNumber } from "@/lib/invoice-number"
 import { planLimitError } from "@/lib/plan-limits"
+import { assertCreditLimit } from "@/lib/credit-limit"
+import { issueRentalInvoice } from "@/lib/rental-invoices"
 import { logTenantAudit } from "@/lib/tenant-audit"
 import { reportCaught } from "@/lib/error-reporting"
 import { invoiceDesignProblem, parseInvoiceDesign, type InvoiceDesign } from "@/lib/invoice-design"
@@ -373,22 +375,6 @@ export interface CreateInvoicePayload {
 
 const LIVE_FOR_CREDIT = ["SENT", "VIEWED", "PARTIALLY_PAID", "PAID", "OVERDUE"]
 
-/**
- * Customer credit limit: an issued invoice may not take the customer's
- * outstanding balance above their limit (no limit = no check). Drafts and
- * proformas aren't checked. `increase` is what this save adds to the balance.
- */
-async function assertCreditLimit(tenantId: string, contactId: string | null | undefined, increase: number, db: Prisma.TransactionClient | typeof prisma = prisma) {
-  if (!contactId || !(increase > 0)) return
-  const c = await db.contact.findFirst({ where: { id: contactId, tenantId }, select: { creditLimit: true, balance: true, displayName: true, currencyCode: true } })
-  const limit = Number(c?.creditLimit || 0)
-  if (!c || !(limit > 0)) return
-  const after = Number(c.balance || 0) + increase
-  if (after > limit + 0.005) {
-    throw new Error(`This would take ${c.displayName}'s balance to ${after.toFixed(2)}, over their credit limit of ${limit.toFixed(2)}. Record a payment or raise the limit first.`)
-  }
-}
-
 /** An invoice line keeps one text field: "Product — details" (the mapper splits it back). */
 /** A line's own discount as sent (checked by documentLinesError first) */
 // Rounded to cents like the saved column, so the totals and a later recount agree
@@ -611,6 +597,8 @@ export async function updateInvoice(
   const tenantId = await getTenantWriterId(MODULE)
 
   try {
+    // A rental invoice's lines carry its units (serial numbers): it is changed in Rentals only
+    if (await prisma.invoice.count({ where: { id: payload.id, tenantId, kind: { not: "STANDARD" } } })) return { error: "Rental invoices are changed in Rentals." }
     const inputError =
       documentLinesError(payload.line_items) ||
       documentDiscountError(payload.line_items, payload.discount, payload.discount_type) ||
@@ -844,9 +832,14 @@ export async function convertProformaToInvoice(
 async function issueDraftInvoice(tenantId: string, id: string): Promise<boolean> {
   const inv = await prisma.invoice.findFirst({
     where: { id, tenantId },
-    select: { status: true, type: true, contactId: true, total: true, invoiceNumber: true, invoiceDate: true },
+    select: { status: true, type: true, kind: true, contactId: true, total: true, invoiceNumber: true, invoiceDate: true },
   })
   if (!inv || inv.status !== "DRAFT") return false
+  // A rental draft sends its units out as it is issued
+  if (inv.kind === "RENTAL") {
+    await issueRentalInvoice(tenantId, id)
+    return true
+  }
   await assertOpenPeriod(tenantId, inv.invoiceDate)
   const live = inv.type !== "PROFORMA" && !!inv.contactId
   let changed = false
@@ -930,8 +923,10 @@ export async function deleteInvoice(id: string): Promise<{ error: string | null 
 
   try {
     // Only this business's invoice (checked before anything is deleted)
-    const owned = await prisma.invoice.findFirst({ where: { id, tenantId }, select: { id: true, invoiceNumber: true, invoiceDate: true } })
+    const owned = await prisma.invoice.findFirst({ where: { id, tenantId }, select: { id: true, invoiceNumber: true, invoiceDate: true, kind: true, status: true } })
     if (!owned) return { error: "Invoice not found" }
+    // An issued rental invoice sent units out (or charged for their return): those are undone in Rentals, not by deleting it
+    if (owned.kind !== "STANDARD" && owned.status !== "DRAFT") return { error: "An issued rental invoice can't be deleted here. Cancel it in Rentals." }
     // Its payments are deleted with it (cascade); their journals are voided below. None may be in a locked period.
     const invoicePayments = await prisma.payment.findMany({ where: { invoiceId: id, tenantId }, select: { id: true, paymentDate: true, reference: true, amount: true, contactId: true } })
     await assertOpenPeriod(tenantId, owned.invoiceDate, ...invoicePayments.map((p) => p.paymentDate))

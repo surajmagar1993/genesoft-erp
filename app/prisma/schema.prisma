@@ -88,6 +88,9 @@ model Tenant {
   projectTimeEntries     ProjectTimeEntry[]
   rentalAssets           RentalAsset[]
   tallyLedgerNames       TallyLedgerName[]
+  invoiceLineUnits       InvoiceLineUnit[]
+  rentalHires            RentalHire[]
+  rentalDeposits         RentalDeposit[]
   rentalAgreements       RentalAgreement[]
   rentalAgreementItems   RentalAgreementItem[]
   rentalReturns          RentalReturn[]
@@ -283,6 +286,8 @@ model Contact {
   purchaseOrders    PurchaseOrder[]
   projects          Project[]
   rentalAgreements  RentalAgreement[]
+  rentalHires       RentalHire[]
+  rentalDeposits    RentalDeposit[]
   creditNotes       CreditNote[]
   vendorCredits     VendorCredit[]
   expenses          Expense[]
@@ -568,14 +573,22 @@ model TaxRate {
 // ============================================
 
 model Invoice {
-  id            String        @id @default(cuid())
-  tenantId      String        @map("tenant_id") @db.Uuid
-  contactId     String        @map("contact_id") @db.Uuid
+  id                  String        @id @default(cuid())
+  tenantId            String        @map("tenant_id") @db.Uuid
+  contactId           String        @map("contact_id") @db.Uuid
   /// Team member credited with the sale (profiles.id); cleared if they are removed
-  salespersonId String?       @map("salesperson_id") @db.Uuid
-  invoiceNumber String        @map("invoice_number")
-  type          InvoiceType   @default(TAX_INVOICE)
-  status        InvoiceStatus @default(DRAFT)
+  salespersonId       String?       @map("salesperson_id") @db.Uuid
+  invoiceNumber       String        @map("invoice_number")
+  type                InvoiceType   @default(TAX_INVOICE)
+  status              InvoiceStatus @default(DRAFT)
+  /// RENTAL / RENTAL_CHARGES: made in Rentals, numbered in the rental series (RENTAL_INVOICES_PLAN.md)
+  kind                InvoiceKind   @default(STANDARD)
+  /// Rental invoices: the period billed (in advance) and how it was chosen
+  rentalFrom          DateTime?     @map("rental_from")
+  rentalTo            DateTime?     @map("rental_to")
+  rentalPeriod        RentalPeriod? @map("rental_period")
+  /// The rental invoice for the period before this one (Bill next period)
+  rentalPrevInvoiceId String?       @map("rental_prev_invoice_id")
 
   // Dates
   invoiceDate DateTime @default(now()) @map("invoice_date")
@@ -628,6 +641,9 @@ model Invoice {
   recurringProfile    RecurringProfile?    @relation(fields: [recurringProfileId], references: [id])
   recurringExecutions RecurringExecution[]
   convertedChallans   DeliveryChallan[]    @relation("InvoiceConvertedChallan")
+  rentalHiresOut      RentalHire[]         @relation("RentalHireOut")
+  rentalHiresCharged  RentalHire[]         @relation("RentalHireCharges")
+  rentalDeposits      RentalDeposit[]
 
   @@unique([tenantId, invoiceNumber])
   @@index([tenantId, status])
@@ -636,7 +652,21 @@ model Invoice {
   @@index([tenantId, createdAt])
   @@index([contactId], map: "idx_invoices_contact_id")
   @@index([tenantId, salespersonId])
+  @@index([tenantId, kind])
+  @@index([rentalPrevInvoiceId])
   @@map("invoices")
+}
+
+enum InvoiceKind {
+  STANDARD
+  RENTAL
+  RENTAL_CHARGES
+}
+
+enum RentalPeriod {
+  MONTH
+  WEEK
+  CUSTOM
 }
 
 enum InvoiceType {
@@ -683,8 +713,10 @@ model InvoiceItem {
   lineTotal    Decimal      @map("line_total") @db.Decimal(15, 2)
 
   // Relations
-  invoice Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
-  product Product? @relation(fields: [productId], references: [id])
+  invoice Invoice           @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  product Product?          @relation(fields: [productId], references: [id])
+  /// Rental lines: the units (serial numbers) this line rents out
+  units   InvoiceLineUnit[]
 
   @@index([invoiceId], map: "idx_invoice_line_items_invoice_id")
   @@index([productId], map: "idx_invoice_line_items_product_id")
@@ -2033,8 +2065,12 @@ model RentalAsset {
   product        Product?              @relation(fields: [productId], references: [id], onDelete: SetNull)
   agreementItems RentalAgreementItem[]
   returns        RentalReturn[]
+  lineUnits      InvoiceLineUnit[]
+  hires          RentalHire[]
 
   @@unique([tenantId, assetCode])
+  /// A serial number belongs to one unit of the business (blank is stored as NULL)
+  @@unique([tenantId, serialNumber])
   @@index([warehouseId])
   @@index([productId])
   @@index([status])
@@ -4767,4 +4803,85 @@ model TallyLedgerName {
 
   @@unique([tenantId, sourceId])
   @@map("tally_ledger_names")
+}
+
+/// A unit (serial number) rented out on a rental invoice line; serial and code kept as printed
+model InvoiceLineUnit {
+  id            String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId      String  @map("tenant_id") @db.Uuid
+  invoiceItemId String  @map("invoice_item_id")
+  assetId       String  @map("asset_id") @db.Uuid
+  serialNumber  String? @map("serial_number")
+  assetCode     String  @map("asset_code")
+
+  tenant      Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  invoiceItem InvoiceItem @relation(fields: [invoiceItemId], references: [id], onDelete: Cascade)
+  asset       RentalAsset @relation(fields: [assetId], references: [id], onDelete: Restrict)
+
+  @@unique([invoiceItemId, assetId])
+  @@index([tenantId])
+  @@index([assetId])
+  @@map("invoice_line_units")
+}
+
+/// One unit out with a customer: opened when a rental invoice sends it out, closed when it comes back
+model RentalHire {
+  id               String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId         String          @map("tenant_id") @db.Uuid
+  assetId          String          @map("asset_id") @db.Uuid
+  contactId        String          @map("contact_id") @db.Uuid
+  /// The rental invoice that sent the unit out (its number is the stock movement reference)
+  outInvoiceId     String          @map("out_invoice_id")
+  outDate          DateTime        @map("out_date")
+  /// End of the last period billed; moves on with each next-period invoice
+  paidUntil        DateTime        @map("paid_until")
+  returnedAt       DateTime?       @map("returned_at")
+  returnCondition  AssetCondition? @map("return_condition")
+  returnNotes      String?         @map("return_notes")
+  chargesInvoiceId String?         @map("charges_invoice_id")
+  createdAt        DateTime        @default(now()) @map("created_at")
+
+  tenant         Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  asset          RentalAsset @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  contact        Contact     @relation(fields: [contactId], references: [id], onDelete: Restrict)
+  outInvoice     Invoice     @relation("RentalHireOut", fields: [outInvoiceId], references: [id], onDelete: Restrict)
+  chargesInvoice Invoice?    @relation("RentalHireCharges", fields: [chargesInvoiceId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, contactId])
+  @@index([assetId])
+  @@index([outInvoiceId])
+  @@map("rental_hires")
+}
+
+enum RentalDepositStatus {
+  HELD
+  SETTLED
+}
+
+/// A security deposit taken for a rental: a liability until refunded or kept against charges (ledger in RENTAL_INVOICES_PLAN.md Step 6)
+model RentalDeposit {
+  id            String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId      String              @map("tenant_id") @db.Uuid
+  contactId     String              @map("contact_id") @db.Uuid
+  invoiceId     String?             @map("invoice_id")
+  amount        Decimal             @db.Decimal(15, 2)
+  currencyCode  String              @map("currency_code")
+  receivedOn    DateTime            @map("received_on")
+  paymentMethod String?             @map("payment_method")
+  reference     String?
+  refunded      Decimal             @default(0) @db.Decimal(15, 2)
+  kept          Decimal             @default(0) @db.Decimal(15, 2)
+  settledOn     DateTime?           @map("settled_on")
+  status        RentalDepositStatus @default(HELD)
+  notes         String?
+  createdAt     DateTime            @default(now()) @map("created_at")
+  updatedAt     DateTime            @updatedAt @map("updated_at")
+
+  tenant  Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  contact Contact  @relation(fields: [contactId], references: [id], onDelete: Restrict)
+  invoice Invoice? @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, contactId])
+  @@index([invoiceId])
+  @@map("rental_deposits")
 }
