@@ -148,22 +148,52 @@ async function pickUnits(tx: Tx, tenantId: string, model: RentalModel, count: nu
     return picked
 }
 
-/** A unit by serial number (typed or scanned): a rental unit, else an inventory item or Batch & serial entry made into one */
-async function unitForSerial(tx: Tx, tenantId: string, serial: string, rate: number): Promise<Unit> {
+/**
+ * A unit of the line's model by serial number (typed or scanned): a rental unit, else an inventory
+ * item or Batch & serial entry made into one. A serial recorded nowhere yet is the serial of a piece
+ * in stock that had none: it goes on a free unit of the model without a serial, else on a new unit
+ * from spare stock. A serial that belongs to another item is refused.
+ */
+async function unitForSerial(tx: Tx, tenantId: string, model: RentalModel, serial: string, rate: number, exclude: Set<string>): Promise<Unit> {
     const s = serial.trim()
+    const items = await itemsOf(tx, tenantId, model)
+    const productIds = items.map((i) => i.id)
+    const ofModel = (productId: string | null, name: string) => ("assetName" in model ? !productId && name.trim().toLowerCase() === model.assetName.trim().toLowerCase() : !!productId && productIds.includes(productId))
+    const notThis = (name: string) => new Error(`${s} is a ${name}, not the item on this line`)
+
     const unit = await tx.rentalAsset.findFirst({ where: { tenantId, serialNumber: ci(s) }, select: { ...UNIT, status: true } })
     if (unit) {
         // Only a free unit can go on a new invoice (pickUnits takes the same ones)
         if (unit.status !== "AVAILABLE") throw new Error(`${unit.serialNumber} is ${UNIT_STATE[unit.status] ?? "not available"}`)
+        if (!ofModel(unit.productId, unit.name)) throw notThis(unit.name)
         const { status: _status, ...free } = unit
         return free
     }
-    const inStock = { tenantId, type: "PRODUCT" as const, isActive: true, stockQty: { gt: 0 } }
-    const item = await tx.product.findFirst({ where: { ...inStock, serialNo: ci(s) }, select: { id: true, name: true, category: true, description: true, serialNo: true } })
-    if (item) return newUnit(tx, tenantId, item, item.serialNo ?? s, rate)
-    const entry = await tx.productSerial.findFirst({ where: { tenantId, status: "AVAILABLE", serialNumber: ci(s), product: inStock }, select: { serialNumber: true, product: { select: { id: true, name: true, category: true, description: true } } } })
-    if (entry) return newUnit(tx, tenantId, entry.product, entry.serialNumber, rate)
-    throw new Error(`No free unit or item in stock has serial number ${s}`)
+    const item = await tx.product.findFirst({ where: { tenantId, serialNo: ci(s) }, select: { id: true, name: true, category: true, description: true, serialNo: true, stockQty: true } })
+    if (item) {
+        if (!productIds.includes(item.id)) throw notThis(item.name)
+        if (!(Number(item.stockQty) > 0)) throw new Error(`${s} isn't in stock`)
+        return newUnit(tx, tenantId, item, item.serialNo ?? s, rate)
+    }
+    const entry = await tx.productSerial.findFirst({ where: { tenantId, serialNumber: ci(s) }, select: { serialNumber: true, status: true, product: { select: { id: true, name: true, category: true, description: true, stockQty: true } } } })
+    if (entry) {
+        if (!productIds.includes(entry.product.id)) throw notThis(entry.product.name)
+        if (entry.status !== "AVAILABLE" || !(Number(entry.product.stockQty) > 0)) throw new Error(`${s} isn't in stock`)
+        return newUnit(tx, tenantId, entry.product, entry.serialNumber, rate)
+    }
+    // A new serial: on a free unit of this model that has none, else on a new unit from spare stock
+    const bare = await tx.rentalAsset.findFirst({
+        where: { ...unitsWhere(tenantId, model, productIds), status: "AVAILABLE", serialNumber: null, id: { notIn: [...exclude] } },
+        orderBy: { assetCode: "asc" },
+        select: { id: true },
+    })
+    if (bare) return tx.rentalAsset.update({ where: { id: bare.id }, data: { serialNumber: s }, select: UNIT })
+    for (const i of items) {
+        if (i.serialNo?.trim()) continue // one piece with its own serial already
+        const held = await tx.rentalAsset.count({ where: { tenantId, productId: i.id, status: { notIn: ["RETIRED", "RENTED"] } } })
+        if (Math.floor(Number(i.stockQty)) - held > 0) return newUnit(tx, tenantId, i, s, rate)
+    }
+    throw new Error(`${s} isn't recorded anywhere, and no unit of this item without a serial is free to take it`)
 }
 
 const UNIT_STATE: Record<string, string> = { RENTED: "out on rent", MAINTENANCE: "in maintenance", RETIRED: "retired" }
@@ -194,10 +224,15 @@ async function unitsForLines(tx: Tx, tenantId: string, input: RentalLineInput[])
             if (!u) throw new Error("A chosen unit wasn't found")
             chosen.push(u)
         }
-        for (const s of l.serials ?? []) chosen.push(await unitForSerial(tx, tenantId, s, l.rate))
         for (const u of chosen) {
             if (used.has(u.id)) throw new Error(`${u.serialNumber ?? u.assetCode} is on this invoice twice`)
             used.add(u.id)
+        }
+        for (const s of l.serials ?? []) {
+            const u = await unitForSerial(tx, tenantId, l.model, s, l.rate, used)
+            if (used.has(u.id)) throw new Error(`${u.serialNumber ?? u.assetCode} is on this invoice twice`)
+            used.add(u.id)
+            chosen.push(u)
         }
         if (chosen.length > l.quantity) throw new Error(`More units chosen than the quantity (${l.quantity})`)
         const units = [...chosen, ...(await pickUnits(tx, tenantId, l.model, l.quantity - chosen.length, used, l.rate))]
