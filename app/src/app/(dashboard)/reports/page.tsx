@@ -91,6 +91,22 @@ export default async function DashboardPage() {
                 </Card>
             )}
 
+            {quickLinks.length > 0 && (
+                <nav aria-labelledby="quick-links-title" className="flex flex-wrap items-center gap-2">
+                    <h2 id="quick-links-title" className="mr-1 text-sm font-medium text-muted-foreground">Quick links</h2>
+                    {quickLinks.map((action) => (
+                        <Link
+                            key={action.label}
+                            href={action.href}
+                            className="inline-flex h-8 items-center gap-2 rounded-md border bg-card px-3 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                            <action.icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                            {action.label}
+                        </Link>
+                    ))}
+                </nav>
+            )}
+
             {(stats.showMoney || stats.showCrm) && (
                 // Sales is the main chart: two thirds of the row when leads sit beside it
                 <div className={`grid gap-4 ${stats.showMoney && stats.showCrm ? "lg:grid-cols-3" : ""}`}>
@@ -112,7 +128,7 @@ export default async function DashboardPage() {
                 </div>
             )}
 
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div>
                 <Card className="shadow-sm">
                     <CardHeader>
                         <CardTitle className="text-lg">Recent activity</CardTitle>
@@ -141,27 +157,6 @@ export default async function DashboardPage() {
                         ) : (
                             <p className="py-6 text-sm text-muted-foreground">Nothing yet. New invoices, payments and leads will show here.</p>
                         )}
-                    </CardContent>
-                </Card>
-
-                <Card className="shadow-sm">
-                    <CardHeader>
-                        <CardTitle className="text-lg">Quick links</CardTitle>
-                        <CardDescription>Things people open most</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            {quickLinks.map((action) => (
-                                <Link
-                                    key={action.label}
-                                    href={action.href}
-                                    className="flex items-center gap-3 p-3 rounded-lg border transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                >
-                                    <action.icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                                    <span className="text-sm font-medium">{action.label}</span>
-                                </Link>
-                            ))}
-                        </div>
                     </CardContent>
                 </Card>
             </div>

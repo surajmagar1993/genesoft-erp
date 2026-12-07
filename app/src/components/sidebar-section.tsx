@@ -6,8 +6,9 @@ import { SidebarGroup, SidebarGroupContent, useSidebar } from "@/components/ui/s
 import { cn } from "@/lib/utils"
 
 /**
- * Which menu sections are open. The section holding the current page opens by itself;
- * the ones a person opens or closes are remembered in this browser (listed in the Cookie Policy).
+ * Which menu section is open: one at a time (opening one closes the others, owner request 2026-12-07).
+ * The section holding the current page opens by itself; on pages outside the menu the last one opened
+ * is remembered in this browser (listed in the Cookie Policy).
  */
 export function useSidebarSections(storageKey: string, activeSection?: string) {
     const [open, setOpen] = useState<Set<string>>(() => new Set(activeSection ? [activeSection] : []))
@@ -15,20 +16,15 @@ export function useSidebarSections(storageKey: string, activeSection?: string) {
     useEffect(() => {
         let saved: unknown = null
         try { saved = JSON.parse(localStorage.getItem(storageKey) || "null") } catch { /* blocked or corrupt storage: start fresh */ }
+        const last = Array.isArray(saved) ? saved.find((s): s is string => typeof s === "string") : undefined
         // eslint-disable-next-line react-hooks/set-state-in-effect -- browser storage is only readable after mount
-        setOpen((prev) => {
-            const next = new Set(Array.isArray(saved) ? saved.filter((s): s is string => typeof s === "string") : prev)
-            if (activeSection) next.add(activeSection)
-            return next
-        })
+        setOpen(new Set(activeSection ? [activeSection] : last ? [last] : []))
     }, [storageKey, activeSection])
 
     const setSection = useCallback((label: string, isOpen: boolean) => {
         setOpen((prev) => {
             if (prev.has(label) === isOpen) return prev
-            const next = new Set(prev)
-            if (isOpen) next.add(label)
-            else next.delete(label)
+            const next = new Set(isOpen ? [label] : [...prev].filter((l) => l !== label))
             try { localStorage.setItem(storageKey, JSON.stringify([...next])) } catch { /* storage blocked: still works for this visit */ }
             return next
         })
