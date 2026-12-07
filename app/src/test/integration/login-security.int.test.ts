@@ -1,13 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { prisma } from "@/lib/prisma"
 import { clearPlatformGateCache } from "@/lib/platform-security"
-import { clearLoginFailures, loginLocked, recordLoginFailure } from "@/lib/login-lockout"
+import { claimPasswordReset, clearLoginFailures, loginLocked, recordLoginFailure } from "@/lib/login-lockout"
 
 // The sign-in action talks to Supabase Auth, the request headers/cookies and the router
 const auth = vi.hoisted(() => ({
     result: { data: { user: null as null | { id: string } }, error: null as null | { code: string; message: string } },
     aal: { currentLevel: "aal1", nextLevel: "aal1" },
     signInCalls: 0,
+    resetCalls: 0,
 }))
 const cookieJar = vi.hoisted(() => new Map<string, string>())
 
@@ -15,6 +16,7 @@ vi.mock("@/lib/supabase/server", () => ({
     createClient: async () => ({
         auth: {
             signInWithPassword: async () => { auth.signInCalls++; return auth.result },
+            resetPasswordForEmail: async () => { auth.resetCalls++; return { error: null } },
             mfa: { getAuthenticatorAssuranceLevel: async () => ({ data: auth.aal, error: null }) },
         },
     }),
@@ -28,7 +30,7 @@ vi.mock("next/navigation", () => ({
 }))
 vi.mock("next/server", async (orig) => ({ ...(await orig<typeof import("next/server")>()), after: () => {} }))
 
-const { login } = await import("@/app/(auth)/actions")
+const { forgotPassword, login } = await import("@/app/(auth)/actions")
 
 async function tryLogin(email: string, password = "pw"): Promise<string> {
     const fd = new FormData()
@@ -98,5 +100,39 @@ describe("failed-login lockout", () => {
 
         auth.aal = { currentLevel: "aal1", nextLevel: "aal1" }
         expect(await tryLogin(email())).toMatch(/^\/(reports|admin\/dashboard)$/)
+    })
+})
+
+describe("forgot-password cooldown", () => {
+    async function askReset(address: string): Promise<string> {
+        const fd = new FormData()
+        fd.set("email", address)
+        try {
+            await forgotPassword(fd)
+        } catch (e) {
+            return decodeURIComponent((e as { url?: string }).url ?? String(e))
+        }
+        return "(no redirect)"
+    }
+
+    it("one reset email a minute per address, five an hour; other addresses aren't held up", async () => {
+        auth.resetCalls = 0
+        const a = email()
+        expect(await askReset(a)).toMatch(/message=Password.reset.link.sent/)
+        expect(await askReset(a.toUpperCase())).toMatch(/error=A reset link was just sent .* Wait a minute/)
+        expect(await askReset(email())).toMatch(/message=/)
+        expect(auth.resetCalls).toBe(2)
+
+        // Four more a minute apart are fine, the sixth in the hour is refused
+        const t0 = Date.now()
+        for (let i = 1; i <= 4; i++) expect(await claimPasswordReset(a, null, new Date(t0 + i * 61_000))).toBeNull()
+        expect(await claimPasswordReset(a, null, new Date(t0 + 5 * 61_000))).toMatch(/Too many reset requests/)
+    })
+
+    it("one IP gets 20 an hour across addresses", async () => {
+        const ip = "198.51.100.9"
+        for (let i = 0; i < 20; i++) expect(await claimPasswordReset(email(), ip)).toBeNull()
+        expect(await claimPasswordReset(email(), ip)).toMatch(/Too many/)
+        expect(await claimPasswordReset(email(), "198.51.100.10")).toBeNull()
     })
 })

@@ -12,7 +12,7 @@ import { sendWelcomeEmailOnce } from '@/lib/welcome-email'
 import { clientIp, getPlatformGate } from '@/lib/platform-security'
 import { cleanWorkspaceSlug } from '@/lib/workspace-slug'
 import { cookies, headers } from 'next/headers'
-import { LOGIN_LOCK_MINUTES, clearLoginFailures, loginLocked, recordLoginFailure } from '@/lib/login-lockout'
+import { LOGIN_LOCK_MINUTES, claimPasswordReset, clearLoginFailures, loginLocked, recordLoginFailure } from '@/lib/login-lockout'
 import { IDLE_COOKIE, IDLE_COOKIE_OPTIONS, makeIdleCookie } from '@/lib/idle-session'
 import { TURNSTILE_FAILED, turnstileEnabled, verifyTurnstile } from '@/lib/turnstile'
 import { SIGNUP_COUNTRIES, getTaxJurisdiction } from '@/lib/tax-jurisdiction'
@@ -209,6 +209,9 @@ export async function forgotPassword(formData: FormData) {
   if (!email) {
     redirect('/forgot-password?error=Email+is+required')
   }
+
+  const refusal = await claimPasswordReset(email, clientIp(await headers()))
+  if (refusal) redirect(`/forgot-password?error=${encodeURIComponent(refusal)}`)
 
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     // The email links to /auth/confirm, which signs the user in and opens /reset-password
