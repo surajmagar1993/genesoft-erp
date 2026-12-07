@@ -164,7 +164,7 @@ Content is written from facts only. Anything not yet supplied stays hidden; ther
   - `header.png` (dark lettering) on light backgrounds and `logo.png` (white lettering) on dark ones, switched automatically by `BrandLogo`.
   - The icon-only `logo-mark.png` is used for favicons and small spaces.
   - There is no typed name next to the logo.
-- **Colour:** orange #EF7F1A and charcoal #2B2A29 from the logo, on warm neutrals, used across the whole site including the ERP section. Primary buttons are orange with dark text (6.1:1 contrast); orange text uses #B4540A on light and #F6A55C on dark.
+- **Colour:** orange #EF7F1A and charcoal #2B2A29 from the logo, on warm neutrals, used across the whole site including the ERP section. Primary buttons are orange with dark text (6.1:1 contrast); orange text uses #B4540A on light and #F6A55C on dark. Since the unslop pass (2026-12-06) orange is kept for the main button and the key figure: calls to action are calm cards, not orange bands; the home hero shows a sample invoice instead of icon tiles; icons are grey; weights stop at 600 (Sora/Manrope load to 600, `.site strong` is 600).
 - **Layout:**
   - Full width up to 1600px (`SITE_CONTAINER`), with reading text kept at a comfortable width.
   - Built for phones first: no sideways scrolling and large tap targets.

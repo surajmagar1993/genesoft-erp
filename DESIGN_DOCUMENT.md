@@ -2,14 +2,15 @@
 
 **Project:** Multi-Platform SaaS ERP & CRM
 **Company:** Genesoft Infotech
-**Date:** 2026-09-12 (original design) · **Reviewed:** 2026-11-16 | **Status:** testing on genesoftdev.vercel.app, not live yet
+**Date:** 2026-09-12 (original design) · **Reviewed:** 2026-12-07 | **Status:** testing on genesoftdev.vercel.app, not live yet
 
 > **How the built system differs from this design (2026-11-13).** This is the original design; the code went a different way in places. Where they disagree, `CLAUDE.md` (Security Rules) describes the code as it is:
 > - **No tRPC.** Data goes through Next.js Server Actions and a few route handlers.
 > - **Tenant isolation is in code, not RLS.** The app reaches the database only through Prisma, which bypasses RLS; every query filters by the caller's `tenantId`, with role helpers and per-member module access. RLS stays on as a backstop for direct Supabase access.
 > - **`src/proxy.ts`** (Next.js 16) replaces `middleware.ts`; it also applies two-factor, the idle timeout and rate limits.
 > - **Payments:** Razorpay only, for plan billing (Stripe/PayPal removed 2026-11-13). Customers can't pay invoices online.
-> - **Look (Phase 1 Step 0, 2026-11-29):** Inter font, brand orange accent (light `#9D500B`, dark `#F28C33`), light sidebar with an orange-tint active item, compact list tables (13 px rows, 11 px uppercase headers), `text-xl` page titles; details in `CLAUDE.md` → App look. Before this it was the default shadcn neutral theme (black/white, 30 px titles). `ZOHO_COMPARISON.md` Part 2b has Zoho Books/People's measured colours, fonts and density and the suggested changes (accent colour, dark sidebar, compact lists, use Inter). Inter is loaded but not applied (`--font-sans` → missing `--font-geist-sans`).
+> - **Look (Phase 1 Step 0, 2026-11-29):** Inter font, brand orange accent (light `#9D500B`, dark `#F28C33`), light sidebar with an orange-tint active item, compact list tables (13 px rows, 12 px sentence-case headers since 2026-12-06), `text-xl` page titles; details in `CLAUDE.md` → App look. Before this it was the default shadcn neutral theme (black/white, 30 px titles). `ZOHO_COMPARISON.md` Part 2b has Zoho Books/People's measured colours, fonts and density and the suggested changes (accent colour, dark sidebar, compact lists, use Inter). Inter is loaded but not applied (`--font-sans` → missing `--font-geist-sans`).
+> - **Unslop pass (2026-12-06/07):** quiet grey surfaces, orange only for the main action and the key number, weights 400–600, sentence case everywhere, no gradients, glows, blur, coloured icon tiles, looping animations, hover zoom, emoji or "!"; status and chart colours keep their meaning; document numbers (INV-2026-0042) are the only monospace. The website keeps Sora and Manrope and has no orange call-to-action bands. Rules in `CLAUDE.md` → App look.
 > - **Modules taken out:** POS removed; CRM Emails, WhatsApp, Web Forms and Bank Reconciliation switched off; government-filing modules hidden.
 > - **Platforms:** web only so far; the mobile app is planned via a REST API (`GO_LIVE_CHECKLIST.md` §5).
 > - **Website:** the company site genesoftinfotech.com is in the same app (`(marketing)`, ERP under `/erp`), with its own theme tokens.
