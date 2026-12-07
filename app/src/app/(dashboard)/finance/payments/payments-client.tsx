@@ -62,7 +62,7 @@ export default function PaymentsClient({ initialPayments }: Props) {
     }
 
     // Credits used on invoices or bills move no money: not counted as received or paid out
-    const isCreditUse = (p: { reference?: string | null }) => !!p.reference && (p.reference.startsWith("CN-APPLY:") || p.reference.startsWith("VC-APPLY:"))
+    const isCreditUse = (p: { reference?: string | null }) => !!p.reference && (p.reference.startsWith("CN-APPLY:") || p.reference.startsWith("VC-APPLY:") || p.reference.startsWith("DEP-APPLY:"))
     const totalInbound = payments
         .filter(p => p.type === "INBOUND" && !isCreditUse(p))
         .reduce((acc, p) => acc + Number(p.amount), 0)

@@ -3,7 +3,7 @@
 import { prisma } from "@/lib/prisma"
 import { formatCurrency } from "@/lib/utils"
 import { getTenantId, hasModuleAccess } from "@/lib/get-tenant-id"
-import { CREDIT_APPLICATION_PREFIX } from "@/lib/ledger"
+import { CREDIT_APPLICATION_PREFIX, DEPOSIT_APPLICATION_PREFIX } from "@/lib/ledger"
 
 /** Issued tax invoices: counted as sales (drafts, proformas and cancelled ones aren't) */
 const ISSUED = ["SENT", "VIEWED", "PARTIALLY_PAID", "PAID", "OVERDUE"] as const
@@ -54,7 +54,7 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     showMoney ? prisma.payment.aggregate({ where: { tenantId, invoice: { ...issuedWhere, status: { in: [...OPEN] }, dueDate: { lt: now } } }, _sum: { amount: true } }) : null,
     showMoney
       ? prisma.payment.aggregate({
-          where: { tenantId, type: "INBOUND", currencyCode, paymentDate: { gte: since }, OR: [{ reference: null }, { NOT: { reference: { startsWith: CREDIT_APPLICATION_PREFIX } } }] }, // NOT alone drops payments with no reference (NULL)
+          where: { tenantId, type: "INBOUND", currencyCode, paymentDate: { gte: since }, OR: [{ reference: null }, { NOT: { OR: [{ reference: { startsWith: CREDIT_APPLICATION_PREFIX } }, { reference: { startsWith: DEPOSIT_APPLICATION_PREFIX } }] } }] }, // NOT alone drops payments with no reference (NULL)
           _sum: { amount: true },
         })
       : null,

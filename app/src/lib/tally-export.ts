@@ -69,6 +69,8 @@ async function refLookup(tenantId: string, journals: JournalSource[]): Promise<(
         if (id.startsWith("vendor-credit-refund:")) return agst(vcr.get(after("vendor-credit-refund:")))
         if (id.startsWith("credit-note:")) { const inv = cn.get(after("credit-note:")); return inv ? agst(inv) : own(j) }
         if (id.startsWith("vendor-credit:")) { const bill = vc.get(after("vendor-credit:")); return bill ? agst(bill) : own(j) }
+        // A deposit's receipt has no customer line (deposits held is its own ledger)
+        if (id.startsWith("rental-deposit:")) return own(j)
         if (j.sourceType === "INVOICE" || j.sourceType === "BILL") return own(j)
         if (j.sourceType === "PAYMENT") return agst(pay.get(id))
         return { type: "On Account" }

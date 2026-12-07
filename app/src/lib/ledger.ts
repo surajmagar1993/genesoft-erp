@@ -37,6 +37,7 @@ export type LedgerRole =
     | "OPENING_EQUITY" | "RETAINED_EARNINGS"
     | "SALES" | "SALES_RETURNS"
     | "COGS" | "PURCHASES" | "SALARIES" | "EMPLOYER_CONTRIBUTIONS"
+    | "DEPOSITS_HELD"
 
 interface RoleSpec {
     type: AccountType
@@ -68,6 +69,10 @@ const ROLES: Record<LedgerRole, RoleSpec> = {
     PAYROLL_DEDUCTIONS: {
         type: "LIABILITY", codes: ["2410"],
         create: { code: "2410", name: () => "Payroll Deductions Payable", description: "PF, ESI, professional tax and tax withheld from pay" },
+    },
+    DEPOSITS_HELD: {
+        type: "LIABILITY", codes: ["2600"], nameMatch: /deposit/i,
+        create: { code: "2600", name: () => "Security Deposits Held", description: "Rental deposits owed back to customers until refunded or kept" },
     },
     OPENING_EQUITY: { type: "EQUITY", codes: ["3900"], create: { code: "3900", name: () => "Opening Balance Equity", description: "Balancing entry for opening balances" } },
     RETAINED_EARNINGS: { type: "EQUITY", codes: ["3200"], create: { code: "3200", name: () => "Retained Earnings", description: "Profits kept in the business" } },
@@ -308,6 +313,7 @@ export type LedgerSource =
     | { kind: "payrollRun"; id: string }
     | { kind: "vendorCredit"; id: string }
     | { kind: "vendorCreditRefund"; id: string }
+    | { kind: "rentalDeposit"; id: string }
 
 const n = (v: unknown) => Number(v || 0)
 const LIVE_INVOICE = ["SENT", "VIEWED", "PARTIALLY_PAID", "PAID", "OVERDUE"]
@@ -326,6 +332,10 @@ export function billStockShare(items: { lineTotal: unknown; taxAmount: unknown; 
 export const CREDIT_APPLICATION_PREFIX = "CN-APPLY:"
 /** A supplier's credit used on one of their bills (a no-cash payment on the bill; the credit's own journal already moved payables) */
 export const VENDOR_CREDIT_APPLICATION_PREFIX = "VC-APPLY:"
+/** Part of a rental deposit kept against one of the customer's invoices (payment on the invoice: deposits held → receivable), then the deposit's id */
+export const DEPOSIT_APPLICATION_PREFIX = "DEP-APPLY:"
+/** Part of a rental deposit paid back to the customer (payment out with no document: deposits held → cash or bank), then the deposit's id */
+export const DEPOSIT_REFUND_PREFIX = "DEP-REFUND:"
 
 /** Splits output tax into the lines the business's tax regime uses. */
 function outputTaxLines(mode: "IN_GST" | "SINGLE", tax: number, items: { cgst: number; sgst: number; igst: number }[], side: "debit" | "credit", contactId: string | null): DraftLine[] {
@@ -448,6 +458,22 @@ async function draftFor(tx: Tx, tenantId: string, src: LedgerSource): Promise<{ 
             if (!p || p.reference?.startsWith(CREDIT_APPLICATION_PREFIX) || p.reference?.startsWith(VENDOR_CREDIT_APPLICATION_PREFIX)) return [{ sourceType: "PAYMENT", sourceId: src.id, draft: null }]
             const cash = p.paymentMethod === "CASH" ? "CASH" : "BANK"
             const amount = n(p.amount)
+            const kept = p.reference?.startsWith(DEPOSIT_APPLICATION_PREFIX)
+            const refund = p.reference?.startsWith(DEPOSIT_REFUND_PREFIX)
+            if (kept || refund) {
+                return [{
+                    sourceType: "PAYMENT",
+                    sourceId: src.id,
+                    draft: {
+                        date: p.paymentDate,
+                        reference: p.invoice?.invoiceNumber || "Deposit",
+                        narration: kept ? `Deposit kept against ${p.invoice?.invoiceNumber ?? "an invoice"}` : `Deposit refunded (${p.paymentMethod})`,
+                        currencyCode: p.currencyCode,
+                        exchangeRate: await lockedRate(tx, tenantId, "payment", src.id, p.currencyCode, tenant.currencyCode, p.exchangeRate),
+                        lines: [{ role: "DEPOSITS_HELD", debit: amount, contactId: p.contactId }, kept ? { role: "AR", credit: amount, contactId: p.contactId } : { role: cash, credit: amount }],
+                    },
+                }]
+            }
             const doc = p.invoice?.invoiceNumber || p.bill?.billNumber || p.reference || ""
             const inbound = p.type === "INBOUND"
             return [{
@@ -462,6 +488,29 @@ async function draftFor(tx: Tx, tenantId: string, src: LedgerSource): Promise<{ 
                     lines: inbound
                         ? [{ role: cash, debit: amount }, { role: "AR", credit: amount, contactId: p.contactId }]
                         : [{ role: "AP", debit: amount, contactId: p.contactId }, { role: cash, credit: amount }],
+                },
+            }]
+        }
+
+        case "rentalDeposit": {
+            const d = await tx.rentalDeposit.findFirst({
+                where: { id: src.id, tenantId },
+                select: { amount: true, receivedOn: true, paymentMethod: true, currencyCode: true, contactId: true, invoice: { select: { id: true, invoiceNumber: true, exchangeRate: true } } },
+            })
+            const sourceId = `rental-deposit:${src.id}`
+            if (!d) return [{ sourceType: "PAYMENT", sourceId, draft: null }]
+            const amount = n(d.amount)
+            return [{
+                sourceType: "PAYMENT",
+                sourceId,
+                draft: {
+                    date: d.receivedOn,
+                    reference: d.invoice?.invoiceNumber ?? "Deposit",
+                    narration: `Security deposit received${d.invoice ? ` for ${d.invoice.invoiceNumber}` : ""} (${d.paymentMethod ?? "OTHER"})`,
+                    currencyCode: d.currencyCode,
+                    // At the rental's rate; shortcut: a deposit's issued rental can't be deleted, so the invoice is there for foreign-currency deposits
+                    exchangeRate: d.invoice ? await lockedRate(tx, tenantId, "invoice", d.invoice.id, d.currencyCode, tenant.currencyCode, d.invoice.exchangeRate) : 1,
+                    lines: [{ role: d.paymentMethod === "CASH" ? "CASH" : "BANK", debit: amount }, { role: "DEPOSITS_HELD", credit: amount, contactId: d.contactId }],
                 },
             }]
         }
@@ -664,6 +713,7 @@ export async function rebuildLedger(tenantId: string): Promise<{ documents: numb
         ...(await ids(prisma.payrollRun.findMany({ where: { tenantId }, select: { id: true } }))).map((id) => ({ kind: "payrollRun" as const, id })),
         ...(await ids(prisma.vendorCredit.findMany({ where: { tenantId }, select: { id: true } }))).map((id) => ({ kind: "vendorCredit" as const, id })),
         ...(await ids(prisma.vendorCreditRefund.findMany({ where: { tenantId }, select: { id: true } }))).map((id) => ({ kind: "vendorCreditRefund" as const, id })),
+        ...(await ids(prisma.rentalDeposit.findMany({ where: { tenantId }, select: { id: true } }))).map((id) => ({ kind: "rentalDeposit" as const, id })),
     ]
     // Journals whose document no longer exists get voided too
     const orphans: { sourceType: string; sourceId: string | null }[] = await prisma.journalEntry.findMany({
@@ -672,9 +722,10 @@ export async function rebuildLedger(tenantId: string): Promise<{ documents: numb
     })
     const known = new Set(sources.map((s) => s.id))
     for (const o of orphans) {
-        const rawId = (o.sourceId || "").replace(/^(credit-note-refund|credit-note|vendor-credit-refund|vendor-credit|payroll-paid|payroll):/, "")
+        const rawId = (o.sourceId || "").replace(/^(credit-note-refund|credit-note|vendor-credit-refund|vendor-credit|rental-deposit|payroll-paid|payroll):/, "")
         if (rawId && !known.has(rawId)) {
-            const kind = o.sourceId?.startsWith("vendor-credit-refund:") ? "vendorCreditRefund"
+            const kind = o.sourceId?.startsWith("rental-deposit:") ? "rentalDeposit"
+                : o.sourceId?.startsWith("vendor-credit-refund:") ? "vendorCreditRefund"
                 : o.sourceId?.startsWith("vendor-credit:") ? "vendorCredit"
                 : o.sourceId?.startsWith("credit-note-refund:") ? "creditNoteRefund"
                 : o.sourceId?.startsWith("credit-note:") ? "creditNote"

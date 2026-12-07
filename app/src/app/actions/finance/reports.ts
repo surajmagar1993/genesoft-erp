@@ -1,6 +1,6 @@
 "use server"
 
-import { CREDIT_APPLICATION_PREFIX, VENDOR_CREDIT_APPLICATION_PREFIX } from "@/lib/ledger"
+import { CREDIT_APPLICATION_PREFIX, DEPOSIT_APPLICATION_PREFIX, VENDOR_CREDIT_APPLICATION_PREFIX } from "@/lib/ledger"
 
 import { roundMoney } from "@/lib/gst-engine"
 
@@ -22,10 +22,10 @@ const MODULE = "finance" as const
  */
 async function amountsInPeriod(tenantId: string, type: "INBOUND" | "OUTBOUND", startDate: string, endDate: string) {
   const rows = await prisma.payment.findMany({
-    // Credits used on invoices or bills move no money: not cash in or out
+    // Credits and deposits used on invoices or bills move no money: not cash in or out
     where: {
       tenantId, type, paymentDate: { gte: new Date(startDate), lte: new Date(endDate) },
-      OR: [{ reference: null }, { NOT: { OR: [{ reference: { startsWith: CREDIT_APPLICATION_PREFIX } }, { reference: { startsWith: VENDOR_CREDIT_APPLICATION_PREFIX } }] } }],
+      OR: [{ reference: null }, { NOT: { OR: [{ reference: { startsWith: CREDIT_APPLICATION_PREFIX } }, { reference: { startsWith: VENDOR_CREDIT_APPLICATION_PREFIX } }, { reference: { startsWith: DEPOSIT_APPLICATION_PREFIX } }] } }],
     },
     select: { amount: true, currencyCode: true },
   })
