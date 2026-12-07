@@ -169,7 +169,7 @@ These are marked done above but are simulated or not enforced. The UI now says s
 - [ ] Admin: API & Webhooks
 - [ ] Admin: White Labeling
 - [ ] SaaS: Usage-Based Billing
-- [ ] Integrations: Twilio, Tally/QuickBooks, Google/M365, Zapier/Make, Shopify/WooCommerce
+- [ ] Integrations: Twilio, QuickBooks (Tally export done, Phase 7), Google/M365, Zapier/Make, Shopify/WooCommerce
 
 ---
 
@@ -241,12 +241,12 @@ Done on 2026-10-14: general ledger (all documents post double-entry journals; tr
 - [x] Enforce platform 2FA, session timeout, login lockout and rate limits (done 2026-11-13, pushed and live; CI passed). Default policy: 30-minute idle timeout for everyone, 2FA not required. Decide before go-live whether to turn on "require 2FA for admins".
 - [ ] Customer portal online payment of invoices (would be through Razorpay).
 - [ ] Workflow "update status" actions; CRM email open tracking; web form CAPTCHA.
-- [ ] REST API (`/api/v1`) for the planned mobile app; then integrations (Tally/QuickBooks, Shopify/WooCommerce, Zapier, Google Workspace, Microsoft 365, Twilio SMS), white-labelling, withholding tax.
+- [ ] REST API (`/api/v1`) for the planned mobile app; then integrations (QuickBooks; Tally export done 2026-12-07, Phase 7, Shopify/WooCommerce, Zapier, Google Workspace, Microsoft 365, Twilio SMS), white-labelling, withholding tax.
 - [ ] Government filing APIs (GSP/NIC/FTA/ZATCA/HMRC/ATO) before turning the filing modules on.
 
 **Accounting (left):**
 - [ ] Existing businesses: run Finance → General Ledger → "Rebuild ledger" once to post documents created before 2026-10-14.
-- [ ] Period lock / year-end close; fixed assets & depreciation; accruals; stock as an inventory asset (purchases of stock go straight to COGS today); customer/supplier opening balances per contact; TDS on bills in the ledger; employer PF/ESI cost in payroll; bank feeds; Tally/QuickBooks/Xero export.
+- [ ] Period lock / year-end close; fixed assets & depreciation; accruals; stock as an inventory asset (purchases of stock go straight to COGS today); customer/supplier opening balances per contact; TDS on bills in the ledger; employer PF/ESI cost in payroll; bank feeds; QuickBooks/Xero export (Tally export done 2026-12-07).
 
 **Engineering:**
 - [ ] Prisma 8: still a release candidate on 2026-11-20 (npm `latest` = 8.0.0-rc.34), so not upgraded; Dependabot will offer it when final. 2026-11-20: the 3 high audit warnings (`effect` ≤3.22.0 ReDoS, GHSA-7589-6fvf-x4pw, via `@prisma/config`) fixed with an override to effect ^3.22.5; `npm audit` (dev included) = 0. Drop the override when Prisma ships a fixed `@prisma/config`.

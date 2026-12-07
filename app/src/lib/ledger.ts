@@ -82,6 +82,15 @@ const ROLES: Record<LedgerRole, RoleSpec> = {
 type Tx = Prisma.TransactionClient
 type AccountRow = { id: string; code: string; name: string; type: string; isGroup: boolean; isActive: boolean }
 
+/** The role an existing account plays, if any (read-only, for exports). */
+export function ledgerRoleOf(account: { code: string; name: string; type: string; isGroup?: boolean }): LedgerRole | null {
+    if (account.isGroup) return null
+    for (const [role, spec] of Object.entries(ROLES) as [LedgerRole, RoleSpec][]) {
+        if ([...spec.codes, spec.create.code].includes(account.code) && account.type === spec.type && (!spec.nameMatch || spec.nameMatch.test(account.name))) return role
+    }
+    return null
+}
+
 /** Finds (or creates) the account that plays a role in this tenant's chart of accounts. */
 export async function resolveLedgerAccount(tx: Tx, tenantId: string, role: LedgerRole, taxLabel: string, currencyCode: string): Promise<string> {
     const spec = ROLES[role]

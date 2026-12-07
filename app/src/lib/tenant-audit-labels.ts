@@ -10,6 +10,7 @@ export const TENANT_ACTION_LABEL: Record<string, string> = {
     TENANT_PLAN_CHANGED_BY_STRIPE: "Plan changed by Stripe",
     TENANT_CLOSED_BY_OWNER: "Workspace closed",
     DATA_EXPORT: "Data exported",
+    TALLY_EXPORT: "Exported to Tally",
     TEAM_INVITE_SENT: "Team member invited",
     TEAM_INVITE_RESENT: "Invitation link renewed",
     TEAM_INVITE_REVOKED: "Invitation cancelled",
