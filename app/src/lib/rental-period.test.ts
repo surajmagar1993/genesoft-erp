@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { compressSerials, nextRentalPeriod, periodDays, rentalLineDescription, rentalPeriodEnd } from "./rental-period"
+import { compressSerials, nextRentalPeriod, periodDays, rentalLineDescription, rentalLineParts, rentalPeriodEnd } from "./rental-period"
 
 describe("rental periods", () => {
     it("a month runs to the day before the same date next month; a week is 7 days; custom as typed", () => {
@@ -44,5 +44,10 @@ describe("serial numbers in the line description", () => {
         expect(rentalLineDescription({ name: "Drill", from: "2026-12-01", to: "2026-12-10", units: [{ serialNumber: "D1", assetCode: "A" }], perDay: { rate: "150.00" } })).toBe(
             "Drill\nRental 1 Dec 2026 – 10 Dec 2026 (10 days at 150.00 a day)\nS/N: D1"
         )
+        // The line's own description sits under the name and is read back for the next period
+        const text = rentalLineDescription({ name: "Laptop", details: " Core i5, 16 GB RAM\r\nRental 2026 model \n", from: "2026-12-01", to: "2026-12-31", units: [{ serialNumber: "L1", assetCode: "A" }] })
+        expect(text).toBe("Laptop\nCore i5, 16 GB RAM\nRental 2026 model\nRental 1 Dec 2026 – 31 Dec 2026\nS/N: L1")
+        expect(rentalLineParts(text)).toEqual({ name: "Laptop", details: "Core i5, 16 GB RAM\nRental 2026 model" })
+        expect(rentalLineParts("Drill\nRental 1 Dec 2026 – 10 Dec 2026 (10 days at 150.00 a day)\nS/N: D1")).toEqual({ name: "Drill", details: "" })
     })
 })

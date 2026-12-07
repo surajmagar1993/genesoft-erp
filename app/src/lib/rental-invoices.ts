@@ -13,7 +13,7 @@ import { moveRentalStock } from "@/lib/stock"
 import { dueDateFor, type PaymentTerms } from "@/lib/payment-terms"
 import { roundMoney } from "@/lib/gst-engine"
 import { fireWorkflowEvent } from "@/lib/workflow-engine"
-import { addDays, dayOf, isDay, nextRentalPeriod, periodDays, rentalLineDescription, rentalPeriodEnd, type RentalPeriodKind } from "@/lib/rental-period"
+import { addDays, dayOf, isDay, nextRentalPeriod, periodDays, rentalLineDescription, rentalLineParts, rentalPeriodEnd, type RentalPeriodKind } from "@/lib/rental-period"
 
 /**
  * Rentals as rental invoices (RENTAL_INVOICES_PLAN.md, Step 1). A rental invoice is an ordinary
@@ -32,6 +32,8 @@ export interface RentalLineInput {
     model: RentalModel
     /** Printed name; defaults to the model's item or unit name */
     name?: string
+    /** Description or specification printed under the name */
+    description?: string
     quantity: number
     /** Price per unit for the period (Month, Week), or per day for a Custom period */
     rate: number
@@ -265,7 +267,7 @@ export async function saveRentalInvoice(tenantId: string, input: RentalInvoiceIn
         if (short) throw new Error(`Only ${short.units.length} free unit${short.units.length === 1 ? "" : "s"} of ${short.name}; the line asks for ${short.input.quantity}`)
 
         const built = await buildInvoiceLines(tenantId, lines.map(({ input: l, units, name }) => ({
-            description: rentalLineDescription({ name, from, to, units, perDay: custom ? { rate: moneyText(l.rate) } : null }),
+            description: rentalLineDescription({ name, details: l.description, from, to, units, perDay: custom ? { rate: moneyText(l.rate) } : null }),
             hsnSacCode: india ? "9973" : null, // SAC: leasing or rental services
             quantity: l.quantity,
             unitPrice: roundMoney(custom ? l.rate * days : l.rate),
@@ -417,9 +419,11 @@ export async function billNextPeriod(tenantId: string, invoiceId: string, invoic
         if (!assetIds.length) return []
         const rate = Number(item.unitPrice)
         const taxRate = Number(item.cgstRate ?? 0) + Number(item.sgstRate ?? 0) + Number(item.igstRate ?? 0) + Number(item.vatRate ?? 0)
+        const parts = rentalLineParts(item.description)
         return [{
-            model: { assetName: item.description.split("\n")[0] },
-            name: item.description.split("\n")[0],
+            model: { assetName: parts.name },
+            name: parts.name,
+            description: parts.details,
             quantity: assetIds.length,
             // Custom periods keep their length and the per-day rate printed on the line (else the period price over its days)
             rate: kind === "CUSTOM" ? Number(/ at ([\d.]+) a day\)/.exec(item.description)?.[1] ?? rate / days) : rate,
@@ -585,6 +589,8 @@ export interface RentalOption {
     label: string
     /** Model number, shown next to the name */
     detail: string | null
+    /** The item's own description, filled into the line (shared by every item of a model, else none) */
+    description: string | null
     free: number
 }
 
@@ -594,7 +600,7 @@ export interface RentalOption {
  */
 export async function rentalOptions(tenantId: string): Promise<RentalOption[]> {
     const [items, units] = await Promise.all([
-        prisma.product.findMany({ where: { tenantId, type: "PRODUCT", isActive: true }, select: { id: true, name: true, modelNo: true, stockQty: true } }),
+        prisma.product.findMany({ where: { tenantId, type: "PRODUCT", isActive: true }, select: { id: true, name: true, modelNo: true, stockQty: true, description: true } }),
         prisma.rentalAsset.findMany({ where: { tenantId, status: { not: "RETIRED" } }, select: { productId: true, name: true, status: true } }),
     ])
     const freeOf = new Map<string, number>()
@@ -612,22 +618,24 @@ export async function rentalOptions(tenantId: string): Promise<RentalOption[]> {
         }
     }
     const freeItem = (i: (typeof items)[number]) => (freeOf.get(i.id) ?? 0) + Math.max(0, Math.floor(Number(i.stockQty)) - (heldOf.get(i.id) ?? 0))
-    const byModel = new Map<string, { names: Set<string>; modelNo: string; free: number }>()
+    const byModel = new Map<string, { names: Set<string>; descriptions: Set<string>; modelNo: string; free: number }>()
+    const text = (d: string | null) => d?.trim() || ""
     const options: RentalOption[] = []
     for (const i of items) {
         const m = i.modelNo?.trim()
         if (m) {
-            const g = byModel.get(m.toLowerCase()) ?? { names: new Set<string>(), modelNo: m, free: 0 }
+            const g = byModel.get(m.toLowerCase()) ?? { names: new Set<string>(), descriptions: new Set<string>(), modelNo: m, free: 0 }
             g.names.add(i.name)
+            g.descriptions.add(text(i.description))
             g.free += freeItem(i)
             byModel.set(m.toLowerCase(), g)
         } else {
-            options.push({ key: `item:${i.id}`, model: { productId: i.id }, label: i.name, detail: null, free: freeItem(i) })
+            options.push({ key: `item:${i.id}`, model: { productId: i.id }, label: i.name, detail: null, description: text(i.description) || null, free: freeItem(i) })
         }
     }
     for (const [k, g] of byModel) {
-        options.push({ key: `model:${k}`, model: { modelNo: g.modelNo }, label: g.names.size === 1 ? [...g.names][0] : g.modelNo, detail: g.modelNo, free: g.free })
+        options.push({ key: `model:${k}`, model: { modelNo: g.modelNo }, label: g.names.size === 1 ? [...g.names][0] : g.modelNo, detail: g.modelNo, description: g.descriptions.size === 1 ? [...g.descriptions][0] || null : null, free: g.free })
     }
-    for (const [k, o] of loose) options.push({ key: `unit:${k}`, model: { assetName: o.label }, label: o.label, detail: null, free: o.free })
+    for (const [k, o] of loose) options.push({ key: `unit:${k}`, model: { assetName: o.label }, label: o.label, detail: null, description: null, free: o.free })
     return options.sort((a, b) => a.label.localeCompare(b.label, "en", { numeric: true }))
 }

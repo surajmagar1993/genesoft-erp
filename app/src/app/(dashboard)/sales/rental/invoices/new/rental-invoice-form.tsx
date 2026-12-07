@@ -20,7 +20,7 @@ import type { RentalOption } from "@/lib/rental-invoices"
 
 type Customer = { id: string; name: string; email: string | null; paymentTerms: string | null }
 type Regime = { mode: "IN_GST" | "SINGLE"; taxLabel: string; standardRates: number[]; defaultRate: number; currency: string; locale: string; defaultNotes: string; defaultTerms: string; defaultPaymentTerms: PaymentTerms | null }
-type Line = { key: string; option: string; quantity: string; rate: string; taxRate: string; serials: string[] }
+type Line = { key: string; option: string; description: string; quantity: string; rate: string; taxRate: string; serials: string[] }
 type Preview = { name: string; wanted: number; units: { serialNumber: string | null; assetCode: string | null; out: boolean }[] }
 
 const PERIODS: { kind: RentalPeriodKind; label: string; per: string }[] = [
@@ -30,7 +30,7 @@ const PERIODS: { kind: RentalPeriodKind; label: string; per: string }[] = [
 ]
 
 let lineSeq = 0
-const newLine = (taxRate: number): Line => ({ key: `l${++lineSeq}`, option: "", quantity: "1", rate: "", taxRate: String(taxRate), serials: [] })
+const newLine = (taxRate: number): Line => ({ key: `l${++lineSeq}`, option: "", description: "", quantity: "1", rate: "", taxRate: String(taxRate), serials: [] })
 const printDay = (v: string) => new Date(`${v}T00:00:00Z`).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" })
 
 export function RentalInvoiceForm({ customers, presetCustomerId, options, nextNumber, today, regime }: {
@@ -138,7 +138,7 @@ export function RentalInvoiceForm({ customers, presetCustomerId, options, nextNu
                 paymentTerms: form.paymentTerms,
                 dueDate: form.dueDate,
                 period: { kind: form.period, from: form.from, to: form.period === "CUSTOM" ? form.to : undefined },
-                lines: form.lines.map((l) => ({ model: optionOf.get(l.option)!.model, quantity: Number(l.quantity), rate: Number(l.rate), taxRate: Number(l.taxRate), serials: l.serials })),
+                lines: form.lines.map((l) => ({ model: optionOf.get(l.option)!.model, description: l.description, quantity: Number(l.quantity), rate: Number(l.rate), taxRate: Number(l.taxRate), serials: l.serials })),
                 notes: form.notes,
                 terms: form.terms,
                 issue: mode === "issue",
@@ -379,7 +379,15 @@ function RentalLine({ index, line, options, per, regime, amount, preview, checki
             <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_6rem_8rem_6rem]">
                 <div className="space-y-1.5">
                     <Label htmlFor={`${id}-what`}>What to rent</Label>
-                    <Select value={line.option} onValueChange={(v) => onChange({ option: v, serials: [] })}>
+                    <Select
+                        value={line.option}
+                        onValueChange={(v) => {
+                            // The item's own description fills in, unless one was typed for this line
+                            const was = options.find((o) => o.key === line.option)?.description ?? ""
+                            const typed = line.description.trim() !== "" && line.description !== was
+                            onChange({ option: v, serials: [], ...(typed ? {} : { description: options.find((o) => o.key === v)?.description ?? "" }) })
+                        }}
+                    >
                         <SelectTrigger id={`${id}-what`} className="w-full"><SelectValue placeholder="Choose an item or model" /></SelectTrigger>
                         <SelectContent>
                             {options.map((o) => (
@@ -407,6 +415,12 @@ function RentalLine({ index, line, options, per, regime, amount, preview, checki
                         </SelectContent>
                     </Select>
                 </div>
+            </div>
+
+            <div className="space-y-1.5">
+                <Label htmlFor={`${id}-desc`}>Description <span className="font-normal text-muted-foreground">(optional)</span></Label>
+                <Textarea id={`${id}-desc`} name={`${id}-desc`} rows={2} maxLength={1000} value={line.description} onChange={(e) => onChange({ description: e.target.value })} aria-describedby={`${id}-desc-hint`} />
+                <p id={`${id}-desc-hint`} className="text-xs text-muted-foreground">Specification or configuration, printed under the item name on the invoice.</p>
             </div>
 
             {option && (

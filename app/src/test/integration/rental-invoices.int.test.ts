@@ -83,7 +83,7 @@ describe("rental invoices", () => {
 
     it("partial return, then the next period bills only the units still out; damage goes on a charges invoice at 18% with SAC 9973", async () => {
         const { tenant, customer } = await setup()
-        const inv = await saveRentalInvoice(tenant.id, { ...base(customer.id), lines: [{ model: { modelNo: "LT-5" }, quantity: 3, rate: 1500 }] })
+        const inv = await saveRentalInvoice(tenant.id, { ...base(customer.id), lines: [{ model: { modelNo: "LT-5" }, description: "Core i5, 16 GB RAM", quantity: 3, rate: 1500 }] })
         const units = await prisma.rentalAsset.findMany({ where: { tenantId: tenant.id, status: "RENTED" }, orderBy: { serialNumber: "asc" } })
         expect(units.map((u) => u.serialNumber)).toEqual(["SN1000", "SN1001", "SN1002"])
 
@@ -102,7 +102,8 @@ describe("rental invoices", () => {
         expect(n).toMatchObject({ status: "DRAFT", rentalPrevInvoiceId: inv.id })
         expect(n.rentalFrom!.toISOString().slice(0, 10)).toBe("2027-01-01")
         expect(n.rentalTo!.toISOString().slice(0, 10)).toBe("2027-01-31")
-        expect(n.items[0].description).toBe("Laptop i5 16 GB\nRental 1 Jan 2027 – 31 Jan 2027\nS/N: SN1001, SN1002 (2)")
+        // The line's own description carries over to the next period
+        expect(n.items[0].description).toBe("Laptop i5 16 GB\nCore i5, 16 GB RAM\nRental 1 Jan 2027 – 31 Jan 2027\nS/N: SN1001, SN1002 (2)")
         expect(Number(n.items[0].quantity)).toBe(2)
         expect(Number(n.items[0].unitPrice)).toBe(1500)
         expect(await err(billNextPeriod(tenant.id, inv.id))).toMatch(/already been billed/)

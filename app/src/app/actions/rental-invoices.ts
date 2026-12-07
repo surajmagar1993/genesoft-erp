@@ -16,6 +16,7 @@ const MODULE = "sales" as const
 
 const MAX_LINES = 100
 const MAX_UNITS = 500
+const MAX_DESCRIPTION = 1000
 
 /** A line from the browser, checked field by field (never trusted as typed) */
 function cleanLines(raw: unknown): RentalLineInput[] {
@@ -40,7 +41,8 @@ function cleanLines(raw: unknown): RentalLineInput[] {
         units += quantity
         const serials = Array.isArray(l.serials) ? [...new Set(l.serials.map(text).filter(Boolean))] : []
         if (serials.length > quantity) throw new Error(`More serial numbers than units (${quantity}) on a line`)
-        return { model, name: text(l.name) || undefined, quantity, rate, taxRate, serials }
+        const description = typeof l.description === "string" ? l.description.replace(/\r/g, "").trim().slice(0, MAX_DESCRIPTION) : ""
+        return { model, name: text(l.name) || undefined, description: description || undefined, quantity, rate, taxRate, serials }
     })
     if (units > MAX_UNITS) throw new Error(`At most ${MAX_UNITS} units on one rental invoice`)
     return lines

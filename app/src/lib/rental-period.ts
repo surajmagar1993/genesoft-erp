@@ -78,16 +78,32 @@ const printDay = (v: string) => at(v).toLocaleDateString("en-GB", { timeZone: "U
  */
 export function rentalLineDescription(input: {
     name: string
+    /** The line's own description or specification, printed under the name */
+    details?: string | null
     from: string
     to: string
     units: { serialNumber: string | null; assetCode: string }[]
     perDay?: { rate: string } | null
 }): string {
     const days = periodDays(input.from, input.to)
-    const lines = [input.name.trim(), `Rental ${printDay(input.from)} – ${printDay(input.to)}${input.perDay ? ` (${days} day${days === 1 ? "" : "s"} at ${input.perDay.rate} a day)` : ""}`]
+    const details = (input.details ?? "").replace(/\r/g, "").trim()
+    const lines = [input.name.trim(), ...(details ? [details] : []), `Rental ${printDay(input.from)} – ${printDay(input.to)}${input.perDay ? ` (${days} day${days === 1 ? "" : "s"} at ${input.perDay.rate} a day)` : ""}`]
     const serials = input.units.flatMap((u) => (u.serialNumber ? [u.serialNumber] : []))
     const codes = input.units.flatMap((u) => (u.serialNumber ? [] : [u.assetCode]))
     if (serials.length) lines.push(`S/N: ${compressSerials(serials)}${serials.length > 1 ? ` (${serials.length})` : ""}`)
     if (codes.length) lines.push(`Unit codes: ${compressSerials(codes)}`)
     return lines.join("\n")
+}
+
+/** Name and description back from a rental line's text (the period line marks where the description ends) */
+export function rentalLineParts(text: string): { name: string; details: string } {
+    const lines = text.split("\n")
+    let period = -1
+    for (let i = lines.length - 1; i > 0; i--) {
+        if (/^Rental \d{1,2} \S+ \d{4} – /.test(lines[i])) {
+            period = i
+            break
+        }
+    }
+    return { name: lines[0], details: period > 1 ? lines.slice(1, period).join("\n") : "" }
 }
