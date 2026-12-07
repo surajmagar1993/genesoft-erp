@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { prisma } from "@/lib/prisma"
 import { createRentalInvoice, getRentalInvoiceFormData, previewRentalInvoiceUnits } from "@/app/actions/rental-invoices"
 import { billNextPeriod, cancelRentalInvoice, issueRentalInvoice, receiveRentalUnits, saveRentalInvoice } from "@/lib/rental-invoices"
-import { createRentalAsset, deleteRentalAsset } from "@/app/actions/rental"
+import { createRentalAsset, deleteRentalAsset, updateRentalAsset } from "@/app/actions/rental"
 import { unwrap } from "@/lib/action-result"
 import { deleteInvoice, markInvoicesSent, updateInvoice } from "@/app/actions/sales/invoices"
 import { actAs, createCustomer, createTestTenant } from "./helpers"
@@ -87,6 +87,11 @@ describe("rental invoices", () => {
         const units = await prisma.rentalAsset.findMany({ where: { tenantId: tenant.id, status: "RENTED" }, orderBy: { serialNumber: "asc" } })
         expect(units.map((u) => u.serialNumber)).toEqual(["SN1000", "SN1001", "SN1002"])
 
+        // A unit can't come back before it went out, nor on a day that doesn't exist
+        expect(await err(receiveRentalUnits(tenant.id, { returnDate: "2026-11-30", units: [{ assetId: units[0].id, condition: "GOOD" }] }))).toMatch(/SN1000 went out on 2026-12-01/)
+        expect(await err(receiveRentalUnits(tenant.id, { returnDate: "2026-12-32", units: [{ assetId: units[0].id, condition: "GOOD" }] }))).toMatch(/Choose the return date/)
+        // A unit out on rent can't be made free (or retired) by editing its status
+        expect(unwrapError(await updateRentalAsset(units[0].id, { status: "AVAILABLE" }))).toMatch(/through its rental/)
         const back = await receiveRentalUnits(tenant.id, { returnDate: "2026-12-20", units: [{ assetId: units[0].id, condition: "DAMAGED", damageFee: 1000, notes: "Cracked screen" }] })
         expect(back.returned).toBe(1)
         const charges = await prisma.invoice.findUniqueOrThrow({ where: { id: back.chargesInvoiceId! }, include: { items: true } })
@@ -208,6 +213,11 @@ describe("rental invoices", () => {
         await saveRentalInvoice(tenant.id, { ...base(customer.id), issue: false, lines: [{ model: { modelNo: "LT-5" }, quantity: 1, rate: 1 }] })
         const used = await prisma.invoiceLineUnit.findFirstOrThrow({ where: { tenantId: tenant.id } })
         expect(unwrapError(await deleteRentalAsset(used.assetId))).toMatch(/Retired/)
+        // A serial typed on line 2 is kept for line 2, even though line 1 picks units of the same model automatically (drafts hold no units, so SN1000 is free again)
+        const two = await saveRentalInvoice(tenant.id, { ...base(customer.id), issue: false, lines: [{ model: { modelNo: "LT-5" }, quantity: 2, rate: 1 }, { model: { modelNo: "LT-5" }, quantity: 1, rate: 1, serials: ["SN1001"] }] })
+        const lineUnits = await prisma.invoiceItem.findMany({ where: { invoiceId: two.id }, orderBy: { description: "asc" }, select: { units: { select: { serialNumber: true } } } })
+        expect(lineUnits.flatMap((l) => l.units.map((u) => u.serialNumber)).sort()).toEqual(["SN1000", "SN1001", "SN1002"])
+        expect(lineUnits.find((l) => l.units.length === 1)?.units[0].serialNumber).toBe("SN1001")
     })
 
     it("the form: free counts per model, item and unit name; the unit preview saves nothing; the action checks what the browser sends", async () => {

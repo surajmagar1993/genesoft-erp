@@ -216,26 +216,27 @@ type PickedLine = { input: RentalLineInput; units: Unit[]; name: string }
 /** Units for every line: chosen ones first, then picked; none on two lines. A line may come back short. */
 async function unitsForLines(tx: Tx, tenantId: string, input: RentalLineInput[]): Promise<PickedLine[]> {
     const used = new Set<string>()
-    const lines: PickedLine[] = []
+    const take = (u: Unit) => {
+        if (used.has(u.id)) throw new Error(`${u.serialNumber ?? u.assetCode} is on this invoice twice`)
+        used.add(u.id)
+        return u
+    }
+    // Units chosen on any line first, so a line's automatic picks never take a serial typed on a later line
+    const chosen: Unit[][] = []
     for (const l of input) {
-        const chosen: Unit[] = []
+        const mine: Unit[] = []
         for (const id of l.assetIds ?? []) {
             const u = await tx.rentalAsset.findFirst({ where: { id, tenantId, status: { not: "RETIRED" } }, select: UNIT })
             if (!u) throw new Error("A chosen unit wasn't found")
-            chosen.push(u)
+            mine.push(take(u))
         }
-        for (const u of chosen) {
-            if (used.has(u.id)) throw new Error(`${u.serialNumber ?? u.assetCode} is on this invoice twice`)
-            used.add(u.id)
-        }
-        for (const s of l.serials ?? []) {
-            const u = await unitForSerial(tx, tenantId, l.model, s, l.rate, used)
-            if (used.has(u.id)) throw new Error(`${u.serialNumber ?? u.assetCode} is on this invoice twice`)
-            used.add(u.id)
-            chosen.push(u)
-        }
-        if (chosen.length > l.quantity) throw new Error(`More units chosen than the quantity (${l.quantity})`)
-        const units = [...chosen, ...(await pickUnits(tx, tenantId, l.model, l.quantity - chosen.length, used, l.rate))]
+        for (const s of l.serials ?? []) mine.push(take(await unitForSerial(tx, tenantId, l.model, s, l.rate, used)))
+        if (mine.length > l.quantity) throw new Error(`More units chosen than the quantity (${l.quantity})`)
+        chosen.push(mine)
+    }
+    const lines: PickedLine[] = []
+    for (const [i, l] of input.entries()) {
+        const units = [...chosen[i], ...(await pickUnits(tx, tenantId, l.model, l.quantity - chosen[i].length, used, l.rate))]
         lines.push({ input: l, units, name: l.name?.trim() || (await modelName(tx, tenantId, l.model, units)) })
     }
     return lines
@@ -461,7 +462,8 @@ export async function billNextPeriod(tenantId: string, invoiceId: string, invoic
             description: parts.details,
             quantity: assetIds.length,
             // Custom periods keep their length and the per-day rate printed on the line (else the period price over its days)
-            rate: kind === "CUSTOM" ? Number(/ at ([\d.]+) a day\)/.exec(item.description)?.[1] ?? rate / days) : rate,
+            // The period line is the last match: a typed description may contain the same words
+            rate: kind === "CUSTOM" ? Number([...item.description.matchAll(/ at ([\d.]+) a day\)/g)].at(-1)?.[1] ?? rate / days) : rate,
             taxRate,
             assetIds,
         }]
@@ -497,14 +499,16 @@ export async function receiveRentalUnits(tenantId: string, input: ReturnInput): 
     if (!input.units.length) throw new Error("Choose the units coming back")
     if (new Set(input.units.map((u) => u.assetId)).size !== input.units.length) throw new Error("A unit is listed twice")
     for (const u of input.units) if (!((u.lateFee ?? 0) >= 0) || !((u.damageFee ?? 0) >= 0)) throw new Error("Fees can't be negative")
+    if (!isDay(input.returnDate)) throw new Error("Choose the return date")
     const returnedAt = new Date(`${input.returnDate}T00:00:00Z`)
-    if (Number.isNaN(returnedAt.getTime())) throw new Error("Choose the return date")
 
     const hires = await prisma.rentalHire.findMany({
         where: { tenantId, assetId: { in: input.units.map((u) => u.assetId) }, returnedAt: null },
-        select: { id: true, assetId: true, contactId: true, outInvoice: { select: { invoiceNumber: true } }, asset: { select: UNIT } },
+        select: { id: true, assetId: true, contactId: true, outDate: true, outInvoice: { select: { invoiceNumber: true } }, asset: { select: UNIT } },
     })
     if (hires.length !== input.units.length) throw new Error("A unit isn't out on rent")
+    const early = hires.find((h) => returnedAt < h.outDate)
+    if (early) throw new Error(`${early.asset.serialNumber ?? early.asset.assetCode} went out on ${dayOf(early.outDate)}: it can't come back before that`)
     const contactId = hires[0].contactId
     if (hires.some((h) => h.contactId !== contactId)) throw new Error("Receive one customer's units at a time")
     const hireOf = new Map(hires.map((h) => [h.assetId, h]))

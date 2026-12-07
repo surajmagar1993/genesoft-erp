@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { compressSerials, nextRentalPeriod, periodDays, rentalLineDescription, rentalLineParts, rentalPeriodEnd } from "./rental-period"
+import { compressSerials, isDay, nextRentalPeriod, periodDays, rentalLineDescription, rentalLineParts, rentalPeriodEnd } from "./rental-period"
 
 describe("rental periods", () => {
     it("a month runs to the day before the same date next month; a week is 7 days; custom as typed", () => {
@@ -49,5 +49,11 @@ describe("serial numbers in the line description", () => {
         expect(text).toBe("Laptop\nCore i5, 16 GB RAM\nRental 2026 model\nRental 1 Dec 2026 – 31 Dec 2026\nS/N: L1")
         expect(rentalLineParts(text)).toEqual({ name: "Laptop", details: "Core i5, 16 GB RAM\nRental 2026 model" })
         expect(rentalLineParts("Drill\nRental 1 Dec 2026 – 10 Dec 2026 (10 days at 150.00 a day)\nS/N: D1")).toEqual({ name: "Drill", details: "" })
+    })
+    it("isDay answers false for days that don't exist, without throwing", () => {
+        expect(isDay("2026-12-31")).toBe(true)
+        expect(isDay("2026-12-32")).toBe(false)
+        expect(isDay("2026-02-30")).toBe(false)
+        expect(isDay("2026-13-01")).toBe(false)
     })
 })

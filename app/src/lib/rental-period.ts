@@ -8,7 +8,11 @@ export type RentalPeriodKind = "MONTH" | "WEEK" | "CUSTOM"
 
 const DAY = 86_400_000
 /** A real calendar day written YYYY-MM-DD */
-export const isDay = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v
+export const isDay = (v: string) => {
+    const d = new Date(`${v}T00:00:00Z`)
+    // An impossible day (32 Dec) is an invalid Date, whose toISOString throws
+    return /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v
+}
 export const dayOf = (d: Date) => d.toISOString().slice(0, 10)
 const at = (v: string) => new Date(`${v}T00:00:00Z`)
 export const addDays = (v: string, n: number) => dayOf(new Date(at(v).getTime() + n * DAY))

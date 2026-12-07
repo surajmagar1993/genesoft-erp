@@ -766,6 +766,13 @@ async function _updateRentalAsset(id: string, input: UpdateRentalAssetInput) {
     await assertTenantRefs(tenantId, { warehouse: input.warehouseId })
     if (!tenantId) throw new Error("Unauthorized tenant context")
     if (input.serialNumber !== undefined) await assertSerialFree(tenantId, input.serialNumber, id)
+    if (input.status !== undefined) {
+        // Out and back only through a rental invoice or agreement, so stock and hires stay right
+        const current = await prisma.rentalAsset.findFirst({ where: { id, tenantId }, select: { status: true } })
+        if (current && current.status !== input.status && (current.status === RentalAssetStatus.RENTED || input.status === RentalAssetStatus.RENTED)) {
+            throw new Error("A unit goes out and comes back through its rental, not by changing its status here")
+        }
+    }
 
     const updated = await prisma.rentalAsset.update({
         where: { id, tenantId },
@@ -977,10 +984,10 @@ async function _createRentalAgreement(input: CreateRentalAgreementInput) {
         // Mark checked-out assets as RENTED; the condition makes a second agreement saved at the same moment fail instead of double-booking
         for (const item of itemsToCreate) {
             const { count } = await tx.rentalAsset.updateMany({
-                where: { id: item.assetId, tenantId, status: { notIn: [RentalAssetStatus.RENTED, RentalAssetStatus.MAINTENANCE] } },
+                where: { id: item.assetId, tenantId, status: RentalAssetStatus.AVAILABLE },
                 data: { status: RentalAssetStatus.RENTED }
             })
-            if (count === 0) throw new Error("An asset on this agreement was just rented out by someone else. Refresh and try again.")
+            if (count === 0) throw new Error("An asset on this agreement isn't free to rent (rented out, in maintenance or retired). Refresh and try again.")
             await moveRentalStock(tx, tenantId, assetMap.get(item.assetId)!, agreementNumber, "out")
         }
 
