@@ -3,7 +3,7 @@
 import { useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { CalendarPlus, PackageCheck, XCircle } from "lucide-react"
+import { CalendarPlus, ClipboardList, PackageCheck, XCircle } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -11,6 +11,7 @@ import { RequireRole } from "@/components/auth/role-context"
 import { confirmAction } from "@/components/confirm-dialog"
 import { unwrap } from "@/lib/action-result"
 import { errorMessage } from "@/lib/utils"
+import { NEXT_PERIOD_LEAD_DAYS } from "@/lib/rental-period"
 import { billRentalNextPeriod, cancelRentalInvoiceById, type RentalInvoiceUnit } from "@/app/actions/rental-invoices"
 
 export interface RentalUnitsData {
@@ -76,6 +77,11 @@ export function RentalUnitsCard({ invoiceId, invoiceNumber, kind, issued, data, 
                             <Link href={`/sales/rental/returns/new?invoiceId=${invoiceId}`}><PackageCheck className="mr-1.5 h-4 w-4" aria-hidden="true" /> Receive units back</Link>
                         </Button>
                     )}
+                    {kind === "RENTAL" && issued && (
+                        <Button asChild size="sm" variant="outline">
+                            <Link href={`/sales/rental/invoices/${invoiceId}/delivery-note`}><ClipboardList className="mr-1.5 h-4 w-4" aria-hidden="true" /> Delivery note</Link>
+                        </Button>
+                    )}
                     {kind === "RENTAL" && data?.canBillNext && (
                         <Button size="sm" variant="outline" disabled={pending} onClick={billNext}>
                             <CalendarPlus className="mr-1.5 h-4 w-4" aria-hidden="true" /> Bill next period
@@ -90,6 +96,9 @@ export function RentalUnitsCard({ invoiceId, invoiceNumber, kind, issued, data, 
                     )}
                 </div>
             </div>
+            {kind === "RENTAL" && data?.canBillNext && (
+                <p className="text-sm text-muted-foreground">The next period is made as a draft for you to check {NEXT_PERIOD_LEAD_DAYS} days before this one ends, or bill it now.</p>
+            )}
             {data?.next && (
                 <p className="text-sm text-muted-foreground">
                     Next period billed on <Link className="font-medium text-foreground underline underline-offset-2" href={`${basePath}/${data.next.id}`}>{data.next.invoiceNumber}</Link>{data.next.status === "DRAFT" ? " (draft)" : ""}.

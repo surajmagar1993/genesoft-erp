@@ -10,6 +10,8 @@ import { isRecordId, isUuid } from "@/lib/utils"
 import { prisma } from "@/lib/prisma"
 import { logTenantAudit } from "@/lib/tenant-audit"
 import { dayOf, isDay } from "@/lib/rental-period"
+import { addressLines } from "@/lib/invoice-standard"
+import { isOwnStorageUrl } from "@/lib/storage"
 import { invoicesByHireState, unitsOnHire } from "@/lib/rental-on-hire"
 import { assertTenantRefs } from "@/lib/tenant-refs"
 import { businessToday } from "@/lib/attendance"
@@ -175,6 +177,51 @@ async function _getRentalInvoiceUnits(invoiceId: string) {
     const canBillNext = issued && !next && units.some((u) => u.state === "out" && u.paidUntil === end)
     return { units, next, canBillNext, canCancel: issued && !next }
 }
+export interface DeliveryNote {
+    invoiceNumber: string
+    from: string
+    to: string
+    business: { name: string; logo: string | null; lines: string[]; contact: string }
+    customer: { name: string; lines: string[] }
+    units: { name: string; serialNumber: string | null; assetCode: string }[]
+}
+
+/** A delivery note for an issued rental invoice: the units and serials it sends out, for the customer to sign (Step 7) */
+async function _getDeliveryNote(invoiceId: string): Promise<DeliveryNote | null> {
+    const tenantId = await getTenantId(MODULE)
+    await assertPlanFeature(tenantId, "rentals")
+    if (!isRecordId(invoiceId)) return null
+    const [inv, t] = await Promise.all([
+        prisma.invoice.findFirst({
+            where: { id: invoiceId, tenantId, kind: "RENTAL", status: { notIn: ["DRAFT", "CANCELLED"] } },
+            select: {
+                invoiceNumber: true, rentalFrom: true, rentalTo: true,
+                contact: { select: { displayName: true, billingAddress: true, shippingAddress: true } },
+                items: { orderBy: { id: "asc" }, select: { units: { select: { serialNumber: true, assetCode: true, asset: { select: { name: true } } } } } },
+            },
+        }),
+        prisma.tenant.findUnique({ where: { id: tenantId }, select: { name: true, logoUrl: true, address: true, phone: true, email: true } }),
+    ])
+    if (!inv || !t) return null
+    const shipTo = addressLines(inv.contact.shippingAddress as never)
+    return {
+        invoiceNumber: inv.invoiceNumber,
+        from: dayOf(inv.rentalFrom!),
+        to: dayOf(inv.rentalTo!),
+        business: {
+            name: t.name,
+            logo: t.logoUrl && isOwnStorageUrl(t.logoUrl, "tenant-logos") ? t.logoUrl : null,
+            lines: addressLines(t.address as never),
+            contact: [t.phone, t.email].filter(Boolean).join(" · "),
+        },
+        customer: { name: inv.contact.displayName, lines: shipTo.length ? shipTo : addressLines(inv.contact.billingAddress as never) },
+        units: inv.items.flatMap((i) => i.units.map((u) => ({ name: u.asset.name, serialNumber: u.serialNumber, assetCode: u.assetCode })).sort((a, b) => (a.serialNumber ?? a.assetCode).localeCompare(b.serialNumber ?? b.assetCode, "en", { numeric: true }))),
+    }
+}
+export async function getDeliveryNote(...args: Parameters<typeof _getDeliveryNote>) {
+    return safeAction(() => _getDeliveryNote(...args))
+}
+
 export async function getRentalInvoiceUnits(...args: Parameters<typeof _getRentalInvoiceUnits>) {
     return safeAction(() => _getRentalInvoiceUnits(...args))
 }
