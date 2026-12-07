@@ -4,6 +4,7 @@ import { confirmAction } from "@/components/confirm-dialog"
 import { useTaxRegime } from "@/hooks/use-tax-regime"
 import { useState, useTransition, useMemo } from "react"
 import { useRouter } from "next/navigation"
+import Link from "next/link"
 import {
     Plus,
     Search,
@@ -516,11 +517,18 @@ export function RentalClient({ initialData }: RentalClientProps) {
                         Register asset
                     </Button>
                     <Button
+                        variant="outline"
                         onClick={() => setIsNewAgreementOpen(true)}
                         className="gap-1.5"
                     >
                         <Plus className="h-4 w-4" />
                         New rental agreement
+                    </Button>
+                    <Button asChild className="gap-1.5">
+                        <Link href="/sales/rental/invoices/new">
+                            <Plus className="h-4 w-4" aria-hidden="true" />
+                            New rental invoice
+                        </Link>
                     </Button>
                 </div>
             </div>

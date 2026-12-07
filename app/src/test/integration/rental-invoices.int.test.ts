@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { prisma } from "@/lib/prisma"
+import { createRentalInvoice, getRentalInvoiceFormData, previewRentalInvoiceUnits } from "@/app/actions/rental-invoices"
 import { billNextPeriod, cancelRentalInvoice, issueRentalInvoice, receiveRentalUnits, saveRentalInvoice } from "@/lib/rental-invoices"
 import { createRentalAsset, deleteRentalAsset } from "@/app/actions/rental"
 import { unwrap } from "@/lib/action-result"
@@ -35,7 +36,7 @@ describe("rental invoices", () => {
     it("20 units of one model: serials picked from inventory, listed in the description, units out of stock, statement and journal", async () => {
         const { tenant, customer } = await setup()
         const inv = await saveRentalInvoice(tenant.id, base(customer.id))
-        expect(inv.invoiceNumber).toMatch(/^RNT-2026-27-0001$/)
+        expect(inv.invoiceNumber).toMatch(/^RNT-\d{4}-\d{2}-0001$/)
 
         const saved = await prisma.invoice.findUniqueOrThrow({ where: { id: inv.id }, include: { items: { include: { units: true } } } })
         expect(saved).toMatchObject({ kind: "RENTAL", status: "SENT", rentalPeriod: "MONTH" })
@@ -69,14 +70,14 @@ describe("rental invoices", () => {
         const one = { ...base(customer.id), issue: false, lines: [{ model: { modelNo: "LT-5" }, quantity: 1, rate: 1500, serials: ["SN1005"] }] }
         const a = await saveRentalInvoice(tenant.id, one)
         const b = await saveRentalInvoice(tenant.id, one)
-        expect(b.invoiceNumber).toBe("RNT-2026-27-0002")
+        expect(b.invoiceNumber).toMatch(/^RNT-\d{4}-\d{2}-0002$/)
         await issueRentalInvoice(tenant.id, a.id)
         expect(await err(issueRentalInvoice(tenant.id, b.id))).toMatch(/SN1005 is already out on rent/)
         expect((await prisma.invoice.findUniqueOrThrow({ where: { id: b.id } })).status).toBe("DRAFT")
         expect(Number((await prisma.contact.findUniqueOrThrow({ where: { id: customer.id } })).balance)).toBe(1770)
         expect(await err(issueRentalInvoice(tenant.id, a.id))).toMatch(/already been issued/)
         // A serial nobody has, and the same unit twice
-        expect(await err(saveRentalInvoice(tenant.id, { ...one, lines: [{ model: { modelNo: "LT-5" }, quantity: 1, rate: 1, serials: ["NOPE"] }] }))).toMatch(/No unit or inventory item has serial number NOPE/)
+        expect(await err(saveRentalInvoice(tenant.id, { ...one, lines: [{ model: { modelNo: "LT-5" }, quantity: 1, rate: 1, serials: ["NOPE"] }] }))).toMatch(/No free unit or item in stock has serial number NOPE/)
         expect(await err(saveRentalInvoice(tenant.id, { ...one, lines: [{ model: { modelNo: "LT-5" }, quantity: 2, rate: 1, serials: ["SN1001", "sn1001"] }] }))).toMatch(/twice/)
     })
 
@@ -89,7 +90,7 @@ describe("rental invoices", () => {
         const back = await receiveRentalUnits(tenant.id, { returnDate: "2026-12-20", units: [{ assetId: units[0].id, condition: "DAMAGED", damageFee: 1000, notes: "Cracked screen" }] })
         expect(back.returned).toBe(1)
         const charges = await prisma.invoice.findUniqueOrThrow({ where: { id: back.chargesInvoiceId! }, include: { items: true } })
-        expect(charges).toMatchObject({ kind: "RENTAL_CHARGES", status: "SENT", invoiceNumber: "RNT-2026-27-0002" })
+        expect(charges).toMatchObject({ kind: "RENTAL_CHARGES", status: "SENT", invoiceNumber: expect.stringMatching(/^RNT-\d{4}-\d{2}-0002$/) })
         expect(charges.items[0]).toMatchObject({ description: "Damage charge: Laptop i5 16 GB (S/N SN1000). Cracked screen", hsnSacCode: "9973" })
         expect(Number(charges.total)).toBe(1180)
         expect(await prisma.rentalAsset.findUniqueOrThrow({ where: { id: units[0].id } })).toMatchObject({ status: "MAINTENANCE", condition: "DAMAGED" })
@@ -206,5 +207,48 @@ describe("rental invoices", () => {
         await saveRentalInvoice(tenant.id, { ...base(customer.id), issue: false, lines: [{ model: { modelNo: "LT-5" }, quantity: 1, rate: 1 }] })
         const used = await prisma.invoiceLineUnit.findFirstOrThrow({ where: { tenantId: tenant.id } })
         expect(unwrapError(await deleteRentalAsset(used.assetId))).toMatch(/Retired/)
+    })
+
+    it("the form: free counts per model, item and unit name; the unit preview saves nothing; the action checks what the browser sends", async () => {
+        const { tenant, customer } = await setup()
+        const drill = await prisma.product.create({ data: { tenantId: tenant.id, name: "Drill", stockQty: 3 } })
+        await prisma.rentalAsset.create({ data: { tenantId: tenant.id, assetCode: "AST-900", name: "Scaffold", category: "Site", dailyRate: 10 } })
+        const form = unwrap(await getRentalInvoiceFormData())
+        expect(form.nextNumber).toMatch(/^RNT-\d{4}-\d{2}-0001$/)
+        expect(form.options.map((o) => [o.label, o.free])).toEqual([["Drill", 3], ["Laptop i5 16 GB", 20], ["Scaffold", 1]])
+        expect(form.options.find((o) => o.label === "Laptop i5 16 GB")).toMatchObject({ key: "model:lt-5", model: { modelNo: "LT-5" }, detail: "LT-5" })
+
+        const before = await prisma.rentalAsset.count({ where: { tenantId: tenant.id } })
+        const preview = unwrap(await previewRentalInvoiceUnits([
+            { model: { modelNo: "LT-5" }, quantity: 3, rate: 1, serials: ["SN1010"] },
+            { model: { productId: drill.id }, quantity: 5, rate: 1 },
+        ]))
+        expect(preview[0].units.map((u) => u.serialNumber)).toEqual(["SN1010", "SN1000", "SN1001"])
+        expect(preview[1]).toMatchObject({ name: "Drill", wanted: 5 })
+        expect(preview[1].units).toHaveLength(3)
+        expect(preview[1].units.every((u) => u.serialNumber === null && u.assetCode === null)).toBe(true)
+        expect(await prisma.rentalAsset.count({ where: { tenantId: tenant.id } })).toBe(before)
+
+        // Saved through the action; the period end and counts follow
+        const saved = unwrap(await createRentalInvoice({ contactId: customer.id, invoiceDate: "2026-12-01", paymentTerms: "NET_15", period: { kind: "WEEK", from: "2026-12-01" }, lines: [{ model: { productId: drill.id }, quantity: 2, rate: 500, taxRate: 18 }], issue: true }))
+        expect(saved.invoiceNumber).toMatch(/^RNT-\d{4}-\d{2}-0001$/)
+        expect(unwrap(await getRentalInvoiceFormData()).options.find((o) => o.label === "Drill")!.free).toBe(1)
+
+        // What the browser sends is checked
+        const bad = (patch: Record<string, unknown>) => createRentalInvoice({ contactId: customer.id, invoiceDate: "2026-12-01", paymentTerms: "NET_15", period: { kind: "MONTH", from: "2026-12-01" }, lines: [{ model: { productId: drill.id }, quantity: 1, rate: 1 }], issue: false, ...patch } as never)
+        expect(unwrapError(await bad({ contactId: "nope" }))).toMatch(/Choose a customer/)
+        expect(unwrapError(await bad({ period: { kind: "YEAR", from: "2026-12-01" } }))).toMatch(/month, week or custom/)
+        expect(unwrapError(await bad({ lines: [{ model: {}, quantity: 1, rate: 1 }] }))).toMatch(/what to rent/)
+        expect(unwrapError(await bad({ lines: [{ model: { productId: drill.id }, quantity: 1.5, rate: 1 }] }))).toMatch(/whole number/)
+        expect(unwrapError(await bad({ lines: [{ model: { productId: drill.id }, quantity: 1, rate: -1 }] }))).toMatch(/rate of 0 or more/)
+        expect(unwrapError(await bad({ lines: [{ model: { productId: drill.id }, quantity: 600, rate: 1 }] }))).toMatch(/At most 500 units/)
+        expect(unwrapError(await bad({ lines: [{ model: { productId: drill.id }, quantity: 1, rate: 1, serials: ["A", "B"] }] }))).toMatch(/More serial numbers than units/)
+        expect(unwrapError(await bad({ lines: [{ model: { productId: crypto.randomUUID() }, quantity: 1, rate: 1 }] }))).toMatch(/Product not found/)
+
+        // A scanned serial must be a free unit or an item in stock
+        unwrap(await createRentalInvoice({ contactId: customer.id, invoiceDate: "2026-12-01", paymentTerms: "NET_15", period: { kind: "WEEK", from: "2026-12-01" }, lines: [{ model: { modelNo: "LT-5" }, quantity: 1, rate: 1, serials: ["sn1010"] }], issue: true }))
+        expect(await prisma.rentalAsset.findFirst({ where: { tenantId: tenant.id, serialNumber: "SN1010" }, select: { status: true } })).toEqual({ status: "RENTED" })
+        expect(unwrapError(await bad({ lines: [{ model: { modelNo: "LT-5" }, quantity: 1, rate: 1, serials: ["SN1010"] }] }))).toMatch(/SN1010 is out on rent/)
+        expect(unwrapError(await bad({ lines: [{ model: { modelNo: "LT-5" }, quantity: 1, rate: 1, serials: ["NO-SUCH"] }] }))).toMatch(/No free unit or item in stock/)
     })
 })

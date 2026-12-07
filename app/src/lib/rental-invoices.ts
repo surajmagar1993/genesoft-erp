@@ -57,7 +57,7 @@ export interface RentalInvoiceInput {
     prevInvoiceId?: string | null
 }
 
-type Unit = { id: string; assetCode: string; serialNumber: string | null; productId: string | null; warehouseId: string | null; name: string }
+type Unit = { id: string; assetCode: string; serialNumber: string | null; productId: string | null; warehouseId: string | null; name: string; /** made from stock by this save */ isNew?: boolean }
 const UNIT = { id: true, assetCode: true, serialNumber: true, productId: true, warehouseId: true, name: true } as const
 const ci = (v: string) => ({ equals: v.trim(), mode: "insensitive" as const })
 
@@ -72,7 +72,7 @@ async function itemsOf(tx: Tx, tenantId: string, model: RentalModel) {
 }
 
 function unitsWhere(tenantId: string, model: RentalModel, productIds: string[]): Prisma.RentalAssetWhereInput {
-    if ("assetName" in model) return { tenantId, name: ci(model.assetName) }
+    if ("assetName" in model) return { tenantId, productId: null, name: ci(model.assetName) }
     return { tenantId, productId: { in: productIds } }
 }
 
@@ -89,7 +89,7 @@ async function newUnit(tx: Tx, tenantId: string, from: { id: string; name: strin
             description: from.description,
         },
         select: UNIT,
-    })
+    }).then((u) => ({ ...u, isNew: true }))
 }
 
 /**
@@ -149,14 +149,22 @@ async function pickUnits(tx: Tx, tenantId: string, model: RentalModel, count: nu
 /** A unit by serial number (typed or scanned): a rental unit, else an inventory item or Batch & serial entry made into one */
 async function unitForSerial(tx: Tx, tenantId: string, serial: string, rate: number): Promise<Unit> {
     const s = serial.trim()
-    const unit = await tx.rentalAsset.findFirst({ where: { tenantId, serialNumber: ci(s) }, select: UNIT })
-    if (unit) return unit
-    const item = await tx.product.findFirst({ where: { tenantId, type: "PRODUCT", isActive: true, serialNo: ci(s) }, select: { id: true, name: true, category: true, description: true } })
-    if (item) return newUnit(tx, tenantId, item, s, rate)
-    const entry = await tx.productSerial.findFirst({ where: { tenantId, serialNumber: ci(s) }, select: { serialNumber: true, product: { select: { id: true, name: true, category: true, description: true } } } })
+    const unit = await tx.rentalAsset.findFirst({ where: { tenantId, serialNumber: ci(s) }, select: { ...UNIT, status: true } })
+    if (unit) {
+        // Only a free unit can go on a new invoice (pickUnits takes the same ones)
+        if (unit.status !== "AVAILABLE") throw new Error(`${unit.serialNumber} is ${UNIT_STATE[unit.status] ?? "not available"}`)
+        const { status: _status, ...free } = unit
+        return free
+    }
+    const inStock = { tenantId, type: "PRODUCT" as const, isActive: true, stockQty: { gt: 0 } }
+    const item = await tx.product.findFirst({ where: { ...inStock, serialNo: ci(s) }, select: { id: true, name: true, category: true, description: true, serialNo: true } })
+    if (item) return newUnit(tx, tenantId, item, item.serialNo ?? s, rate)
+    const entry = await tx.productSerial.findFirst({ where: { tenantId, status: "AVAILABLE", serialNumber: ci(s), product: inStock }, select: { serialNumber: true, product: { select: { id: true, name: true, category: true, description: true } } } })
     if (entry) return newUnit(tx, tenantId, entry.product, entry.serialNumber, rate)
-    throw new Error(`No unit or inventory item has serial number ${s}`)
+    throw new Error(`No free unit or item in stock has serial number ${s}`)
 }
+
+const UNIT_STATE: Record<string, string> = { RENTED: "out on rent", MAINTENANCE: "in maintenance", RETIRED: "retired" }
 
 async function modelName(tx: Tx, tenantId: string, model: RentalModel, units: Unit[]): Promise<string> {
     if ("productId" in model) {
@@ -169,6 +177,55 @@ async function modelName(tx: Tx, tenantId: string, model: RentalModel, units: Un
         return first && units.every((u) => u.name === first) ? first : model.modelNo.trim()
     }
     return units[0]?.name ?? ("assetName" in model ? model.assetName : "Rental")
+}
+
+type PickedLine = { input: RentalLineInput; units: Unit[]; name: string }
+
+/** Units for every line: chosen ones first, then picked; none on two lines. A line may come back short. */
+async function unitsForLines(tx: Tx, tenantId: string, input: RentalLineInput[]): Promise<PickedLine[]> {
+    const used = new Set<string>()
+    const lines: PickedLine[] = []
+    for (const l of input) {
+        const chosen: Unit[] = []
+        for (const id of l.assetIds ?? []) {
+            const u = await tx.rentalAsset.findFirst({ where: { id, tenantId, status: { not: "RETIRED" } }, select: UNIT })
+            if (!u) throw new Error("A chosen unit wasn't found")
+            chosen.push(u)
+        }
+        for (const s of l.serials ?? []) chosen.push(await unitForSerial(tx, tenantId, s, l.rate))
+        for (const u of chosen) {
+            if (used.has(u.id)) throw new Error(`${u.serialNumber ?? u.assetCode} is on this invoice twice`)
+            used.add(u.id)
+        }
+        if (chosen.length > l.quantity) throw new Error(`More units chosen than the quantity (${l.quantity})`)
+        const units = [...chosen, ...(await pickUnits(tx, tenantId, l.model, l.quantity - chosen.length, used, l.rate))]
+        lines.push({ input: l, units, name: l.name?.trim() || (await modelName(tx, tenantId, l.model, units)) })
+    }
+    return lines
+}
+
+/** Thrown to roll a preview back */
+class Preview {}
+
+/**
+ * The units each line would get, without saving anything: the same picking as a save, in a
+ * transaction that is rolled back (units it would make from stock aren't kept). For the form.
+ */
+export async function previewRentalUnits(tenantId: string, input: RentalLineInput[]): Promise<{ name: string; wanted: number; units: { serialNumber: string | null; assetCode: string | null; out: boolean }[] }[]> {
+    let result: Awaited<ReturnType<typeof previewRentalUnits>> = []
+    try {
+        await prisma.$transaction(async (tx: Tx) => {
+            const lines = await unitsForLines(tx, tenantId, input)
+            const ids = lines.flatMap((l) => l.units.map((u) => u.id))
+            const out = new Set((await tx.rentalAsset.findMany({ where: { tenantId, id: { in: ids }, status: { not: "AVAILABLE" } }, select: { id: true } })).map((u) => u.id))
+            // Units made from stock here are rolled back: their codes won't exist, so none is shown
+            result = lines.map((l) => ({ name: l.name, wanted: l.input.quantity, units: l.units.map((u) => ({ serialNumber: u.serialNumber, assetCode: u.isNew ? null : u.assetCode, out: out.has(u.id) })) }))
+            throw new Preview()
+        }, { timeout: 60_000, maxWait: 15_000 })
+    } catch (e) {
+        if (!(e instanceof Preview)) throw e
+    }
+    return result
 }
 
 const moneyText = (n: number) => roundMoney(n).toFixed(2)
@@ -203,27 +260,9 @@ export async function saveRentalInvoice(tenantId: string, input: RentalInvoiceIn
     const placeOfSupply = contactPlaceOfSupply(contact)
 
     const save = (invoiceNumber: string) => prisma.$transaction(async (tx: Tx) => {
-        // Units for every line: chosen ones first, then picked; none on two lines
-        const used = new Set<string>()
-        const lines: { input: RentalLineInput; units: Unit[]; name: string }[] = []
-        for (const l of input.lines) {
-            const chosen: Unit[] = []
-            for (const id of l.assetIds ?? []) {
-                const u = await tx.rentalAsset.findFirst({ where: { id, tenantId, status: { not: "RETIRED" } }, select: UNIT })
-                if (!u) throw new Error("A chosen unit wasn't found")
-                chosen.push(u)
-            }
-            for (const s of l.serials ?? []) chosen.push(await unitForSerial(tx, tenantId, s, l.rate))
-            for (const u of chosen) {
-                if (used.has(u.id)) throw new Error(`${u.serialNumber ?? u.assetCode} is on this invoice twice`)
-                used.add(u.id)
-            }
-            if (chosen.length > l.quantity) throw new Error(`More units chosen than the quantity (${l.quantity})`)
-            const units = [...chosen, ...(await pickUnits(tx, tenantId, l.model, l.quantity - chosen.length, used, l.rate))]
-            const name = l.name?.trim() || (await modelName(tx, tenantId, l.model, units))
-            if (units.length < l.quantity) throw new Error(`Only ${units.length} free unit${units.length === 1 ? "" : "s"} of ${name}; the line asks for ${l.quantity}`)
-            lines.push({ input: l, units, name })
-        }
+        const lines = await unitsForLines(tx, tenantId, input.lines)
+        const short = lines.find((l) => l.units.length < l.input.quantity)
+        if (short) throw new Error(`Only ${short.units.length} free unit${short.units.length === 1 ? "" : "s"} of ${short.name}; the line asks for ${short.input.quantity}`)
 
         const built = await buildInvoiceLines(tenantId, lines.map(({ input: l, units, name }) => ({
             description: rentalLineDescription({ name, from, to, units, perDay: custom ? { rate: moneyText(l.rate) } : null }),
@@ -269,7 +308,7 @@ export async function saveRentalInvoice(tenantId: string, input: RentalInvoiceIn
         }
         if (input.issue) await issueIn(tx, tenantId, inv.id)
         return inv
-    }, { timeout: 60_000 })
+    }, { timeout: 60_000, maxWait: 15_000 })
 
     const inv = await withNextRentalNumber(tenantId, save)
     const saved = await prisma.invoice.findFirst({ where: { id: inv.id, tenantId }, select: { total: true, status: true } })
@@ -347,7 +386,7 @@ export async function issueRentalInvoice(tenantId: string, id: string): Promise<
     const inv = await prisma.invoice.findFirst({ where: { id, tenantId, kind: "RENTAL" }, select: { invoiceDate: true } })
     if (!inv) throw new Error("Rental invoice not found")
     await assertOpenPeriod(tenantId, inv.invoiceDate)
-    await prisma.$transaction((tx: Tx) => issueIn(tx, tenantId, id), { timeout: 60_000 })
+    await prisma.$transaction((tx: Tx) => issueIn(tx, tenantId, id), { timeout: 60_000, maxWait: 15_000 })
 }
 
 /**
@@ -484,7 +523,7 @@ export async function receiveRentalUnits(tenantId: string, input: ReturnInput): 
             await moveRentalStock(tx, tenantId, hire.asset, hire.outInvoice.invoiceNumber, "back")
         }
         return chargesId
-    }, { timeout: 60_000 })
+    }, { timeout: 60_000, maxWait: 15_000 })
     const chargesInvoiceId = charges ? await withNextRentalNumber(tenantId, receive) : await receive(null)
     if (chargesInvoiceId && charges) {
         const c = charges
@@ -536,5 +575,59 @@ export async function cancelRentalInvoice(tenantId: string, id: string): Promise
         for (const e of entries) await tx.contact.update({ where: { id: e.contactId, tenantId }, data: { balance: { decrement: e.amount } } })
         if (entries.length) await tx.ledgerEntry.deleteMany({ where: { tenantId, id: { in: entries.map((e) => e.id) } } })
         await syncLedgerIn(tx, tenantId, { kind: "invoice", id })
-    }, { timeout: 60_000 })
+    }, { timeout: 60_000, maxWait: 15_000 })
+}
+
+/** One choice in the form's "What to rent": a model number, one inventory item, or rental units with the same name */
+export interface RentalOption {
+    key: string
+    model: RentalModel
+    label: string
+    /** Model number, shown next to the name */
+    detail: string | null
+    free: number
+}
+
+/**
+ * What can be rented and how many units are free now: free rental units plus pieces in stock that
+ * aren't units yet (what `pickUnits` can still make). Items sharing a model number are one choice.
+ */
+export async function rentalOptions(tenantId: string): Promise<RentalOption[]> {
+    const [items, units] = await Promise.all([
+        prisma.product.findMany({ where: { tenantId, type: "PRODUCT", isActive: true }, select: { id: true, name: true, modelNo: true, stockQty: true } }),
+        prisma.rentalAsset.findMany({ where: { tenantId, status: { not: "RETIRED" } }, select: { productId: true, name: true, status: true } }),
+    ])
+    const freeOf = new Map<string, number>()
+    const heldOf = new Map<string, number>() // units still in stock (free or in maintenance)
+    const loose = new Map<string, { label: string; free: number }>()
+    for (const u of units) {
+        if (u.productId) {
+            if (u.status === "AVAILABLE") freeOf.set(u.productId, (freeOf.get(u.productId) ?? 0) + 1)
+            if (u.status !== "RENTED") heldOf.set(u.productId, (heldOf.get(u.productId) ?? 0) + 1)
+        } else {
+            const k = u.name.trim().toLowerCase()
+            const o = loose.get(k) ?? { label: u.name.trim(), free: 0 }
+            if (u.status === "AVAILABLE") o.free++
+            loose.set(k, o)
+        }
+    }
+    const freeItem = (i: (typeof items)[number]) => (freeOf.get(i.id) ?? 0) + Math.max(0, Math.floor(Number(i.stockQty)) - (heldOf.get(i.id) ?? 0))
+    const byModel = new Map<string, { names: Set<string>; modelNo: string; free: number }>()
+    const options: RentalOption[] = []
+    for (const i of items) {
+        const m = i.modelNo?.trim()
+        if (m) {
+            const g = byModel.get(m.toLowerCase()) ?? { names: new Set<string>(), modelNo: m, free: 0 }
+            g.names.add(i.name)
+            g.free += freeItem(i)
+            byModel.set(m.toLowerCase(), g)
+        } else {
+            options.push({ key: `item:${i.id}`, model: { productId: i.id }, label: i.name, detail: null, free: freeItem(i) })
+        }
+    }
+    for (const [k, g] of byModel) {
+        options.push({ key: `model:${k}`, model: { modelNo: g.modelNo }, label: g.names.size === 1 ? [...g.names][0] : g.modelNo, detail: g.modelNo, free: g.free })
+    }
+    for (const [k, o] of loose) options.push({ key: `unit:${k}`, model: { assetName: o.label }, label: o.label, detail: null, free: o.free })
+    return options.sort((a, b) => a.label.localeCompare(b.label, "en", { numeric: true }))
 }
