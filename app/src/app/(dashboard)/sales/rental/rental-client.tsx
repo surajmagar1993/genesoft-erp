@@ -41,6 +41,8 @@ import {
 import {
     Select,
     SelectContent,
+    SelectGroup,
+    SelectLabel,
     SelectItem,
     SelectTrigger,
     SelectValue,
@@ -105,7 +107,10 @@ export function RentalClient({ initialData }: RentalClientProps) {
     // Form: New Agreement
     const [newAgreement, setNewAgreement] = useState<{
         contactId: string
+        /** "asset:<id>" for a registered asset, "item:<id>" for an inventory item */
         assetId: string
+        /** Daily rate typed for an inventory item */
+        itemRate: number
         startDate: string
         endDate: string
         billingCycle: RentalBillingCycle
@@ -114,6 +119,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
     }>({
         contactId: "",
         assetId: "",
+        itemRate: 0,
         startDate: format(new Date(), "yyyy-MM-dd"),
         endDate: format(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), "yyyy-MM-dd"),
         billingCycle: RentalBillingCycle.DAILY,
@@ -133,6 +139,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
         securityDeposit: number
         condition: AssetCondition
         warehouseId: string
+        productId: string
         description: string
     }>({
         name: "",
@@ -145,6 +152,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
         securityDeposit: 0,
         condition: AssetCondition.EXCELLENT,
         warehouseId: "",
+        productId: "",
         description: "",
     })
 
@@ -208,9 +216,15 @@ export function RentalClient({ initialData }: RentalClientProps) {
     }, [data.assets, assetSearch, assetCategoryFilter, assetStatusFilter])
 
     // Computed preview for New Agreement dialog
+    const [pickKind, pickId] = newAgreement.assetId.split(":") as ["asset" | "item" | "", string | undefined]
     const selectedAssetForNewAgreement = useMemo(() => {
-        return data.assets.find(a => a.id === newAgreement.assetId)
-    }, [data.assets, newAgreement.assetId])
+        return pickKind === "asset" ? data.assets.find(a => a.id === pickId) : undefined
+    }, [data.assets, pickKind, pickId])
+    const selectedItemForNewAgreement = pickKind === "item" ? data.availableProducts.find(p => p.id === pickId) : undefined
+    // The server reuses the first available asset made from the item (by code); a new one has no deposit
+    const reusedAssetForItem = selectedItemForNewAgreement
+        ? data.assets.filter(a => a.productId === selectedItemForNewAgreement.id && a.status === RentalAssetStatus.AVAILABLE).sort((a, b) => a.assetCode.localeCompare(b.assetCode))[0]
+        : undefined
 
     const agreementDurationDays = useMemo(() => {
         if (!newAgreement.startDate || !newAgreement.endDate) return 1
@@ -220,10 +234,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
         return Math.max(1, diff)
     }, [newAgreement.startDate, newAgreement.endDate])
 
-    const estimatedAgreementTotal = useMemo(() => {
-        if (!selectedAssetForNewAgreement) return 0
-        return selectedAssetForNewAgreement.dailyRate * agreementDurationDays
-    }, [selectedAssetForNewAgreement, agreementDurationDays])
+    const estimatedAgreementTotal = (selectedAssetForNewAgreement?.dailyRate ?? (selectedItemForNewAgreement ? newAgreement.itemRate : 0)) * agreementDurationDays
 
     // Handlers
     const handleCreateAgreement = () => {
@@ -232,7 +243,11 @@ export function RentalClient({ initialData }: RentalClientProps) {
             return
         }
         if (!newAgreement.assetId) {
-            toast.error("Please select a rental asset")
+            toast.error("Choose a rental asset or an inventory item")
+            return
+        }
+        if (selectedItemForNewAgreement && !(newAgreement.itemRate > 0)) {
+            toast.error("Enter the daily rate for this item")
             return
         }
 
@@ -246,17 +261,15 @@ export function RentalClient({ initialData }: RentalClientProps) {
                     terms: newAgreement.terms,
                     notes: newAgreement.notes,
                     items: [
-                        {
-                            assetId: newAgreement.assetId,
-                            quantity: 1,
-                            rentalDays: agreementDurationDays,
-                            rate: selectedAssetForNewAgreement?.dailyRate,
-                        }
+                        selectedItemForNewAgreement
+                            ? { productId: selectedItemForNewAgreement.id, quantity: 1, rentalDays: agreementDurationDays, rate: newAgreement.itemRate }
+                            : { assetId: pickId, quantity: 1, rentalDays: agreementDurationDays, rate: selectedAssetForNewAgreement?.dailyRate },
                     ]
                 }))
 
-                toast.success("Rental agreement created, asset checked out")
+                toast.success(selectedItemForNewAgreement ? "Rental agreement created, item added to your rental assets and checked out" : "Rental agreement created, asset checked out")
                 setIsNewAgreementOpen(false)
+                setNewAgreement(prev => ({ ...prev, contactId: "", assetId: "", itemRate: 0, notes: "" }))
                 router.refresh()
             } catch (err: unknown) {
                 toast.error(err instanceof Error ? err.message : "Failed to create agreement")
@@ -287,6 +300,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                     securityDeposit: newAsset.securityDeposit,
                     condition: newAsset.condition,
                     warehouseId: newAsset.warehouseId || undefined,
+                    productId: newAsset.productId || undefined,
                     description: newAsset.description || undefined,
                 }))
 
@@ -303,6 +317,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                     securityDeposit: 0,
                     condition: AssetCondition.EXCELLENT,
                     warehouseId: "",
+                    productId: "",
                     description: "",
                 })
                 router.refresh()
@@ -863,6 +878,9 @@ export function RentalClient({ initialData }: RentalClientProps) {
                                                                 S/N: {asset.serialNumber}
                                                             </span>
                                                         )}
+                                                        {asset.productName && (
+                                                            <span className="text-xs text-muted-foreground">From item: {asset.productName}</span>
+                                                        )}
                                                     </div>
                                                 </TableCell>
                                                 <TableCell>
@@ -1111,27 +1129,58 @@ export function RentalClient({ initialData }: RentalClientProps) {
 
                         {/* Rental Asset Picker */}
                         <div className="space-y-1.5">
-                            <Label>Select Rental Asset *</Label>
+                            <Label>What is being rented *</Label>
                             <Select
                                 value={newAgreement.assetId}
                                 onValueChange={val => setNewAgreement(prev => ({ ...prev, assetId: val }))}
                             >
-                                <SelectTrigger aria-label="Select rental asset">
-                                    <SelectValue placeholder="Choose available asset from fleet..." />
+                                <SelectTrigger aria-label="Rental asset or inventory item">
+                                    <SelectValue placeholder="Choose a rental asset or an inventory item" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    {data.assets
-                                        .filter(a => a.status === RentalAssetStatus.AVAILABLE)
-                                        .map(a => (
-                                            <SelectItem key={a.id} value={a.id}>
-                                                {a.assetCode} — {a.name} ({formatMoney(Number(a.dailyRate))}/day, Dep: {formatMoney(Number(a.securityDeposit))})
-                                            </SelectItem>
-                                        ))}
+                                    {data.assets.some(a => a.status === RentalAssetStatus.AVAILABLE) && (
+                                        <SelectGroup>
+                                            <SelectLabel>Rental assets</SelectLabel>
+                                            {data.assets
+                                                .filter(a => a.status === RentalAssetStatus.AVAILABLE)
+                                                .map(a => (
+                                                    <SelectItem key={a.id} value={`asset:${a.id}`}>
+                                                        {a.assetCode} — {a.name} ({formatMoney(Number(a.dailyRate))}/day, Dep: {formatMoney(Number(a.securityDeposit))})
+                                                    </SelectItem>
+                                                ))}
+                                        </SelectGroup>
+                                    )}
+                                    {data.availableProducts.length > 0 && (
+                                        <SelectGroup>
+                                            <SelectLabel>Inventory items</SelectLabel>
+                                            {data.availableProducts.map(p => (
+                                                <SelectItem key={p.id} value={`item:${p.id}`}>
+                                                    {p.name}{p.sku ? ` (${p.sku})` : ""}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectGroup>
+                                    )}
                                 </SelectContent>
                             </Select>
-                            {data.assets.filter(a => a.status === RentalAssetStatus.AVAILABLE).length === 0 && (
+                            {selectedItemForNewAgreement ? (
+                                <div className="space-y-1.5 pt-1">
+                                    <Label htmlFor="item-daily-rate">Daily rate for this item *</Label>
+                                    <Input
+                                        id="item-daily-rate"
+                                        type="number"
+                                        min={0}
+                                        step="0.01"
+                                        inputMode="decimal"
+                                        value={newAgreement.itemRate || ""}
+                                        onChange={e => setNewAgreement(prev => ({ ...prev, itemRate: Number(e.target.value) }))}
+                                    />
+                                    <p className="text-xs text-muted-foreground">
+                                        An available rental asset made from this item is used; if there is none, one is added to your rental assets with this rate.
+                                    </p>
+                                </div>
+                            ) : data.assets.every(a => a.status !== RentalAssetStatus.AVAILABLE) && data.availableProducts.length === 0 && (
                                 <p className="text-xs text-amber-700 dark:text-amber-400">
-                                    No assets currently available. Register or check in returned equipment.
+                                    No assets available. Register an asset, check in returned equipment, or add items in Inventory.
                                 </p>
                             )}
                         </div>
@@ -1173,7 +1222,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                         </div>
 
                         {/* Financial calculation card */}
-                        {selectedAssetForNewAgreement && (
+                        {(selectedAssetForNewAgreement || selectedItemForNewAgreement) && (
                             <div className="rounded-xl border bg-muted/40 p-3 space-y-2">
                                 <div className="text-xs font-semibold text-muted-foreground">
                                     Contract financial estimation
@@ -1189,7 +1238,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                                     </div>
                                     <div>
                                         <span className="text-xs text-muted-foreground block">Deposit Required:</span>
-                                        <span className="font-semibold">{formatMoney(Number(selectedAssetForNewAgreement.securityDeposit))}</span>
+                                        <span className="font-semibold">{formatMoney(Number((selectedAssetForNewAgreement ?? reusedAssetForItem)?.securityDeposit ?? 0))}</span>
                                     </div>
                                 </div>
                             </div>
@@ -1241,6 +1290,31 @@ export function RentalClient({ initialData }: RentalClientProps) {
                     </DialogHeader>
 
                     <div className="space-y-3.5 py-2">
+                        {data.availableProducts.length > 0 && (
+                            <div className="space-y-1.5">
+                                <Label>Make from an inventory item</Label>
+                                <Select
+                                    value={newAsset.productId || "none"}
+                                    onValueChange={val => {
+                                        const p = data.availableProducts.find(x => x.id === val)
+                                        setNewAsset(prev => p
+                                            ? { ...prev, productId: p.id, name: p.name, category: p.category || prev.category, description: p.description || prev.description }
+                                            : { ...prev, productId: "" })
+                                    }}
+                                >
+                                    <SelectTrigger aria-label="Make from an inventory item">
+                                        <SelectValue>{data.availableProducts.find(x => x.id === newAsset.productId)?.name ?? "None (enter the details below)"}</SelectValue>
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="none">None (enter the details below)</SelectItem>
+                                        {data.availableProducts.map(p => (
+                                            <SelectItem key={p.id} value={p.id}>{p.name}{p.sku ? ` (${p.sku})` : ""}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                                <p className="text-xs text-muted-foreground">Fills in the name, category and description from Items and keeps the asset linked to it.</p>
+                            </div>
+                        )}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div className="space-y-1.5">
                                 <Label>Asset Name *</Label>

@@ -64,11 +64,11 @@ export default async function DashboardPage() {
     ]
 
     return (
-        <div className="space-y-8">
+        <div className="space-y-6">
             <PageHeader title="Dashboard" description={settings?.name ? `How ${settings.name} is doing` : "How your business is doing"} />
 
             {cards.length > 0 ? (
-                <div className={`grid gap-4 sm:grid-cols-2 ${cards.length % 3 === 0 ? "xl:grid-cols-3" : "xl:grid-cols-4"}`}>
+                <div className={`grid gap-4 sm:grid-cols-2 ${cards.length % 3 === 0 ? "lg:grid-cols-3 2xl:grid-cols-6" : "xl:grid-cols-4"}`}>
                     {cards.map((stat) => (
                         <Link key={stat.title} href={stat.href} className="group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                             <Card className="h-full shadow-sm transition-colors group-hover:border-foreground/20">
@@ -93,7 +93,7 @@ export default async function DashboardPage() {
 
             {(stats.showMoney || stats.showCrm) && (
                 // Sales is the main chart: two thirds of the row when leads sit beside it
-                <div className={`grid gap-6 ${stats.showMoney && stats.showCrm ? "lg:grid-cols-3" : ""}`}>
+                <div className={`grid gap-4 ${stats.showMoney && stats.showCrm ? "lg:grid-cols-3" : ""}`}>
                     {stats.showMoney && (
                         <div className={stats.showCrm ? "lg:col-span-2" : undefined}>
                             {hasSales ? (
@@ -112,7 +112,7 @@ export default async function DashboardPage() {
                 </div>
             )}
 
-            <div className="grid gap-6 lg:grid-cols-2">
+            <div className="grid gap-4 lg:grid-cols-2">
                 <Card className="shadow-sm">
                     <CardHeader>
                         <CardTitle className="text-lg">Recent activity</CardTitle>
@@ -176,7 +176,7 @@ function EmptyChart({ title, text, href, action }: { title: string; text: string
                 <CardTitle className="text-lg">{title}</CardTitle>
                 <CardDescription>Last 6 months</CardDescription>
             </CardHeader>
-            <CardContent className="flex min-h-[200px] flex-col items-center justify-center gap-3 text-center">
+            <CardContent className="flex min-h-[160px] flex-col items-center justify-center gap-3 text-center">
                 <p className="text-sm text-muted-foreground">{text}</p>
                 <Link href={href} className="text-sm font-medium text-primary hover:underline">
                     {action}

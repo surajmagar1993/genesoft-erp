@@ -109,7 +109,7 @@ export default function LandingPage() {
 
                     {/* Illustrative invoice: sample data, not customer data */}
                     <div className="relative w-full md:justify-self-end lg:max-w-xl" aria-hidden="true">
-                        <div className="rounded-xl border border-s-border bg-s-card p-6 shadow-xl shadow-black/5">
+                        <div className="rounded-xl border border-s-border bg-s-card p-5 shadow-xl shadow-black/5">
                             <div className="flex items-start justify-between border-b border-s-border pb-4">
                                 <div>
                                     <p className="text-xs font-semibold text-s-orange-text">Tax invoice</p>
@@ -211,7 +211,7 @@ export default function LandingPage() {
                     <h2 className="text-center text-3xl font-semibold tracking-tight text-s-ink xl:text-4xl">Get started in three steps</h2>
                     <ol className="mt-12 grid gap-6 md:grid-cols-3">
                         {STEPS.map((s) => (
-                            <li key={s.n} className="rounded-xl border border-s-border bg-s-card p-6">
+                            <li key={s.n} className="rounded-xl border border-s-border bg-s-card p-5">
                                 <span className="font-mono text-sm tabular-nums text-s-muted">{String(s.n).padStart(2, "0")}</span>
                                 <h3 className="mt-4 font-semibold text-s-ink">{s.title}</h3>
                                 <p className="mt-1.5 text-sm leading-relaxed text-s-text">{s.text}</p>

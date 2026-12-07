@@ -45,7 +45,7 @@ export default async function CareersPage() {
                         </p>
                     </div>
                 ) : (
-                <div className="flex flex-col items-start gap-4 rounded-[20px] border border-s-border bg-s-card p-8 md:p-10">
+                <div className="flex flex-col items-start gap-4 rounded-[20px] border border-s-border bg-s-card p-6 md:p-8">
                     <H2 className="text-2xl xl:text-3xl">No open roles right now</H2>
                     <p className="max-w-2xl text-lg leading-relaxed">
                         We&apos;re always glad to hear from good people. Send your CV and a few lines about what you&apos;d like to work on, and we&apos;ll get in touch when something fits.
@@ -58,7 +58,7 @@ export default async function CareersPage() {
                     </a>
                 </div>
                 )}
-                <div className="flex flex-col gap-3 rounded-[20px] bg-s-band p-8">
+                <div className="flex flex-col gap-3 rounded-[20px] bg-s-band p-6">
                     <h3 className="font-display text-xl font-semibold text-s-ink">What we work on</h3>
                     <ul className="flex list-disc flex-col gap-2 pl-5 leading-relaxed">
                         <li>Custom software, ERP and CRM systems, including our own Genesoft ERP</li>

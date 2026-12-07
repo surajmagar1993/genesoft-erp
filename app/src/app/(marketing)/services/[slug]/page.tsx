@@ -56,7 +56,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                         <SiteButton href={whatsappHref(site.whatsapp, `Hello, I'd like to talk about ${s.name}.`)} external variant="secondary">WhatsApp us</SiteButton>
                     </div>
                 </div>
-                <aside className="flex flex-col gap-3.5 rounded-[20px] border border-s-border bg-s-card p-7">
+                <aside className="flex flex-col gap-3.5 rounded-[20px] border border-s-border bg-s-card p-5">
                     <h2 className="font-display text-xl font-semibold text-s-ink">What you get</h2>
                     <ul className="flex flex-col gap-2.5">
                         {s.getList.map((g) => (
@@ -73,7 +73,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                     <H2>What we {s.slug === "digital-marketing" ? "do" : s.slug === "it-support" ? "look after" : "build"}</H2>
                     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                         {s.includes.map((i) => (
-                            <div key={i.title} className="flex flex-col gap-2.5 rounded-2xl border border-s-border bg-s-card p-6">
+                            <div key={i.title} className="flex flex-col gap-2.5 rounded-2xl border border-s-border bg-s-card p-5">
                                 <h3 className="font-display text-lg font-semibold text-s-ink">{i.title}</h3>
                                 <p className="leading-relaxed">{i.text}</p>
                             </div>

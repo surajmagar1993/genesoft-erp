@@ -474,7 +474,7 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
                                             <Building2 className="h-8 w-8 opacity-60" />
                                         </div>
                                         <p className="text-sm font-semibold">No logo configured</p>
-                                        <p className="text-xs text-muted-foreground mt-1">Upload a PNG or JPG image</p>
+                                        <p className="text-xs text-muted-foreground mt-1">PNG or JPG, 600 × 200 px or 400 × 400 px, up to 1 MB</p>
                                     </div>
                                 )}
                             </div>
@@ -513,9 +513,12 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
                                         </Button>
                                     )}
                                 </div>
-                                <p className="text-xs text-muted-foreground leading-relaxed">
-                                    PNG or JPG, up to 1 MB. A transparent PNG at least 300px wide prints best. Changes apply straight away.
-                                </p>
+                                <ul className="space-y-1 text-xs text-muted-foreground leading-relaxed">
+                                    <li>PNG or JPG, up to 1 MB</li>
+                                    <li>Best size: 600 × 200 px for a wide logo, or 400 × 400 px for a square one (transparent PNG prints best)</li>
+                                    <li>Shown up to 40 px tall and 104 px wide in the side menu, so a wide logo with little empty space around it reads best</li>
+                                    <li>Changes apply straight away</li>
+                                </ul>
                             </div>
                         </CardContent>
                     </div>

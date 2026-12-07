@@ -182,6 +182,12 @@
 @layer base {
     .site strong, .site b { font-weight: 600; }
 }
+/* App and Super Admin screens are compact (owner decision 2026-12-07): on desktop the root size drops to 15px,
+   so every rem-based text, button, input and gap shrinks by the same step. Phones keep 16px: smaller form text
+   makes iOS zoom in on focus. Pixel sizes (charts, logos) stay as they are. */
+@media (min-width: 768px) {
+  html:has([data-density="compact"]) { font-size: 93.75%; }
+}
 .site.dark {
   --s-bg: #121110;
   --s-card: #1B1A18;

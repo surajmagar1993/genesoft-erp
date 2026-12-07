@@ -33,7 +33,7 @@ export function RevenueChart({ data, currencySymbol = "" }: ChartProps) {
                 <CardDescription>Invoices issued each month, last 6 months</CardDescription>
             </CardHeader>
             <CardContent>
-                <div className="h-[300px] w-full mt-4" role="img" aria-label={summarize(data, "sales", currencySymbol)}>
+                <div className="h-[240px] w-full" role="img" aria-label={summarize(data, "sales", currencySymbol)}>
                     <ResponsiveContainer width="100%" height="100%">
                         <AreaChart data={data}>
                             <defs>
@@ -70,7 +70,7 @@ export function RevenueChart({ data, currencySymbol = "" }: ChartProps) {
                                 strokeWidth={2}
                                 fillOpacity={1} 
                                 fill="url(#colorTurnover)" 
-                                animationDuration={1500}
+                                animationDuration={600}
                             />
                         </AreaChart>
                     </ResponsiveContainer>
@@ -88,7 +88,7 @@ export function LeadsChart({ data }: ChartProps) {
                 <CardDescription>Leads added each month, last 6 months</CardDescription>
             </CardHeader>
             <CardContent>
-                <div className="h-[300px] w-full mt-4" role="img" aria-label={summarize(data, "leads")}>
+                <div className="h-[240px] w-full" role="img" aria-label={summarize(data, "leads")}>
                     <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={data}>
                             <CartesianGrid strokeDasharray="3 3" vertical={false} strokeOpacity={0.1} />
@@ -113,7 +113,7 @@ export function LeadsChart({ data }: ChartProps) {
                             <Bar 
                                 dataKey="leads" 
                                 radius={[4, 4, 0, 0]}
-                                animationDuration={1500}
+                                animationDuration={600}
                             >
                                 {data.map((entry, index) => (
                                     <Cell 

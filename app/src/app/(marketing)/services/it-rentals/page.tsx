@@ -65,7 +65,7 @@ export default async function ItRentalsPage() {
                     {categories.map((cat, i) => {
                         const Icon = ICONS[i % ICONS.length] ?? Laptop
                         return (
-                            <div key={cat.name} className="flex flex-col gap-2.5 rounded-2xl border border-s-border bg-s-card p-6">
+                            <div key={cat.name} className="flex flex-col gap-2.5 rounded-2xl border border-s-border bg-s-card p-5">
                                 <div className="flex items-center gap-3">
                                     <span className="flex text-s-muted">
                                         <Icon className="h-5 w-5" aria-hidden="true" />
@@ -85,7 +85,7 @@ export default async function ItRentalsPage() {
                     <H2>How renting works</H2>
                     <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                         {RENTAL_STEPS.map((s, i) => (
-                            <li key={s.title} className="flex flex-col gap-2 rounded-2xl bg-s-card p-6">
+                            <li key={s.title} className="flex flex-col gap-2 rounded-2xl bg-s-card p-5">
                                 <span className="font-semibold text-s-orange-text">Step {i + 1}</span>
                                 <span className="font-display font-semibold text-s-ink">{s.title}</span>
                                 <span className="leading-relaxed">{s.text}</span>

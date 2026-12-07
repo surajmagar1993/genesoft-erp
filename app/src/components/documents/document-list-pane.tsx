@@ -158,7 +158,8 @@ export function DocumentListPane(props: Props) {
             <div className="flex items-center justify-between gap-2">
                 <Select value={view} onValueChange={(v) => setParam("view", v === views[0]?.key ? "" : v)}>
                     <SelectTrigger aria-label={`${title}: view`} className="h-9 w-auto gap-1 border-none px-1 text-lg font-semibold shadow-none hover:bg-muted/60">
-                        <SelectValue />
+                        {/* Label given directly: Radix leaves SelectValue blank until its options mount */}
+                        <SelectValue>{views.find((v) => v.key === view)?.label ?? views[0]?.label}</SelectValue>
                     </SelectTrigger>
                     <SelectContent>
                         {views.map((v) => <SelectItem key={v.key} value={v.key}>{v.label}</SelectItem>)}

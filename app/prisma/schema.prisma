@@ -422,6 +422,7 @@ model Product {
   rfqItems              RfqItem[]
   batches               ProductBatch[]
   serials               ProductSerial[]
+  rentalAssets          RentalAsset[]
 
   @@index([tenantId, sku])
   @@index([taxGroupId], map: "idx_products_tax_group_id")
@@ -2019,6 +2020,8 @@ model RentalAsset {
   condition       AssetCondition    @default(EXCELLENT)
   status          RentalAssetStatus @default(AVAILABLE)
   warehouseId     String?           @map("warehouse_id") @db.Uuid
+  /// The inventory item this asset was made from (optional)
+  productId       String?           @map("product_id") @db.Uuid
   description     String?
   specifications  Json?             @default("{}")
   createdAt       DateTime          @default(now()) @map("created_at")
@@ -2026,11 +2029,13 @@ model RentalAsset {
 
   tenant         Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   warehouse      Warehouse?            @relation(fields: [warehouseId], references: [id])
+  product        Product?              @relation(fields: [productId], references: [id], onDelete: SetNull)
   agreementItems RentalAgreementItem[]
   returns        RentalReturn[]
 
   @@unique([tenantId, assetCode])
   @@index([warehouseId])
+  @@index([productId])
   @@index([status])
   @@index([category])
   @@map("rental_assets")
@@ -2481,10 +2486,10 @@ model BankAccount {
   openingBalance   Decimal @default(0) @map("opening_balance") @db.Decimal(15, 2)
   currentBalance   Decimal @default(0) @map("current_balance") @db.Decimal(15, 2)
 
-  isActive  Boolean @default(true) @map("is_active")
-  isPrimary Boolean @default(false) @map("is_primary")
-  notes     String?
-  csvMapping Json? @map("csv_mapping") // statement CSV columns, saved on the first import
+  isActive   Boolean @default(true) @map("is_active")
+  isPrimary  Boolean @default(false) @map("is_primary")
+  notes      String?
+  csvMapping Json?   @map("csv_mapping") // statement CSV columns, saved on the first import
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -2566,9 +2571,9 @@ model BankTransaction {
   expense      Expense?       @relation(fields: [expenseId], references: [id])
   journalEntry JournalEntry?  @relation(fields: [journalEntryId], references: [id])
 
+  @@unique([bankAccountId, importKey])
   @@index([tenantId])
   @@index([bankAccountId])
-  @@unique([bankAccountId, importKey])
   @@index([statementId])
   @@index([status])
   @@index([paymentId])

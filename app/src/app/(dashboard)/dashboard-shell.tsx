@@ -3,6 +3,7 @@
 import { ConfirmHost } from "@/components/confirm-dialog"
 import { useState, useEffect, useRef } from "react"
 import { LogoutMenuItem } from '@/components/auth/logout-button'
+import { SidebarSection, useSidebarSections } from '@/components/sidebar-section'
 import { RoleProvider } from "@/components/auth/role-context"
 import { SkipLink } from "@/components/skip-link"
 import { IdleWatcher } from "@/components/auth/idle-watcher"
@@ -73,9 +74,6 @@ import {
     Sidebar,
     SidebarContent,
     SidebarFooter,
-    SidebarGroup,
-    SidebarGroupContent,
-    SidebarGroupLabel,
     SidebarHeader,
     SidebarMenu,
     SidebarMenuButton,
@@ -171,11 +169,16 @@ const navigation = [
         ],
     },
     {
-        label: "Operations",
+        label: "Purchase & inventory",
         items: [
             { name: "Purchase", href: "/purchase", icon: Truck },
             { name: "Inventory", href: "/inventory", icon: Warehouse },
             { name: "Manufacturing", href: "/manufacturing", icon: Factory },
+        ],
+    },
+    {
+        label: "HR",
+        items: [
             { name: "HR", href: "/hr", icon: UserCog },
             { name: "Employee portal", href: "/hr/portal", icon: UserCheck },
             { name: "Organization", href: "/hr/organization", icon: Network },
@@ -188,6 +191,11 @@ const navigation = [
             { name: "HR settings", href: "/hr/settings", icon: SlidersHorizontal },
             { name: "Performance & training", href: "/hr/performance", icon: Award },
             { name: "Recruitment", href: "/hr/recruitment", icon: Briefcase },
+        ],
+    },
+    {
+        label: "Projects",
+        items: [
             { name: "Projects", href: "/projects", icon: FolderKanban },
             { name: "Timesheets", href: "/projects/timesheets", icon: CalendarClock },
         ],
@@ -308,6 +316,8 @@ function AppSidebar({ access, accessLoaded, planModules, countryCode, multiJuris
         .flatMap((group) => group.items.map((item) => item.href))
         .filter((href) => pathname === href || pathname.startsWith(href + "/"))
         .sort((a, b) => b.length - a.length)[0]
+    const activeSection = filteredNavigation.find((group) => group.items.some((item) => item.href === activeHref))?.label
+    const sections = useSidebarSections("app-menu-sections", activeSection)
 
     return (
         <Sidebar collapsible="icon" variant="sidebar">
@@ -315,12 +325,12 @@ function AppSidebar({ access, accessLoaded, planModules, countryCode, multiJuris
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
-                            <Link href="/reports" className="flex items-center gap-3">
+                            <Link href="/reports" className="flex items-center gap-2">
                                 {tenantLogoUrl ? (
-                                    // Wide logos keep their shape (up to 80px) on a white plate so dark logos read in dark mode; a 32px square when collapsed
-                                    <div className="flex h-8 max-w-20 shrink-0 items-center justify-center rounded-md bg-white px-1 group-data-[collapsible=icon]:max-w-8 group-data-[collapsible=icon]:px-0.5">
+                                    // Wide logos keep their shape (40px tall, up to 104px wide) on a white plate so dark logos read in dark mode; a 32px square when collapsed
+                                    <div className="flex h-[40px] max-w-[104px] shrink-0 items-center justify-center rounded-md bg-white px-1 group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:max-w-8 group-data-[collapsible=icon]:px-0.5">
                                         {/* eslint-disable-next-line @next/next/no-img-element -- tenant's own storage file, any size/ratio */}
-                                        <img src={tenantLogoUrl} alt={tenantName || "Business logo"} className="h-7 w-auto max-w-full object-contain" />
+                                        <img src={tenantLogoUrl} alt={tenantName || "Business logo"} className="h-[36px] w-auto max-w-full object-contain group-data-[collapsible=icon]:h-7" />
                                     </div>
                                 ) : (
                                 <div className="flex aspect-square size-8 shrink-0 items-center justify-center">
@@ -334,7 +344,7 @@ function AppSidebar({ access, accessLoaded, planModules, countryCode, multiJuris
                                 </div>
                                 )}
                                 <div className="grid flex-1 text-left text-sm leading-tight">
-                                    <span className="truncate font-semibold text-base">
+                                    <span className="truncate font-semibold text-sm" title={tenantName || undefined}>
                                         {tenantName || "Genesoft ERP"}
                                     </span>
                                     <span className="truncate text-xs text-muted-foreground flex items-center gap-1">
@@ -352,16 +362,17 @@ function AppSidebar({ access, accessLoaded, planModules, countryCode, multiJuris
             <nav aria-label="Main menu" className="contents">
             <SidebarContent>
                 {filteredNavigation.map((group) => (
-                    <SidebarGroup key={group.label}>
-                        <SidebarGroupLabel className="flex items-center justify-between">
-                            <span>{group.label}</span>
-                            {group.label === "Finance" && (
-                                <span className="text-xs font-medium px-1.5 py-0.5 rounded bg-sidebar-accent text-sidebar-foreground/80">
-                                    {jurisdiction.flag} {jurisdiction.taxLabel}
-                                </span>
-                            )}
-                        </SidebarGroupLabel>
-                        <SidebarGroupContent>
+                    <SidebarSection
+                        key={group.label}
+                        label={group.label}
+                        open={sections.isOpen(group.label)}
+                        onOpenChange={(open) => sections.setSection(group.label, open)}
+                        badge={group.label === "Finance" ? (
+                            <span className="text-xs font-medium px-1.5 py-0.5 rounded bg-sidebar-accent text-sidebar-foreground/80">
+                                {jurisdiction.flag} {jurisdiction.taxLabel}
+                            </span>
+                        ) : undefined}
+                    >
                             <SidebarMenu>
                                 {group.items.map((item) => {
                                     const isActive = item.href === activeHref
@@ -381,8 +392,7 @@ function AppSidebar({ access, accessLoaded, planModules, countryCode, multiJuris
                                     )
                                 })}
                             </SidebarMenu>
-                        </SidebarGroupContent>
-                    </SidebarGroup>
+                    </SidebarSection>
                 ))}
             </SidebarContent>
             </nav>
@@ -580,7 +590,7 @@ export function DashboardShell({
         : null
 
     return (
-        <SidebarProvider>
+        <SidebarProvider data-density="compact">
             <SkipLink />
             <ConfirmHost />
             <IdleWatcher />

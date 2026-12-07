@@ -29,7 +29,7 @@ export function ApplyForm({ job, title }: { job: string; title: string }) {
 
     if (sent) {
         return (
-            <div className="flex flex-col items-center gap-3 rounded-[20px] border border-s-border bg-s-card p-8 text-center" role="status">
+            <div className="flex flex-col items-center gap-3 rounded-[20px] border border-s-border bg-s-card p-6 text-center" role="status">
                 <CheckCircle2 className="h-10 w-10 text-s-whatsapp" aria-hidden="true" />
                 <h2 className="font-display text-2xl font-semibold text-s-ink">Application sent</h2>
                 <p className="text-s-text">Thanks for applying for {title}. We&apos;ll be in touch if your profile is a match.</p>
@@ -38,7 +38,7 @@ export function ApplyForm({ job, title }: { job: string; title: string }) {
     }
 
     return (
-        <form onSubmit={onSubmit} className="flex flex-col gap-4 rounded-[20px] border border-s-border bg-s-card p-6 md:p-8">
+        <form onSubmit={onSubmit} className="flex flex-col gap-4 rounded-[20px] border border-s-border bg-s-card p-5 md:p-6">
             <h2 className="font-display text-2xl font-semibold text-s-ink">Apply</h2>
             {error && (
                 <div role="alert" className="flex items-start gap-2 rounded-[10px] border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200">

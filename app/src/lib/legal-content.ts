@@ -468,6 +468,13 @@ export const COOKIE_ITEMS = [
         lasts: "7 days",
         needed: "Preference",
     },
+    {
+        name: "app-menu-sections, admin-menu-sections",
+        kind: "Local storage",
+        purpose: "Remembers which sections of the side menu you keep open.",
+        lasts: "Until you clear your browser data",
+        needed: "Preference",
+    },
 ]
 
 /** Providers that process customer data for us. Keep in step with the Privacy Policy. */

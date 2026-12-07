@@ -42,6 +42,9 @@ export interface RentalAssetRecord {
     status: RentalAssetStatus
     warehouseId: string | null
     warehouseName: string | null
+    /** The inventory item it was made from, if any */
+    productId: string | null
+    productName: string | null
     description: string | null
     specifications: Record<string, unknown> | null
     createdAt: Date
@@ -127,6 +130,8 @@ export interface RentalOverviewData {
     returns: RentalReturnRecord[]
     availableCustomers: Array<{ id: string; name: string; email: string | null; phone: string | null }>
     availableWarehouses: Array<{ id: string; name: string; code: string }>
+    /** Active goods from Items, to make rental assets from */
+    availableProducts: Array<{ id: string; name: string; sku: string | null; category: string | null; description: string | null }>
 }
 
 export interface CreateRentalAssetInput {
@@ -141,6 +146,8 @@ export interface CreateRentalAssetInput {
     condition?: AssetCondition
     status?: RentalAssetStatus
     warehouseId?: string
+    /** Inventory item the asset is made from */
+    productId?: string
     description?: string
 }
 
@@ -165,8 +172,10 @@ export interface CreateRentalAgreementInput {
     billingCycle?: RentalBillingCycle
     terms?: string
     notes?: string
+    /** Each line names a rental asset, or an inventory item (an available asset made from it is used, or one is created) */
     items: Array<{
-        assetId: string
+        assetId?: string
+        productId?: string
         quantity: number
         rentalDays?: number
         rate?: number
@@ -482,7 +491,8 @@ export async function getRentalOverview(): Promise<RentalOverviewData> {
         include: {
             warehouse: {
                 select: { id: true, name: true, code: true }
-            }
+            },
+            product: { select: { name: true } },
         },
         orderBy: { assetCode: "asc" }
     })
@@ -502,6 +512,8 @@ export async function getRentalOverview(): Promise<RentalOverviewData> {
         status: a.status,
         warehouseId: a.warehouseId,
         warehouseName: a.warehouse ? `${a.warehouse.name} (${a.warehouse.code})` : null,
+        productId: a.productId,
+        productName: a.product?.name ?? null,
         description: a.description,
         specifications: a.specifications as Record<string, unknown> | null,
         createdAt: a.createdAt,
@@ -641,6 +653,14 @@ export async function getRentalOverview(): Promise<RentalOverviewData> {
         code: w.code
     }))
 
+    // shortcut: first 500 goods by name; add a search box if a business has more
+    const availableProducts = await prisma.product.findMany({
+        where: { tenantId, isActive: true, type: "PRODUCT" },
+        select: { id: true, name: true, sku: true, category: true, description: true },
+        orderBy: { name: "asc" },
+        take: 500,
+    })
+
     // Compute KPI telemetry
     const totalAssets = assets.length
     const availableAssets = assets.filter(a => a.status === RentalAssetStatus.AVAILABLE).length
@@ -676,6 +696,7 @@ export async function getRentalOverview(): Promise<RentalOverviewData> {
         returns,
         availableCustomers,
         availableWarehouses,
+        availableProducts,
     }
 }
 
@@ -685,11 +706,14 @@ export async function getRentalOverview(): Promise<RentalOverviewData> {
 async function _createRentalAsset(input: CreateRentalAssetInput) {
     const tenantId = await getTenantWriterId(MODULE)
     await assertPlanFeature(tenantId, "rentals")
-    await assertTenantRefs(tenantId, { warehouse: input.warehouseId })
+    await assertTenantRefs(tenantId, { warehouse: input.warehouseId, product: input.productId })
     if (!tenantId) throw new Error("Unauthorized tenant context")
 
     if (!input.name.trim() || !input.category.trim()) {
         throw new Error("Asset name and category are required")
+    }
+    if (input.productId && !(await prisma.product.findFirst({ where: { id: input.productId, tenantId, type: "PRODUCT", isActive: true }, select: { id: true } }))) {
+        throw new Error("Choose an active stock item (not a service)")
     }
 
     // Generate asset code if not supplied
@@ -712,6 +736,7 @@ async function _createRentalAsset(input: CreateRentalAssetInput) {
             condition: input.condition || AssetCondition.EXCELLENT,
             status: input.status || RentalAssetStatus.AVAILABLE,
             warehouseId: input.warehouseId || null,
+            productId: input.productId || null,
             description: input.description?.trim() || null,
         }
     })
@@ -791,7 +816,11 @@ async function _deleteRentalAsset(id: string) {
 async function _createRentalAgreement(input: CreateRentalAgreementInput) {
     const tenantId = await getTenantWriterId(MODULE)
     await assertPlanFeature(tenantId, "rentals")
-    await assertTenantRefs(tenantId, { contact: input.contactId, rentalAsset: input.items.map((i) => i.assetId) })
+    await assertTenantRefs(tenantId, {
+        contact: input.contactId,
+        rentalAsset: input.items.flatMap((i) => (i.assetId ? [i.assetId] : [])),
+        product: input.items.flatMap((i) => (i.productId ? [i.productId] : [])),
+    })
     if (!tenantId) throw new Error("Unauthorized tenant context")
 
     if (!input.contactId) throw new Error("Customer contact is required")
@@ -808,50 +837,95 @@ async function _createRentalAgreement(input: CreateRentalAgreementInput) {
     const diffTime = Math.abs(endDate.getTime() - startDate.getTime())
     const diffDays = Math.max(1, Math.ceil(diffTime / (1000 * 60 * 60 * 24)))
 
-    // Generate agreement number
-    const currentYear = new Date().getFullYear()
-    const agreementNumber = await nextSequence(prisma, "rentalAgreement", tenantId, `RNT-${currentYear}-`, 4)
+    for (const item of input.items) {
+        if (!item.assetId === !item.productId) throw new Error("Each line needs a rental asset or an inventory item")
+        if (!(Number(item.quantity ?? 1) > 0)) throw new Error("Quantity must be more than 0")
+        // One line = one asset checked out
+        if (item.productId && Number(item.quantity ?? 1) !== 1) throw new Error("Add each unit of an inventory item as its own line")
+        if (item.productId && !(Number(item.rate) > 0)) throw new Error("Enter a daily rate for each inventory item")
+    }
 
-    // Fetch assets to verify availability and rates
-    const assetIds = input.items.map(i => i.assetId)
-    const assets = await prisma.rentalAsset.findMany({
-        where: { tenantId, id: { in: assetIds } }
-    })
-    const assetMap = new Map((assets).map((a) => [a.id, a]))
-
-    let totalRentalAmount = 0
-    let totalDeposit = 0
-
-    const itemsToCreate = input.items.map(item => {
-        const asset = assetMap.get(item.assetId)
-        if (!asset) throw new Error(`Asset ID ${item.assetId} not found`)
-        if (asset.status === RentalAssetStatus.RENTED) {
-            throw new Error(`Asset ${asset.name} (${asset.assetCode}) is currently rented out`)
-        }
-        if (asset.status === RentalAssetStatus.MAINTENANCE) {
-            throw new Error(`Asset ${asset.name} (${asset.assetCode}) is under maintenance`)
-        }
-
-        const quantity = item.quantity || 1
-        const rate = item.rate !== undefined ? item.rate : Number(asset.dailyRate)
-        const days = item.rentalDays || diffDays
-        const itemTotal = rate * days * quantity
-
-        totalRentalAmount += itemTotal
-        totalDeposit += Number(asset.securityDeposit) * quantity
-
-        return {
-            assetId: asset.id,
-            quantity,
-            rate,
-            rentalDays: days,
-            totalAmount: itemTotal,
-            conditionOut: asset.condition,
-        }
-    })
-
-    // Create agreement & items in a transaction
     const agreement = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+        const agreementNumber = await nextSequence(tx, "rentalAgreement", tenantId, `RNT-${new Date().getFullYear()}-`, 4)
+
+        // Lines that name an inventory item use an available asset made from it, or a new one
+        const usedAssetIds = new Set(input.items.flatMap((i) => (i.assetId ? [i.assetId] : [])))
+        const lines: Array<{ assetId: string; quantity: number; rentalDays?: number; rate?: number }> = []
+        for (const item of input.items) {
+            if (item.assetId) {
+                lines.push({ ...item, assetId: item.assetId })
+                continue
+            }
+            const existing = await tx.rentalAsset.findFirst({
+                where: { tenantId, productId: item.productId, status: RentalAssetStatus.AVAILABLE, id: { notIn: [...usedAssetIds] } },
+                orderBy: { assetCode: "asc" },
+            })
+            let assetId = existing?.id
+            if (!assetId) {
+                const product = await tx.product.findFirst({
+                    where: { id: item.productId, tenantId, type: "PRODUCT", isActive: true },
+                    select: { id: true, name: true, category: true, description: true, stockQty: true },
+                })
+                if (!product) throw new Error("Choose an active stock item (not a service)")
+                // Each rental asset made from an item stands for one unit in stock
+                const madeAlready = await tx.rentalAsset.count({ where: { tenantId, productId: product.id, status: { not: RentalAssetStatus.RETIRED } } })
+                if (madeAlready >= Number(product.stockQty)) {
+                    throw new Error(`No free units of ${product.name}: ${Number(product.stockQty)} in stock, ${madeAlready} already rental assets. Add stock in Inventory or free an asset.`)
+                }
+                const created = await tx.rentalAsset.create({
+                    data: {
+                        tenantId,
+                        assetCode: await nextSequence(tx, "rentalAsset", tenantId, `AST-`, 3),
+                        name: product.name,
+                        category: product.category?.trim() || "General",
+                        dailyRate: Number(item.rate),
+                        productId: product.id,
+                        description: product.description,
+                    },
+                })
+                assetId = created.id
+            }
+            usedAssetIds.add(assetId)
+            lines.push({ quantity: item.quantity, rentalDays: item.rentalDays, rate: item.rate, assetId })
+        }
+
+        // Fetch assets to verify availability and rates
+        const assets = await tx.rentalAsset.findMany({
+            where: { tenantId, id: { in: lines.map((l) => l.assetId) } }
+        })
+        const assetMap = new Map((assets).map((a) => [a.id, a]))
+
+        let totalRentalAmount = 0
+        let totalDeposit = 0
+
+        const itemsToCreate = lines.map(item => {
+            const asset = assetMap.get(item.assetId)
+            if (!asset) throw new Error(`Asset ID ${item.assetId} not found`)
+            if (asset.status === RentalAssetStatus.RENTED) {
+                throw new Error(`Asset ${asset.name} (${asset.assetCode}) is currently rented out`)
+            }
+            if (asset.status === RentalAssetStatus.MAINTENANCE) {
+                throw new Error(`Asset ${asset.name} (${asset.assetCode}) is under maintenance`)
+            }
+
+            const quantity = item.quantity || 1
+            const rate = item.rate !== undefined ? item.rate : Number(asset.dailyRate)
+            const days = item.rentalDays || diffDays
+            const itemTotal = rate * days * quantity
+
+            totalRentalAmount += itemTotal
+            totalDeposit += Number(asset.securityDeposit) * quantity
+
+            return {
+                assetId: asset.id,
+                quantity,
+                rate,
+                rentalDays: days,
+                totalAmount: itemTotal,
+                conditionOut: asset.condition,
+            }
+        })
+
         const ag = await tx.rentalAgreement.create({
             data: {
                 tenantId,
@@ -881,12 +955,13 @@ async function _createRentalAgreement(input: CreateRentalAgreementInput) {
             }
         })
 
-        // Mark checked-out assets as RENTED
+        // Mark checked-out assets as RENTED; the condition makes a second agreement saved at the same moment fail instead of double-booking
         for (const item of itemsToCreate) {
-            await tx.rentalAsset.update({
-                where: { id: item.assetId, tenantId },
+            const { count } = await tx.rentalAsset.updateMany({
+                where: { id: item.assetId, tenantId, status: { notIn: [RentalAssetStatus.RENTED, RentalAssetStatus.MAINTENANCE] } },
                 data: { status: RentalAssetStatus.RENTED }
             })
+            if (count === 0) throw new Error("An asset on this agreement was just rented out by someone else. Refresh and try again.")
         }
 
         return ag

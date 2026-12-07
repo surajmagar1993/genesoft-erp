@@ -51,7 +51,7 @@ export default async function HomePage() {
                 </div>
 
                 {/* The moment: an invoice for Genesoft's own support work, as Genesoft ERP prints it (sample data) */}
-                <div className="rounded-2xl border border-black/5 bg-[#FBFAF8] p-6 md:p-8 text-[#3D3B38] tabular-nums shadow-xl shadow-black/10" aria-hidden="true">
+                <div className="rounded-2xl border border-black/5 bg-[#FBFAF8] p-5 md:p-8 text-[#3D3B38] tabular-nums shadow-xl shadow-black/10" aria-hidden="true">
                     <div className="flex items-start justify-between border-b border-[#E7E2DA] pb-4">
                         <div>
                             <p className="text-sm font-medium text-[#AC5009]">Tax invoice</p>
@@ -87,7 +87,7 @@ export default async function HomePage() {
                             <Link
                                 key={s.slug}
                                 href={`/services/${s.slug}`}
-                                className="group flex flex-col gap-3.5 rounded-2xl border border-s-border bg-s-card p-6 transition-colors hover:border-s-border-strong"
+                                className="group flex flex-col gap-3.5 rounded-2xl border border-s-border bg-s-card p-5 transition-colors hover:border-s-border-strong"
                             >
                                 <ServiceIcon name={s.icon} className="h-5 w-5 text-s-muted" />
                                 <span className="font-display text-xl font-semibold text-s-ink">{s.name}</span>
@@ -102,7 +102,7 @@ export default async function HomePage() {
             {/* Genesoft ERP */}
             <section className="py-20 md:py-24">
                 <div className={SITE_CONTAINER}>
-                    <div className="grid items-center gap-12 rounded-[28px] bg-s-charcoal p-8 text-[#D9D4CC] md:p-14 lg:grid-cols-2">
+                    <div className="grid items-center gap-10 rounded-[28px] bg-s-charcoal p-6 text-[#D9D4CC] md:p-10 lg:grid-cols-2">
                         <div className="flex flex-col gap-5">
                             <span className="text-sm font-medium text-[#F6A55C]">Our product</span>
                             <h2 className="text-balance font-display text-3xl font-semibold leading-tight text-[#F6F3EE] xl:text-[44px]">Genesoft ERP: sales, stock and accounts in one place</h2>
@@ -190,7 +190,7 @@ export default async function HomePage() {
                         {stats.length > 0 && (
                             <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                                 {stats.slice(0, 4).map((st) => (
-                                    <div key={st.id} className="flex flex-col-reverse items-center gap-1 rounded-2xl bg-s-card p-6 text-center">
+                                    <div key={st.id} className="flex flex-col-reverse items-center gap-1 rounded-2xl bg-s-card p-5 text-center">
                                         <dt className="text-s-muted">{text(st.data.label)}</dt>
                                         <dd className="font-display text-4xl font-semibold tabular-nums text-s-ink">{text(st.data.value)}</dd>
                                     </div>
@@ -198,7 +198,7 @@ export default async function HomePage() {
                             </dl>
                         )}
                         {quote && (
-                            <figure className="mx-auto flex max-w-3xl flex-col gap-4 rounded-[20px] border border-s-border bg-s-card p-8">
+                            <figure className="mx-auto flex max-w-3xl flex-col gap-4 rounded-[20px] border border-s-border bg-s-card p-6">
                                 <blockquote className="text-xl leading-relaxed text-s-ink">&ldquo;{text(quote.data.quote)}&rdquo;</blockquote>
                                 <figcaption className="text-sm text-s-muted">
                                     {[text(quote.data.name), text(quote.data.role), text(quote.data.company)].filter(Boolean).join(", ")}
@@ -223,7 +223,7 @@ export default async function HomePage() {
             {/* Closing call to action */}
             <section className="pb-20 md:pb-24">
                 <div className={SITE_CONTAINER}>
-                    <div className="flex flex-col items-start justify-between gap-8 rounded-[28px] border border-s-border bg-s-card p-8 md:p-14 lg:flex-row lg:items-center">
+                    <div className="flex flex-col items-start justify-between gap-8 rounded-[28px] border border-s-border bg-s-card p-6 md:p-10 lg:flex-row lg:items-center">
                         <div className="flex max-w-2xl flex-col gap-2.5">
                             <h2 className="font-display text-3xl font-semibold leading-tight text-s-ink xl:text-4xl">Tell us what you need</h2>
                             <p className="text-lg leading-relaxed">Software, marketing, equipment or support: send a short note and we&apos;ll reply within one working day.</p>

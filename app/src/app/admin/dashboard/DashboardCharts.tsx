@@ -19,7 +19,7 @@ interface DashboardChartsProps {
 
 export function DashboardCharts({ growthData, distributionData }: DashboardChartsProps) {
   return (
-    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
       {/* Signup Growth Chart */}
       <Card className="lg:col-span-4">
         <CardHeader>
@@ -27,7 +27,7 @@ export function DashboardCharts({ growthData, distributionData }: DashboardChart
           <CardDescription>New businesses each month, last 6 months</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="h-[300px] w-full mt-4">
+          <div className="h-[220px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={growthData}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--muted-foreground)" opacity={0.1} />
@@ -77,7 +77,7 @@ export function DashboardCharts({ growthData, distributionData }: DashboardChart
           {distributionData.length === 0 ? (
             <p className="text-sm text-muted-foreground">No tenants yet</p>
           ) : (
-            <ul className="space-y-4">
+            <ul className="space-y-3">
               {distributionData.map((region) => {
                 const max = Math.max(...distributionData.map((r) => r.value), 1)
                 return (

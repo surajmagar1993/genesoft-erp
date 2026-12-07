@@ -31,14 +31,12 @@ import {
     Receipt,
     Megaphone,
 } from "lucide-react"
+import { SidebarSection, useSidebarSections } from "@/components/sidebar-section"
 import { cn } from "@/lib/utils"
 import {
     Sidebar,
     SidebarContent,
     SidebarFooter,
-    SidebarGroup,
-    SidebarGroupContent,
-    SidebarGroupLabel,
     SidebarHeader,
     SidebarMenu,
     SidebarMenuButton,
@@ -105,6 +103,10 @@ const adminNavigation = [
 
 function AdminSidebar() {
     const pathname = usePathname()
+    const isItemActive = (item: (typeof adminNavigation)[number]["items"][number]) =>
+        "exact" in item && item.exact ? pathname === item.href : pathname.startsWith(item.href)
+    const activeSection = adminNavigation.find((group) => group.items.some(isItemActive))?.label
+    const sections = useSidebarSections("admin-menu-sections", activeSection)
 
     return (
         <Sidebar collapsible="icon" variant="sidebar" className="border-r-2 border-primary/10">
@@ -131,14 +133,15 @@ function AdminSidebar() {
             <nav aria-label="Main menu" className="contents">
             <SidebarContent>
                 {adminNavigation.map((group) => (
-                    <SidebarGroup key={group.label}>
-                        <SidebarGroupLabel className="text-xs font-semibold">
-                            {group.label}
-                        </SidebarGroupLabel>
-                        <SidebarGroupContent>
+                    <SidebarSection
+                        key={group.label}
+                        label={group.label}
+                        open={sections.isOpen(group.label)}
+                        onOpenChange={(open) => sections.setSection(group.label, open)}
+                    >
                             <SidebarMenu>
                                 {group.items.map((item) => {
-                                    const isActive = "exact" in item && item.exact ? pathname === item.href : pathname.startsWith(item.href)
+                                    const isActive = isItemActive(item)
                                     return (
                                         <SidebarMenuItem key={item.name}>
                                             <SidebarMenuButton
@@ -159,8 +162,7 @@ function AdminSidebar() {
                                     )
                                 })}
                             </SidebarMenu>
-                        </SidebarGroupContent>
-                    </SidebarGroup>
+                    </SidebarSection>
                 ))}
             </SidebarContent>
             </nav>
@@ -262,7 +264,7 @@ export function AdminShell({
     children: React.ReactNode
 }) {
     return (
-        <SidebarProvider>
+        <SidebarProvider data-density="compact">
             <SkipLink />
             <ConfirmHost />
             <IdleWatcher />

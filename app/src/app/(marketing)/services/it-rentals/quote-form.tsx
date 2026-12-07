@@ -51,7 +51,7 @@ export function RentalQuoteForm({ categories, whatsapp = PLATFORM.whatsapp }: { 
 
     if (sent) {
         return (
-            <div className="flex flex-col items-center gap-3 rounded-[20px] border border-s-border bg-s-card p-8 text-center" role="status">
+            <div className="flex flex-col items-center gap-3 rounded-[20px] border border-s-border bg-s-card p-6 text-center" role="status">
                 <CheckCircle2 className="h-10 w-10 text-s-whatsapp" aria-hidden="true" />
                 <h2 className="font-display text-2xl font-semibold text-s-ink">Quote request sent</h2>
                 <p className="max-w-md text-s-text">We&apos;ll check stock and email your quote within one working day. Want to talk it through now?</p>
@@ -68,7 +68,7 @@ export function RentalQuoteForm({ categories, whatsapp = PLATFORM.whatsapp }: { 
     }
 
     return (
-        <form onSubmit={onSubmit} className="flex flex-col gap-6 rounded-[20px] border border-s-border bg-s-card p-6 md:p-8">
+        <form onSubmit={onSubmit} className="flex flex-col gap-6 rounded-[20px] border border-s-border bg-s-card p-5 md:p-6">
             {error && (
                 <div role="alert" className="flex items-start gap-2 rounded-[10px] border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200">
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> {error}

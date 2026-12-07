@@ -61,7 +61,7 @@ export default async function AdminDashboardPage() {
     ]
 
     return (
-        <div className="space-y-8">
+        <div className="space-y-6">
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div className="space-y-1">
@@ -82,12 +82,12 @@ export default async function AdminDashboardPage() {
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 {cards.map((card) => (
                     <Card key={card.title}>
-                        <div className="p-6">
-                            <div className="flex items-center justify-between space-y-0 pb-2">
+                        <div className="px-4">
+                            <div className="flex items-center justify-between">
                                 <span className="text-xs font-semibold text-muted-foreground">{card.title}</span>
                                 <card.icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                             </div>
-                            <div className="text-2xl font-semibold mt-2 text-foreground tabular-nums">{card.value}</div>
+                            <div className="text-2xl font-semibold mt-1 text-foreground tabular-nums">{card.value}</div>
                             <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1 font-medium">
                                 {card.description}
                             </p>
@@ -100,26 +100,26 @@ export default async function AdminDashboardPage() {
             <DashboardCharts growthData={charts.growthData} distributionData={charts.distributionData.map((d) => ({ ...d, name: countryName(d.name) }))} />
 
             {/* Quick Actions Panel */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                 {quickActions.map((action) => (
                     <Link key={action.title} href={action.href}>
                         <Card className="hover:bg-muted/50 transition-colors">
-                            <CardContent className="p-4 flex flex-col items-center gap-2">
-                                <action.icon className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-                                <span className="text-sm font-medium text-center">{action.title}</span>
+                            <CardContent className="px-3 flex items-center gap-2">
+                                <action.icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                                <span className="text-sm font-medium">{action.title}</span>
                             </CardContent>
                         </Card>
                     </Link>
                 ))}
             </div>
 
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
                 {/* Recent Tenants */}
                 <Card className="lg:col-span-4 shadow-sm bg-card">
                     <CardHeader className="border-b bg-muted/20">
                         <div className="flex items-center justify-between">
                             <div>
-                                <CardTitle className="text-xl">Recent subscriptions</CardTitle>
+                                <CardTitle>Recent subscriptions</CardTitle>
                                 <CardDescription>Latest businesses to join the platform.</CardDescription>
                             </div>
                             <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 font-semibold">
@@ -162,13 +162,13 @@ export default async function AdminDashboardPage() {
                 </Card>
 
                 {/* System Logs & Health */}
-                <div className="lg:col-span-3 space-y-6">
+                <div className="lg:col-span-3 space-y-4">
                     {/* Database Health Card */}
                     <Card className="shadow-sm">
                        <CardHeader className="pb-2">
                            <div className="flex items-center gap-2">
                                <Database className="h-4 w-4 text-muted-foreground" />
-                               <CardTitle className="text-lg">Database health</CardTitle>
+                               <CardTitle>Database health</CardTitle>
                            </div>
                        </CardHeader>
                        <CardContent className="space-y-4">
@@ -190,7 +190,7 @@ export default async function AdminDashboardPage() {
                         <CardHeader className="border-b bg-muted/20">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <CardTitle className="text-xl">Incident monitor</CardTitle>
+                                    <CardTitle>Incident monitor</CardTitle>
                                     <CardDescription>Recent system events.</CardDescription>
                                 </div>
                                 <Activity className="h-4 w-4 text-muted-foreground" />

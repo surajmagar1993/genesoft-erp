@@ -25,7 +25,7 @@ export default async function ServicesPage() {
 
             <section className={`${SITE_CONTAINER} grid gap-6 pb-20 md:grid-cols-2`}>
                 {SERVICES.map((s) => (
-                    <article key={s.slug} className="flex flex-col gap-4 rounded-[20px] border border-s-border bg-s-card p-7 md:p-8">
+                    <article key={s.slug} className="flex flex-col gap-4 rounded-[20px] border border-s-border bg-s-card p-5 md:p-6">
                         <span className="flex text-s-muted">
                             <ServiceIcon name={s.icon} className="h-7 w-7" />
                         </span>

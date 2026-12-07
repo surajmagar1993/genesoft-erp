@@ -45,7 +45,7 @@ export function EnquiryForm({ topic = "General", title = "Send us a message", sh
 
     if (sent) {
         return (
-            <div className="flex flex-col items-center gap-3 rounded-[20px] border border-s-border bg-s-card p-8 text-center" role="status">
+            <div className="flex flex-col items-center gap-3 rounded-[20px] border border-s-border bg-s-card p-6 text-center" role="status">
                 <CheckCircle2 className="h-10 w-10 text-s-whatsapp" aria-hidden="true" />
                 <h2 className="font-display text-2xl font-semibold text-s-ink">Thanks, we&apos;ve got it</h2>
                 <p className="max-w-md text-s-text">We&apos;ll reply to the email address you gave us within one working day. Need us sooner?</p>

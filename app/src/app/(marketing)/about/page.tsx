@@ -44,7 +44,7 @@ export default async function AboutPage() {
                     <H2>What we stand for</H2>
                     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                         {VALUES.map(({ icon: Icon, title, text }) => (
-                            <div key={title} className="flex flex-col gap-3 rounded-2xl border border-s-border bg-s-card p-6">
+                            <div key={title} className="flex flex-col gap-3 rounded-2xl border border-s-border bg-s-card p-5">
                                 <span className="flex text-s-muted">
                                     <Icon className="h-5 w-5" aria-hidden="true" />
                                 </span>
@@ -81,7 +81,7 @@ export default async function AboutPage() {
             )}
 
             <section className={`${SITE_CONTAINER} grid gap-6 py-20 lg:grid-cols-2`}>
-                <div className="flex flex-col gap-3 rounded-[20px] border border-s-border bg-s-card p-8">
+                <div className="flex flex-col gap-3 rounded-[20px] border border-s-border bg-s-card p-6">
                     <h2 className="font-display text-2xl font-semibold text-s-ink">Visit us</h2>
                     <p className="flex items-start gap-2 text-lg leading-relaxed">
                         <MapPin className="mt-1 h-5 w-5 shrink-0 text-s-orange-text" aria-hidden="true" />
@@ -89,7 +89,7 @@ export default async function AboutPage() {
                     </p>
                     <a href={mapsHref(site)} target="_blank" rel="noopener noreferrer" className="font-semibold text-s-orange-text hover:underline">Open in Google Maps →</a>
                 </div>
-                <div className="flex flex-col items-start justify-center gap-4 rounded-[20px] border border-s-border bg-s-card p-8">
+                <div className="flex flex-col items-start justify-center gap-4 rounded-[20px] border border-s-border bg-s-card p-6">
                     <h2 className="font-display text-2xl font-semibold text-s-ink">Let&apos;s work together</h2>
                     <p className="text-lg leading-relaxed">Tell us what you need and we&apos;ll reply within one working day.</p>
                     <div className="flex flex-col gap-3 sm:flex-row">
