@@ -95,7 +95,7 @@ export function TaxSummaryClient({ initial, today }: { initial: TaxSummaryReport
             <div className="grid gap-4 sm:grid-cols-3">
                 <Card>
                     <CardContent className="p-4">
-                        <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground"><ArrowUpRight className="h-4 w-4 text-emerald-700 dark:text-emerald-400" /> {label} on sales</div>
+                        <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground"><ArrowUpRight className="h-4 w-4 text-muted-foreground" /> {label} on sales</div>
                         <div className="text-2xl font-semibold mt-1">{money(report.sales.tax - report.creditNotes.tax)}</div>
                         <p className="text-xs text-muted-foreground mt-1">
                             {report.sales.invoiceCount} invoice{report.sales.invoiceCount === 1 ? "" : "s"}
@@ -105,7 +105,7 @@ export function TaxSummaryClient({ initial, today }: { initial: TaxSummaryReport
                 </Card>
                 <Card>
                     <CardContent className="p-4">
-                        <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground"><ArrowDownLeft className="h-4 w-4 text-blue-700 dark:text-blue-400" /> {label} on purchases</div>
+                        <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground"><ArrowDownLeft className="h-4 w-4 text-muted-foreground" /> {label} on purchases</div>
                         <div className="text-2xl font-semibold mt-1">{money(report.purchases.tax)}</div>
                         <p className="text-xs text-muted-foreground mt-1">{report.purchases.billCount} bills, {report.purchases.expenseCount} expenses{report.purchases.vendorCreditCount ? `, less ${report.purchases.vendorCreditCount} vendor credit${report.purchases.vendorCreditCount === 1 ? "" : "s"}` : ""}</p>
                     </CardContent>

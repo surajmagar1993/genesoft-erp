@@ -105,6 +105,10 @@ interface WorkflowsClientProps {
     }
 }
 
+
+/** "SALES" → "Sales"; acronyms stay. */
+const chipLabel = (v: string) => (v === "CRM" || v === "HR" ? v : v.charAt(0) + v.slice(1).toLowerCase())
+
 export function WorkflowsClient({
     initialRules,
     initialExecutions,
@@ -469,20 +473,17 @@ export function WorkflowsClient({
     }
 
     return (
-        <div className="space-y-6 animate-in fade-in duration-500 pb-16">
+        <div className="space-y-6 pb-16">
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-border/40 pb-5">
                 <div>
                     <div className="flex items-center gap-2.5">
-                        <div className="p-2 rounded-xl bg-primary/10 text-primary border border-primary/20">
-                            <Zap className="h-6 w-6" />
-                        </div>
-                        <div>
+                                                <div>
                             <h1 className="text-xl font-semibold tracking-tight text-foreground flex items-center gap-2">
-                                Workflow Automation
+                                Workflow automation
                             </h1>
                             <p className="text-xs text-muted-foreground mt-0.5">
-                                Orchestrate event triggers, conditional business rules, and multi-channel actions across your workspace.
+                                Rules that act when something happens in your business
                             </p>
                         </div>
                     </div>
@@ -495,8 +496,8 @@ export function WorkflowsClient({
                         onClick={() => setIsRecipesOpen(true)}
                         className="gap-2 border-primary/30 hover:bg-primary/5 text-xs font-semibold"
                     >
-                        <Sparkles className="h-3.5 w-3.5 text-primary" />
-                        Browse Recipes
+                        <Sparkles className="h-3.5 w-3.5 text-muted-foreground" />
+                        Browse recipes
                     </Button>
                     <Button
                         size="sm"
@@ -504,7 +505,7 @@ export function WorkflowsClient({
                         className="gap-2 text-xs font-semibold shadow-sm bg-primary text-primary-foreground hover:bg-primary/90"
                     >
                         <Plus className="h-3.5 w-3.5" />
-                        New Workflow
+                        New workflow
                     </Button>
                 </div>
             </div>
@@ -521,65 +522,54 @@ export function WorkflowsClient({
                 <Card className="border border-border/60 shadow-sm">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
-                            <p className="text-xs font-semibold text-muted-foreground">Total Workflows</p>
+                            <p className="text-xs font-semibold text-muted-foreground">Total workflows</p>
                             <h3 className="text-2xl font-semibold mt-1 text-foreground">{stats.totalRules}</h3>
                             <p className="text-xs text-muted-foreground mt-0.5">
                                 {stats.activeRules} active · {stats.totalRules - stats.activeRules} paused
                             </p>
                         </div>
-                        <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-                            <Layers className="h-5 w-5" />
-                        </div>
+                        <Layers className="h-5 w-5 text-muted-foreground" />
                     </CardContent>
                 </Card>
 
                 <Card className="border border-border/60 shadow-sm">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
-                            <p className="text-xs font-semibold text-muted-foreground">Active Automations</p>
-                            <h3 className="text-2xl font-semibold mt-1 text-emerald-700 dark:text-emerald-400 flex items-center gap-2">
-                                {stats.activeRules}
-                                <span className="relative flex h-2 w-2">
-                                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                                </span>
-                            </h3>
+                            <p className="text-xs font-semibold text-muted-foreground">Active automations</p>
+                            <h3 className="text-2xl font-semibold mt-1 text-foreground tabular-nums">{stats.activeRules}</h3>
                             <p className="text-xs text-muted-foreground mt-0.5">
-                                Live trigger listeners active
+                                Switched on
                             </p>
                         </div>
-                        <div className="h-10 w-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
-                            <Zap className="h-5 w-5" />
-                        </div>
+                        <Zap className="h-5 w-5 text-muted-foreground" />
                     </CardContent>
                 </Card>
 
                 <Card className="border border-border/60 shadow-sm">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
-                            <p className="text-xs font-semibold text-muted-foreground">Dispatched Runs</p>
+                            <p className="text-xs font-semibold text-muted-foreground">Dispatched runs</p>
                             <h3 className="text-2xl font-semibold mt-1 text-foreground">{stats.totalExecutions}</h3>
                             <p className="text-xs text-muted-foreground mt-0.5">
-                                Last 30 days execution log
+                                Last 30 days
                             </p>
                         </div>
-                        <div className="h-10 w-10 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-700 dark:text-indigo-400">
-                            <Activity className="h-5 w-5" />
-                        </div>
+                        <Activity className="h-5 w-5 text-muted-foreground" />
                     </CardContent>
                 </Card>
 
                 <Card className="border border-border/60 shadow-sm">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
-                            <p className="text-xs font-semibold text-muted-foreground">Health & Success Rate</p>
-                            <h3 className="text-2xl font-semibold mt-1 text-foreground">{stats.successRate}%</h3>
-                            <div className="w-24 h-1.5 bg-muted rounded-full overflow-hidden mt-1.5">
-                                <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${stats.successRate}%` }}></div>
-                            </div>
+                            <p className="text-xs font-semibold text-muted-foreground">Success rate</p>
+                            <h3 className="text-2xl font-semibold mt-1 text-foreground tabular-nums">{stats.totalExecutions > 0 ? `${stats.successRate}%` : "—"}</h3>
+                            {stats.totalExecutions > 0 && (
+                                <div className="w-24 h-1.5 bg-muted rounded-full overflow-hidden mt-1.5">
+                                    <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${stats.successRate}%` }}></div>
+                                </div>
+                            )}
                         </div>
-                        <div className="h-10 w-10 rounded-xl bg-violet-500/10 flex items-center justify-center text-violet-700 dark:text-violet-400">
-                            <CheckCircle2 className="h-5 w-5" />
-                        </div>
+                        <CheckCircle2 className="h-5 w-5 text-muted-foreground" />
                     </CardContent>
                 </Card>
             </div>
@@ -589,15 +579,15 @@ export function WorkflowsClient({
                 <TabsList className="bg-muted/60 p-1 border border-border/50">
                     <TabsTrigger value="rules" className="gap-2 text-xs font-semibold">
                         <Layers className="h-3.5 w-3.5" />
-                        Active Workflows ({rules.length})
+                        Active workflows ({rules.length})
                     </TabsTrigger>
                     <TabsTrigger value="history" className="gap-2 text-xs font-semibold">
                         <Activity className="h-3.5 w-3.5" />
-                        Execution Audit Log ({executions.length})
+                        Execution audit log ({executions.length})
                     </TabsTrigger>
                     <TabsTrigger value="simulator" className="gap-2 text-xs font-semibold">
                         <Terminal className="h-3.5 w-3.5" />
-                        Rule Simulator & Dry Run
+                        Rule simulator & dry run
                     </TabsTrigger>
                 </TabsList>
 
@@ -622,9 +612,10 @@ export function WorkflowsClient({
                                     variant={selectedCategory === cat ? "default" : "outline"}
                                     size="sm"
                                     onClick={() => setSelectedCategory(cat)}
-                                    className="h-8 px-2.5 text-xs font-semibold"
+                                    aria-pressed={selectedCategory === cat}
+                                    className="h-8 px-2.5 text-xs font-medium"
                                 >
-                                    {cat}
+                                    {chipLabel(cat)}
                                 </Button>
                             ))}
                         </div>
@@ -636,14 +627,14 @@ export function WorkflowsClient({
                             <Zap className="h-10 w-10 text-muted-foreground/50 mx-auto mb-3" />
                             <h4 className="text-base font-semibold text-foreground">No workflow rules found</h4>
                             <p className="text-xs text-muted-foreground max-w-sm mx-auto mt-1 mb-4">
-                                {searchQuery ? "No workflows match your search filters." : "Create your first workflow or install from our enterprise recipes gallery."}
+                                {searchQuery ? "No workflows match your search filters." : "Create your first workflow or start from a recipe."}
                             </p>
                             <div className="flex items-center justify-center gap-2">
                                 <Button size="sm" onClick={() => setIsRecipesOpen(true)} variant="outline" className="text-xs">
-                                    <Sparkles className="h-3.5 w-3.5 mr-1 text-primary" /> Browse Recipes
+                                    <Sparkles className="h-3.5 w-3.5 mr-1 text-muted-foreground" /> Browse recipes
                                 </Button>
                                 <Button size="sm" onClick={handleOpenNew} className="text-xs">
-                                    <Plus className="h-3.5 w-3.5 mr-1" /> New Workflow
+                                    <Plus className="h-3.5 w-3.5 mr-1" /> New workflow
                                 </Button>
                             </div>
                         </div>
@@ -684,9 +675,9 @@ export function WorkflowsClient({
                                                             </Button>
                                                         </DropdownMenuTrigger>
                                                         <DropdownMenuContent align="end" className="text-xs">
-                                                            <DropdownMenuLabel>Workflow Actions</DropdownMenuLabel>
+                                                            <DropdownMenuLabel>Workflow actions</DropdownMenuLabel>
                                                             <DropdownMenuItem onClick={() => handleOpenEdit(rule)}>
-                                                                <Edit className="h-3.5 w-3.5 mr-2 text-muted-foreground" /> Edit Configuration
+                                                                <Edit className="h-3.5 w-3.5 mr-2 text-muted-foreground" /> Edit configuration
                                                             </DropdownMenuItem>
                                                             <DropdownMenuItem
                                                                 onClick={() => {
@@ -694,14 +685,14 @@ export function WorkflowsClient({
                                                                     setActiveTab("simulator")
                                                                 }}
                                                             >
-                                                                <Terminal className="h-3.5 w-3.5 mr-2 text-muted-foreground" /> Test in Simulator
+                                                                <Terminal className="h-3.5 w-3.5 mr-2 text-muted-foreground" /> Test in simulator
                                                             </DropdownMenuItem>
                                                             <DropdownMenuSeparator />
                                                             <DropdownMenuItem
                                                                 onClick={() => handleDeleteRule(rule.id)}
                                                                 className="text-red-700 dark:text-red-400 focus:text-red-600"
                                                             >
-                                                                <Trash2 className="h-3.5 w-3.5 mr-2" /> Delete Workflow
+                                                                <Trash2 className="h-3.5 w-3.5 mr-2" /> Delete workflow
                                                             </DropdownMenuItem>
                                                         </DropdownMenuContent>
                                                     </DropdownMenu>
@@ -726,7 +717,7 @@ export function WorkflowsClient({
                                                 </p>
                                                 <div className="flex flex-wrap gap-1">
                                                     {rule.conditions.length === 0 ? (
-                                                        <span className="text-muted-foreground italic text-xs">Always triggers</span>
+                                                        <span className="text-muted-foreground text-xs">Always triggers</span>
                                                     ) : (
                                                         rule.conditions.map((cond, i) => (
                                                             <Badge key={i} variant="secondary" className="font-mono text-xs py-0 px-1.5 font-normal">
@@ -740,7 +731,7 @@ export function WorkflowsClient({
                                             {/* Actions preview */}
                                             <div className="p-2.5 rounded-lg bg-muted/40 border border-border/50 space-y-1">
                                                 <p className="text-xs font-semibold text-muted-foreground">
-                                                    Actions Pipeline ({rule.actions.length})
+                                                    Actions pipeline ({rule.actions.length})
                                                 </p>
                                                 <div className="flex flex-wrap gap-1.5">
                                                     {rule.actions.map((act, i) => (
@@ -748,11 +739,11 @@ export function WorkflowsClient({
                                                             key={i}
                                                             className="flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-background border border-border/60"
                                                         >
-                                                            {act.actionType === "SEND_NOTIFICATION" && <Bell className="h-3 w-3 text-primary" />}
-                                                            {act.actionType === "SEND_EMAIL" && <Mail className="h-3 w-3 text-emerald-700 dark:text-emerald-400" />}
-                                                            {act.actionType === "CREATE_TASK" && <CheckSquare className="h-3 w-3 text-amber-700 dark:text-amber-400" />}
-                                                            {act.actionType === "CALL_WEBHOOK" && <Globe className="h-3 w-3 text-blue-700 dark:text-blue-400" />}
-                                                            {act.actionType === "UPDATE_STATUS" && <RefreshCw className="h-3 w-3 text-violet-700 dark:text-violet-400" />}
+                                                            {act.actionType === "SEND_NOTIFICATION" && <Bell className="h-3 w-3 text-muted-foreground" />}
+                                                            {act.actionType === "SEND_EMAIL" && <Mail className="h-3 w-3 text-muted-foreground" />}
+                                                            {act.actionType === "CREATE_TASK" && <CheckSquare className="h-3 w-3 text-muted-foreground" />}
+                                                            {act.actionType === "CALL_WEBHOOK" && <Globe className="h-3 w-3 text-muted-foreground" />}
+                                                            {act.actionType === "UPDATE_STATUS" && <RefreshCw className="h-3 w-3 text-muted-foreground" />}
                                                             <span>
                                                                 {act.actionType === "SEND_NOTIFICATION" && "In-App Notice"}
                                                                 {act.actionType === "SEND_EMAIL" && "Email"}
@@ -787,16 +778,17 @@ export function WorkflowsClient({
                 <TabsContent value="history" className="space-y-4">
                     <div className="flex items-center justify-between gap-3 bg-card border border-border/60 p-3 rounded-xl shadow-sm">
                         <div className="flex items-center gap-2">
-                            <span className="text-xs font-semibold text-muted-foreground">Filter Status:</span>
+                            <span className="text-xs font-semibold text-muted-foreground">Status</span>
                             {(["ALL", "SUCCESS", "SKIPPED", "FAILED"] as const).map(st => (
                                 <Button
                                     key={st}
                                     variant={executionStatusFilter === st ? "default" : "outline"}
                                     size="sm"
                                     onClick={() => setExecutionStatusFilter(st)}
-                                    className="h-7 px-2.5 text-xs font-semibold"
+                                    aria-pressed={executionStatusFilter === st}
+                                    className="h-7 px-2.5 text-xs font-medium"
                                 >
-                                    {st}
+                                    {chipLabel(st)}
                                 </Button>
                             ))}
                         </div>
@@ -821,9 +813,9 @@ export function WorkflowsClient({
                                     <thead className="bg-muted/50 text-muted-foreground border-b border-border/60 font-semibold text-xs">
                                         <tr>
                                             <th className="px-4 py-3">Timestamp</th>
-                                            <th className="px-4 py-3">Workflow Rule</th>
-                                            <th className="px-4 py-3">Trigger Event</th>
-                                            <th className="px-4 py-3">Entity Ref</th>
+                                            <th className="px-4 py-3">Workflow rule</th>
+                                            <th className="px-4 py-3">Trigger event</th>
+                                            <th className="px-4 py-3">Entity ref</th>
                                             <th className="px-4 py-3">Duration</th>
                                             <th className="px-4 py-3">Status</th>
                                             <th className="px-4 py-3 text-right">Actions</th>
@@ -896,8 +888,8 @@ export function WorkflowsClient({
                             <Card className="border-border/60 shadow-sm">
                                 <CardHeader className="p-4 pb-3 border-b border-border/50">
                                     <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                                        <Sliders className="h-4 w-4 text-primary" />
-                                        Simulation Setup
+                                        <Sliders className="h-4 w-4 text-muted-foreground" />
+                                        Simulation setup
                                     </CardTitle>
                                     <CardDescription className="text-xs">
                                         Select a workflow and provide a mock payload to test rule evaluation without triggering live third-party services.
@@ -906,12 +898,12 @@ export function WorkflowsClient({
 
                                 <CardContent className="p-4 space-y-4 text-xs">
                                     <div className="space-y-1.5">
-                                        <Label className="text-xs font-semibold">Select Target Workflow</Label>
+                                        <Label className="text-xs font-semibold">Select target workflow</Label>
                                         <Select
                                             value={simSelectedWorkflowId}
                                             onValueChange={handleSelectSimWorkflow}
                                         >
-                                            <SelectTrigger aria-label="Select Target Workflow" className="text-xs">
+                                            <SelectTrigger aria-label="Select target workflow" className="text-xs">
                                                 <SelectValue placeholder="Choose a workflow rule to test" />
                                             </SelectTrigger>
                                             <SelectContent className="text-xs">
@@ -926,14 +918,14 @@ export function WorkflowsClient({
 
                                     <div className="space-y-1.5">
                                         <div className="flex items-center justify-between">
-                                            <Label className="text-xs font-semibold">Mock Entity JSON Payload</Label>
+                                            <Label className="text-xs font-semibold">Mock entity JSON payload</Label>
                                             <Button
                                                 variant="ghost"
                                                 size="sm"
                                                 onClick={() => handleSelectSimWorkflow(simSelectedWorkflowId)}
                                                 className="h-6 text-xs gap-1 text-muted-foreground"
                                             >
-                                                <RotateCcw className="h-3 w-3" /> Reset Mock
+                                                <RotateCcw className="h-3 w-3" /> Reset mock
                                             </Button>
                                         </div>
                                         <Textarea
@@ -961,8 +953,8 @@ export function WorkflowsClient({
                             <Card className="border-border/60 shadow-sm bg-card/60 h-full flex flex-col">
                                 <CardHeader className="p-4 pb-3 border-b border-border/50">
                                     <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                                        <Terminal className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
-                                        Simulator Execution Trace
+                                        <Terminal className="h-4 w-4 text-muted-foreground" />
+                                        Simulator execution trace
                                     </CardTitle>
                                     <CardDescription className="text-xs">
                                         Step-by-step diagnostic breakdown of condition checks and simulated action dispatches.
@@ -994,7 +986,7 @@ export function WorkflowsClient({
                                                     {simResult.status === "SKIPPED" && <AlertCircle className="h-5 w-5" />}
                                                     {simResult.status === "FAILED" && <XCircle className="h-5 w-5" />}
                                                     <div>
-                                                        <h5 className="font-semibold text-xs ">
+                                                        <h5 className="font-semibold text-xs">
                                                             {simResult.status}: {simResult.conditionMet ? "All Conditions Satisfied" : "Conditions Not Met"}
                                                         </h5>
                                                         <p className="text-xs opacity-80">
@@ -1011,7 +1003,7 @@ export function WorkflowsClient({
                                             <div className="space-y-2">
                                                 <Label className="text-xs font-semibold">Simulated Action Pipeline:</Label>
                                                 {simResult.executedActions.length === 0 ? (
-                                                    <p className="text-xs text-muted-foreground italic p-3 rounded-lg bg-muted/30 border border-border/40">
+                                                    <p className="text-xs text-muted-foreground p-3 rounded-lg bg-muted/30 border border-border/40">
                                                         No actions were executed because the criteria failed.
                                                     </p>
                                                 ) : (
@@ -1049,7 +1041,7 @@ export function WorkflowsClient({
                 <DialogContent className="sm:max-w-2xl max-h-[85vh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle className="text-base font-semibold flex items-center gap-2">
-                            <Zap className="h-4 w-4 text-primary" />
+                            <Zap className="h-4 w-4 text-muted-foreground" />
                             {editingRuleId ? "Edit Workflow Rule" : "Create New Workflow Rule"}
                         </DialogTitle>
                         <DialogDescription className="text-xs">
@@ -1062,7 +1054,7 @@ export function WorkflowsClient({
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">Workflow Name *</Label>
-                                <Input aria-label="Workflow Name"
+                                <Input aria-label="Workflow name"
                                     value={formName}
                                     onChange={e => setFormName(e.target.value)}
                                     placeholder="Enter workflow name"
@@ -1102,7 +1094,7 @@ export function WorkflowsClient({
                                 <SelectContent className="text-xs max-h-60">
                                     {(["SALES", "CRM", "INVENTORY", "FINANCE", "HR", "SUPPORT"] as TriggerCategory[]).map(cat => (
                                         <div key={cat}>
-                                            <div className="px-2 py-1 text-xs font-semibold text-muted-foreground bg-muted/40 ">
+                                            <div className="px-2 py-1 text-xs font-semibold text-muted-foreground bg-muted/40">
                                                 {cat} Events
                                             </div>
                                             {TRIGGER_CATALOG.filter(t => t.category === cat).map(t => (
@@ -1132,12 +1124,12 @@ export function WorkflowsClient({
                                     onClick={addCondition}
                                     className="h-6 text-xs gap-1"
                                 >
-                                    <Plus className="h-3 w-3" /> Add Condition
+                                    <Plus className="h-3 w-3" /> Add condition
                                 </Button>
                             </div>
 
                             {formConditions.length === 0 ? (
-                                <p className="text-xs text-muted-foreground italic">
+                                <p className="text-xs text-muted-foreground">
                                     No criteria defined. Rule will trigger for every event.
                                 </p>
                             ) : (
@@ -1211,7 +1203,7 @@ export function WorkflowsClient({
                                     onClick={addAction}
                                     className="h-6 text-xs gap-1"
                                 >
-                                    <Plus className="h-3 w-3" /> Add Action
+                                    <Plus className="h-3 w-3" /> Add action
                                 </Button>
                             </div>
 
@@ -1227,15 +1219,15 @@ export function WorkflowsClient({
                                                     value={act.actionType}
                                                     onValueChange={(val: ActionType) => updateActionType(i, val)}
                                                 >
-                                                    <SelectTrigger aria-label="In-App Notification" className="w-48 h-7 text-xs font-semibold">
+                                                    <SelectTrigger aria-label="In-app notification" className="w-48 h-7 text-xs font-semibold">
                                                         <SelectValue />
                                                     </SelectTrigger>
                                                     <SelectContent className="text-xs">
-                                                        <SelectItem value="SEND_NOTIFICATION">In-App Notification</SelectItem>
-                                                        <SelectItem value="SEND_EMAIL">Dispatch Email</SelectItem>
-                                                        <SelectItem value="CREATE_TASK">Generate Task</SelectItem>
-                                                        <SelectItem value="CALL_WEBHOOK">Webhook POST Call</SelectItem>
-                                                        <SelectItem value="UPDATE_STATUS">Update Status</SelectItem>
+                                                        <SelectItem value="SEND_NOTIFICATION">In-app notification</SelectItem>
+                                                        <SelectItem value="SEND_EMAIL">Dispatch email</SelectItem>
+                                                        <SelectItem value="CREATE_TASK">Generate task</SelectItem>
+                                                        <SelectItem value="CALL_WEBHOOK">Webhook POST call</SelectItem>
+                                                        <SelectItem value="UPDATE_STATUS">Update status</SelectItem>
                                                     </SelectContent>
                                                 </Select>
                                             </div>
@@ -1257,27 +1249,27 @@ export function WorkflowsClient({
                                         {act.actionType === "SEND_NOTIFICATION" && (
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-1">
                                                 <div>
-                                                    <Label className="text-xs text-muted-foreground font-semibold">Recipient Role</Label>
+                                                    <Label className="text-xs text-muted-foreground font-semibold">Recipient role</Label>
                                                     <Select
                                                         value={act.params.recipientRole || "ADMIN"}
                                                         onValueChange={val => updateActionParam(i, "recipientRole", val)}
                                                     >
-                                                        <SelectTrigger aria-label="Recipient Role" className="h-7 text-xs">
+                                                        <SelectTrigger aria-label="Recipient role" className="h-7 text-xs">
                                                             <SelectValue />
                                                         </SelectTrigger>
                                                         <SelectContent className="text-xs">
                                                             <SelectItem value="ADMIN">Administrators</SelectItem>
-                                                            <SelectItem value="MANAGER">Operations Managers</SelectItem>
-                                                            <SelectItem value="SALES">Sales Representatives</SelectItem>
-                                                            <SelectItem value="SUPPORT">Customer Support</SelectItem>
-                                                            <SelectItem value="INVENTORY">Warehouse Officers</SelectItem>
-                                                            <SelectItem value="ALL">All Workspace Users</SelectItem>
+                                                            <SelectItem value="MANAGER">Operations managers</SelectItem>
+                                                            <SelectItem value="SALES">Sales representatives</SelectItem>
+                                                            <SelectItem value="SUPPORT">Customer support</SelectItem>
+                                                            <SelectItem value="INVENTORY">Warehouse officers</SelectItem>
+                                                            <SelectItem value="ALL">All workspace users</SelectItem>
                                                         </SelectContent>
                                                     </Select>
                                                 </div>
                                                 <div>
-                                                    <Label className="text-xs text-muted-foreground font-semibold">Message Content</Label>
-                                                    <Input aria-label="Message Content"
+                                                    <Label className="text-xs text-muted-foreground font-semibold">Message content</Label>
+                                                    <Input aria-label="Message content"
                                                         value={act.params.message || ""}
                                                         onChange={e => updateActionParam(i, "message", e.target.value)}
                                                         placeholder="Notification text"
@@ -1290,8 +1282,8 @@ export function WorkflowsClient({
                                         {act.actionType === "SEND_EMAIL" && (
                                             <div className="space-y-1.5 pt-1">
                                                 <div>
-                                                    <Label className="text-xs text-muted-foreground font-semibold">Subject Line</Label>
-                                                    <Input aria-label="Subject Line"
+                                                    <Label className="text-xs text-muted-foreground font-semibold">Subject line</Label>
+                                                    <Input aria-label="Subject line"
                                                         value={act.params.emailSubject || ""}
                                                         onChange={e => updateActionParam(i, "emailSubject", e.target.value)}
                                                         placeholder="Enter subject line"
@@ -1299,8 +1291,8 @@ export function WorkflowsClient({
                                                     />
                                                 </div>
                                                 <div>
-                                                    <Label className="text-xs text-muted-foreground font-semibold">Email Message</Label>
-                                                    <Textarea aria-label="Email Message"
+                                                    <Label className="text-xs text-muted-foreground font-semibold">Email message</Label>
+                                                    <Textarea aria-label="Email message"
                                                         value={act.params.emailBody || ""}
                                                         onChange={e => updateActionParam(i, "emailBody", e.target.value)}
                                                         placeholder="Email body text..."
@@ -1314,8 +1306,8 @@ export function WorkflowsClient({
                                         {act.actionType === "CREATE_TASK" && (
                                             <div className="grid grid-cols-3 gap-2 pt-1">
                                                 <div className="col-span-2">
-                                                    <Label className="text-xs text-muted-foreground font-semibold">Task Title</Label>
-                                                    <Input aria-label="Task Title"
+                                                    <Label className="text-xs text-muted-foreground font-semibold">Task title</Label>
+                                                    <Input aria-label="Task title"
                                                         value={act.params.taskTitle || ""}
                                                         onChange={e => updateActionParam(i, "taskTitle", e.target.value)}
                                                         placeholder="Task title"
@@ -1344,8 +1336,8 @@ export function WorkflowsClient({
 
                                         {act.actionType === "CALL_WEBHOOK" && (
                                             <div className="pt-1">
-                                                <Label className="text-xs text-muted-foreground font-semibold">Endpoint Webhook URL</Label>
-                                                <Input aria-label="Endpoint Webhook URL"
+                                                <Label className="text-xs text-muted-foreground font-semibold">Endpoint webhook URL</Label>
+                                                <Input aria-label="Endpoint webhook URL"
                                                     value={act.params.webhookUrl || ""}
                                                     onChange={e => updateActionParam(i, "webhookUrl", e.target.value)}
                                                     placeholder="Your endpoint (must start with https://)"
@@ -1356,8 +1348,8 @@ export function WorkflowsClient({
 
                                         {act.actionType === "UPDATE_STATUS" && (
                                             <div className="pt-1">
-                                                <Label className="text-xs text-muted-foreground font-semibold">New Status Code</Label>
-                                                <Input aria-label="New Status Code"
+                                                <Label className="text-xs text-muted-foreground font-semibold">New status code</Label>
+                                                <Input aria-label="New status code"
                                                     value={act.params.newStatus || ""}
                                                     onChange={e => updateActionParam(i, "newStatus", e.target.value)}
                                                     placeholder="Enter new status code"
@@ -1373,12 +1365,12 @@ export function WorkflowsClient({
                         {/* Active Toggle */}
                         <div className="flex items-center justify-between p-3 rounded-xl bg-muted/40 border border-border/60">
                             <div>
-                                <Label className="text-xs font-semibold">Activate Immediately</Label>
+                                <Label className="text-xs font-semibold">Activate immediately</Label>
                                 <p className="text-xs text-muted-foreground">
                                     When enabled, this rule will actively evaluate on matching events.
                                 </p>
                             </div>
-                            <Switch aria-label="Activate Immediately" checked={formIsActive} onCheckedChange={setFormIsActive} />
+                            <Switch aria-label="Activate immediately" checked={formIsActive} onCheckedChange={setFormIsActive} />
                         </div>
                     </div>
 
@@ -1408,8 +1400,8 @@ export function WorkflowsClient({
                 <DialogContent className="sm:max-w-3xl max-h-[85vh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle className="text-base font-semibold flex items-center gap-2">
-                            <Sparkles className="h-4 w-4 text-primary" />
-                            Pre-built Automation Recipes
+                            <Sparkles className="h-4 w-4 text-muted-foreground" />
+                            Pre-built automation recipes
                         </DialogTitle>
                         <DialogDescription className="text-xs">
                             1-click install vetted enterprise operational and compliance automation workflows.
@@ -1441,7 +1433,7 @@ export function WorkflowsClient({
                                         disabled={isPending}
                                         className="h-7 text-xs font-semibold gap-1.5"
                                     >
-                                        <Plus className="h-3.5 w-3.5" /> Install Recipe
+                                        <Plus className="h-3.5 w-3.5" /> Install recipe
                                     </Button>
                                 </CardFooter>
                             </Card>
@@ -1455,8 +1447,8 @@ export function WorkflowsClient({
                 <DialogContent className="max-w-lg">
                     <DialogHeader>
                         <DialogTitle className="text-base font-semibold flex items-center gap-2">
-                            <Activity className="h-4 w-4 text-primary" />
-                            Execution Audit Inspector
+                            <Activity className="h-4 w-4 text-muted-foreground" />
+                            Execution audit inspector
                         </DialogTitle>
                         <DialogDescription className="text-xs">
                             Execution telemetry and dispatched action details.
@@ -1467,7 +1459,7 @@ export function WorkflowsClient({
                         <div className="space-y-3 py-2 text-xs">
                             <div className="grid grid-cols-2 gap-2 p-3 rounded-lg bg-muted/40 border border-border/50">
                                 <div>
-                                    <p className="text-xs text-muted-foreground font-semibold">Rule Name</p>
+                                    <p className="text-xs text-muted-foreground font-semibold">Rule name</p>
                                     <p className="font-semibold">{inspectExecution.workflowName}</p>
                                 </div>
                                 <div>
@@ -1475,7 +1467,7 @@ export function WorkflowsClient({
                                     <p className="font-semibold">{inspectExecution.status}</p>
                                 </div>
                                 <div>
-                                    <p className="text-xs text-muted-foreground font-semibold">Trigger Event</p>
+                                    <p className="text-xs text-muted-foreground font-semibold">Trigger event</p>
                                     <p className="font-mono">{inspectExecution.triggerEvent}</p>
                                 </div>
                                 <div>
@@ -1494,7 +1486,7 @@ export function WorkflowsClient({
                             <div className="space-y-1.5">
                                 <Label className="text-xs font-semibold">Executed Pipeline Steps:</Label>
                                 {inspectExecution.executedActions.length === 0 ? (
-                                    <p className="text-xs text-muted-foreground italic">No actions were fired.</p>
+                                    <p className="text-xs text-muted-foreground">No actions were fired.</p>
                                 ) : (
                                     inspectExecution.executedActions.map((act, i) => (
                                         <div key={i} className="p-2.5 rounded-lg border border-border/60 bg-muted/20 text-xs">

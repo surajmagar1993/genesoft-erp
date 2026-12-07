@@ -160,18 +160,18 @@ export default function AccountsClient({ initialAccounts }: Props) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Chart of Accounts</h1>
+          <h1 className="text-xl font-semibold tracking-tight">Chart of accounts</h1>
           <p className="text-muted-foreground">Manage your financial accounts structure</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {accounts.length === 0 && (
             <RequireRole min="MANAGER"><Button variant="outline" onClick={handleSeed} disabled={seeding}>
               {seeding ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Sparkles className="h-4 w-4 mr-2" />}
-              Seed Default CoA
+              Add standard accounts
             </Button></RequireRole>
           )}
           <RequireRole min="MANAGER"><Button onClick={() => router.push("/finance/accounts/new")}>
-            <Plus className="h-4 w-4 mr-2" /> New Account
+            <Plus className="h-4 w-4 mr-2" /> New account
           </Button></RequireRole>
         </div>
       </div>
@@ -179,21 +179,19 @@ export default function AccountsClient({ initialAccounts }: Props) {
       {/* Stats */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {[
-          { label: "Total Assets", value: totalAssets, color: "text-blue-700 dark:text-blue-400", bg: "bg-blue-500/10", icon: <Wallet className="h-5 w-5 text-blue-700 dark:text-blue-400" /> },
-          { label: "Total Liabilities", value: totalLiabilities, color: "text-red-700 dark:text-red-400", bg: "bg-red-500/10", icon: <TrendingDown className="h-5 w-5 text-red-700 dark:text-red-400" /> },
-          { label: "Total Revenue", value: totalRevenue, color: "text-emerald-700 dark:text-emerald-400", bg: "bg-emerald-500/10", icon: <TrendingUp className="h-5 w-5 text-emerald-700 dark:text-emerald-400" /> },
-          { label: "Total Expenses", value: totalExpenses, color: "text-amber-700 dark:text-amber-400", bg: "bg-amber-500/10", icon: <Landmark className="h-5 w-5 text-amber-700 dark:text-amber-400" /> },
+          { label: "Total assets", value: totalAssets, icon: <Wallet className="h-5 w-5 text-muted-foreground" /> },
+          { label: "Total liabilities", value: totalLiabilities, icon: <TrendingDown className="h-5 w-5 text-muted-foreground" /> },
+          { label: "Total revenue", value: totalRevenue, icon: <TrendingUp className="h-5 w-5 text-muted-foreground" /> },
+          { label: "Total expenses", value: totalExpenses, icon: <Landmark className="h-5 w-5 text-muted-foreground" /> },
         ].map((stat, i) => (
           <Card key={i} className="shadow-sm">
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs text-muted-foreground font-medium">{stat.label}</p>
-                  <p className={`text-2xl font-semibold mt-1 ${stat.color}`}>{formatCurrency(stat.value, baseCurrency)}</p>
+                  <p className="text-2xl font-semibold mt-1 tabular-nums">{formatCurrency(stat.value, baseCurrency)}</p>
                 </div>
-                <div className={`h-10 w-10 rounded-lg ${stat.bg} flex items-center justify-center`}>
-                  {stat.icon}
-                </div>
+                {stat.icon}
               </div>
             </CardContent>
           </Card>
@@ -248,11 +246,11 @@ export default function AccountsClient({ initialAccounts }: Props) {
               <Landmark className="h-12 w-12 text-muted-foreground/30 mb-3" />
               <p className="text-lg font-medium text-muted-foreground">No accounts yet</p>
               <p className="text-sm text-muted-foreground/60 mt-1 mb-4">
-                Seed the default Indian Chart of Accounts or create accounts manually.
+                Add the standard chart of accounts, or create accounts yourself.
               </p>
               <RequireRole min="MANAGER"><Button onClick={handleSeed} disabled={seeding}>
                 {seeding ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Sparkles className="h-4 w-4 mr-2" />}
-                Seed Default CoA
+                Add standard accounts
               </Button></RequireRole>
             </div>
           ) : (
@@ -260,7 +258,7 @@ export default function AccountsClient({ initialAccounts }: Props) {
               <TableHeader>
                 <TableRow className="bg-muted/30">
                   <TableHead className="w-[100px]">Code</TableHead>
-                  <TableHead>Account Name</TableHead>
+                  <TableHead>Account name</TableHead>
                   <TableHead className="w-[110px]">Type</TableHead>
                   <TableHead className="text-right w-[150px]">Balance</TableHead>
                   <TableHead className="w-[70px]">Status</TableHead>
@@ -312,7 +310,7 @@ export default function AccountsClient({ initialAccounts }: Props) {
                           <span className="ml-1">{config.label}</span>
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-right font-mono text-sm">
+                      <TableCell className="text-right tabular-nums text-sm">
                         {!account.is_group && formatCurrency(Number(account.balance), account.currency_code || baseCurrency)}
                       </TableCell>
                       <TableCell>

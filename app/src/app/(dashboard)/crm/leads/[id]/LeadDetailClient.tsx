@@ -103,9 +103,9 @@ export default function LeadDetailClient({ lead, initialTasks, initialLogs }: Pr
                 size="sm" 
                 onClick={handleConvert} 
                 disabled={isConverting}
-                className="bg-primary shadow-lg shadow-primary/20 hover:scale-[1.02] transition-transform"
+                className="bg-primary"
             >
-              {isConverting ? "Converting..." : "Convert to Deal"}
+              {isConverting ? "Converting..." : "Convert to deal"}
             </Button>
           )}
         </div>
@@ -118,41 +118,41 @@ export default function LeadDetailClient({ lead, initialTasks, initialLogs }: Pr
             <TabsList className="w-full max-w-[520px] bg-muted/50 border shadow-sm">
               <TabsTrigger value="overview" className="data-[state=active]:bg-background data-[state=active]:shadow-sm">Overview</TabsTrigger>
               <TabsTrigger value="notes" className="data-[state=active]:bg-background data-[state=active]:shadow-sm">Notes</TabsTrigger>
-              <TabsTrigger value="tasks" className="data-[state=active]:bg-background data-[state=active]:shadow-sm">Tasks & Activity</TabsTrigger>
+              <TabsTrigger value="tasks" className="data-[state=active]:bg-background data-[state=active]:shadow-sm">Tasks & activity</TabsTrigger>
               <TabsTrigger value="history" className="data-[state=active]:bg-background data-[state=active]:shadow-sm">History</TabsTrigger>
             </TabsList>
             
             <TabsContent value="overview" className="mt-6 space-y-6">
               <Card className="shadow-sm border-muted/60">
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-base font-semibold">Lead Details</CardTitle>
+                  <CardTitle className="text-base font-semibold">Lead details</CardTitle>
                 </CardHeader>
                 <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
                   <div className="space-y-5">
                     <div className="flex items-center gap-3">
                       <div className="p-2 bg-primary/5 rounded-lg border border-primary/10">
-                        <User className="h-4 w-4 text-primary" />
+                        <User className="h-4 w-4 text-muted-foreground" />
                       </div>
                       <div>
-                        <p className="text-xs text-muted-foreground font-semibold">Contact Person</p>
+                        <p className="text-xs text-muted-foreground font-semibold">Contact person</p>
                         <p className="text-sm font-medium mt-0.5">{lead.contact_name}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
                       <div className="p-2 bg-primary/5 rounded-lg border border-primary/10">
-                        <Mail className="h-4 w-4 text-primary" />
+                        <Mail className="h-4 w-4 text-muted-foreground" />
                       </div>
                       <div>
-                        <p className="text-xs text-muted-foreground font-semibold">Email Address</p>
+                        <p className="text-xs text-muted-foreground font-semibold">Email address</p>
                         <p className="text-sm font-medium mt-0.5">{lead.email || "No email provided"}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
                       <div className="p-2 bg-primary/5 rounded-lg border border-primary/10">
-                        <Phone className="h-4 w-4 text-primary" />
+                        <Phone className="h-4 w-4 text-muted-foreground" />
                       </div>
                       <div>
-                        <p className="text-xs text-muted-foreground font-semibold">Phone Number</p>
+                        <p className="text-xs text-muted-foreground font-semibold">Phone number</p>
                         <p className="text-sm font-medium mt-0.5">{lead.phone || "No phone provided"}</p>
                       </div>
                     </div>
@@ -160,28 +160,28 @@ export default function LeadDetailClient({ lead, initialTasks, initialLogs }: Pr
                   <div className="space-y-5">
                     <div className="flex items-center gap-3">
                       <div className="p-2 bg-primary/5 rounded-lg border border-primary/10">
-                        <Globe className="h-4 w-4 text-primary" />
+                        <Globe className="h-4 w-4 text-muted-foreground" />
                       </div>
                       <div>
-                        <p className="text-xs text-muted-foreground font-semibold">Lead Source</p>
+                        <p className="text-xs text-muted-foreground font-semibold">Lead source</p>
                         <p className="text-sm font-medium mt-0.5">{lead.source || "Organic Search"}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
                       <div className="p-2 bg-primary/5 rounded-lg border border-primary/10">
-                        <Target className="h-4 w-4 text-primary" />
+                        <Target className="h-4 w-4 text-muted-foreground" />
                       </div>
                       <div>
-                        <p className="text-xs text-muted-foreground font-semibold">Assigned Owner</p>
+                        <p className="text-xs text-muted-foreground font-semibold">Assigned owner</p>
                         <p className="text-sm font-medium mt-0.5">{lead.assigned_to || "Unassigned"}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
                       <div className="p-2 bg-primary/5 rounded-lg border border-primary/10">
-                        <Clock className="h-4 w-4 text-primary" />
+                        <Clock className="h-4 w-4 text-muted-foreground" />
                       </div>
                       <div>
-                        <p className="text-xs text-muted-foreground font-semibold">Last Updated</p>
+                        <p className="text-xs text-muted-foreground font-semibold">Last updated</p>
                         <p className="text-sm font-medium mt-0.5">{new Date(lead.updated_at).toLocaleString()}</p>
                       </div>
                     </div>
@@ -192,7 +192,7 @@ export default function LeadDetailClient({ lead, initialTasks, initialLogs }: Pr
               {lead.notes && (
                 <Card className="shadow-sm border-muted/60">
                   <CardHeader>
-                    <CardTitle className="text-base font-semibold">Internal Notes</CardTitle>
+                    <CardTitle className="text-base font-semibold">Internal notes</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <p className="text-sm text-muted-foreground leading-relaxed">
@@ -206,7 +206,7 @@ export default function LeadDetailClient({ lead, initialTasks, initialLogs }: Pr
             <TabsContent value="notes" className="mt-6">
               <Card className="shadow-sm border-muted/60">
                 <CardHeader className="pb-0">
-                  <CardTitle className="text-base">Communication Log</CardTitle>
+                  <CardTitle className="text-base">Communication log</CardTitle>
                   <CardDescription>Track all calls, emails, meetings, and notes for this lead</CardDescription>
                 </CardHeader>
                 <CardContent className="pt-6">
@@ -218,7 +218,7 @@ export default function LeadDetailClient({ lead, initialTasks, initialLogs }: Pr
             <TabsContent value="tasks" className="mt-6">
               <Card className="shadow-sm border-muted/60">
                 <CardHeader className="pb-0">
-                  <CardTitle className="text-base">Pending Activities</CardTitle>
+                  <CardTitle className="text-base">Pending activities</CardTitle>
                   <CardDescription>Track follow-ups and meetings for this lead</CardDescription>
                 </CardHeader>
                 <CardContent className="pt-6">
@@ -233,7 +233,7 @@ export default function LeadDetailClient({ lead, initialTasks, initialLogs }: Pr
                    <div className="p-4 bg-muted rounded-full mb-4">
                      <Clock className="h-8 w-8 text-muted-foreground" />
                    </div>
-                   <h3 className="font-semibold">Full Audit Logs</h3>
+                   <h3 className="font-semibold">Full audit logs</h3>
                    <p className="text-sm text-muted-foreground max-w-[250px] mt-1">Detailed history of changes to this lead will appear here.</p>
                 </CardContent>
               </Card>
@@ -246,8 +246,8 @@ export default function LeadDetailClient({ lead, initialTasks, initialLogs }: Pr
            <Card className="shadow-sm border-muted/60 bg-primary/[0.02]">
              <CardHeader className="pb-3">
                <CardTitle className="text-base font-semibold flex items-center gap-2">
-                 <Sparkles className="h-4 w-4 text-primary" />
-                 Engagement Score
+                 <Sparkles className="h-4 w-4 text-muted-foreground" />
+                 Engagement score
                </CardTitle>
              </CardHeader>
              <CardContent>
@@ -255,19 +255,19 @@ export default function LeadDetailClient({ lead, initialTasks, initialLogs }: Pr
                    <span className={`text-5xl font-semibold ${currentScore >= 70 ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}`}>
                      {currentScore}<span className="text-2xl">%</span>
                    </span>
-                   <p className="text-xs text-muted-foreground font-semibold mt-2">Conversion Probability</p>
+                   <p className="text-xs text-muted-foreground font-semibold mt-2">Conversion probability</p>
                 </div>
                 <div className="mt-6 space-y-4">
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-muted-foreground flex items-center gap-2">
-                       <Calendar className="h-4 w-4" /> Created On
+                       <Calendar className="h-4 w-4" /> Created on
                     </span>
                     <span className="font-medium text-muted-foreground">{new Date(lead.created_at).toLocaleDateString()}</span>
                   </div>
                 </div>
                 <div className="mt-8">
                    <Button 
-                     className="w-full shadow-lg shadow-primary/20 hover:scale-[1.02] transition-transform" 
+                     className="w-full"
                      size="default"
                      onClick={handleUpgradeScore}
                      disabled={isUpgradingScore || currentScore >= 100}
@@ -280,7 +280,7 @@ export default function LeadDetailClient({ lead, initialTasks, initialLogs }: Pr
 
            <Card className="shadow-sm border-dashed bg-muted/20">
              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-semibold">Recommended Playbook</CardTitle>
+                <CardTitle className="text-sm font-semibold">Recommended playbook</CardTitle>
              </CardHeader>
              <CardContent className="space-y-4 pt-1">
                 <div className="space-y-2">

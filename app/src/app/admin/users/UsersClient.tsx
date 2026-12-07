@@ -112,7 +112,7 @@ export function UsersClient({
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b pb-5">
                 <div>
-                    <h1 className="text-xl font-semibold tracking-tight">Users by Business</h1>
+                    <h1 className="text-xl font-semibold tracking-tight">Users by business</h1>
                     <p className="text-sm text-muted-foreground mt-0.5">
                         Every business&apos;s team with the role and module access its admin has given. Only the business admin changes access (Settings → Team &amp; Access); you can suspend or reactivate accounts.
                     </p>
@@ -124,7 +124,7 @@ export function UsersClient({
             </div>
 
             {/* Filters */}
-            <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
+            <Card className="border-primary/10 shadow-sm bg-card">
                 <CardContent className="p-4">
                     <form
                         onSubmit={(e) => {
@@ -178,7 +178,7 @@ export function UsersClient({
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                             <div className="min-w-0">
                                 <CardTitle className="text-base flex items-center gap-2">
-                                    <Building2 className="h-4 w-4 text-primary shrink-0" />
+                                    <Building2 className="h-4 w-4 text-muted-foreground shrink-0" />
                                     <Link href={`/admin/tenants/${tenant.id}`} className="truncate hover:underline">{tenant.name}</Link>
                                     {!tenant.isActive && <Badge variant="destructive" className="text-xs">Suspended</Badge>}
                                 </CardTitle>
@@ -244,11 +244,11 @@ export function UsersClient({
                                                         </Button>
                                                     </DropdownMenuTrigger>
                                                     <DropdownMenuContent align="end" className="w-48">
-                                                        <DropdownMenuLabel>Account Controls</DropdownMenuLabel>
+                                                        <DropdownMenuLabel>Account controls</DropdownMenuLabel>
                                                         <DropdownMenuSeparator />
                                                         <DropdownMenuItem onClick={() => copyUserId(u.id)} className="gap-2 cursor-pointer text-xs">
                                                             {copiedId === u.id ? <Check className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" /> : <Copy className="h-3.5 w-3.5 opacity-70" />}
-                                                            Copy User ID
+                                                            Copy user ID
                                                         </DropdownMenuItem>
                                                         <DropdownMenuItem asChild className="gap-2 cursor-pointer text-xs">
                                                             <a href={`mailto:${u.email}`}>

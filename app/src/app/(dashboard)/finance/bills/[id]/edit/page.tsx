@@ -4,7 +4,7 @@ import { BillForm, type BillFormData, type BillVendor } from "@/components/finan
 import { notFound } from "next/navigation"
 
 export const metadata = {
-  title: "Edit Bill | Genesoft ERP",
+  title: "Edit bill | Genesoft ERP",
   description: "Edit an existing vendor bill.",
 }
 

@@ -69,7 +69,7 @@ export default function NewAccountForm({ parentAccounts }: Props) {
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">New Account</h1>
+          <h1 className="text-xl font-semibold tracking-tight">New account</h1>
           <p className="text-muted-foreground">Add a new account to the chart of accounts</p>
         </div>
       </div>
@@ -77,7 +77,7 @@ export default function NewAccountForm({ parentAccounts }: Props) {
       <form onSubmit={handleSubmit}>
         <Card className="shadow-sm">
           <CardHeader>
-            <CardTitle className="text-base">Account Details</CardTitle>
+            <CardTitle className="text-base">Account details</CardTitle>
           </CardHeader>
           <CardContent className="space-y-5">
             {error && (
@@ -124,7 +124,7 @@ export default function NewAccountForm({ parentAccounts }: Props) {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="parent">Parent Account</Label>
+              <Label htmlFor="parent">Parent account</Label>
               <Select
                 value={form.parent_id || "none"}
                 onValueChange={v => setForm(f => ({ ...f, parent_id: v === "none" ? null : v }))}
@@ -205,7 +205,7 @@ export default function NewAccountForm({ parentAccounts }: Props) {
               </Button>
               <Button type="submit" disabled={saving}>
                 {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
-                Create Account
+                Create account
               </Button>
             </div>
           </CardContent>

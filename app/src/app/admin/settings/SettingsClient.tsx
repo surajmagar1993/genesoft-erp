@@ -73,9 +73,9 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b pb-5">
                 <div>
                     <div className="flex items-center gap-2">
-                        <h1 className="text-xl font-semibold tracking-tight">Platform System Settings</h1>
+                        <h1 className="text-xl font-semibold tracking-tight">Platform system settings</h1>
                         <Badge variant="outline" className="text-xs font-semibold border-primary/20 bg-primary/5">
-                            Global Config
+                            Global config
                         </Badge>
                     </div>
                     <p className="text-sm text-muted-foreground mt-0.5">
@@ -92,12 +92,12 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
 
             <form onSubmit={handleSave} className="space-y-6">
                 {/* 1. Global Announcement & Broadcast Engine */}
-                <Card className="border-primary/10 shadow-md bg-card/60 backdrop-blur overflow-hidden">
+                <Card className="border-primary/10 shadow-md bg-card overflow-hidden">
                     <CardHeader className="bg-muted/20 border-b pb-4">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                                <Megaphone className="h-4 w-4 text-primary" />
-                                <CardTitle className="text-base">System-wide Announcement Broadcast</CardTitle>
+                                <Megaphone className="h-4 w-4 text-muted-foreground" />
+                                <CardTitle className="text-base">System-wide announcement broadcast</CardTitle>
                             </div>
                             {(initialSettings.bannerMessage || "").trim() ? (
                                 <Badge className="bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20 text-xs font-semibold flex items-center gap-1">
@@ -117,7 +117,7 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                     <CardContent className="pt-6 space-y-4">
                         <div className="space-y-2">
                             <Label htmlFor="bannerMessage" className="text-xs font-semibold text-muted-foreground">
-                                Broadcast Message
+                                Broadcast message
                             </Label>
                             <Textarea
                                 id="bannerMessage"
@@ -141,7 +141,7 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                                         <Megaphone className="h-4 w-4 text-amber-700 dark:text-amber-400 shrink-0" />
                                         <span>{bannerMessage}</span>
                                     </div>
-                                    <span className="text-xs">Global Notice</span>
+                                    <span className="text-xs">Global notice</span>
                                 </div>
                             </div>
                         )}
@@ -163,11 +163,11 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                 </Card>
 
                 {/* 2. Platform Access Gates & Emergency Controls */}
-                <Card className="border-primary/10 shadow-md bg-card/60 backdrop-blur overflow-hidden">
+                <Card className="border-primary/10 shadow-md bg-card overflow-hidden">
                     <CardHeader className="bg-muted/20 border-b pb-4">
                         <div className="flex items-center gap-2">
-                            <ShieldCheck className="h-4 w-4 text-primary" />
-                            <CardTitle className="text-base">Platform Governance & Registration Gates</CardTitle>
+                            <ShieldCheck className="h-4 w-4 text-muted-foreground" />
+                            <CardTitle className="text-base">Platform governance & registration gates</CardTitle>
                         </div>
                         <CardDescription>
                             Control tenant onboarding and platform-wide emergency maintenance mode.
@@ -177,8 +177,8 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                         <div className="flex items-center justify-between p-4 rounded-xl border bg-muted/20">
                             <div className="space-y-0.5 pr-4">
                                 <div className="flex items-center gap-2">
-                                    <UserPlus className="h-4 w-4 text-primary" />
-                                    <Label htmlFor="allowSignups" className="text-sm font-semibold">Allow Public Self-Serve Signups</Label>
+                                    <UserPlus className="h-4 w-4 text-muted-foreground" />
+                                    <Label htmlFor="allowSignups" className="text-sm font-semibold">Allow public self-serve sign-ups</Label>
                                 </div>
                                 <p className="text-xs text-muted-foreground">
                                     When enabled, new organizations can register on <code>/register</code>. If disabled, new tenant registration is locked to Super Admin invitation only.
@@ -195,7 +195,7 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                             <div className="space-y-0.5 pr-4">
                                 <div className="flex items-center gap-2">
                                     <AlertTriangle className="h-4 w-4 text-destructive" />
-                                    <Label htmlFor="maintenanceMode" className="text-sm font-semibold text-red-700 dark:text-red-400">Platform Maintenance Lockdown</Label>
+                                    <Label htmlFor="maintenanceMode" className="text-sm font-semibold text-red-700 dark:text-red-400">Platform maintenance lockdown</Label>
                                 </div>
                                 <p className="text-xs text-muted-foreground">
                                     Activate during critical database migrations. Restricts write operations and alerts tenants that system maintenance is currently in progress.
@@ -211,11 +211,11 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                 </Card>
 
                 {/* 3. Core SaaS Environment Topology */}
-                <Card className="border-primary/10 shadow-md bg-card/60 backdrop-blur overflow-hidden">
+                <Card className="border-primary/10 shadow-md bg-card overflow-hidden">
                     <CardHeader className="bg-muted/20 border-b pb-4">
                         <div className="flex items-center gap-2">
-                            <Globe className="h-4 w-4 text-primary" />
-                            <CardTitle className="text-base">System Infrastructure Telemetry</CardTitle>
+                            <Globe className="h-4 w-4 text-muted-foreground" />
+                            <CardTitle className="text-base">System infrastructure telemetry</CardTitle>
                         </div>
                         <CardDescription>
                             Master backend services, database pooling, and integrated third-party transports.
@@ -225,29 +225,29 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                             <div className="p-3.5 rounded-lg border bg-muted/20 space-y-1">
                                 <div className="flex items-center justify-between">
-                                    <span className="font-semibold text-muted-foreground">Database Pooler</span>
-                                    <Database className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
+                                    <span className="font-semibold text-muted-foreground">Database pooler</span>
+                                    <Database className="h-3.5 w-3.5 text-muted-foreground" />
                                 </div>
                                 <div className="font-semibold text-foreground">PostgreSQL (Supabase)</div>
-                                <div className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">Active & Pooling Connected</div>
+                                <div className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">Active & pooling connected</div>
                             </div>
 
                             <div className="p-3.5 rounded-lg border bg-muted/20 space-y-1">
                                 <div className="flex items-center justify-between">
-                                    <span className="font-semibold text-muted-foreground">Outbound Mail Engine</span>
-                                    <Mail className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
+                                    <span className="font-semibold text-muted-foreground">Outbound mail engine</span>
+                                    <Mail className="h-3.5 w-3.5 text-muted-foreground" />
                                 </div>
-                                <div className="font-semibold text-foreground">Resend API Gateway</div>
-                                <div className="text-xs text-blue-700 dark:text-blue-400 font-semibold">Transactional v2.0</div>
+                                <div className="font-semibold text-foreground">Resend API gateway</div>
+                                <div className="text-xs font-semibold">Transactional v2.0</div>
                             </div>
 
                             <div className="p-3.5 rounded-lg border bg-muted/20 space-y-1">
                                 <div className="flex items-center justify-between">
-                                    <span className="font-semibold text-muted-foreground">Payment Gateways</span>
-                                    <ShieldCheck className="h-3.5 w-3.5 text-purple-500" />
+                                    <span className="font-semibold text-muted-foreground">Payment gateways</span>
+                                    <ShieldCheck className="h-3.5 w-3.5 text-muted-foreground" />
                                 </div>
                                 <div className="font-semibold text-foreground">Razorpay</div>
-                                <div className="text-xs text-purple-700 dark:text-purple-400 font-semibold">All regions</div>
+                                <div className="text-xs font-semibold">All regions</div>
                             </div>
                         </div>
                     </CardContent>
@@ -268,7 +268,7 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                         ) : (
                             <>
                                 <Save className="h-4 w-4" />
-                                Save Platform Settings
+                                Save platform settings
                             </>
                         )}
                     </Button>

@@ -2,7 +2,7 @@ import { getBankingPage } from "@/app/actions/finance/bank-reconciliation"
 import { BankingClient } from "./banking-client"
 
 export const dynamic = "force-dynamic"
-export const metadata = { title: "Bank Reconciliation | Genesoft ERP" }
+export const metadata = { title: "Bank reconciliation | Genesoft ERP" }
 
 export default async function BankReconciliationPage({ searchParams }: { searchParams: Promise<{ account?: string; statement?: string }> }) {
     const { account, statement } = await searchParams

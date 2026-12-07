@@ -33,9 +33,9 @@ export default async function SystemHealthPage() {
     const allOk = down.length === 0
 
     return (
-        <div className="space-y-8 animate-in fade-in duration-700">
+        <div className="space-y-8">
             <div className="flex flex-col gap-2">
-                <h1 className="text-xl font-semibold tracking-tight">System Infrastructure Health</h1>
+                <h1 className="text-xl font-semibold tracking-tight">System infrastructure health</h1>
                 <p className="text-muted-foreground text-lg">
                     Live checks of the database and the services Genesoft depends on, run when this page loads.
                 </p>
@@ -43,7 +43,7 @@ export default async function SystemHealthPage() {
 
             {/* Overall Status */}
             <Card className={cn(
-                "border-emerald-500/20 shadow-lg overflow-hidden relative",
+                "border-emerald-500/20 overflow-hidden relative",
                 allOk ? "bg-emerald-500/5 border-emerald-500/20" : "bg-red-500/5 border-red-500/20"
             )}>
                 <div className={cn(
@@ -80,46 +80,38 @@ export default async function SystemHealthPage() {
 
             {/* Metrics Overview */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <Card className="bg-card/40 backdrop-blur border-primary/5">
+                <Card className="bg-card border-primary/5">
                     <CardContent className="p-4 flex items-center gap-4">
-                        <div className="p-2 bg-indigo-500/10 rounded-lg text-indigo-500">
-                           <Building2 className="w-5 h-5" />
-                        </div>
+                        <Building2 className="w-5 h-5" />
                         <div>
-                           <p className="text-xs font-semibold text-muted-foreground">Total Tenants</p>
+                           <p className="text-xs font-semibold text-muted-foreground">Total tenants</p>
                            <p className="text-xl font-semibold">{health.metrics?.tenants || 0}</p>
                         </div>
                     </CardContent>
                 </Card>
-                <Card className="bg-card/40 backdrop-blur border-primary/5">
+                <Card className="bg-card border-primary/5">
                     <CardContent className="p-4 flex items-center gap-4">
-                        <div className="p-2 bg-emerald-500/10 rounded-lg text-emerald-700 dark:text-emerald-400">
-                           <Activity className="w-5 h-5" />
-                        </div>
+                        <Activity className="w-5 h-5 text-muted-foreground" />
                         <div>
-                           <p className="text-xs font-semibold text-muted-foreground">DB Latency</p>
+                           <p className="text-xs font-semibold text-muted-foreground">DB latency</p>
                            <p className="text-xl font-semibold">{health.latency}</p>
                         </div>
                     </CardContent>
                 </Card>
-                <Card className="bg-card/40 backdrop-blur border-primary/5">
+                <Card className="bg-card border-primary/5">
                     <CardContent className="p-4 flex items-center gap-4">
-                        <div className="p-2 bg-amber-500/10 rounded-lg text-amber-700 dark:text-amber-400">
-                           <HardDrive className="w-5 h-5" />
-                        </div>
+                        <HardDrive className="w-5 h-5 text-muted-foreground" />
                         <div>
-                           <p className="text-xs font-semibold text-muted-foreground">DB Storage</p>
+                           <p className="text-xs font-semibold text-muted-foreground">DB storage</p>
                            <p className="text-xl font-semibold">{health.databaseSize}</p>
                         </div>
                     </CardContent>
                 </Card>
-                <Card className="bg-card/40 backdrop-blur border-primary/5">
+                <Card className="bg-card border-primary/5">
                     <CardContent className="p-4 flex items-center gap-4">
-                        <div className="p-2 bg-primary/10 rounded-lg text-primary">
-                           <Users className="w-5 h-5" />
-                        </div>
+                        <Users className="w-5 h-5 text-muted-foreground" />
                         <div>
-                           <p className="text-xs font-semibold text-muted-foreground">Total Users</p>
+                           <p className="text-xs font-semibold text-muted-foreground">Total users</p>
                            <p className="text-xl font-semibold">{health.metrics?.users || 0}</p>
                         </div>
                     </CardContent>
@@ -129,7 +121,7 @@ export default async function SystemHealthPage() {
             {/* Service Grid */}
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {services.map((service) => (
-                    <Card key={service.name} className="border-primary/10 bg-card/50 backdrop-blur hover:shadow-xl transition group overflow-hidden">
+                    <Card key={service.name} className="border-primary/10 bg-card transition group overflow-hidden">
                         <CardHeader className="pb-2">
                             <div className="flex items-center justify-between">
                                 <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary transition-transform">

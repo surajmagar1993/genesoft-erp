@@ -118,7 +118,7 @@ export function LeadForm({ initialData, mode }: LeadFormProps) {
                 <CardContent className="pt-6 space-y-6">
                     <div className="space-y-4">
                         <div className="space-y-2">
-                            <Label>Lead Title <span className="text-destructive">*</span></Label>
+                            <Label>Lead title <span className="text-destructive">*</span></Label>
                             <Input
                                 value={form.title}
                                 onChange={(e) => update("title", e.target.value)}
@@ -128,16 +128,16 @@ export function LeadForm({ initialData, mode }: LeadFormProps) {
 
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label>Contact Name</Label>
-                                <Input aria-label="Contact Name"
+                                <Label>Contact name</Label>
+                                <Input aria-label="Contact name"
                                     value={form.contactName}
                                     onChange={(e) => update("contactName", e.target.value)}
                                     placeholder="Enter contact name"
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label>Assigned To</Label>
-                                <Input aria-label="Assigned To"
+                                <Label>Assigned to</Label>
+                                <Input aria-label="Assigned to"
                                     value={form.assignedTo}
                                     onChange={(e) => update("assignedTo", e.target.value)}
                                     placeholder="Sales rep name"

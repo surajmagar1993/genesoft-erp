@@ -111,7 +111,7 @@ export default function NewTenantPage() {
                 </Link>
                 <div>
                     <div className="flex items-center gap-2">
-                        <h1 className="text-xl font-semibold tracking-tight">Provision New Business Tenant</h1>
+                        <h1 className="text-xl font-semibold tracking-tight">Provision new business tenant</h1>
                         <span className="bg-primary/10 text-primary text-xs font-semibold px-2 py-0.5 rounded-full">
                             Super Admin
                         </span>
@@ -124,11 +124,11 @@ export default function NewTenantPage() {
 
             <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Organization Details */}
-                <Card className="border-primary/10 shadow-md bg-card/60 backdrop-blur">
+                <Card className="border-primary/10 shadow-md bg-card">
                     <CardHeader className="pb-4 border-b bg-muted/20">
                         <div className="flex items-center gap-2">
-                            <Building2 className="h-4 w-4 text-primary" />
-                            <CardTitle className="text-base">Organization Profile</CardTitle>
+                            <Building2 className="h-4 w-4 text-muted-foreground" />
+                            <CardTitle className="text-base">Organization profile</CardTitle>
                         </div>
                         <CardDescription>
                             Primary entity information and workspace identifiers.
@@ -138,7 +138,7 @@ export default function NewTenantPage() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label htmlFor="name" className="text-sm font-medium">
-                                    Business Name <span className="text-destructive">*</span>
+                                    Business name <span className="text-destructive">*</span>
                                 </Label>
                                 <Input
                                     id="name"
@@ -152,7 +152,7 @@ export default function NewTenantPage() {
 
                             <div className="space-y-2">
                                 <Label htmlFor="email" className="text-sm font-medium">
-                                    Primary Administrative Email
+                                    Primary administrative email
                                 </Label>
                                 <Input
                                     id="email"
@@ -172,7 +172,7 @@ export default function NewTenantPage() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label htmlFor="domain" className="text-sm font-medium">
-                                    Subdomain / Custom Domain
+                                    Subdomain / custom domain
                                 </Label>
                                 <Input
                                     id="domain"
@@ -188,7 +188,7 @@ export default function NewTenantPage() {
 
                             <div className="space-y-2">
                                 <Label htmlFor="phone" className="text-sm font-medium">
-                                    Official Contact Phone
+                                    Official contact phone
                                 </Label>
                                 <Input
                                     id="phone"
@@ -203,11 +203,11 @@ export default function NewTenantPage() {
                 </Card>
 
                 {/* Regional & Financial Settings */}
-                <Card className="border-primary/10 shadow-md bg-card/60 backdrop-blur">
+                <Card className="border-primary/10 shadow-md bg-card">
                     <CardHeader className="pb-4 border-b bg-muted/20">
                         <div className="flex items-center gap-2">
-                            <Sparkles className="h-4 w-4 text-primary" />
-                            <CardTitle className="text-base">Localization & Accounting Standards</CardTitle>
+                            <Sparkles className="h-4 w-4 text-muted-foreground" />
+                            <CardTitle className="text-base">Localization & accounting standards</CardTitle>
                         </div>
                         <CardDescription>
                             Configure country compliance rules and default operational currency.
@@ -217,7 +217,7 @@ export default function NewTenantPage() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label htmlFor="countryCode" className="text-sm font-medium">
-                                    Operating Country / Tax Jurisdiction
+                                    Operating country / tax jurisdiction
                                 </Label>
                                 <select
                                     id="countryCode"
@@ -235,7 +235,7 @@ export default function NewTenantPage() {
 
                             <div className="space-y-2">
                                 <Label htmlFor="currencyCode" className="text-sm font-medium">
-                                    Base System Currency
+                                    Base system currency
                                 </Label>
                                 <select
                                     id="currencyCode"
@@ -272,11 +272,11 @@ export default function NewTenantPage() {
                 </Card>
 
                 {/* Subscription & Trial Configuration */}
-                <Card className="border-primary/10 shadow-md bg-card/60 backdrop-blur">
+                <Card className="border-primary/10 shadow-md bg-card">
                     <CardHeader className="pb-4 border-b bg-muted/20">
                         <div className="flex items-center gap-2">
-                            <ShieldCheck className="h-4 w-4 text-primary" />
-                            <CardTitle className="text-base">Subscription Plan & Trial Entitlement</CardTitle>
+                            <ShieldCheck className="h-4 w-4 text-muted-foreground" />
+                            <CardTitle className="text-base">Subscription plan & trial entitlement</CardTitle>
                         </div>
                         <CardDescription>
                             Select tenant service tier and grace trial period.
@@ -342,7 +342,7 @@ export default function NewTenantPage() {
                         ) : (
                             <>
                                 <Building2 className="h-4 w-4" />
-                                Provision Tenant
+                                Provision tenant
                             </>
                         )}
                     </Button>

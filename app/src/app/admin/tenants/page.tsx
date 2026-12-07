@@ -39,7 +39,7 @@ export default async function TenantsPage(props: {
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-xl font-semibold tracking-tight">Tenant Directory</h1>
+                    <h1 className="text-xl font-semibold tracking-tight">Tenant directory</h1>
                     <p className="text-muted-foreground mt-1">
                         Overview of all businesses registered across the platform.
                     </p>
@@ -51,7 +51,7 @@ export default async function TenantsPage(props: {
                     <Link href="/admin/tenants/new">
                         <Button className="gap-2 shadow-sm font-semibold">
                             <Plus className="h-4 w-4" />
-                            New Tenant
+                            New tenant
                         </Button>
                     </Link>
                 </div>
@@ -59,9 +59,9 @@ export default async function TenantsPage(props: {
 
             <TenantFilters />
 
-            <Card className="border-primary/10 shadow-lg overflow-hidden bg-card/50 backdrop-blur">
+            <Card className="border-primary/10 shadow-sm overflow-hidden bg-card">
                 <CardHeader className="bg-muted/30 border-b">
-                    <CardTitle>Subscriber List</CardTitle>
+                    <CardTitle>Subscriber list</CardTitle>
                     <CardDescription>
                         Manage subscription tiers, trial periods, and account access.
                     </CardDescription>
@@ -73,7 +73,7 @@ export default async function TenantsPage(props: {
                                 <TableHead className="w-[300px]">Company</TableHead>
                                 <TableHead>Plan</TableHead>
                                 <TableHead>Status</TableHead>
-                                <TableHead>Trial Ends</TableHead>
+                                <TableHead>Trial ends</TableHead>
                                 <TableHead className="text-right pr-6">Actions</TableHead>
                             </TableRow>
                         </TableHeader>

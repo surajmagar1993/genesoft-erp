@@ -61,12 +61,12 @@ export default function ReceivableClient({ summary, debtors }: ReceivableClientP
     <div className="flex flex-col gap-6 p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Accounts Receivable</h1>
+          <h1 className="text-xl font-semibold tracking-tight">Accounts receivable</h1>
           <p className="text-muted-foreground">Manage and track outstanding customer balances.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={handleExport}>
-            <Download className="mr-2 h-4 w-4" /> Export Report
+            <Download className="mr-2 h-4 w-4" /> Export report
           </Button>
           <Button 
             size="sm" 
@@ -88,8 +88,8 @@ export default function ReceivableClient({ summary, debtors }: ReceivableClientP
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card className="hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Outstanding</CardTitle>
-            <TrendingUp className="h-4 w-4 text-blue-700 dark:text-blue-400" />
+            <CardTitle className="text-sm font-medium">Total outstanding</CardTitle>
+            <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-semibold">{formatCurrency(summary.totalOutstanding, summary.currency)}</div>
@@ -99,10 +99,10 @@ export default function ReceivableClient({ summary, debtors }: ReceivableClientP
           </CardContent>
         </Card>
 
-        <Card className="hover:shadow-md transition-shadow border-red-100 bg-red-50/10">
+        <Card className="hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Overdue</CardTitle>
-            <AlertCircle className="h-4 w-4 text-red-700 dark:text-red-400" />
+            <CardTitle className="text-sm font-medium">Total overdue</CardTitle>
+            <AlertCircle className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-semibold text-red-700 dark:text-red-400">{formatCurrency(summary.totalOverdue, summary.currency)}</div>
@@ -117,7 +117,7 @@ export default function ReceivableClient({ summary, debtors }: ReceivableClientP
         <Card className="hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Over 90 days overdue</CardTitle>
-            <Clock className="h-4 w-4 text-amber-700 dark:text-amber-400" />
+            <Clock className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-semibold">{formatCurrency(summary.agingBuckets[4]?.value ?? 0, summary.currency)}</div>
@@ -130,7 +130,7 @@ export default function ReceivableClient({ summary, debtors }: ReceivableClientP
         <Card className="hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Not due yet</CardTitle>
-            <ArrowUpRight className="h-4 w-4 text-green-700 dark:text-green-400" />
+            <ArrowUpRight className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-semibold">{formatCurrency(summary.agingBuckets[0]?.value ?? 0, summary.currency)}</div>
@@ -145,7 +145,7 @@ export default function ReceivableClient({ summary, debtors }: ReceivableClientP
         {/* Aging Analysis Chart */}
         <Card className="md:col-span-3">
           <CardHeader>
-            <CardTitle>Aging Analysis</CardTitle>
+            <CardTitle>Aging analysis</CardTitle>
             <CardDescription>Breakdown of debt by age</CardDescription>
           </CardHeader>
           <CardContent className="pt-6">
@@ -166,7 +166,7 @@ export default function ReceivableClient({ summary, debtors }: ReceivableClientP
               ))}
             </div>
 
-            <div className="mt-8 p-4 bg-muted/50 rounded-lg text-sm italic text-muted-foreground">
+            <div className="mt-8 p-4 bg-muted/50 rounded-lg text-sm text-muted-foreground">
               Tip: Targeted follow-ups for the 61-90 day bucket can improve cash flow by up to 15%.
             </div>
           </CardContent>
@@ -176,12 +176,12 @@ export default function ReceivableClient({ summary, debtors }: ReceivableClientP
         <Card className="md:col-span-4">
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle>Top Debtors</CardTitle>
+              <CardTitle>Top debtors</CardTitle>
               <CardDescription>Customers with highest outstanding balances</CardDescription>
             </div>
             <Link href="/crm/contacts">
               <Button variant="ghost" size="sm">
-                View All <ChevronRight className="ml-1 h-4 w-4" />
+                View all <ChevronRight className="ml-1 h-4 w-4" />
               </Button>
             </Link>
           </CardHeader>
@@ -190,7 +190,7 @@ export default function ReceivableClient({ summary, debtors }: ReceivableClientP
               <TableHeader>
                 <TableRow>
                   <TableHead className="pl-6">Customer</TableHead>
-                  <TableHead>Total Owed</TableHead>
+                  <TableHead>Total owed</TableHead>
                   <TableHead>Overdue</TableHead>
                   <TableHead className="text-right pr-6">Action</TableHead>
                 </TableRow>
@@ -224,7 +224,7 @@ export default function ReceivableClient({ summary, debtors }: ReceivableClientP
                       </TableCell>
                       <TableCell className="text-right pr-6">
                         <Link href={`/crm/contacts/${debtor.contactId}`}>
-                          <Button variant="ghost" size="icon" title="View Statement">
+                          <Button variant="ghost" size="icon" title="View statement">
                             <ExternalLink className="h-4 w-4" />
                           </Button>
                         </Link>

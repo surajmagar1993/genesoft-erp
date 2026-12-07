@@ -64,11 +64,11 @@ const adminNavigation = [
     {
         label: "Platform",
         items: [
-            { name: "Admin Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
+            { name: "Admin dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
             { name: "Tenants", href: "/admin/tenants", icon: Building2 },
             { name: "Users", href: "/admin/users", icon: Users },
             { name: "Subscriptions", href: "/admin/subscriptions", icon: Receipt },
-            { name: "Pricing & Plans", href: "/admin/pricing", icon: CreditCard },
+            { name: "Pricing & plans", href: "/admin/pricing", icon: CreditCard },
         ],
     },
     {
@@ -85,20 +85,20 @@ const adminNavigation = [
     {
         label: "Support",
         items: [
-            { name: "Support Inbox", href: "/admin/support", icon: MessageSquare },
-            { name: "System Logs", href: "/admin/logs", icon: Terminal },
+            { name: "Support inbox", href: "/admin/support", icon: MessageSquare },
+            { name: "System logs", href: "/admin/logs", icon: Terminal },
         ],
     },
     {
-        label: "Global Settings",
+        label: "Global settings",
         items: [
-            { name: "System Settings", href: "/admin/settings", icon: Settings },
-            { name: "Email Templates", href: "/admin/email-templates", icon: Mail },
-            { name: "Marketing Emails", href: "/admin/marketing", icon: Megaphone },
+            { name: "System settings", href: "/admin/settings", icon: Settings },
+            { name: "Email templates", href: "/admin/email-templates", icon: Mail },
+            { name: "Marketing emails", href: "/admin/marketing", icon: Megaphone },
             { name: "Regions", href: "/admin/regions", icon: Globe },
-            { name: "Platform Security", href: "/admin/security", icon: Shield },
-            { name: "System Health", href: "/admin/health", icon: Activity },
-            { name: "Admin Audit", href: "/admin/audit", icon: ShieldCheck },
+            { name: "Platform security", href: "/admin/security", icon: Shield },
+            { name: "System health", href: "/admin/health", icon: Activity },
+            { name: "Admin audit", href: "/admin/audit", icon: ShieldCheck },
         ],
     },
 ]
@@ -118,8 +118,8 @@ function AdminSidebar() {
                                 </div>
                                 <div className="grid flex-1 text-left text-sm leading-tight">
                                     <span className="truncate font-semibold text-base tracking-tight">Super Admin</span>
-                                    <span className="truncate text-xs font-semibold text-primary ">
-                                        Platform Console
+                                    <span className="truncate text-xs font-semibold text-primary">
+                                        Platform console
                                     </span>
                                 </div>
                             </Link>
@@ -223,12 +223,12 @@ function AdminSidebar() {
 function AdminTopBar() {
 
     return (
-        <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b px-4 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 shadow-sm sticky top-0 z-50">
+        <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b px-4 bg-background shadow-sm sticky top-0 z-50">
             <div className="flex items-center gap-2">
                 <SidebarTrigger className="-ml-1" />
                 <Separator orientation="vertical" className="mr-2 h-4" />
                 <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium text-muted-foreground tracking-tight">Platform Mode</span>
+                    <span className="text-sm font-medium text-muted-foreground tracking-tight">Platform mode</span>
                     <div className="h-2 w-2 rounded-full bg-primary" />
                 </div>
             </div>
@@ -270,7 +270,7 @@ export function AdminShell({
             <SidebarInset id="main-content" tabIndex={-1} className="bg-muted/10 focus:outline-none">
                 <AdminTopBar />
                 <div className="flex-1 overflow-y-auto p-4 md:p-8">
-                    <div className="max-w-7xl mx-auto space-y-8 animate-in fade-in duration-500">
+                    <div className="max-w-7xl mx-auto space-y-8">
                         {children}
                     </div>
                 </div>

@@ -83,30 +83,30 @@ export default function TaxConfigClient() {
         })
     }
 
-    if (loading) return <div className="p-8 text-center animate-pulse">Loading Tax Configuration...</div>
+    if (loading) return <div className="p-8 text-center text-muted-foreground">Loading tax setup…</div>
 
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div>
-                    <h2 className="text-xl font-semibold">Tax Groups</h2>
+                    <h2 className="text-xl font-semibold">Tax groups</h2>
                     <p className="text-sm text-muted-foreground">Manage the tax rates for your products and quotes.</p>
                 </div>
                 <Button onClick={() => setIsAdding(!isAdding)} variant={isAdding ? "outline" : "default"}>
-                    {isAdding ? "Cancel" : <><Plus className="h-4 w-4 mr-2" /> Add Tax Group</>}
+                    {isAdding ? "Cancel" : <><Plus className="h-4 w-4 mr-2" /> Add tax group</>}
                 </Button>
             </div>
 
             {isAdding && (
-                <Card className="border-primary/20 bg-primary/5 shadow-md animate-in fade-in slide-in-from-top-4 duration-300">
+                <Card className="border-primary/20 bg-primary/5 shadow-md">
                     <CardHeader>
-                        <CardTitle className="text-md">New Tax Group</CardTitle>
+                        <CardTitle className="text-md">New tax group</CardTitle>
                         <CardDescription>Define a tax and the rates it is made of</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <label className="text-xs font-semibold text-muted-foreground">Group Name</label>
+                                <label className="text-xs font-semibold text-muted-foreground">Group name</label>
                                 <Input 
                                     placeholder="Enter tax group name" 
                                     value={newGroup.name} 
@@ -114,7 +114,7 @@ export default function TaxConfigClient() {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label className="text-xs font-semibold text-muted-foreground">Country Code</label>
+                                <label className="text-xs font-semibold text-muted-foreground">Country code</label>
                                 <Input 
                                     placeholder="Country code" 
                                     value={newGroup.country_code} 
@@ -126,7 +126,7 @@ export default function TaxConfigClient() {
                         <div className="space-y-3">
                             <label className="text-xs font-semibold text-muted-foreground block">Components</label>
                             {newGroup.rates.map((rate, idx) => (
-                                <div key={idx} className="flex gap-2 items-center animate-in slide-in-from-left-2 duration-200">
+                                <div key={idx} className="flex gap-2 items-center">
                                     <Input 
                                         placeholder="Enter tax component name" 
                                         value={rate.name} 
@@ -146,7 +146,7 @@ export default function TaxConfigClient() {
                                 </div>
                             ))}
                             <Button variant="outline" size="sm" onClick={addRate} className="w-full border-dashed">
-                                <Plus className="h-3 w-3 mr-2" /> Add Component
+                                <Plus className="h-3 w-3 mr-2" /> Add component
                             </Button>
                         </div>
 
@@ -163,14 +163,14 @@ export default function TaxConfigClient() {
                             </label>
                         </div>
 
-                        <RequireRole min="MANAGER"><Button onClick={handleCreate} className="w-full mt-4">Save Tax Group</Button></RequireRole>
+                        <RequireRole min="MANAGER"><Button onClick={handleCreate} className="w-full mt-4">Save tax group</Button></RequireRole>
                     </CardContent>
                 </Card>
             )}
 
             <div className="grid gap-4 md:grid-cols-2">
                 {taxGroups.map((group) => (
-                    <Card key={group.id} className="relative group hover:shadow-lg transition border-border/60">
+                    <Card key={group.id} className="relative group transition border-border/60">
                         <CardHeader className="pb-2">
                             <div className="flex justify-between items-start">
                                 <div className="space-y-1">
@@ -190,14 +190,14 @@ export default function TaxConfigClient() {
                                 {group.tax_rates?.map((rate) => (
                                     <div key={rate.id} className="flex justify-between text-sm py-1.5 border-b border-border/30 last:border-0 items-center">
                                         <span className="text-muted-foreground flex items-center gap-2">
-                                            <ShieldCheck className="h-3.5 w-3.5 text-primary opacity-60" />
+                                            <ShieldCheck className="h-3.5 w-3.5 text-muted-foreground opacity-60" />
                                             {rate.name}
                                         </span>
                                         <span className="font-mono font-semibold bg-accent/50 px-1.5 py-0.5 rounded text-xs">{rate.rate}%</span>
                                     </div>
                                 ))}
                                 <div className="pt-2 flex justify-between items-center text-sm font-semibold border-t border-dashed mt-2">
-                                    <span>Total Tax</span>
+                                    <span>Total tax</span>
                                     <span className="text-primary">{group.tax_rates?.reduce((sum, r) => sum + Number(r.rate), 0)}%</span>
                                 </div>
                             </div>
@@ -215,7 +215,7 @@ export default function TaxConfigClient() {
                         <p className="font-semibold text-muted-foreground">No tax groups configured.</p>
                         <p className="text-xs text-muted-foreground mt-1">Add your tax rates to start generating quotes with accurate totals.</p>
                     </div>
-                    <Button onClick={() => setIsAdding(true)} variant="outline">Setup Your First Tax Group</Button>
+                    <Button onClick={() => setIsAdding(true)} variant="outline">Set up your first tax group</Button>
                 </div>
             )}
         </div>

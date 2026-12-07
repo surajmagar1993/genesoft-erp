@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { Badge } from "@/components/ui/badge"
 import { Switch } from "@/components/ui/switch"
 import {
   Select,
@@ -65,7 +64,7 @@ interface BillFormProps {
 
 export function BillForm({ initialData, vendors }: BillFormProps) {
   const { regime, formatMoney, taxLabel, rates, defaultRate } = useTaxRegime()
-  const isIndia = (regime?.mode ?? "IN_GST") === "IN_GST"
+  const isIndia = regime?.mode === "IN_GST"
   const router = useRouter()
   const mode = initialData ? "edit" : "create"
   
@@ -171,6 +170,11 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
       toast.error("Please add at least one item")
       return
     }
+    // Without the tax setup we'd drop a saved TDS line and guess the currency
+    if (!regime) {
+      toast.error("Your tax settings are still loading. Try again in a moment.")
+      return
+    }
 
     let updatedNotes = (notes || "").replace(/TDS_DEDUCTION:.*(\r?\n)?/g, "").trim()
     if (tdsEnabled && tdsCalc && tdsCalc.tdsAmount > 0) {
@@ -195,7 +199,7 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
       taxAmount: totals.totalTax,
       discount,
       total: totals.grandTotal,
-      currencyCode: regime?.currency || "INR",
+      currencyCode: regime.currency,
       notes: updatedNotes,
       items
     }
@@ -225,8 +229,8 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <div>
-          <h2 className="text-3xl font-semibold tracking-tight">
-            {mode === "create" ? "New Vendor Bill" : "Edit Bill"}
+          <h2 className="text-2xl font-semibold tracking-tight">
+            {mode === "create" ? "New vendor bill" : "Edit bill"}
           </h2>
           <p className="text-sm text-muted-foreground mt-1">
             Record cost of goods or services from your vendors.
@@ -256,7 +260,7 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
                 </div>
                 <div className="space-y-2">
                   <Label>Bill Number *</Label>
-                  <Input aria-label="Bill Number" 
+                  <Input aria-label="Bill number"
                     value={billNumber} 
                     onChange={(e) => setBillNumber(e.target.value)} 
                     placeholder="Enter bill number"
@@ -266,16 +270,16 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
 
               <div className="grid grid-cols-3 gap-4">
                 <div className="space-y-2">
-                  <Label>Bill Date</Label>
-                  <Input aria-label="Bill Date" 
+                  <Label>Bill date</Label>
+                  <Input aria-label="Bill date"
                     type="date" 
                     value={billDate} 
                     onChange={(e) => setBillDate(e.target.value)} 
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Due Date</Label>
-                  <Input aria-label="Due Date" 
+                  <Label>Due date</Label>
+                  <Input aria-label="Due date"
                     type="date" 
                     value={dueDate} 
                     onChange={(e) => setDueDate(e.target.value)} 
@@ -301,9 +305,9 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
 
           <Card>
             <CardHeader className="pb-3 flex flex-row items-center justify-between">
-              <CardTitle className="text-lg">Line Items</CardTitle>
+              <CardTitle className="text-lg">Line items</CardTitle>
               <Button variant="outline" size="sm" onClick={addLineItem}>
-                <Plus className="mr-2 h-4 w-4" /> Add Line
+                <Plus className="mr-2 h-4 w-4" /> Add line
               </Button>
             </CardHeader>
             <CardContent className="p-0">
@@ -312,7 +316,7 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
                   <TableRow>
                     <TableHead className="pl-6">Description</TableHead>
                     <TableHead className="w-[100px]">Qty</TableHead>
-                    <TableHead className="w-[150px]">Unit Price</TableHead>
+                    <TableHead className="w-[150px]">Unit price</TableHead>
                     <TableHead className="w-[120px]">Tax %</TableHead>
                     <TableHead className="text-right pr-6">Total</TableHead>
                     <TableHead className="w-[50px]"></TableHead>
@@ -369,7 +373,7 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
                         </TableCell>
                         <TableCell>
                           <Button variant="ghost" size="icon" onClick={() => removeLineItem(index)} aria-label="Delete">
-                            <Trash2 className="h-4 w-4 text-red-700 dark:text-red-400" />
+                            <Trash2 className="h-4 w-4 text-muted-foreground" />
                           </Button>
                         </TableCell>
                       </TableRow>
@@ -382,8 +386,8 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
 
           <Card>
             <CardContent className="pt-6">
-              <Label>Notes / Terms</Label>
-              <Textarea aria-label="Notes / Terms" 
+              <Label>Notes / terms</Label>
+              <Textarea aria-label="Notes / terms"
                 className="mt-2" 
                 placeholder="Internal notes or vendor terms..." 
                 value={notes}
@@ -421,8 +425,8 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
                 </div>
               </div>
               <div className="pt-4 border-t flex justify-between items-center">
-                <span className="font-semibold">Total Bill Amount</span>
-                <span className="text-xl font-semibold text-indigo-700 dark:text-indigo-400">
+                <span className="font-semibold">Total bill amount</span>
+                <span className="text-xl font-semibold">
                   {formatMoney(totals.grandTotal)}
                 </span>
               </div>
@@ -433,14 +437,14 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
                     <Label className="text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
-                      <Percent className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" />
-                      Apply Indian TDS Withholding
+                      <Percent className="h-3.5 w-3.5 text-muted-foreground" />
+                      Deduct TDS
                     </Label>
                     <p className="text-xs text-muted-foreground">
                       Deduct tax at source per CBDT rates
                     </p>
                   </div>
-                  <Switch aria-label="Apply Indian TDS Withholding"
+                  <Switch aria-label="Deduct TDS"
                     checked={tdsEnabled}
                     onCheckedChange={setTdsEnabled}
                   />
@@ -449,9 +453,9 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
                 {tdsEnabled && (
                   <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 space-y-3">
                     <div className="space-y-1.5">
-                      <Label className="text-xs text-muted-foreground">TDS Section *</Label>
+                      <Label className="text-xs text-muted-foreground">TDS section *</Label>
                       <Select value={tdsSection} onValueChange={setTdsSection}>
-                        <SelectTrigger aria-label="TDS Section" className="h-8 text-xs bg-background">
+                        <SelectTrigger aria-label="TDS section" className="h-8 text-xs bg-background">
                           <SelectValue placeholder="Select section" />
                         </SelectTrigger>
                         <SelectContent>
@@ -511,7 +515,7 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
               )}
               
               <Button className="w-full mt-4" size="lg" onClick={handleSave}>
-                {mode === "create" ? "Create Bill" : "Update Bill"}
+                {mode === "create" ? "Create bill" : "Update bill"}
               </Button>
               <Button variant="outline" className="w-full" onClick={() => leave("/finance/bills")}>
                 Cancel
@@ -519,12 +523,9 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
             </CardContent>
           </Card>
           
-          <Card className="bg-indigo-50/50 dark:bg-indigo-950/30 border-indigo-100 dark:border-indigo-900">
-            <CardContent className="pt-6 space-y-2">
-              <h4 className="font-semibold text-indigo-900 dark:text-indigo-300 flex items-center gap-2">
-                <Badge variant="outline" className="bg-indigo-100 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 border-indigo-200">Pro Tip</Badge>
-              </h4>
-              <p className="text-xs text-indigo-800 dark:text-indigo-300 leading-relaxed">
+          <Card>
+            <CardContent className="pt-6">
+              <p className="text-xs leading-relaxed text-muted-foreground">
                 {isIndia
                   ? "Recording bills accurately helps in claiming Input Tax Credit (ITC) during GST filing. Ensure vendor GSTIN is captured in the contact profile."
                   : `Record the ${taxLabel} on each bill so the ${taxLabel} Summary shows what you can reclaim.`}

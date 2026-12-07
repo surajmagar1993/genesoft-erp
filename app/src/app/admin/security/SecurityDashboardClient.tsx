@@ -15,7 +15,7 @@ import {
     Loader2, 
     Save, 
     Activity, 
-    Server
+    Server, X
 } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -130,10 +130,10 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b pb-5">
                 <div>
                     <div className="flex items-center gap-2">
-                        <h1 className="text-xl font-semibold tracking-tight">Platform Security & Governance</h1>
+                        <h1 className="text-xl font-semibold tracking-tight">Platform security & governance</h1>
                         <Badge variant="outline" className="text-xs font-semibold border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 gap-1">
                             <ShieldCheck className="h-3 w-3" />
-                            Shield Active
+                            Shield active
                         </Badge>
                     </div>
                     <p className="text-sm text-muted-foreground mt-0.5">
@@ -144,7 +144,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                     {policyForm.maintenanceMode && (
                         <Badge variant="destructive" className="gap-1">
                             <AlertTriangle className="h-3 w-3" />
-                            Maintenance Lockdown
+                            Maintenance lockdown
                         </Badge>
                     )}
                 </div>
@@ -152,14 +152,14 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
 
             {/* KPI Metrics Cards */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
+                <Card className="border-primary/10 shadow-sm bg-card">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
                             <div className="text-xs font-semibold text-muted-foreground">2FA Policy</div>
                             <div className="text-xl font-semibold mt-1 text-foreground flex items-center gap-2">
                                 {data.settings.enforce2FA ? "Enforced" : "Optional"}
                             </div>
-                            <span className="text-xs text-muted-foreground">Admin Accounts</span>
+                            <span className="text-xs text-muted-foreground">Admin accounts</span>
                         </div>
                         <div className={`h-10 w-10 rounded-lg flex items-center justify-center ${data.settings.enforce2FA ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : "bg-amber-500/10 text-amber-700 dark:text-amber-400"}`}>
                             <KeyRound className="h-5 w-5" />
@@ -167,48 +167,42 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                     </CardContent>
                 </Card>
 
-                <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
+                <Card className="border-primary/10 shadow-sm bg-card">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground">Rate Limit</div>
+                            <div className="text-xs font-semibold text-muted-foreground">Rate limit</div>
                             <div className="text-xl font-semibold mt-1 text-foreground">
                                 {data.settings.rateLimitPerMin}
                             </div>
                             <span className="text-xs text-muted-foreground">Requests / minute</span>
                         </div>
-                        <div className="h-10 w-10 rounded-lg bg-blue-500/10 text-blue-700 dark:text-blue-400 flex items-center justify-center">
-                            <Server className="h-5 w-5" />
-                        </div>
+                        <Server className="h-5 w-5 text-muted-foreground" />
                     </CardContent>
                 </Card>
 
-                <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
+                <Card className="border-primary/10 shadow-sm bg-card">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground">Firewall Blocklist</div>
+                            <div className="text-xs font-semibold text-muted-foreground">Firewall blocklist</div>
                             <div className="text-xl font-semibold mt-1 text-foreground">
                                 {data.settings.blockedIps.length}
                             </div>
                             <span className="text-xs text-muted-foreground">Blocked IPs</span>
                         </div>
-                        <div className="h-10 w-10 rounded-lg bg-rose-500/10 text-rose-700 dark:text-rose-400 flex items-center justify-center">
-                            <Ban className="h-5 w-5" />
-                        </div>
+                        <Ban className="h-5 w-5 text-muted-foreground" />
                     </CardContent>
                 </Card>
 
-                <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
+                <Card className="border-primary/10 shadow-sm bg-card">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground">Session Guard</div>
+                            <div className="text-xs font-semibold text-muted-foreground">Session guard</div>
                             <div className="text-xl font-semibold mt-1 text-foreground">
                                 {data.settings.sessionTimeoutMinutes}m
                             </div>
                             <span className="text-xs text-muted-foreground">Auto-lockout window</span>
                         </div>
-                        <div className="h-10 w-10 rounded-lg bg-purple-500/10 text-purple-700 dark:text-purple-400 flex items-center justify-center">
-                            <Clock className="h-5 w-5" />
-                        </div>
+                        <Clock className="h-5 w-5 text-muted-foreground" />
                     </CardContent>
                 </Card>
             </div>
@@ -223,7 +217,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                             : "border-transparent text-muted-foreground hover:text-foreground"
                     }`}
                 >
-                    Access Control & 2FA
+                    Access control & 2FA
                 </button>
                 <button
                     onClick={() => setActiveTab("firewall")}
@@ -233,7 +227,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                             : "border-transparent text-muted-foreground hover:text-foreground"
                     }`}
                 >
-                    IP Firewall ({data.settings.blockedIps.length})
+                    IP firewall ({data.settings.blockedIps.length})
                 </button>
                 <button
                     onClick={() => setActiveTab("ratelimit")}
@@ -243,7 +237,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                             : "border-transparent text-muted-foreground hover:text-foreground"
                     }`}
                 >
-                    Rate Limiting & Quotas
+                    Rate limiting & quotas
                 </button>
                 <button
                     onClick={() => setActiveTab("logs")}
@@ -253,18 +247,18 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                             : "border-transparent text-muted-foreground hover:text-foreground"
                     }`}
                 >
-                    Security Audit Trail ({data.securityEvents.length})
+                    Security audit trail ({data.securityEvents.length})
                 </button>
             </div>
 
             {/* Tab 1: Access Control & Policies */}
             {activeTab === "access" && (
                 <form onSubmit={handleSavePolicy} className="space-y-6">
-                    <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
+                    <Card className="border-primary/10 shadow-sm bg-card">
                         <CardHeader className="bg-muted/20 border-b pb-3">
                             <CardTitle className="text-base flex items-center gap-2">
-                                <Shield className="h-4 w-4 text-primary" />
-                                Authentication & Session Security
+                                <Shield className="h-4 w-4 text-muted-foreground" />
+                                Authentication & session security
                             </CardTitle>
                             <CardDescription>
                                 Enforce multi-factor authentication and session lifetime policies across all tenant administrators.
@@ -272,7 +266,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                         </CardHeader>
                         <CardContent className="pt-6 space-y-4">
                             <div className="flex items-start gap-2 rounded-md border bg-muted/30 p-3 text-xs text-muted-foreground">
-                                <ShieldCheck className="h-4 w-4 mt-0.5 shrink-0 text-primary" />
+                                <ShieldCheck className="h-4 w-4 mt-0.5 shrink-0 text-muted-foreground" />
                                 <p>
                                     Applied at sign-in: admin accounts without an authenticator app are asked to set one up (including yours);
                                     the timeout signs out idle sessions; the lockout pauses an email for 15 minutes after that many wrong
@@ -298,7 +292,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                                 <div className="space-y-2">
                                     <Label htmlFor="sessionTimeout" className="text-sm font-medium">
-                                        Session Inactivity Auto-Lockout
+                                        Session inactivity auto-lockout
                                     </Label>
                                     <select
                                         id="sessionTimeout"
@@ -341,11 +335,11 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
 
                     <TwoFactorCard returnTo="/admin/security" />
 
-                    <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
+                    <Card className="border-primary/10 shadow-sm bg-card">
                         <CardHeader className="bg-muted/20 border-b pb-3">
                             <CardTitle className="text-base flex items-center gap-2">
-                                <AlertTriangle className="h-4 w-4 text-amber-700 dark:text-amber-400" />
-                                Emergency & Platform Governance Gates
+                                <AlertTriangle className="h-4 w-4 text-muted-foreground" />
+                                Emergency & platform governance gates
                             </CardTitle>
                             <CardDescription>
                                 Global kill-switches and registration controls.
@@ -354,7 +348,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                         <CardContent className="pt-6 space-y-4">
                             <div className="flex items-center justify-between p-3.5 rounded-lg border bg-muted/20">
                                 <div className="space-y-0.5">
-                                    <Label htmlFor="policyAllowSignups" className="text-sm font-semibold">Allow New Tenant Registrations</Label>
+                                    <Label htmlFor="policyAllowSignups" className="text-sm font-semibold">Allow new tenant registrations</Label>
                                     <p className="text-xs text-muted-foreground">
                                         When disabled, new organization self-serve signups on `/register` are temporarily paused.
                                     </p>
@@ -370,7 +364,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
 
                             <div className="flex items-center justify-between p-3.5 rounded-lg border border-destructive/20 bg-destructive/5">
                                 <div className="space-y-0.5">
-                                    <Label htmlFor="policyMaintenance" className="text-sm font-semibold text-red-700 dark:text-red-400">Platform Maintenance Lockdown</Label>
+                                    <Label htmlFor="policyMaintenance" className="text-sm font-semibold text-red-700 dark:text-red-400">Platform maintenance lockdown</Label>
                                     <p className="text-xs text-muted-foreground">
                                         Displays maintenance alert banners and restricts tenant data modifications during maintenance windows.
                                     </p>
@@ -389,7 +383,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                     <div className="flex justify-end">
                         <Button type="submit" disabled={isLoading} className="gap-2 font-semibold">
                             {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                            Save Policy Changes
+                            Save policy changes
                         </Button>
                     </div>
                 </form>
@@ -400,7 +394,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                 <div className="space-y-4">
                     <div className="flex items-center justify-between">
                         <div>
-                            <h2 className="text-base font-semibold">Firewall Rules & Blocked IPs</h2>
+                            <h2 className="text-base font-semibold">Firewall rules & blocked IPs</h2>
                             <p className="text-xs text-muted-foreground">
                                 Filtered incoming connections blocked by the SaaS gateway.
                             </p>
@@ -411,18 +405,18 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                             className="gap-1.5 font-semibold"
                         >
                             <Plus className="h-3.5 w-3.5" />
-                            Add Blocked IP
+                            Add blocked IP
                         </Button>
                     </div>
 
-                    <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur overflow-hidden">
+                    <Card className="border-primary/10 shadow-sm bg-card overflow-hidden">
                         <CardContent className="p-0">
                             <Table>
                                 <TableHeader>
                                     <TableRow>
-                                        <TableHead>IP Address</TableHead>
+                                        <TableHead>IP address</TableHead>
                                         <TableHead>Reason</TableHead>
-                                        <TableHead>Blocked Date</TableHead>
+                                        <TableHead>Blocked date</TableHead>
                                         <TableHead className="text-right pr-6">Action</TableHead>
                                     </TableRow>
                                 </TableHeader>
@@ -470,11 +464,11 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
             {/* Tab 3: Rate Limiting & Gateway Quotas */}
             {activeTab === "ratelimit" && (
                 <form onSubmit={handleSavePolicy} className="space-y-6">
-                    <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
+                    <Card className="border-primary/10 shadow-sm bg-card">
                         <CardHeader className="bg-muted/20 border-b pb-3">
                             <CardTitle className="text-base flex items-center gap-2">
-                                <Server className="h-4 w-4 text-primary" />
-                                API Gateway Quotas & Ingestion Thresholds
+                                <Server className="h-4 w-4 text-muted-foreground" />
+                                API gateway quotas & ingestion thresholds
                             </CardTitle>
                             <CardDescription>
                                 Protect platform resources from noisy-neighbor tenants and DDOS attempts.
@@ -510,7 +504,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
 
                                 <div className="space-y-2">
                                     <Label className="text-sm font-medium">
-                                        Webhook Replay Protection Window
+                                        Webhook replay protection window
                                     </Label>
                                     <Input
                                         disabled
@@ -528,7 +522,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                     <div className="flex justify-end">
                         <Button type="submit" disabled={isLoading} className="gap-2 font-semibold">
                             {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                            Update Gateway Limits
+                            Update gateway limits
                         </Button>
                     </div>
                 </form>
@@ -536,11 +530,11 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
 
             {/* Tab 4: Security Audit Trail */}
             {activeTab === "logs" && (
-                <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur overflow-hidden">
+                <Card className="border-primary/10 shadow-sm bg-card overflow-hidden">
                     <CardHeader className="bg-muted/20 border-b pb-3">
                         <CardTitle className="text-base flex items-center gap-2">
-                            <Activity className="h-4 w-4 text-primary" />
-                            Platform Security Event Ledger
+                            <Activity className="h-4 w-4 text-muted-foreground" />
+                            Platform security event ledger
                         </CardTitle>
                         <CardDescription>
                             Real-time stream of authorization changes, firewall modifications, and administrative suspensions.
@@ -551,9 +545,9 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                             <TableHeader>
                                 <TableRow>
                                     <TableHead>Timestamp</TableHead>
-                                    <TableHead>Event Type</TableHead>
+                                    <TableHead>Event type</TableHead>
                                     <TableHead>Admin</TableHead>
-                                    <TableHead>Target Entity</TableHead>
+                                    <TableHead>Target entity</TableHead>
                                     <TableHead className="text-right pr-6">Metadata</TableHead>
                                 </TableRow>
                             </TableHeader>
@@ -595,26 +589,27 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
 
             {/* Modal for Adding Blocked IP */}
                 <Dialog open={isAddIpOpen} onOpenChange={(open) => { if (!open) setIsAddIpOpen(false) }}>
-                    <DialogContent showCloseButton={false} className="block bg-card border border-primary/20 rounded-xl shadow-2xl sm:max-w-md p-6 space-y-4">
+                    <DialogContent showCloseButton={false} className="block bg-card border border-primary/20 rounded-xl shadow-sm sm:max-w-md p-6 space-y-4">
                         <div className="flex items-center justify-between border-b pb-3">
                             <DialogTitle className="text-lg font-semibold flex items-center gap-2">
                                 <Ban className="h-5 w-5 text-destructive" />
-                                Add IP to Firewall Blocklist
+                                Add IP to firewall blocklist
                             </DialogTitle>
                             <Button 
                                 variant="ghost" 
                                 size="sm" 
                                 onClick={() => setIsAddIpOpen(false)}
                                 className="h-7 w-7 p-0"
+                            aria-label="Close"
                             >
-                                ✕
+                                <X className="h-4 w-4" />
                             </Button>
                         </div>
 
                         <form onSubmit={handleAddBlockedIp} className="space-y-4">
                             <div className="space-y-1.5">
                                 <Label htmlFor="ipAddress" className="text-xs font-medium">
-                                    IP Address or CIDR Subnet <span className="text-destructive">*</span>
+                                    IP address or CIDR subnet <span className="text-destructive">*</span>
                                 </Label>
                                 <Input
                                     id="ipAddress"
@@ -628,7 +623,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
 
                             <div className="space-y-1.5">
                                 <Label htmlFor="blockReason" className="text-xs font-medium">
-                                    Reason for Restriction
+                                    Reason for restriction
                                 </Label>
                                 <Input
                                     id="blockReason"
@@ -657,7 +652,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                                     className="gap-1.5 font-semibold"
                                 >
                                     {isLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                                    Block Connection
+                                    Block connection
                                 </Button>
                             </div>
                         </form>

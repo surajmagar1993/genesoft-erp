@@ -2,7 +2,7 @@ import { getVendors, getProducts } from "@/app/actions/finance/bills"
 import { BillForm, type BillVendor } from "@/components/finance/bill-form"
 
 export const metadata = {
-  title: "New Vendor Bill | Genesoft ERP",
+  title: "New vendor bill | Genesoft ERP",
   description: "Record a new bill from a vendor.",
 }
 

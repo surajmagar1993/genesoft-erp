@@ -8,7 +8,7 @@ import { loadVendorCreditList } from "../vendor-credit-list-data"
 import { VendorCreditDetails } from "./vendor-credit-details"
 
 export const dynamic = "force-dynamic"
-export const metadata = { title: "Vendor Credit | Genesoft ERP" }
+export const metadata = { title: "Vendor credit | Genesoft ERP" }
 
 export default async function VendorCreditPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<ListParams> }) {
     const { id } = await params

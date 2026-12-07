@@ -4,7 +4,7 @@ import { WorkflowsClient } from "./workflows-client"
 export const dynamic = "force-dynamic"
 
 export const metadata = {
-    title: "Workflow Automation | Genesoft ERP",
+    title: "Workflow automation | Genesoft ERP",
     description: "Design automated trigger-condition-action business workflows across Sales, CRM, Finance, Inventory, Support, and HR.",
 }
 

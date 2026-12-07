@@ -193,7 +193,7 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
                         <CardContent className="pt-4 pb-3">
                             <div className="flex items-center justify-between mb-1">
                                 <p className="text-xs text-amber-700 dark:text-amber-400 font-medium">
-                                    TDS Withheld ({tdsInfo.sectionCode})
+                                    TDS withheld ({tdsInfo.sectionCode})
                                 </p>
                                 <Badge variant="outline" className="text-xs bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-300">
                                     {tdsInfo.tdsRate}%
@@ -227,7 +227,7 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
                 ) : (
                     <Card className="bg-orange-500/10 border-orange-500/20 shadow-sm border-2">
                         <CardContent className="pt-4 pb-3">
-                            <p className="text-xs text-orange-700 dark:text-orange-400 font-medium mb-1">Balance Due</p>
+                            <p className="text-xs text-orange-700 dark:text-orange-400 font-medium mb-1">Balance due</p>
                             <p className="text-xl font-semibold text-orange-700 dark:text-orange-400">
                               {formatCurrency(balanceDue, bill.currency_code)}
                             </p>
@@ -238,7 +238,7 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
                 {tdsInfo ? (
                     <Card className="bg-orange-500/10 border-orange-500/20 shadow-sm border-2">
                         <CardContent className="pt-4 pb-3">
-                            <p className="text-xs text-orange-700 dark:text-orange-400 font-medium mb-1">Net Balance Due</p>
+                            <p className="text-xs text-orange-700 dark:text-orange-400 font-medium mb-1">Net balance due</p>
                             <p className="text-xl font-semibold text-orange-700 dark:text-orange-400">
                               {formatCurrency(balanceDue, bill.currency_code)}
                             </p>
@@ -247,7 +247,7 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
                 ) : (
                     <Card>
                         <CardContent className="pt-4 pb-3">
-                            <p className="text-xs text-muted-foreground font-medium mb-1">Due Date</p>
+                            <p className="text-xs text-muted-foreground font-medium mb-1">Due date</p>
                             <p className="text-xl font-semibold">{formatDate(bill.due_date)}</p>
                         </CardContent>
                     </Card>
@@ -263,12 +263,12 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
                     <Card>
                         <CardHeader className="pb-3 border-b mb-4">
                             <CardTitle className="text-base flex items-center gap-2 font-semibold">
-                                <FileText className="h-4 w-4 text-primary" /> Bill Summary
+                                <FileText className="h-4 w-4 text-muted-foreground" /> Bill summary
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4 text-sm">
                             <div className="flex justify-between items-center pb-2 border-b">
-                                <span className="text-muted-foreground flex items-center gap-1"><Calendar className="h-3 w-3" /> Bill Date</span>
+                                <span className="text-muted-foreground flex items-center gap-1"><Calendar className="h-3 w-3" /> Bill date</span>
                                 <span className="font-medium">{formatDate(bill.bill_date)}</span>
                             </div>
                             <div className="flex justify-between items-center pb-2 border-b">
@@ -287,8 +287,8 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
                                         className="w-full text-xs text-amber-700 dark:text-amber-400 border-amber-300 dark:border-amber-700 hover:bg-amber-50 dark:hover:bg-amber-950/40" 
                                         onClick={() => router.push("/finance/tds")}
                                     >
-                                        <Percent className="mr-1.5 h-3.5 w-3.5 text-amber-700 dark:text-amber-400" />
-                                        Open TDS Studio
+                                        <Percent className="mr-1.5 h-3.5 w-3.5 text-muted-foreground" />
+                                        Open TDS studio
                                     </Button>
                                 </div>
                             )}
@@ -298,7 +298,7 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
                     <Card>
                         <CardHeader className="pb-3 border-b mb-4">
                             <CardTitle className="text-base font-semibold flex items-center gap-2">
-                                <Wallet className="h-4 w-4 text-primary" /> Vendor Details
+                                <Wallet className="h-4 w-4 text-muted-foreground" /> Vendor details
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="text-sm space-y-2">
@@ -320,7 +320,7 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
                 <div className="md:col-span-2 space-y-6">
                     <Card>
                         <CardHeader>
-                            <CardTitle className="text-lg">Items & Services</CardTitle>
+                            <CardTitle className="text-lg">Items & services</CardTitle>
                         </CardHeader>
                         <CardContent className="p-0">
                             <Table>
@@ -353,7 +353,7 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
                                     <span>{formatCurrency(Number(bill.tax_amount), bill.currency_code)}</span>
                                 </div>
                                 <div className="flex justify-between w-full max-w-[260px] text-base font-medium border-t pt-2">
-                                    <span>Gross Total:</span>
+                                    <span>Gross total:</span>
                                     <span>{formatCurrency(totalBillAmount, bill.currency_code)}</span>
                                 </div>
                                 {tdsInfo && (
@@ -363,7 +363,7 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
                                             <span>- {formatCurrency(tdsAmount, bill.currency_code)}</span>
                                         </div>
                                         <div className="flex justify-between w-full max-w-[260px] text-lg font-semibold border-t pt-2">
-                                            <span>Net Payable:</span>
+                                            <span>Net payable:</span>
                                             <span className="text-emerald-700 dark:text-emerald-400">{formatCurrency(netPayable, bill.currency_code)}</span>
                                         </div>
                                     </>
@@ -380,7 +380,7 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
 
                     <Card>
                         <CardHeader>
-                            <CardTitle className="text-lg">Payment History</CardTitle>
+                            <CardTitle className="text-lg">Payment history</CardTitle>
                             <CardDescription>Records of payments made towards this bill.</CardDescription>
                         </CardHeader>
                         <CardContent>
@@ -434,14 +434,14 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
             <Dialog open={openPaymentModal} onOpenChange={setOpenPaymentModal}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Record Payment</DialogTitle>
+                        <DialogTitle>Record payment</DialogTitle>
                     </DialogHeader>
                     <form onSubmit={handleRecordPayment} className="space-y-4 py-4">
                         {tdsInfo && (
                             <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg text-xs space-y-1 text-amber-800 dark:text-amber-300">
                                 <div className="font-semibold flex items-center justify-between">
                                     <span className="flex items-center gap-1.5">
-                                        <Percent className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" />
+                                        <Percent className="h-3.5 w-3.5 text-muted-foreground" />
                                         TDS Deducted at Source (Sec {tdsInfo.sectionCode} @ {tdsInfo.tdsRate}%)
                                     </span>
                                     <span>- {formatCurrency(tdsAmount, bill.currency_code)}</span>
@@ -488,9 +488,9 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
                                     <SelectValue placeholder="Select method" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="BANK_TRANSFER">Bank Transfer</SelectItem>
-                                    <SelectItem value="CREDIT_CARD">Credit Card</SelectItem>
-                                    <SelectItem value="DEBIT_CARD">Debit Card</SelectItem>
+                                    <SelectItem value="BANK_TRANSFER">Bank transfer</SelectItem>
+                                    <SelectItem value="CREDIT_CARD">Credit card</SelectItem>
+                                    <SelectItem value="DEBIT_CARD">Debit card</SelectItem>
                                     <SelectItem value="UPI">UPI</SelectItem>
                                     <SelectItem value="CASH">Cash</SelectItem>
                                     <SelectItem value="CHEQUE">Cheque</SelectItem>
@@ -515,7 +515,7 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
                                 Cancel
                             </Button>
                             <Button type="submit" disabled={isPending}>
-                                Save Payment
+                                Save payment
                             </Button>
                         </DialogFooter>
                     </form>

@@ -115,7 +115,7 @@ export function LedgerClient({
 
     const section = (title: string, rows: AccountTotal[], extra: { label: string; value: number }[], total: number) => (
         <div className="space-y-1">
-            <h3 className="text-sm font-semibold  text-muted-foreground">{title}</h3>
+            <h3 className="text-sm font-semibold text-muted-foreground">{title}</h3>
             <Table>
                 <TableBody>
                     {rows.map((r) => (
@@ -128,7 +128,7 @@ export function LedgerClient({
                     {extra.map((e) => (
                         <TableRow key={e.label}>
                             <TableCell />
-                            <TableCell className="italic">{e.label}</TableCell>
+                            <TableCell>{e.label}</TableCell>
                             <TableCell className="text-right tabular-nums">{fmt(e.value)}</TableCell>
                         </TableRow>
                     ))}
@@ -152,7 +152,7 @@ export function LedgerClient({
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                     <h1 className="text-xl font-semibold tracking-tight flex items-center gap-2">
-                        <BookOpen className="h-6 w-6 text-primary" /> General Ledger
+                        <BookOpen className="h-6 w-6 text-primary" /> General ledger
                     </h1>
                     <p className="text-sm text-muted-foreground mt-1">
                         Double-entry books built from your invoices, bills, payments, credit notes, expenses and payroll.
@@ -167,10 +167,10 @@ export function LedgerClient({
 
             <Tabs defaultValue="balance-sheet" className="space-y-4">
                 <TabsList className="h-auto">
-                    <TabsTrigger value="balance-sheet">Balance Sheet</TabsTrigger>
-                    <TabsTrigger value="trial-balance">Trial Balance</TabsTrigger>
-                    <TabsTrigger value="account">Account Ledger</TabsTrigger>
-                    <TabsTrigger value="opening">Opening Balances</TabsTrigger>
+                    <TabsTrigger value="balance-sheet">Balance sheet</TabsTrigger>
+                    <TabsTrigger value="trial-balance">Trial balance</TabsTrigger>
+                    <TabsTrigger value="account">Account ledger</TabsTrigger>
+                    <TabsTrigger value="opening">Opening balances</TabsTrigger>
                 </TabsList>
 
                 {(["balance-sheet", "trial-balance"] as const).map((tab) => (
@@ -187,7 +187,7 @@ export function LedgerClient({
                             <Card>
                                 <CardHeader>
                                     <CardTitle className="flex items-center justify-between">
-                                        Balance Sheet <BalancedBadge ok={bs.balanced} />
+                                        Balance sheet <BalancedBadge ok={bs.balanced} />
                                     </CardTitle>
                                     <CardDescription>As of {bs.asOf}. Financial year from {bs.fiscalYearStart}.</CardDescription>
                                 </CardHeader>
@@ -214,7 +214,7 @@ export function LedgerClient({
                             <Card>
                                 <CardHeader>
                                     <CardTitle className="flex items-center justify-between">
-                                        Trial Balance <BalancedBadge ok={tb.balanced} />
+                                        Trial balance <BalancedBadge ok={tb.balanced} />
                                     </CardTitle>
                                     <CardDescription>Every account&apos;s balance as of {tb.asOf}. Total debits must equal total credits.</CardDescription>
                                 </CardHeader>
@@ -301,7 +301,7 @@ export function LedgerClient({
                                     </TableHeader>
                                     <TableBody>
                                         <TableRow>
-                                            <TableCell colSpan={5} className="italic text-muted-foreground">Opening balance</TableCell>
+                                            <TableCell colSpan={5} className="text-muted-foreground">Opening balance</TableCell>
                                             <TableCell className="text-right tabular-nums">{fmt(ledger.openingBalance)}</TableCell>
                                         </TableRow>
                                         {ledger.lines.map((l, i) => (

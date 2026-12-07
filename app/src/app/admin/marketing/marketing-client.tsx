@@ -104,7 +104,7 @@ export function MarketingClient({ initial }: { initial: MarketingOverview }) {
     return (
         <div className="space-y-6">
             <div>
-                <h1 className="text-xl font-semibold tracking-tight">Marketing Emails</h1>
+                <h1 className="text-xl font-semibold tracking-tight">Marketing emails</h1>
                 <p className="text-muted-foreground mt-1">
                     Send product news, tips and offers to users who opted in, by kind of email and by business. Every email carries an unsubscribe link and the company address.
                 </p>
@@ -120,7 +120,7 @@ export function MarketingClient({ initial }: { initial: MarketingOverview }) {
             <div className="grid gap-6 lg:grid-cols-3">
                 <Card className="lg:col-span-2">
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><Megaphone className="h-5 w-5 text-primary" /> Compose</CardTitle>
+                        <CardTitle className="flex items-center gap-2"><Megaphone className="h-5 w-5 text-muted-foreground" /> Compose</CardTitle>
                         <CardDescription>
                             Leave a blank line between paragraphs. Start a line with &ldquo;## &rdquo; for a heading or &ldquo;- &rdquo; for a bullet, wrap words in **two stars** for bold; links are made clickable. {"{{first_name}}"} is the person&apos;s first name. The subject is also the headline.
                         </CardDescription>
@@ -199,7 +199,7 @@ export function MarketingClient({ initial }: { initial: MarketingOverview }) {
                             <ChipGroup label="Businesses" options={tenantOptions} selected={tenantIds} onToggle={(v) => toggle(tenantIds, setTenantIds, v)} />
                         )}
                         <div className="rounded-lg border bg-muted/40 p-3">
-                            <p className="text-3xl font-semibold">{subscriberCount}</p>
+                            <p className="text-2xl font-semibold">{subscriberCount}</p>
                             <p className="text-sm text-muted-foreground">will get this email</p>
                         </div>
                         <p className="text-xs text-muted-foreground">

@@ -76,7 +76,7 @@ export default function LeadsClient({ initialLeads, total, page, pageSize }: Pro
     }, [searchQuery])
 
     const scoreColor = (score: number) =>
-        score >= 80 ? "text-emerald-400" : score >= 50 ? "text-amber-400" : "text-red-400"
+        score >= 80 ? "text-emerald-700 dark:text-emerald-400" : score >= 50 ? "text-amber-700 dark:text-amber-400" : "text-red-700 dark:text-red-400"
 
     const handleDelete = (id: string) => {
         setPendingId(id)
@@ -97,7 +97,7 @@ export default function LeadsClient({ initialLeads, total, page, pageSize }: Pro
     }
 
     return (
-        <div className="space-y-6 animate-in fade-in duration-700">
+        <div className="space-y-6">
             <PageHeader 
                 title="Leads" 
                 description="People and businesses who might buy from you"
@@ -160,7 +160,7 @@ export default function LeadsClient({ initialLeads, total, page, pageSize }: Pro
             <Card>
                 <CardHeader className="pb-3">
                     <div className="flex items-center justify-between">
-                        <CardTitle className="text-base">All Leads</CardTitle>
+                        <CardTitle className="text-base">All leads</CardTitle>
                         <CardDescription>{total} leads found</CardDescription>
                     </div>
                 </CardHeader>
@@ -227,7 +227,7 @@ export default function LeadsClient({ initialLeads, total, page, pageSize }: Pro
                                                     </DropdownMenuItem>
                                                     {lead.status !== "CONVERTED" && lead.status !== "LOST" && (
                                                         <DropdownMenuItem onClick={() => handleConvert(lead.id)}>
-                                                            <ArrowRightCircle className="mr-2 h-4 w-4" />Convert to Deal
+                                                            <ArrowRightCircle className="mr-2 h-4 w-4" />Convert to deal
                                                         </DropdownMenuItem>
                                                     )}
                                                     <DropdownMenuSeparator />

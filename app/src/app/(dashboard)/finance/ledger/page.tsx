@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic"
 export const maxDuration = 300
 
 export const metadata = {
-    title: "General Ledger | Genesoft ERP",
+    title: "General ledger | Genesoft ERP",
 }
 
 export default async function LedgerPage() {

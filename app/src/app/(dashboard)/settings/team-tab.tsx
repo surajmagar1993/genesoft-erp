@@ -206,7 +206,7 @@ export default function TeamTab({ initialMembers, invites, planModules = {} }: {
             <Card>
                 <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="space-y-1.5">
-                        <CardTitle>Team & Access</CardTitle>
+                        <CardTitle>Team & access</CardTitle>
                         <CardDescription>
                             Invite people and choose which modules each person can use. Deactivated members are signed out and can&apos;t log in.
                         </CardDescription>

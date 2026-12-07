@@ -19,7 +19,7 @@ import {
     Sparkles, 
     Layers, 
     Activity,
-    Loader2
+    Loader2, X
 } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -247,7 +247,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                         className="gap-1.5 text-xs font-semibold"
                     >
                         <Edit3 className="h-3.5 w-3.5" />
-                        Edit Profile
+                        Edit profile
                     </Button>
                     <Button 
                         variant="outline" 
@@ -257,7 +257,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                         className="gap-1.5 text-xs font-semibold"
                     >
                         <Calendar className="h-3.5 w-3.5" />
-                        Extend Trial (+7d)
+                        Extend trial by 7 days
                     </Button>
                     <Button 
                         variant={tenant.isActive ? "destructive" : "default"}
@@ -285,59 +285,51 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
 
             {/* KPI Metric Cards */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
+                <Card className="border-primary/10 shadow-sm bg-card">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground">Revenue Billed</div>
+                            <div className="text-xs font-semibold text-muted-foreground">Revenue billed</div>
                             <div className="text-xl font-semibold mt-1 text-foreground">
                                 {formatCurrency(tenant.totalRevenue, tenant.currencyCode)}
                             </div>
                         </div>
-                        <div className="h-10 w-10 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
-                            <CreditCard className="h-5 w-5" />
-                        </div>
+                        <CreditCard className="h-5 w-5 text-muted-foreground" />
                     </CardContent>
                 </Card>
 
-                <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
+                <Card className="border-primary/10 shadow-sm bg-card">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground">Total Invoices</div>
+                            <div className="text-xs font-semibold text-muted-foreground">Total invoices</div>
                             <div className="text-xl font-semibold mt-1 text-foreground">
                                 {tenant._count?.invoices || 0}
                             </div>
                         </div>
-                        <div className="h-10 w-10 rounded-lg bg-blue-500/10 text-blue-700 dark:text-blue-400 flex items-center justify-center">
-                            <Receipt className="h-5 w-5" />
-                        </div>
+                        <Receipt className="h-5 w-5 text-muted-foreground" />
                     </CardContent>
                 </Card>
 
-                <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
+                <Card className="border-primary/10 shadow-sm bg-card">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground">Contacts / Leads</div>
+                            <div className="text-xs font-semibold text-muted-foreground">Contacts / leads</div>
                             <div className="text-xl font-semibold mt-1 text-foreground">
                                 {tenant._count?.contacts || 0}
                             </div>
                         </div>
-                        <div className="h-10 w-10 rounded-lg bg-purple-500/10 text-purple-700 dark:text-purple-400 flex items-center justify-center">
-                            <Users className="h-5 w-5" />
-                        </div>
+                        <Users className="h-5 w-5 text-muted-foreground" />
                     </CardContent>
                 </Card>
 
-                <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
+                <Card className="border-primary/10 shadow-sm bg-card">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground">Active Users</div>
+                            <div className="text-xs font-semibold text-muted-foreground">Active users</div>
                             <div className="text-xl font-semibold mt-1 text-foreground">
                                 {tenant._count?.users || 0}
                             </div>
                         </div>
-                        <div className="h-10 w-10 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-400 flex items-center justify-center">
-                            <Shield className="h-5 w-5" />
-                        </div>
+                        <Shield className="h-5 w-5 text-muted-foreground" />
                     </CardContent>
                 </Card>
             </div>
@@ -352,7 +344,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                             : "border-transparent text-muted-foreground hover:text-foreground"
                     }`}
                 >
-                    Overview & Settings
+                    Overview & settings
                 </button>
                 <button
                     onClick={() => setActiveTab("users")}
@@ -362,7 +354,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                             : "border-transparent text-muted-foreground hover:text-foreground"
                     }`}
                 >
-                    Team Members ({tenant.users?.length || 0})
+                    Team members ({tenant.users?.length || 0})
                 </button>
                 <button
                     onClick={() => setActiveTab("records")}
@@ -372,7 +364,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                             : "border-transparent text-muted-foreground hover:text-foreground"
                     }`}
                 >
-                    Business Footprint
+                    Business footprint
                 </button>
                 <button
                     onClick={() => setActiveTab("audit")}
@@ -400,24 +392,24 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
             {activeTab === "overview" && (
                 <div className="space-y-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
+                        <Card className="border-primary/10 shadow-sm bg-card">
                             <CardHeader className="bg-muted/20 border-b pb-3">
                                 <CardTitle className="text-base flex items-center gap-2">
-                                    <Building2 className="h-4 w-4 text-primary" />
-                                    Organization Profile
+                                    <Building2 className="h-4 w-4 text-muted-foreground" />
+                                    Organization profile
                                 </CardTitle>
                             </CardHeader>
                             <CardContent className="pt-4 space-y-3 text-sm">
                                 <div className="flex justify-between py-1.5 border-b border-border/50">
-                                    <span className="text-muted-foreground">Entity Name</span>
+                                    <span className="text-muted-foreground">Entity name</span>
                                     <span className="font-semibold">{tenant.name}</span>
                                 </div>
                                 <div className="flex justify-between py-1.5 border-b border-border/50">
-                                    <span className="text-muted-foreground">Domain Identifier</span>
+                                    <span className="text-muted-foreground">Domain identifier</span>
                                     <span className="font-mono text-xs">{tenant.domain || "Standard Tenant Subdomain"}</span>
                                 </div>
                                 <div className="flex justify-between py-1.5 border-b border-border/50">
-                                    <span className="text-muted-foreground">Official Email</span>
+                                    <span className="text-muted-foreground">Official email</span>
                                     <span>{tenant.email || "Not specified"}</span>
                                 </div>
                                 <div className="flex justify-between py-1.5 border-b border-border/50">
@@ -431,16 +423,16 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                             </CardContent>
                         </Card>
 
-                        <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
+                        <Card className="border-primary/10 shadow-sm bg-card">
                             <CardHeader className="bg-muted/20 border-b pb-3">
                                 <CardTitle className="text-base flex items-center gap-2">
-                                    <Sparkles className="h-4 w-4 text-primary" />
-                                    Subscription & Regional Compliance
+                                    <Sparkles className="h-4 w-4 text-muted-foreground" />
+                                    Subscription & regional compliance
                                 </CardTitle>
                             </CardHeader>
                             <CardContent className="pt-4 space-y-3 text-sm">
                                 <div className="flex justify-between py-1.5 border-b border-border/50 items-center">
-                                    <span className="text-muted-foreground">Current Plan</span>
+                                    <span className="text-muted-foreground">Current plan</span>
                                     <div className="flex items-center gap-2">
                                         <Badge variant="outline" className="font-semibold">{tenant.plan}</Badge>
                                         <select
@@ -458,39 +450,39 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                     </div>
                                 </div>
                                 <div className="flex justify-between py-1.5 border-b border-border/50">
-                                    <span className="text-muted-foreground">Billing Cycle</span>
+                                    <span className="text-muted-foreground">Billing cycle</span>
                                     <span className="font-semibold">{subMeta.billingCycle || "MONTHLY"}</span>
                                 </div>
                                 <div className="flex justify-between py-1.5 border-b border-border/50">
-                                    <span className="text-muted-foreground">Period Renewal</span>
+                                    <span className="text-muted-foreground">Period renewal</span>
                                     <span className="font-medium">
-                                        {subMeta.currentPeriodEnd ? format(inZone(subMeta.currentPeriodEnd), "MMM d, yyyy") : "Active Continuous"}
+                                        {subMeta.currentPeriodEnd ? format(inZone(subMeta.currentPeriodEnd), "MMM d, yyyy") : "No end date"}
                                     </span>
                                 </div>
                                 {subMeta.scheduledDowngrade && (
                                     <div className="flex justify-between py-1.5 border-b border-border/50 bg-amber-500/10 px-2 rounded">
-                                        <span className="text-amber-700 dark:text-amber-400 font-medium">Scheduled Downgrade</span>
+                                        <span className="text-amber-700 dark:text-amber-400 font-medium">Scheduled downgrade</span>
                                         <span className="text-xs font-semibold text-amber-700 dark:text-amber-400">
                                             To {subMeta.scheduledDowngrade.targetPlan ?? subMeta.scheduledDowngrade.plan} on {format(inZone(subMeta.scheduledDowngrade.effectiveDate ?? ""), "MMM d, yyyy")}
                                         </span>
                                     </div>
                                 )}
                                 <div className="flex justify-between py-1.5 border-b border-border/50">
-                                    <span className="text-muted-foreground">Country Jurisdiction</span>
+                                    <span className="text-muted-foreground">Country jurisdiction</span>
                                     <span className="font-semibold">{tenant.countryCode}</span>
                                 </div>
                                 <div className="flex justify-between py-1.5 border-b border-border/50">
-                                    <span className="text-muted-foreground">Base Currency</span>
+                                    <span className="text-muted-foreground">Base currency</span>
                                     <span className="font-semibold">{tenant.currencyCode}</span>
                                 </div>
                                 <div className="flex justify-between py-1.5 border-b border-border/50">
-                                    <span className="text-muted-foreground">Fiscal Year Start Month</span>
-                                    <span>Month {tenant.fiscalYearStart || 4}</span>
+                                    <span className="text-muted-foreground">Fiscal year start month</span>
+                                    <span>{tenant.fiscalYearStart ? new Date(2000, tenant.fiscalYearStart - 1, 1).toLocaleString("en", { month: "long" }) : "Not set"}</span>
                                 </div>
                                 <div className="flex justify-between py-1.5 border-b border-border/50">
-                                    <span className="text-muted-foreground">Trial Expiration</span>
-                                    <span className="font-medium text-amber-700 dark:text-amber-400">
-                                        {tenant.trialEndsAt ? format(inZone(tenant.trialEndsAt), "MMM d, yyyy (h:mm a)") : "No active trial expiration"}
+                                    <span className="text-muted-foreground">Trial expiration</span>
+                                    <span className={tenant.trialEndsAt ? "font-medium text-amber-700 dark:text-amber-400" : "font-medium"}>
+                                        {tenant.trialEndsAt ? format(inZone(tenant.trialEndsAt), "MMM d, yyyy (h:mm a)") : "No trial"}
                                     </span>
                                 </div>
                             </CardContent>
@@ -498,12 +490,12 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                     </div>
 
                     {/* Platform Subscription Invoices & Billing History */}
-                    <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur overflow-hidden">
+                    <Card className="border-primary/10 shadow-sm bg-card overflow-hidden">
                         <CardHeader className="bg-muted/20 border-b pb-3 flex flex-row items-center justify-between">
                             <div>
                                 <CardTitle className="text-base flex items-center gap-2">
-                                    <Receipt className="h-4 w-4 text-primary" />
-                                    Platform Subscription Invoices & Receipts
+                                    <Receipt className="h-4 w-4 text-muted-foreground" />
+                                    Platform subscription invoices & receipts
                                 </CardTitle>
                                 <CardDescription>
                                     Super Admin platform billing records, automated B2B receipts, and proration audit slips
@@ -515,7 +507,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                 className="gap-1.5 font-semibold text-xs h-8"
                             >
                                 <PlusCircle className="h-3.5 w-3.5" />
-                                Issue Platform Invoice
+                                Issue platform invoice
                             </Button>
                         </CardHeader>
                         <CardContent className="p-0">
@@ -525,9 +517,9 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                         <TableRow>
                                             <TableHead>Invoice #</TableHead>
                                             <TableHead>Date</TableHead>
-                                            <TableHead>Plan & Cycle</TableHead>
-                                            <TableHead>Subtotal / Tax</TableHead>
-                                            <TableHead>Total Paid</TableHead>
+                                            <TableHead>Plan & cycle</TableHead>
+                                            <TableHead>Subtotal / tax</TableHead>
+                                            <TableHead>Total paid</TableHead>
                                             <TableHead>Status</TableHead>
                                             <TableHead className="text-right">Action</TableHead>
                                         </TableRow>
@@ -577,7 +569,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                                             }}
                                                         >
                                                             <FileText className="h-3 w-3" />
-                                                            View Slip
+                                                            View slip
                                                         </Button>
                                                         <Button
                                                             variant="ghost"
@@ -608,11 +600,11 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
 
             {/* Tab 2: Team Members & Users */}
             {activeTab === "users" && (
-                <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur overflow-hidden">
+                <Card className="border-primary/10 shadow-sm bg-card overflow-hidden">
                     <CardHeader className="bg-muted/20 border-b pb-3">
                         <CardTitle className="text-base flex items-center gap-2">
-                            <Users className="h-4 w-4 text-primary" />
-                            Registered User Accounts
+                            <Users className="h-4 w-4 text-muted-foreground" />
+                            Registered user accounts
                         </CardTitle>
                         <CardDescription>
                             Users granted access credentials to this tenant workspace.
@@ -626,7 +618,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                     <TableHead>Email</TableHead>
                                     <TableHead>Role</TableHead>
                                     <TableHead>Status</TableHead>
-                                    <TableHead>Joined Date</TableHead>
+                                    <TableHead>Joined date</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -671,10 +663,10 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
             {/* Tab 3: Business Records & Footprint */}
             {activeTab === "records" && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
+                    <Card className="border-primary/10 shadow-sm bg-card">
                         <CardHeader className="pb-2">
                             <CardTitle className="text-sm font-semibold flex items-center justify-between">
-                                <span>Sales Quotations</span>
+                                <span>Sales quotations</span>
                                 <FileText className="h-4 w-4 text-muted-foreground" />
                             </CardTitle>
                         </CardHeader>
@@ -684,10 +676,10 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                         </CardContent>
                     </Card>
 
-                    <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
+                    <Card className="border-primary/10 shadow-sm bg-card">
                         <CardHeader className="pb-2">
                             <CardTitle className="text-sm font-semibold flex items-center justify-between">
-                                <span>Sales Orders</span>
+                                <span>Sales orders</span>
                                 <Receipt className="h-4 w-4 text-muted-foreground" />
                             </CardTitle>
                         </CardHeader>
@@ -697,10 +689,10 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                         </CardContent>
                     </Card>
 
-                    <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
+                    <Card className="border-primary/10 shadow-sm bg-card">
                         <CardHeader className="pb-2">
                             <CardTitle className="text-sm font-semibold flex items-center justify-between">
-                                <span>Products & Catalog</span>
+                                <span>Products & catalog</span>
                                 <Layers className="h-4 w-4 text-muted-foreground" />
                             </CardTitle>
                         </CardHeader>
@@ -710,7 +702,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                         </CardContent>
                     </Card>
 
-                    <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
+                    <Card className="border-primary/10 shadow-sm bg-card">
                         <CardHeader className="pb-2">
                             <CardTitle className="text-sm font-semibold flex items-center justify-between">
                                 <span>Vendor Bills (AP)</span>
@@ -723,10 +715,10 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                         </CardContent>
                     </Card>
 
-                    <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
+                    <Card className="border-primary/10 shadow-sm bg-card">
                         <CardHeader className="pb-2">
                             <CardTitle className="text-sm font-semibold flex items-center justify-between">
-                                <span>Support Tickets</span>
+                                <span>Support tickets</span>
                                 <Activity className="h-4 w-4 text-muted-foreground" />
                             </CardTitle>
                         </CardHeader>
@@ -740,10 +732,10 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
 
             {/* Tab 4: Governance Audit Trail */}
             {activeTab === "audit" && (
-                <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur overflow-hidden">
+                <Card className="border-primary/10 shadow-sm bg-card overflow-hidden">
                     <CardHeader className="bg-muted/20 border-b pb-3">
                         <CardTitle className="text-base flex items-center gap-2">
-                            <Shield className="h-4 w-4 text-primary" />
+                            <Shield className="h-4 w-4 text-muted-foreground" />
                             Super Admin actions on this business
                         </CardTitle>
                         <CardDescription>
@@ -756,8 +748,8 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                 <TableRow>
                                     <TableHead>Timestamp</TableHead>
                                     <TableHead>Action</TableHead>
-                                    <TableHead>Admin Email</TableHead>
-                                    <TableHead>Metadata Details</TableHead>
+                                    <TableHead>Admin email</TableHead>
+                                    <TableHead>Metadata details</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -795,7 +787,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
 
             {/* Tab 5: the business's own activity log (Settings → Activity log for its admins) */}
             {activeTab === "activity" && (
-                <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur overflow-hidden">
+                <Card className="border-primary/10 shadow-sm bg-card overflow-hidden">
                     <CardHeader className="bg-muted/20 border-b pb-3">
                         <CardTitle className="text-base">Client activity</CardTitle>
                         <CardDescription>What this business&apos;s own people did: plan and billing, team and access, settings, deletes, payroll and exports.</CardDescription>
@@ -808,25 +800,26 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
 
             {/* Modal / Dialog for Editing Tenant Profile */}
                 <Dialog open={isEditOpen} onOpenChange={(open) => { if (!open) setIsEditOpen(false) }}>
-                    <DialogContent showCloseButton={false} className="block bg-card border border-primary/20 rounded-xl shadow-2xl sm:max-w-lg p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+                    <DialogContent showCloseButton={false} className="block bg-card border border-primary/20 rounded-xl shadow-sm sm:max-w-lg p-6 space-y-4 max-h-[90vh] overflow-y-auto">
                         <div className="flex items-center justify-between border-b pb-3">
                             <DialogTitle className="text-lg font-semibold flex items-center gap-2">
-                                <Building2 className="h-5 w-5 text-primary" />
-                                Edit Business Profile
+                                <Building2 className="h-5 w-5 text-muted-foreground" />
+                                Edit business profile
                             </DialogTitle>
                             <Button 
                                 variant="ghost" 
                                 size="sm" 
                                 onClick={() => setIsEditOpen(false)}
                                 className="h-7 w-7 p-0"
+                            aria-label="Close"
                             >
-                                ✕
+                                <X className="h-4 w-4" />
                             </Button>
                         </div>
 
                         <form onSubmit={handleSaveEdit} className="space-y-4">
                             <div className="space-y-1.5">
-                                <Label htmlFor="editName" className="text-xs font-medium">Business Name</Label>
+                                <Label htmlFor="editName" className="text-xs font-medium">Business name</Label>
                                 <Input
                                     id="editName"
                                     required
@@ -839,7 +832,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
 
                             <div className="grid grid-cols-2 gap-3">
                                 <div className="space-y-1.5">
-                                    <Label htmlFor="editDomain" className="text-xs font-medium">Domain / Subdomain</Label>
+                                    <Label htmlFor="editDomain" className="text-xs font-medium">Domain / subdomain</Label>
                                     <Input
                                         id="editDomain"
                                         value={editForm.domain}
@@ -849,7 +842,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <Label htmlFor="editEmail" className="text-xs font-medium">Contact Email</Label>
+                                    <Label htmlFor="editEmail" className="text-xs font-medium">Contact email</Label>
                                     <Input
                                         id="editEmail"
                                         type="email"
@@ -886,7 +879,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
 
                             <div className="grid grid-cols-2 gap-3">
                                 <div className="space-y-1.5">
-                                    <Label htmlFor="editCountry" className="text-xs font-medium">Country Code</Label>
+                                    <Label htmlFor="editCountry" className="text-xs font-medium">Country code</Label>
                                     <Input
                                         id="editCountry"
                                         value={editForm.countryCode}
@@ -896,7 +889,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <Label htmlFor="editCurrency" className="text-xs font-medium">Currency Code</Label>
+                                    <Label htmlFor="editCurrency" className="text-xs font-medium">Currency code</Label>
                                     <Input
                                         id="editCurrency"
                                         value={editForm.currencyCode}
@@ -908,7 +901,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                             </div>
 
                             <div className="space-y-1.5">
-                                <Label htmlFor="editPlan" className="text-xs font-medium">Subscription Tier</Label>
+                                <Label htmlFor="editPlan" className="text-xs font-medium">Subscription tier</Label>
                                 <select
                                     id="editPlan"
                                     value={editForm.plan}
@@ -939,7 +932,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                     className="gap-1.5 font-semibold"
                                 >
                                     {isLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                                    Save Changes
+                                    Save changes
                                 </Button>
                             </div>
                         </form>
@@ -948,25 +941,26 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
 
             {/* Issue Platform Invoice Modal */}
                 <Dialog open={isInvoicingOpen} onOpenChange={(open) => { if (!open) setIsInvoicingOpen(false) }}>
-                    <DialogContent showCloseButton={false} className="block bg-card border border-border/80 rounded-xl sm:max-w-md p-6 shadow-2xl space-y-4">
+                    <DialogContent showCloseButton={false} className="block bg-card border border-border/80 rounded-xl sm:max-w-md p-6 shadow-sm space-y-4">
                         <div className="flex items-center justify-between border-b pb-3">
                             <DialogTitle className="text-lg font-semibold flex items-center gap-2">
-                                <Receipt className="h-5 w-5 text-primary" />
-                                Issue Platform Subscription Invoice
+                                <Receipt className="h-5 w-5 text-muted-foreground" />
+                                Issue platform subscription invoice
                             </DialogTitle>
                             <Button 
                                 variant="ghost" 
                                 size="sm" 
                                 onClick={() => setIsInvoicingOpen(false)}
                                 className="h-7 w-7 p-0"
+                            aria-label="Close"
                             >
-                                ✕
+                                <X className="h-4 w-4" />
                             </Button>
                         </div>
 
                         <div className="space-y-4">
                             <div className="space-y-1.5">
-                                <Label htmlFor="invoiceTier" className="text-xs font-medium">Subscription Tier</Label>
+                                <Label htmlFor="invoiceTier" className="text-xs font-medium">Subscription tier</Label>
                                 <select
                                     id="invoiceTier"
                                     value={invoiceTier}
@@ -981,7 +975,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                             </div>
 
                             <div className="space-y-1.5">
-                                <Label htmlFor="invoiceCycle" className="text-xs font-medium">Billing Frequency</Label>
+                                <Label htmlFor="invoiceCycle" className="text-xs font-medium">Billing frequency</Label>
                                 <select
                                     id="invoiceCycle"
                                     value={invoiceCycle}
@@ -1029,22 +1023,23 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
             {/* View Receipt Slip Modal */}
             {isReceiptOpen && selectedInvoice && (
                 <Dialog open={true} onOpenChange={(open) => { if (!open) setIsReceiptOpen(false) }}>
-                    <DialogContent showCloseButton={false} className="block bg-card border border-border/80 rounded-xl sm:max-w-lg p-6 shadow-2xl space-y-4">
+                    <DialogContent showCloseButton={false} className="block bg-card border border-border/80 rounded-xl sm:max-w-lg p-6 shadow-sm space-y-4">
                         <div className="flex items-center justify-between border-b pb-3">
                             <div>
                                 <DialogTitle className="text-lg font-semibold flex items-center gap-2">
-                                    <Receipt className="h-5 w-5 text-primary" />
+                                    <Receipt className="h-5 w-5 text-muted-foreground" />
                                     {selectedInvoice.invoiceNumber}
                                 </DialogTitle>
-                                <p className="text-xs text-muted-foreground">Official Platform B2B Subscription Slip</p>
+                                <p className="text-xs text-muted-foreground">Official platform B2B subscription slip</p>
                             </div>
                             <Button 
                                 variant="ghost" 
                                 size="sm" 
                                 onClick={() => setIsReceiptOpen(false)}
                                 className="h-7 w-7 p-0"
+                            aria-label="Close"
                             >
-                                ✕
+                                <X className="h-4 w-4" />
                             </Button>
                         </div>
 
@@ -1070,7 +1065,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                 <span>{selectedInvoice.currency} {Number(selectedInvoice.taxAmount).toFixed(2)}</span>
                             </div>
                             <div className="flex justify-between py-1.5 font-semibold text-sm text-foreground">
-                                <span>Total Paid:</span>
+                                <span>Total paid:</span>
                                 <span className="text-primary">{selectedInvoice.currency} {Number(selectedInvoice.total).toFixed(2)}</span>
                             </div>
                         </div>
@@ -1091,7 +1086,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                 className="gap-1.5 font-semibold"
                             >
                                 <Printer className="h-3.5 w-3.5" />
-                                Print / Save PDF
+                                Print / save PDF
                             </Button>
                         </div>
                     </DialogContent>

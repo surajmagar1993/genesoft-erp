@@ -307,7 +307,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
 <h3 id="sec-basic" className="text-base font-semibold">1. Basic Info</h3>
                             {/* Customer Type */}
                             <div className="space-y-2">
-                                <Label>Customer Type</Label>
+                                <Label>Customer type</Label>
                                 <div className="flex gap-2" role="group" aria-label="Customer type">
                                     {(["INDIVIDUAL", "COMPANY"] as const).map((t) => (
                                         <Button
@@ -327,7 +327,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
 
                             {form.type === "COMPANY" ? (
                                 <div className="space-y-2">
-                                    <Label htmlFor="companyName">Company Name <span className="text-red-700 dark:text-red-400">*</span></Label>
+                                    <Label htmlFor="companyName">Company name <span className="text-red-700 dark:text-red-400">*</span></Label>
                                     <Input
                                         id="companyName"
                                         value={form.companyName}
@@ -338,7 +338,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                             ) : (
                                 <div className="grid grid-cols-2 gap-4">
                                     <div className="space-y-2">
-                                        <Label htmlFor="firstName">First Name <span className="text-red-700 dark:text-red-400">*</span></Label>
+                                        <Label htmlFor="firstName">First name <span className="text-red-700 dark:text-red-400">*</span></Label>
                                         <Input
                                             id="firstName"
                                             value={form.firstName}
@@ -346,7 +346,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                                         />
                                     </div>
                                     <div className="space-y-2">
-                                        <Label htmlFor="lastName">Last Name</Label>
+                                        <Label htmlFor="lastName">Last name</Label>
                                         <Input
                                             id="lastName"
                                             value={form.lastName}
@@ -368,7 +368,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="customerGroup">Customer Group</Label>
+                                    <Label htmlFor="customerGroup">Customer group</Label>
                                     <Select value={form.customerGroup} onValueChange={(v) => update("customerGroup", v)}>
                                         <SelectTrigger id="customerGroup" className="w-full">
                                             {/* Label given directly: the closed list doesn't fill it on this page */}
@@ -438,10 +438,10 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                         <section aria-labelledby="sec-tax" className="rounded-lg border bg-card p-4 sm:p-6 space-y-6">
 <h3 id="sec-tax" className="text-base font-semibold">2. Tax &amp; Compliance</h3>
                             <div className="space-y-2 mb-6">
-                                <Label htmlFor="taxCountry">Tax Country</Label>
+                                <Label htmlFor="taxCountry">Tax country</Label>
                                 <Select value={form.countryCode} onValueChange={(v) => update("countryCode", v)}>
                                     <SelectTrigger id="taxCountry" className="w-full sm:w-[280px]">
-                                        <SelectValue placeholder="Select Country" />
+                                        <SelectValue placeholder="Select country" />
                                     </SelectTrigger>
                                     <SelectContent>
                                         {COUNTRIES.map((c) => (
@@ -473,7 +473,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                                             <Input id="cin" value={form.cin} onChange={(e) => update("cin", e.target.value)} />
                                         </div>
                                         <div className="space-y-2">
-                                            <Label htmlFor="msmeUdyam">MSME / Udyam No</Label>
+                                            <Label htmlFor="msmeUdyam">MSME / Udyam no</Label>
                                             <Input id="msmeUdyam" value={form.msmeUdyam} onChange={(e) => update("msmeUdyam", e.target.value)} />
                                         </div>
                                     </>
@@ -486,7 +486,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                                             <Input id="trn" value={form.trn} onChange={(e) => update("trn", e.target.value)} placeholder="Enter TRN" />
                                         </div>
                                         <div className="space-y-2">
-                                            <Label htmlFor="tradeLicense">Trade License Number</Label>
+                                            <Label htmlFor="tradeLicense">Trade license number</Label>
                                             <Input id="tradeLicense" value={form.tradeLicense} onChange={(e) => update("tradeLicense", e.target.value)} />
                                         </div>
                                     </>
@@ -495,11 +495,11 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                                 {form.countryCode === "SA" && (
                                     <>
                                         <div className="space-y-2">
-                                            <Label htmlFor="vatNumberKsa">VAT Number</Label>
+                                            <Label htmlFor="vatNumberKsa">VAT number</Label>
                                             <Input id="vatNumberKsa" value={form.vatNumberKsa} onChange={(e) => update("vatNumberKsa", e.target.value)} placeholder="Enter 15-digit VAT number" className="font-mono" />
                                         </div>
                                         <div className="space-y-2">
-                                            <Label htmlFor="crNumber">CR Number</Label>
+                                            <Label htmlFor="crNumber">CR number</Label>
                                             <Input id="crNumber" value={form.crNumber} onChange={(e) => update("crNumber", e.target.value)} placeholder="Enter commercial registration number" className="font-mono" />
                                         </div>
                                     </>
@@ -526,7 +526,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                                 <div className="flex items-center justify-between p-4 bg-muted/30 rounded-lg border">
                                     <div className="space-y-0.5">
                                         <div className="flex items-center gap-2">
-                                            <Label htmlFor="isTaxExempt" className="text-base font-medium cursor-pointer">Tax Exemption Status</Label>
+                                            <Label htmlFor="isTaxExempt" className="text-base font-medium cursor-pointer">Tax exemption status</Label>
                                             {form.isTaxExempt && <Badge variant="secondary" className="bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200">Exempt (0.00%)</Badge>}
                                         </div>
                                         <p className="text-xs text-muted-foreground">
@@ -541,9 +541,9 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                                 </div>
 
                                 {form.isTaxExempt && (
-                                    <div className="grid grid-cols-2 gap-4 p-4 bg-emerald-50/50 border border-emerald-200/60 rounded-lg animate-in fade-in-50 duration-200">
+                                    <div className="grid grid-cols-2 gap-4 p-4 bg-emerald-50/50 border border-emerald-200/60 rounded-lg">
                                         <div className="space-y-2">
-                                            <Label htmlFor="taxExemptionReason">Exemption Category / Reason</Label>
+                                            <Label htmlFor="taxExemptionReason">Exemption category / reason</Label>
                                             <Select
                                                 value={form.taxExemptionReason}
                                                 onValueChange={(v) => update("taxExemptionReason", v)}
@@ -562,7 +562,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                                         </div>
 
                                         <div className="space-y-2">
-                                            <Label htmlFor="taxExemptionCertificate">Certificate / LUT / Registration Ref</Label>
+                                            <Label htmlFor="taxExemptionCertificate">Certificate / LUT / registration ref</Label>
                                             <Input
                                                 id="taxExemptionCertificate"
                                                 className="bg-background"
@@ -583,7 +583,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                         <section aria-labelledby="sec-address" className="rounded-lg border bg-card p-4 sm:p-6 space-y-4">
 <h3 id="sec-address" className="text-base font-semibold">3. Address</h3>
                             <div className="space-y-2">
-                                <Label htmlFor="billingStreet">Street Address</Label>
+                                <Label htmlFor="billingStreet">Street address</Label>
                                 <Input
                                     id="billingStreet"
                                     value={form.billingStreet}
@@ -614,7 +614,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label htmlFor="billingState">State / Province</Label>
+                                    <Label htmlFor="billingState">State / province</Label>
                                     <AutoSuggestInput
                                         id="billingState"
                                         value={form.billingState}
@@ -651,7 +651,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label htmlFor="billingZip">ZIP / Postal Code</Label>
+                                    <Label htmlFor="billingZip">ZIP / postal code</Label>
                                     <Input
                                         id="billingZip"
                                         value={form.billingZip}
@@ -691,10 +691,10 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
 <h3 id="sec-financial" className="text-base font-semibold">4. Financial Details</h3>
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <Label htmlFor="currencyCode">Base Currency</Label>
+                                    <Label htmlFor="currencyCode">Base currency</Label>
                                     <Select value={form.currencyCode} onValueChange={(v) => update("currencyCode", v)}>
                                         <SelectTrigger id="currencyCode">
-                                            <SelectValue placeholder="Select Currency" />
+                                            <SelectValue placeholder="Select currency" />
                                         </SelectTrigger>
                                         <SelectContent>
                                             <SelectItem value="INR">₹ (INR) Indian Rupee</SelectItem>
@@ -711,7 +711,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                                     </Select>
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="creditLimit">Credit Limit</Label>
+                                    <Label htmlFor="creditLimit">Credit limit</Label>
                                     <Input
                                         id="creditLimit"
                                         type="number"
@@ -722,7 +722,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                                 </div>
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="notes">Internal Notes</Label>
+                                <Label htmlFor="notes">Internal notes</Label>
                                 <textarea
                                     id="notes"
                                     className="flex min-h-[120px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
@@ -735,7 +735,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
             </div>
 
             {/* Save stays at the bottom of the screen while scrolling */}
-            <div className="sticky bottom-0 -mx-3 sm:-mx-4 md:-mx-6 border-t bg-background/95 backdrop-blur px-3 sm:px-4 md:px-6 py-3 flex justify-end gap-3">
+            <div className="sticky bottom-0 -mx-3 sm:-mx-4 md:-mx-6 border-t bg-background px-3 sm:px-4 md:px-6 py-3 flex justify-end gap-3">
                 <Button variant="outline" onClick={() => leave("/crm/contacts")} disabled={isSubmitting}>Cancel</Button>
                 <Button onClick={handleSave} disabled={isSubmitting}>
                     {isSubmitting ? "Saving..." : mode === "create" ? "Save Customer" : "Save Changes"}

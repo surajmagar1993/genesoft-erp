@@ -24,13 +24,13 @@ import { deleteDeal, updateDeal, type Deal, type DealStage } from "@/app/actions
 import { toast } from "sonner"
 import { RequireRole } from "@/components/auth/role-context"
 
-const stages: { key: DealStage; label: string; color: string; dotColor: string }[] = [
-    { key: "PROSPECTING", label: "Prospecting", color: "from-slate-500 to-slate-600", dotColor: "bg-slate-500" },
-    { key: "QUALIFICATION", label: "Qualification", color: "from-blue-500 to-blue-600", dotColor: "bg-blue-500" },
-    { key: "PROPOSAL", label: "Proposal", color: "from-indigo-500 to-purple-600", dotColor: "bg-purple-500" },
-    { key: "NEGOTIATION", label: "Negotiation", color: "from-amber-500 to-orange-600", dotColor: "bg-amber-500" },
-    { key: "CLOSED_WON", label: "Closed Won", color: "from-emerald-500 to-green-600", dotColor: "bg-emerald-500" },
-    { key: "CLOSED_LOST", label: "Closed Lost", color: "from-red-500 to-red-600", dotColor: "bg-red-500" },
+const stages: { key: DealStage; label: string; dotColor: string }[] = [
+    { key: "PROSPECTING", label: "Prospecting", dotColor: "bg-slate-500" },
+    { key: "QUALIFICATION", label: "Qualification", dotColor: "bg-blue-500" },
+    { key: "PROPOSAL", label: "Proposal", dotColor: "bg-purple-500" },
+    { key: "NEGOTIATION", label: "Negotiation", dotColor: "bg-amber-500" },
+    { key: "CLOSED_WON", label: "Closed won", dotColor: "bg-emerald-500" },
+    { key: "CLOSED_LOST", label: "Closed lost", dotColor: "bg-red-500" },
 ]
 
 const stageProbability: Record<DealStage, number> = {
@@ -134,7 +134,7 @@ export default function DealsClient({ initialDeals, total, page, pageSize }: Pro
                     <Pencil className="mr-2 h-4 w-4" />Edit
                 </DropdownMenuItem>
                 <DropdownMenuSub>
-                    <DropdownMenuSubTrigger><ArrowRight className="mr-2 h-4 w-4" />Move Stage</DropdownMenuSubTrigger>
+                    <DropdownMenuSubTrigger><ArrowRight className="mr-2 h-4 w-4" />Move stage</DropdownMenuSubTrigger>
                     <DropdownMenuSubContent>
                         {stages.filter((s) => s.key !== deal.stage).map((s) => (
                             <DropdownMenuItem key={s.key} onClick={() => moveStage(deal.id, s.key)}>
@@ -168,7 +168,7 @@ export default function DealsClient({ initialDeals, total, page, pageSize }: Pro
                         </Button>
                     </div>
                     <Button size="sm" onClick={() => router.push("/crm/deals/new")}>
-                        <Plus className="h-4 w-4 mr-2" /> New Deal
+                        <Plus className="h-4 w-4 mr-2" /> New deal
                     </Button>
                 </div>
             </div>
@@ -177,19 +177,19 @@ export default function DealsClient({ initialDeals, total, page, pageSize }: Pro
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 <Card>
                     <CardContent className="pt-4 pb-3">
-                        <div className="flex items-center gap-2"><DollarSign className="h-4 w-4 text-muted-foreground" /><p className="text-xs text-muted-foreground font-medium">Active Pipeline</p></div>
+                        <div className="flex items-center gap-2"><DollarSign className="h-4 w-4 text-muted-foreground" /><p className="text-xs text-muted-foreground font-medium">Active pipeline</p></div>
                         <p className="text-2xl font-semibold mt-1 text-emerald-700 dark:text-emerald-400">{formatCurrency(activePipelineVal)}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardContent className="pt-4 pb-3">
-                        <div className="flex items-center gap-2"><DollarSign className="h-4 w-4 text-emerald-400" /><p className="text-xs text-muted-foreground font-medium">Closed Won</p></div>
+                        <div className="flex items-center gap-2"><DollarSign className="h-4 w-4 text-muted-foreground" /><p className="text-xs text-muted-foreground font-medium">Closed won</p></div>
                         <p className="text-2xl font-semibold text-primary mt-1">{formatCurrency(closedWonVal)}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardContent className="pt-4 pb-3">
-                        <div className="flex items-center gap-2"><TrendingUp className="h-4 w-4 text-muted-foreground" /><p className="text-xs text-muted-foreground font-medium">Total Deals</p></div>
+                        <div className="flex items-center gap-2"><TrendingUp className="h-4 w-4 text-muted-foreground" /><p className="text-xs text-muted-foreground font-medium">Total deals</p></div>
                         <p className="text-2xl font-semibold mt-1 tabular-nums">{total}</p>
                     </CardContent>
                 </Card>
@@ -234,7 +234,7 @@ export default function DealsClient({ initialDeals, total, page, pageSize }: Pro
                                     <TableHead>Stage</TableHead>
                                     <TableHead className="text-right">Value</TableHead>
                                     <TableHead className="text-center">Probability</TableHead>
-                                    <TableHead>Close Date</TableHead>
+                                    <TableHead>Close date</TableHead>
                                     <TableHead className="w-10"></TableHead>
                                 </TableRow>
                             </TableHeader>
@@ -320,7 +320,7 @@ export default function DealsClient({ initialDeals, total, page, pageSize }: Pro
                                         </Card>
                                     ))}
                                     {colDeals.length === 0 && (
-                                        <div className="h-20 border border-dashed rounded-md flex items-center justify-center text-xs text-muted-foreground/50">Empty Stage</div>
+                                        <div className="h-20 border border-dashed rounded-md flex items-center justify-center text-xs text-muted-foreground/50">Empty stage</div>
                                     )}
                                 </div>
                             </div>

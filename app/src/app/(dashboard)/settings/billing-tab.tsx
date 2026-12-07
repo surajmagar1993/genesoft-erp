@@ -250,11 +250,11 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
             : null
 
     return (
-        <div className="space-y-8 animate-in fade-in duration-300">
+        <div className="space-y-8">
             {intendedPlan && (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-primary/30 bg-primary/5 p-4">
                     <div className="flex items-start gap-3 text-sm">
-                        <Sparkles className="h-5 w-5 mt-0.5 shrink-0 text-primary" />
+                        <Sparkles className="h-5 w-5 mt-0.5 shrink-0 text-muted-foreground" />
                         <p>
                             You picked the <strong>{intendedPlan}</strong> plan when you signed up. Activate it whenever you&apos;re ready.
                         </p>
@@ -266,7 +266,7 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
             )}
 
             {/* Current Plan Summary Header */}
-            <Card className="border-primary/20 bg-primary/5 relative overflow-hidden backdrop-blur-sm shadow-sm">
+            <Card className="border-primary/20 bg-primary/5 relative overflow-hidden shadow-sm">
                 <div className="absolute top-0 right-0 p-4 opacity-10 rotate-12 pointer-events-none">
                     <CreditCard className="h-32 w-32" />
                 </div>
@@ -322,7 +322,7 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
                             {trialActive && (
                                 <div className="text-right bg-card/60 p-2.5 rounded-lg border border-primary/20">
                                     <p className="text-xs font-semibold text-muted-foreground">
-                                        Trial Days Left
+                                        Trial days left
                                     </p>
                                     <p className="text-2xl font-semibold text-primary leading-none mt-0.5">
                                         {trialDaysRemaining}
@@ -350,7 +350,7 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
                             className="h-7 text-xs border-amber-300"
                             onClick={() => handleOpenPlanChange(currentPlan)}
                         >
-                            Cancel Downgrade
+                            Cancel downgrade
                         </Button>
                     </div>
                 )}
@@ -368,7 +368,7 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
                                 : "text-muted-foreground hover:text-foreground"
                         }`}
                     >
-                        Monthly Billing
+                        Monthly billing
                     </button>
                     <button
                         type="button"
@@ -379,7 +379,7 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
                                 : "text-muted-foreground hover:text-foreground"
                         }`}
                     >
-                        <span>Annual Billing</span>
+                        <span>Annual billing</span>
                         <Badge variant="secondary" className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20 text-xs py-0">
                             Save 20%
                         </Badge>
@@ -408,7 +408,7 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
                     return (
                         <Card
                             key={tier}
-                            className={`flex flex-col relative overflow-hidden transition duration-200 hover:shadow-lg ${
+                            className={`flex flex-col relative overflow-hidden transition-colors ${
                                 isCurrent
                                     ? "border-primary shadow-md ring-2 ring-primary/30"
                                     : isPopular
@@ -441,7 +441,7 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
 
                                 <CardTitle className="text-lg font-semibold">{plan.name}</CardTitle>
                                 <div className="flex items-baseline gap-1 mt-2">
-                                    <span className="text-3xl font-semibold tracking-tight">{priceLabel}</span>
+                                    <span className="text-2xl font-semibold tracking-tight">{priceLabel}</span>
                                 </div>
                                 <CardDescription className="text-xs mt-1 min-h-[36px] line-clamp-2">
                                     {plan.description}
@@ -493,8 +493,8 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
                     <div className="flex items-center justify-between">
                         <div>
                             <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                                <Receipt className="h-5 w-5 text-primary" />
-                                Platform Subscription Receipts & Invoices
+                                <Receipt className="h-5 w-5 text-muted-foreground" />
+                                Platform subscription receipts & invoices
                             </CardTitle>
                             <CardDescription className="text-xs mt-1">
                                 Download official tax invoices and payment receipts for your ERP platform subscription.
@@ -508,8 +508,8 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
                         <TableHeader>
                             <TableRow>
                                 <TableHead>Invoice #</TableHead>
-                                <TableHead>Plan & Frequency</TableHead>
-                                <TableHead>Billing Period</TableHead>
+                                <TableHead>Plan & frequency</TableHead>
+                                <TableHead>Billing period</TableHead>
                                 <TableHead>Amount</TableHead>
                                 <TableHead>Status</TableHead>
                                 <TableHead className="text-right pr-6">Receipt</TableHead>
@@ -548,7 +548,7 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
                                                 className="h-8 text-xs gap-1.5"
                                                 onClick={() => handleViewReceipt(inv)}
                                             >
-                                                <Printer className="h-3.5 w-3.5" /> View Slip
+                                                <Printer className="h-3.5 w-3.5" /> View slip
                                             </Button>
                                         </TableCell>
                                     </TableRow>
@@ -572,13 +572,13 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
                         <DialogTitle className="flex items-center gap-2">
                             {prorationQuote?.isUpgrade ? (
                                 <>
-                                    <Sparkles className="h-5 w-5 text-primary" />
-                                    Confirm Plan Upgrade
+                                    <Sparkles className="h-5 w-5 text-muted-foreground" />
+                                    Confirm plan upgrade
                                 </>
                             ) : (
                                 <>
                                     <AlertTriangle className="h-5 w-5 text-amber-700 dark:text-amber-400" />
-                                    Confirm Plan Downgrade
+                                    Confirm plan downgrade
                                 </>
                             )}
                         </DialogTitle>
@@ -607,10 +607,10 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
                             {/* Proration Financial Breakdown */}
                             <div className="border rounded-xl p-4 bg-card space-y-2.5 text-xs">
                                 <div className="font-semibold text-foreground text-xs">
-                                    Proration Breakdown
+                                    Proration breakdown
                                 </div>
                                 <div className="flex items-center justify-between text-muted-foreground">
-                                    <span>Target Plan Fee ({billingCycle}):</span>
+                                    <span>Target plan fee ({billingCycle}):</span>
                                     <span className="font-mono font-semibold text-foreground">
                                         {prorationQuote.symbol}
                                         {prorationQuote.targetPlanGross.toFixed(2)}
@@ -628,7 +628,7 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
                                     </div>
                                 )}
                                 <div className="pt-2 border-t flex items-center justify-between text-sm font-semibold text-foreground">
-                                    <span>Total Payable Today:</span>
+                                    <span>Total payable today:</span>
                                     <span className="text-lg font-semibold text-primary font-mono">
                                         {prorationQuote.symbol}
                                         {prorationQuote.netPayableToday.toFixed(2)}
@@ -729,8 +729,8 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
                 <DialogContent className="sm:max-w-2xl">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <Receipt className="h-5 w-5 text-primary" />
-                            Platform Subscription Tax Invoice
+                            <Receipt className="h-5 w-5 text-muted-foreground" />
+                            Platform subscription tax invoice
                         </DialogTitle>
                         <DialogDescription>
                             Official payment receipt for your records and compliance.
@@ -758,7 +758,7 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
 
                                 <div className="grid grid-cols-2 gap-4">
                                     <div>
-                                        <span className="font-semibold text-xs text-muted-foreground">Billed To</span>
+                                        <span className="font-semibold text-xs text-muted-foreground">Billed to</span>
                                         <div className="font-semibold text-sm">{selectedInvoice.tenantName}</div>
                                         <div className="text-muted-foreground font-mono text-xs">{selectedInvoice.tenantId}</div>
                                     </div>
@@ -787,7 +787,7 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
                                         </span>
                                     </div>
                                     <div className="flex justify-between text-sm font-semibold border-t pt-2">
-                                        <span>Total Amount:</span>
+                                        <span>Total amount:</span>
                                         <span className="font-mono text-primary text-base">
                                             {formatCurrency(selectedInvoice.totalAmount, selectedInvoice.currency)}
                                         </span>
@@ -802,7 +802,7 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
                             Close
                         </Button>
                         <Button onClick={printReceipt} className="gap-2 font-semibold">
-                            <Printer className="h-4 w-4" /> Print Receipt
+                            <Printer className="h-4 w-4" /> Print receipt
                         </Button>
                     </DialogFooter>
                 </DialogContent>

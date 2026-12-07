@@ -10,7 +10,7 @@ import BillDetailsClient from "./BillDetailsClient"
 export const dynamic = "force-dynamic"
 
 export const metadata = {
-  title: "Bill Details | Genesoft ERP",
+  title: "Bill details | Genesoft ERP",
   description: "View vendor bill details and line items.",
 }
 

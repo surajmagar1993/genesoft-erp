@@ -25,7 +25,7 @@ export default async function SystemLogsPage() {
             {/* Header */}
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 className="text-xl font-semibold tracking-tight">System Telemetry</h1>
+                    <h1 className="text-xl font-semibold tracking-tight">System telemetry</h1>
                     <p className="text-muted-foreground mt-1">
                         Real-time platform-wide infrastructure and application health logs.
                     </p>
@@ -33,18 +33,18 @@ export default async function SystemLogsPage() {
                 <div className="flex flex-wrap items-center gap-4">
                     <PruneLogsButton />
                     <div className="flex h-10 items-center justify-center rounded-lg border border-primary/10 bg-muted/20 px-4 text-xs font-semibold gap-2">
-                        <Activity className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
-                        Live Feed Active
+                        <Activity className="h-3.5 w-3.5 text-muted-foreground" />
+                        Live feed active
                     </div>
                 </div>
             </div>
 
             <div className="grid gap-6 md:grid-cols-4">
                 {/* Stats */}
-                <Card className="md:col-span-1 border-primary/10 shadow-lg bg-card/40 backdrop-blur">
+                <Card className="md:col-span-1 border-primary/10 shadow-sm bg-card">
                     <CardHeader className="bg-muted/30 border-b">
                         <CardTitle className="text-sm font-semibold text-muted-foreground">
-                            Health Status
+                            Health status
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="p-6 space-y-6">
@@ -69,7 +69,7 @@ export default async function SystemLogsPage() {
                                 </div>
                                 <div>
                                     <p className="text-xs font-semibold leading-none">Database</p>
-                                    <p className="text-xs text-muted-foreground">Connected & Healthy</p>
+                                    <p className="text-xs text-muted-foreground">Connected & healthy</p>
                                 </div>
                             </div>
                             <div className="flex items-center gap-3">
@@ -77,7 +77,7 @@ export default async function SystemLogsPage() {
                                     <AlertTriangle className="h-4 w-4" />
                                 </div>
                                 <div>
-                                    <p className="text-xs font-semibold leading-none">Email Gateway</p>
+                                    <p className="text-xs font-semibold leading-none">Email gateway</p>
                                     <p className="text-xs text-muted-foreground">Latency elevated (2.4s)</p>
                                 </div>
                             </div>
@@ -86,11 +86,11 @@ export default async function SystemLogsPage() {
                 </Card>
 
                 {/* Logs Table */}
-                <Card className="md:col-span-3 border-primary/10 shadow-xl bg-card/50 backdrop-blur overflow-hidden">
+                <Card className="md:col-span-3 border-primary/10 shadow-sm bg-card overflow-hidden">
                     <CardHeader className="bg-muted/30 border-b flex flex-row items-center justify-between">
                         <div className="flex items-center gap-2">
-                            <Terminal className="h-5 w-5 text-primary" />
-                            <CardTitle>Platform Audit Trail</CardTitle>
+                            <Terminal className="h-5 w-5 text-muted-foreground" />
+                            <CardTitle>Platform audit trail</CardTitle>
                         </div>
                         <Button variant="ghost" size="sm" className="h-8 px-2 gap-2 text-xs font-semibold">
                             <Filter className="h-3.5 w-3.5" />
@@ -103,7 +103,7 @@ export default async function SystemLogsPage() {
                                 <TableRow className="hover:bg-transparent">
                                     <TableHead className="w-[120px]">Level</TableHead>
                                     <TableHead className="w-[200px]">Context/Tenant</TableHead>
-                                    <TableHead>Event / Message</TableHead>
+                                    <TableHead>Event / message</TableHead>
                                     <TableHead className="w-[150px] text-right pr-6">Timestamp</TableHead>
                                 </TableRow>
                             </TableHeader>
@@ -160,7 +160,7 @@ export default async function SystemLogsPage() {
                                                 <div className="h-12 w-12 rounded-full border-2 border-dashed border-primary/20 flex items-center justify-center">
                                                     <Activity className="h-6 w-6 opacity-20" />
                                                 </div>
-                                                <p className="font-semibold text-lg opacity-40">No Active Telemetry</p>
+                                                <p className="font-semibold text-lg opacity-40">No active telemetry</p>
                                             </div>
                                         </TableCell>
                                     </TableRow>

@@ -208,11 +208,11 @@ function Overview({ contact, ledger, currency, portal }: { contact: Contact; led
                     <h3 id="addr-h" className="mb-3 text-base font-semibold">Addresses</h3>
                     <div className="grid gap-4 sm:grid-cols-2 text-sm">
                         <div>
-                            <p className="mb-1 text-xs font-semibold  text-muted-foreground">Billing address</p>
+                            <p className="mb-1 text-xs font-semibold text-muted-foreground">Billing address</p>
                             {billing.length ? <address className="not-italic">{billing.map((l, i) => <span key={i} className="block">{l}</span>)}</address> : <p className="text-muted-foreground">Not saved</p>}
                         </div>
                         <div>
-                            <p className="mb-1 text-xs font-semibold  text-muted-foreground">Shipping address</p>
+                            <p className="mb-1 text-xs font-semibold text-muted-foreground">Shipping address</p>
                             {shipping.length ? <address className="not-italic">{shipping.map((l, i) => <span key={i} className="block">{l}</span>)}</address> : <p className="text-muted-foreground">Same as billing</p>}
                         </div>
                     </div>

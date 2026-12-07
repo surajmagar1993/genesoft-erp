@@ -132,7 +132,7 @@ export function DealForm({ initialData, mode }: DealFormProps) {
                 <CardContent className="pt-6 space-y-6">
                     <div className="space-y-4">
                         <div className="space-y-2">
-                            <Label>Deal Title <span className="text-destructive">*</span></Label>
+                            <Label>Deal title <span className="text-destructive">*</span></Label>
                             <Input
                                 value={form.title}
                                 onChange={(e) => update("title", e.target.value)}
@@ -142,8 +142,8 @@ export function DealForm({ initialData, mode }: DealFormProps) {
 
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label>Contact Name</Label>
-                                <Input aria-label="Contact Name"
+                                <Label>Contact name</Label>
+                                <Input aria-label="Contact name"
                                     value={form.contactName}
                                     onChange={(e) => update("contactName", e.target.value)}
                                     placeholder="Enter contact name"
@@ -161,8 +161,8 @@ export function DealForm({ initialData, mode }: DealFormProps) {
 
                         <div className="grid grid-cols-3 gap-4">
                             <div className="space-y-2">
-                                <Label>Deal Value</Label>
-                                <Input aria-label="Deal Value"
+                                <Label>Deal value</Label>
+                                <Input aria-label="Deal value"
                                     type="number"
                                     min="0"
                                     value={form.value}
@@ -170,16 +170,16 @@ export function DealForm({ initialData, mode }: DealFormProps) {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label>Expected Close Date</Label>
-                                <Input aria-label="Expected Close Date"
+                                <Label>Expected close date</Label>
+                                <Input aria-label="Expected close date"
                                     type="date"
                                     value={form.expectedClose}
                                     onChange={(e) => update("expectedClose", e.target.value)}
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label>Assigned To</Label>
-                                <Input aria-label="Assigned To"
+                                <Label>Assigned to</Label>
+                                <Input aria-label="Assigned to"
                                     value={form.assignedTo}
                                     onChange={(e) => update("assignedTo", e.target.value)}
                                     placeholder="Sales rep name"
@@ -189,9 +189,9 @@ export function DealForm({ initialData, mode }: DealFormProps) {
 
                         <div className="grid grid-cols-2 gap-4 border-t pt-4 mt-4">
                             <div className="space-y-2">
-                                <Label>Pipeline Stage</Label>
+                                <Label>Pipeline stage</Label>
                                 <Select value={form.stage} onValueChange={(v) => update("stage", v as DealStage)}>
-                                    <SelectTrigger aria-label="Pipeline Stage">
+                                    <SelectTrigger aria-label="Pipeline stage">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -199,8 +199,8 @@ export function DealForm({ initialData, mode }: DealFormProps) {
                                         <SelectItem value="QUALIFICATION">Qualification</SelectItem>
                                         <SelectItem value="PROPOSAL">Proposal</SelectItem>
                                         <SelectItem value="NEGOTIATION">Negotiation</SelectItem>
-                                        <SelectItem value="CLOSED_WON">Closed Won</SelectItem>
-                                        <SelectItem value="CLOSED_LOST">Closed Lost</SelectItem>
+                                        <SelectItem value="CLOSED_WON">Closed won</SelectItem>
+                                        <SelectItem value="CLOSED_LOST">Closed lost</SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>

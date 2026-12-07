@@ -7,7 +7,7 @@ import { unwrap } from "@/lib/action-result"
 import { NewVendorCreditForm } from "./new-vendor-credit-form"
 
 export const dynamic = "force-dynamic"
-export const metadata = { title: "New Vendor Credit | Genesoft ERP" }
+export const metadata = { title: "New vendor credit | Genesoft ERP" }
 
 /** Record a supplier's credit note (?billId= picks the bill in advance); Finance FULL, as on the server */
 export default async function NewVendorCreditPage({ searchParams }: { searchParams: Promise<{ billId?: string }> }) {

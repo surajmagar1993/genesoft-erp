@@ -81,7 +81,7 @@ export default function PaymentsClient({ initialPayments }: Props) {
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-xl font-semibold tracking-tight">Payments Ledger</h1>
+                    <h1 className="text-xl font-semibold tracking-tight">Payments ledger</h1>
                     <p className="text-muted-foreground mt-1">Track payments received across invoices</p>
                 </div>
             </div>
@@ -90,8 +90,8 @@ export default function PaymentsClient({ initialPayments }: Props) {
                 <Card className="bg-emerald-500/5 border-emerald-500/20">
                     <CardContent className="pt-4 pb-3">
                         <div className="flex items-center gap-2">
-                            <Banknote className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
-                            <p className="text-xs text-muted-foreground font-medium">Total Inbound</p>
+                            <Banknote className="h-4 w-4 text-muted-foreground" />
+                            <p className="text-xs text-muted-foreground font-medium">Total inbound</p>
                         </div>
                         <p className="text-2xl font-semibold mt-1 text-emerald-700 dark:text-emerald-400">{formatCurrency(totalInbound)}</p>
                     </CardContent>
@@ -99,8 +99,8 @@ export default function PaymentsClient({ initialPayments }: Props) {
                 <Card className="bg-orange-500/5 border-orange-500/20">
                     <CardContent className="pt-4 pb-3">
                         <div className="flex items-center gap-2">
-                            <Banknote className="h-4 w-4 text-orange-700 dark:text-orange-400" />
-                            <p className="text-xs text-muted-foreground font-medium">Total Outbound</p>
+                            <Banknote className="h-4 w-4 text-muted-foreground" />
+                            <p className="text-xs text-muted-foreground font-medium">Total outbound</p>
                         </div>
                         <p className="text-2xl font-semibold mt-1 text-orange-700 dark:text-orange-400">{formatCurrency(totalOutbound)}</p>
                     </CardContent>
@@ -108,7 +108,7 @@ export default function PaymentsClient({ initialPayments }: Props) {
                 <Card>
                     <CardContent className="pt-4 pb-3">
                         <div className="flex items-center gap-2">
-                            <Calendar className="h-4 w-4 text-blue-700 dark:text-blue-400" />
+                            <Calendar className="h-4 w-4 text-muted-foreground" />
                             <p className="text-xs text-muted-foreground font-medium">Net Cash Flow (MoM)</p>
                         </div>
                         <p className={`text-2xl font-semibold mt-1 ${thisMonthPayments >= 0 ? 'text-blue-700 dark:text-blue-400' : 'text-destructive'}`}>
@@ -119,10 +119,10 @@ export default function PaymentsClient({ initialPayments }: Props) {
                 <Card>
                     <CardContent className="pt-4 pb-3">
                         <div className="flex items-center gap-2">
-                            <Receipt className="h-4 w-4 text-purple-700 dark:text-purple-400" />
-                            <p className="text-xs text-muted-foreground font-medium">Total Transactions</p>
+                            <Receipt className="h-4 w-4 text-muted-foreground" />
+                            <p className="text-xs text-muted-foreground font-medium">Total transactions</p>
                         </div>
-                        <p className="text-2xl font-semibold mt-1 text-purple-700 dark:text-purple-400">{payments.length}</p>
+                        <p className="text-2xl font-semibold mt-1">{payments.length}</p>
                     </CardContent>
                 </Card>
             </div>
@@ -178,7 +178,7 @@ export default function PaymentsClient({ initialPayments }: Props) {
                                                     {p.invoice_id ? (
                                                         <span 
                                                           onClick={() => router.push(`/sales/invoices/${p.invoice_id}`)}
-                                                          className="text-blue-700 dark:text-blue-400 hover:underline cursor-pointer font-medium"
+                                                          className="hover:underline cursor-pointer font-medium"
                                                         >
                                                             {p.invoices?.invoice_number || "—"}
                                                         </span>

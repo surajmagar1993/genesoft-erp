@@ -184,7 +184,7 @@ export default function ExpensesClient({
     const [formError, setFormError] = useState<string | null>(null)
 
     // Money in the business's own currency
-    const formatINR = (val: number) => formatMoney(val)
+    const formatAmount = (val: number) => formatMoney(val)
 
     // Helper: Filtered Expenses
     const filteredExpenses = useMemo(() => {
@@ -429,29 +429,28 @@ export default function ExpensesClient({
             {/* 1. Header Bar */}
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-2 border-b">
                 <div>
-                    <h1 className="text-xl font-semibold tracking-tight text-foreground flex items-center gap-2.5">
-                        <ReceiptText className="h-8 w-8 text-indigo-700 dark:text-indigo-400" />
-                        Expense Management & General Ledger
+                    <h1 className="text-xl font-semibold tracking-tight text-foreground">
+                        Expenses & ledger
                     </h1>
                     <p className="text-sm text-muted-foreground mt-1">
-                        Track business expenditures, record employee claims, and inspect balanced double-entry Journal Vouchers.
+                        Expenses, staff claims and journal vouchers
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2.5">
                     <Button
                         variant="outline"
                         onClick={() => setIsCreateJournalOpen(true)}
-                        className="gap-2 border-indigo-200 dark:border-indigo-900/40 text-indigo-700 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/30"
+                        className="gap-2"
                     >
                         <BookOpen className="h-4 w-4" />
-                        New Journal Voucher
+                        New journal voucher
                     </Button>
                     <Button
                         onClick={() => setIsCreateExpenseOpen(true)}
-                        className="gap-2 bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm"
+                        className="gap-2 shadow-sm"
                     >
                         <Plus className="h-4 w-4" />
-                        Record Expense
+                        Record expense
                     </Button>
                 </div>
             </div>
@@ -459,18 +458,16 @@ export default function ExpensesClient({
             {/* 2. 4-Column KPI Telemetry Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 {/* KPI 1: Total Operational Expenses */}
-                <Card className="border-border/60 shadow-sm hover:border-indigo-300 dark:hover:border-indigo-800 transition-colors">
+                <Card className="border-border/60 shadow-sm transition-colors">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <CardTitle className="text-sm font-medium text-muted-foreground">
-                            Operational Expenses
+                            Operational expenses
                         </CardTitle>
-                        <div className="p-2 rounded-lg bg-indigo-100 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-400">
-                            <ReceiptText className="h-4 w-4" />
-                        </div>
+                        <ReceiptText className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-semibold text-foreground">
-                            {formatINR(stats.totalExpenses)}
+                            {formatAmount(stats.totalExpenses)}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
                             <span className="text-emerald-700 dark:text-emerald-400 font-medium">
@@ -485,15 +482,13 @@ export default function ExpensesClient({
                 <Card className="border-border/60 shadow-sm hover:border-amber-300 dark:hover:border-amber-800 transition-colors">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <CardTitle className="text-sm font-medium text-muted-foreground">
-                            Pending Approvals
+                            Pending approvals
                         </CardTitle>
-                        <div className="p-2 rounded-lg bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400">
-                            <Clock className="h-4 w-4" />
-                        </div>
+                        <Clock className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-semibold text-foreground">
-                            {formatINR(stats.pendingApprovalAmount)}
+                            {formatAmount(stats.pendingApprovalAmount)}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
                             {stats.pendingApprovalCount} claim{stats.pendingApprovalCount !== 1 ? "s" : ""} awaiting review
@@ -502,41 +497,37 @@ export default function ExpensesClient({
                 </Card>
 
                 {/* KPI 3: Top Expense Driver */}
-                <Card className="border-border/60 shadow-sm hover:border-purple-300 dark:hover:border-purple-800 transition-colors">
+                <Card className="border-border/60 shadow-sm transition-colors">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <CardTitle className="text-sm font-medium text-muted-foreground">
-                            Top Expense Driver
+                            Top expense driver
                         </CardTitle>
-                        <div className="p-2 rounded-lg bg-purple-100 dark:bg-purple-950/50 text-purple-700 dark:text-purple-400">
-                            <PieChart className="h-4 w-4" />
-                        </div>
+                        <PieChart className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-xl font-semibold text-foreground truncate">
                             {stats.topCategoryName}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
-                            {formatINR(stats.topCategoryAmount)} allocated
+                            {formatAmount(stats.topCategoryAmount)} allocated
                         </p>
                     </CardContent>
                 </Card>
 
-                {/* KPI 4: Input Tax Credit (ITC) */}
-                <Card className="border-border/60 shadow-sm hover:border-emerald-300 dark:hover:border-emerald-800 transition-colors">
+                {/* KPI 4: tax paid on expenses */}
+                <Card className="border-border/60 shadow-sm">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <CardTitle className="text-sm font-medium text-muted-foreground">
-                            Input Tax Credit (ITC)
+                            {taxLabel} you can reclaim
                         </CardTitle>
-                        <div className="p-2 rounded-lg bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400">
-                            <ShieldCheck className="h-4 w-4" />
-                        </div>
+                        <ShieldCheck className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-semibold text-foreground">
-                            {formatINR(stats.inputTaxCredit)}
+                            {formatAmount(stats.inputTaxCredit)}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
-                            GST input claimable against output tax
+                            {taxLabel} paid on recorded expenses
                         </p>
                     </CardContent>
                 </Card>
@@ -547,19 +538,19 @@ export default function ExpensesClient({
                 <TabsList className="bg-muted/50 p-1 border">
                     <TabsTrigger value="expenses" className="gap-2">
                         <ReceiptText className="h-4 w-4" />
-                        Expenses Register ({filteredExpenses.length})
+                        Expenses ({filteredExpenses.length})
                     </TabsTrigger>
                     <TabsTrigger value="ledger" className="gap-2">
                         <BookOpen className="h-4 w-4" />
-                        General Ledger Vouchers ({journalEntries.length})
+                        Journal vouchers ({journalEntries.length})
                     </TabsTrigger>
                     <TabsTrigger value="t-ledger" className="gap-2">
                         <Layers className="h-4 w-4" />
-                        Account T-Ledger
+                        Account statement
                     </TabsTrigger>
                     <TabsTrigger value="analytics" className="gap-2">
                         <PieChart className="h-4 w-4" />
-                        Spending Breakdown
+                        Spending breakdown
                     </TabsTrigger>
                 </TabsList>
 
@@ -583,7 +574,7 @@ export default function ExpensesClient({
                                 onChange={(e) => setCategoryFilter(e.target.value)}
                                 className="h-9 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
                             >
-                                <option value="ALL">All Categories</option>
+                                <option value="ALL">All categories</option>
                                 {CATEGORY_OPTIONS.map((cat) => (
                                     <option key={cat} value={cat}>
                                         {cat}
@@ -596,9 +587,9 @@ export default function ExpensesClient({
                                 onChange={(e) => setStatusFilter(e.target.value)}
                                 className="h-9 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
                             >
-                                <option value="ALL">All Statuses</option>
+                                <option value="ALL">All statuses</option>
                                 <option value="PAID">Paid</option>
-                                <option value="PENDING_APPROVAL">Pending Approval</option>
+                                <option value="PENDING_APPROVAL">Pending approval</option>
                                 <option value="APPROVED">Approved</option>
                                 <option value="VOID">Void</option>
                             </select>
@@ -613,9 +604,9 @@ export default function ExpensesClient({
                                     <tr>
                                         <th className="py-3.5 px-4">Voucher</th>
                                         <th className="py-3.5 px-4">Date</th>
-                                        <th className="py-3.5 px-4">Expense Details</th>
-                                        <th className="py-3.5 px-4">Payee / Vendor</th>
-                                        <th className="py-3.5 px-4">Accounts & Method</th>
+                                        <th className="py-3.5 px-4">Expense details</th>
+                                        <th className="py-3.5 px-4">Payee / vendor</th>
+                                        <th className="py-3.5 px-4">Accounts & method</th>
                                         <th className="py-3.5 px-4 text-right">Amount</th>
                                         <th className="py-3.5 px-4 text-center">Status</th>
                                         <th className="py-3.5 px-4 text-right">Actions</th>
@@ -631,7 +622,7 @@ export default function ExpensesClient({
                                     ) : (
                                         filteredExpenses.map((exp) => (
                                             <tr key={exp.id} className="hover:bg-muted/30 transition-colors">
-                                                <td className="py-3.5 px-4 font-mono font-semibold text-xs text-indigo-700 dark:text-indigo-400">
+                                                <td className="py-3.5 px-4 font-mono font-semibold text-xs">
                                                     {exp.expenseNumber}
                                                     {exp.journalEntryNumber && (
                                                         <div className="text-xs text-muted-foreground font-mono mt-0.5">
@@ -682,11 +673,11 @@ export default function ExpensesClient({
                                                 </td>
                                                 <td className="py-3.5 px-4 text-right">
                                                     <div className="font-semibold text-foreground">
-                                                        {formatINR(exp.totalAmount)}
+                                                        {formatAmount(exp.totalAmount)}
                                                     </div>
                                                     {exp.taxAmount > 0 && (
                                                         <div className="text-xs text-muted-foreground">
-                                                            Net {formatINR(exp.amount)} + GST {formatINR(exp.taxAmount)}
+                                                            Net {formatAmount(exp.amount)} + {taxLabel} {formatAmount(exp.taxAmount)}
                                                         </div>
                                                     )}
                                                 </td>
@@ -698,11 +689,11 @@ export default function ExpensesClient({
                                                     )}
                                                     {exp.status === ExpenseStatus.PENDING_APPROVAL && (
                                                         <Badge className="bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-300">
-                                                            Pending Approval
+                                                            Pending approval
                                                         </Badge>
                                                     )}
                                                     {exp.status === ExpenseStatus.APPROVED && (
-                                                        <Badge className="bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-300">
+                                                        <Badge variant="secondary">
                                                             Approved
                                                         </Badge>
                                                     )}
@@ -754,7 +745,7 @@ export default function ExpensesClient({
                                                             disabled={isPending}
                                                             className="h-8 px-2 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
                                                         >
-                                                            Mark Paid
+                                                            Mark paid
                                                         </Button></RequireRole>
                                                     )}
                                                     {exp.status !== ExpenseStatus.VOID && (
@@ -782,7 +773,7 @@ export default function ExpensesClient({
                 <TabsContent value="ledger" className="space-y-4">
                     <div className="flex items-center justify-between">
                         <div>
-                            <h3 className="font-semibold text-foreground">Double-Entry Journal Vouchers</h3>
+                            <h3 className="font-semibold text-foreground">Double-entry journal vouchers</h3>
                             <p className="text-xs text-muted-foreground mt-0.5">
                                 Every transaction maintains balanced Debits and Credits ($\sum D = \sum C$).
                             </p>
@@ -794,7 +785,7 @@ export default function ExpensesClient({
                             className="gap-1.5"
                         >
                             <Plus className="h-3.5 w-3.5" />
-                            Post Manual Voucher
+                            Post manual voucher
                         </Button>
                     </div>
 
@@ -803,10 +794,10 @@ export default function ExpensesClient({
                             <table className="w-full text-sm text-left">
                                 <thead className="bg-muted/40 text-muted-foreground font-medium border-b text-xs">
                                     <tr>
-                                        <th className="py-3.5 px-4">Voucher Code</th>
+                                        <th className="py-3.5 px-4">Voucher code</th>
                                         <th className="py-3.5 px-4">Date</th>
-                                        <th className="py-3.5 px-4">Source & Ref</th>
-                                        <th className="py-3.5 px-4">Narration / Memo</th>
+                                        <th className="py-3.5 px-4">Source & ref</th>
+                                        <th className="py-3.5 px-4">Narration / memo</th>
                                         <th className="py-3.5 px-4 text-right">Debit</th>
                                         <th className="py-3.5 px-4 text-right">Credit</th>
                                         <th className="py-3.5 px-4 text-center">Status</th>
@@ -823,7 +814,7 @@ export default function ExpensesClient({
                                     ) : (
                                         filteredJournals.map((je) => (
                                             <tr key={je.id} className="hover:bg-muted/30 transition-colors">
-                                                <td className="py-3.5 px-4 font-mono font-semibold text-xs text-indigo-700 dark:text-indigo-400">
+                                                <td className="py-3.5 px-4 font-mono font-semibold text-xs">
                                                     {je.entryNumber}
                                                 </td>
                                                 <td className="py-3.5 px-4 text-muted-foreground text-xs whitespace-nowrap">
@@ -849,16 +840,16 @@ export default function ExpensesClient({
                                                         {je.lines.length} balancing lines
                                                     </div>
                                                 </td>
-                                                <td className="py-3.5 px-4 text-right font-mono font-semibold text-foreground">
-                                                    {formatINR(je.totalDebit)}
+                                                <td className="py-3.5 px-4 text-right tabular-nums font-semibold text-foreground">
+                                                    {formatAmount(je.totalDebit)}
                                                 </td>
-                                                <td className="py-3.5 px-4 text-right font-mono font-semibold text-foreground">
-                                                    {formatINR(je.totalCredit)}
+                                                <td className="py-3.5 px-4 text-right tabular-nums font-semibold text-foreground">
+                                                    {formatAmount(je.totalCredit)}
                                                 </td>
                                                 <td className="py-3.5 px-4 text-center">
                                                     {je.status === JournalStatus.POSTED ? (
                                                         <Badge className="bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-300">
-                                                            Posted ✓
+                                                            Posted
                                                         </Badge>
                                                     ) : (
                                                         <Badge variant="outline" className="line-through text-muted-foreground">
@@ -874,7 +865,7 @@ export default function ExpensesClient({
                                                         className="h-8 px-2 text-xs"
                                                     >
                                                         <Eye className="h-3.5 w-3.5 mr-1" />
-                                                        Inspect Lines
+                                                        Inspect lines
                                                     </Button>
                                                 </td>
                                             </tr>
@@ -893,7 +884,7 @@ export default function ExpensesClient({
                             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                                 <div>
                                     <CardTitle className="text-base font-semibold">
-                                        Account T-Ledger Statement
+                                        Account statement
                                     </CardTitle>
                                     <CardDescription>
                                         Inspect chronological debits, credits, and rolling balances for any Chart of Accounts node.
@@ -903,7 +894,7 @@ export default function ExpensesClient({
                                     <label className="text-xs text-muted-foreground font-medium whitespace-nowrap">
                                         Select Account:
                                     </label>
-                                    <select aria-label="Select Account"
+                                    <select aria-label="Select account"
                                         value={drilldownAccountId}
                                         onChange={(e) => setDrilldownAccountId(e.target.value)}
                                         className="h-9 min-w-[240px] rounded-md border border-input bg-background px-3 text-sm font-medium focus:outline-none focus:ring-1 focus:ring-ring"
@@ -923,25 +914,25 @@ export default function ExpensesClient({
                                     {/* Account Summary Banner */}
                                     <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 p-4 rounded-xl bg-muted/40 border text-sm">
                                         <div>
-                                            <span className="text-xs text-muted-foreground block">Account Code</span>
+                                            <span className="text-xs text-muted-foreground block">Account code</span>
                                             <span className="font-mono font-semibold text-foreground text-base">
                                                 {selectedAccount.code}
                                             </span>
                                         </div>
                                         <div>
-                                            <span className="text-xs text-muted-foreground block">Account Classification</span>
+                                            <span className="text-xs text-muted-foreground block">Account classification</span>
                                             <Badge variant="outline" className="mt-0.5">
                                                 {selectedAccount.type}
                                             </Badge>
                                         </div>
                                         <div>
-                                            <span className="text-xs text-muted-foreground block">Current Balance</span>
+                                            <span className="text-xs text-muted-foreground block">Current balance</span>
                                             <span className="font-mono font-semibold text-base text-foreground">
-                                                {formatINR(Number(selectedAccount.balance))}
+                                                {formatAmount(Number(selectedAccount.balance))}
                                             </span>
                                         </div>
                                         <div>
-                                            <span className="text-xs text-muted-foreground block">Voucher Volume</span>
+                                            <span className="text-xs text-muted-foreground block">Voucher volume</span>
                                             <span className="font-medium text-foreground text-base">
                                                 {accountLedgerLines.length} line entries
                                             </span>
@@ -954,11 +945,11 @@ export default function ExpensesClient({
                                             <thead className="bg-muted/40 text-muted-foreground text-xs border-b">
                                                 <tr>
                                                     <th className="py-2.5 px-3">Date</th>
-                                                    <th className="py-2.5 px-3">Voucher Ref</th>
-                                                    <th className="py-2.5 px-3">Description / Narration</th>
+                                                    <th className="py-2.5 px-3">Voucher ref</th>
+                                                    <th className="py-2.5 px-3">Description / narration</th>
                                                     <th className="py-2.5 px-3 text-right">Debit</th>
                                                     <th className="py-2.5 px-3 text-right">Credit</th>
-                                                    <th className="py-2.5 px-3 text-right">Running Balance</th>
+                                                    <th className="py-2.5 px-3 text-right">Running balance</th>
                                                 </tr>
                                             </thead>
                                             <tbody className="divide-y divide-border/60">
@@ -978,20 +969,20 @@ export default function ExpensesClient({
                                                                     year: "numeric",
                                                                 })}
                                                             </td>
-                                                            <td className="py-2.5 px-3 font-mono text-xs font-semibold text-indigo-700 dark:text-indigo-400">
+                                                            <td className="py-2.5 px-3 font-mono text-xs font-semibold">
                                                                 {line.entryNumber}
                                                             </td>
                                                             <td className="py-2.5 px-3 text-xs text-foreground">
                                                                 {line.narration}
                                                             </td>
-                                                            <td className="py-2.5 px-3 text-right font-mono text-xs text-emerald-700 dark:text-emerald-400 font-medium">
-                                                                {line.debit > 0 ? formatINR(line.debit) : "—"}
+                                                            <td className="py-2.5 px-3 text-right tabular-nums text-xs text-emerald-700 dark:text-emerald-400 font-medium">
+                                                                {line.debit > 0 ? formatAmount(line.debit) : "—"}
                                                             </td>
-                                                            <td className="py-2.5 px-3 text-right font-mono text-xs text-amber-700 dark:text-amber-400 font-medium">
-                                                                {line.credit > 0 ? formatINR(line.credit) : "—"}
+                                                            <td className="py-2.5 px-3 text-right tabular-nums text-xs text-amber-700 dark:text-amber-400 font-medium">
+                                                                {line.credit > 0 ? formatAmount(line.credit) : "—"}
                                                             </td>
-                                                            <td className="py-2.5 px-3 text-right font-mono text-xs font-semibold text-foreground">
-                                                                {formatINR(line.runningBalance)}
+                                                            <td className="py-2.5 px-3 text-right tabular-nums text-xs font-semibold text-foreground">
+                                                                {formatAmount(line.runningBalance)}
                                                             </td>
                                                         </tr>
                                                     ))
@@ -1011,7 +1002,7 @@ export default function ExpensesClient({
                         <Card className="border-border/60 shadow-sm">
                             <CardHeader>
                                 <CardTitle className="text-base font-semibold">
-                                    Expenses by Category
+                                    Expenses by category
                                 </CardTitle>
                                 <CardDescription>
                                     Cost drivers and percentage share across operational categories.
@@ -1028,7 +1019,7 @@ export default function ExpensesClient({
                                             <div className="flex items-center justify-between text-xs">
                                                 <span className="font-medium text-foreground">{item.category}</span>
                                                 <span className="font-mono text-muted-foreground">
-                                                    {formatINR(item.total)} ({item.percentage.toFixed(1)}%)
+                                                    {formatAmount(item.total)} ({item.percentage.toFixed(1)}%)
                                                 </span>
                                             </div>
                                             <Progress value={item.percentage} className="h-2" />
@@ -1041,7 +1032,7 @@ export default function ExpensesClient({
                         <Card className="border-border/60 shadow-sm">
                             <CardHeader>
                                 <CardTitle className="text-base font-semibold">
-                                    Reimbursement Claims Status
+                                    Reimbursement claims status
                                 </CardTitle>
                                 <CardDescription>
                                     Staff out-of-pocket expenses submitted for company reimbursement.
@@ -1066,7 +1057,7 @@ export default function ExpensesClient({
                                                 </div>
                                                 <div className="text-right">
                                                     <div className="font-semibold font-mono text-foreground">
-                                                        {formatINR(claim.totalAmount)}
+                                                        {formatAmount(claim.totalAmount)}
                                                     </div>
                                                     <Badge
                                                         variant="outline"
@@ -1098,8 +1089,8 @@ export default function ExpensesClient({
                 <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <ReceiptText className="h-5 w-5 text-indigo-700 dark:text-indigo-400" />
-                            Record Operational Business Expense
+                            <ReceiptText className="h-5 w-5 text-muted-foreground" />
+                            Record operational business expense
                         </DialogTitle>
                         <DialogDescription>
                             Create an expense voucher. Optionally auto-post balanced double-entry lines to the General Ledger.
@@ -1180,8 +1171,8 @@ export default function ExpensesClient({
                             </div>
 
                             <div className="space-y-1.5">
-                                <label className="text-xs font-semibold text-foreground">Vendor / Payee</label>
-                                <select aria-label="Vendor / Payee"
+                                <label className="text-xs font-semibold text-foreground">Vendor / payee</label>
+                                <select aria-label="Vendor / payee"
                                     value={expForm.vendorId}
                                     onChange={(e) => setExpForm({ ...expForm, vendorId: e.target.value })}
                                     className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
@@ -1225,7 +1216,7 @@ export default function ExpensesClient({
 
                             <div className="space-y-1.5">
                                 <label className="text-xs font-semibold text-foreground">
-                                    {taxLabel} Rate (%)
+                                    {taxLabel} rate (%)
                                 </label>
                                 <select aria-label="Tax rate (%)"
                                     value={expForm.taxRate}
@@ -1250,18 +1241,18 @@ export default function ExpensesClient({
                             </div>
 
                             <div className="space-y-1.5">
-                                <label className="text-xs font-semibold text-foreground">Payment Method</label>
-                                <select aria-label="Payment Method"
+                                <label className="text-xs font-semibold text-foreground">Payment method</label>
+                                <select aria-label="Payment method"
                                     value={expForm.paymentMethod}
                                     onChange={(e) =>
                                         setExpForm({ ...expForm, paymentMethod: e.target.value as PaymentMethod })
                                     }
                                     className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
                                 >
-                                    <option value={PaymentMethod.BANK_TRANSFER}>Bank Transfer (NEFT/RTGS/IMPS)</option>
-                                    <option value={PaymentMethod.CREDIT_CARD}>Corporate Credit Card</option>
-                                    <option value={PaymentMethod.UPI}>UPI Payout</option>
-                                    <option value={PaymentMethod.CASH}>Petty Cash</option>
+                                    <option value={PaymentMethod.BANK_TRANSFER}>Bank transfer</option>
+                                    <option value={PaymentMethod.CREDIT_CARD}>Corporate credit card</option>
+                                    <option value={PaymentMethod.UPI}>UPI payout</option>
+                                    <option value={PaymentMethod.CASH}>Petty cash</option>
                                     <option value={PaymentMethod.CHEQUE}>Cheque</option>
                                 </select>
                             </div>
@@ -1279,7 +1270,7 @@ export default function ExpensesClient({
 
                             <div className="space-y-1.5">
                                 <label className="text-xs font-semibold text-foreground">
-                                    Receipt / Invoice URL
+                                    Receipt / invoice URL
                                 </label>
                                 <Input
                                     placeholder="Enter receipt document link"
@@ -1297,7 +1288,7 @@ export default function ExpensesClient({
                                         onChange={(e) =>
                                             setExpForm({ ...expForm, isReimbursable: e.target.checked })
                                         }
-                                        className="rounded border-gray-300 text-indigo-700 dark:text-indigo-400 focus:ring-indigo-500"
+                                        className="rounded border-gray-300"
                                     />
                                     <span className="text-xs font-semibold text-foreground">
                                         This is an Employee Reimbursement Claim
@@ -1309,7 +1300,7 @@ export default function ExpensesClient({
                                         <label className="text-xs font-medium text-muted-foreground">
                                             Claiming Employee *
                                         </label>
-                                        <select aria-label="Claiming Employee"
+                                        <select aria-label="Claiming employee"
                                             value={expForm.employeeId}
                                             onChange={(e) => setExpForm({ ...expForm, employeeId: e.target.value })}
                                             className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
@@ -1326,10 +1317,10 @@ export default function ExpensesClient({
                             </div>
 
                             {/* Auto Post Journal Toggle */}
-                            <div className="sm:col-span-2 flex items-center justify-between p-3 rounded-lg bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/30">
+                            <div className="sm:col-span-2 flex items-center justify-between p-3 rounded-lg border">
                                 <div>
                                     <div className="text-xs font-semibold text-foreground">
-                                        Auto-Post to General Ledger
+                                        Auto-post to general ledger
                                     </div>
                                     <div className="text-xs text-muted-foreground">
                                         Automatically creates a balanced Journal Voucher debiting the expense account and crediting payment account.
@@ -1341,7 +1332,7 @@ export default function ExpensesClient({
                                     onChange={(e) =>
                                         setExpForm({ ...expForm, autoPostJournal: e.target.checked })
                                     }
-                                    className="rounded border-gray-300 text-indigo-700 dark:text-indigo-400 focus:ring-indigo-500 h-4 w-4"
+                                    className="rounded border-gray-300 h-4 w-4"
                                 />
                             </div>
                         </div>
@@ -1357,9 +1348,8 @@ export default function ExpensesClient({
                             <Button
                                 type="submit"
                                 disabled={isPending}
-                                className="bg-indigo-600 hover:bg-indigo-700 text-white"
                             >
-                                {isPending ? "Recording..." : "Record & Post Expense"}
+                                {isPending ? "Recording…" : "Record and post expense"}
                             </Button>
                         </DialogFooter>
                     </form>
@@ -1371,8 +1361,8 @@ export default function ExpensesClient({
                 <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <BookOpen className="h-5 w-5 text-indigo-700 dark:text-indigo-400" />
-                            Post Double-Entry Journal Voucher
+                            <BookOpen className="h-5 w-5 text-muted-foreground" />
+                            Post double-entry journal voucher
                         </DialogTitle>
                         <DialogDescription>
                             Author double-entry accounting lines. All entries must adhere to strictly balanced debits and credits ($\sum D = \sum C$).
@@ -1426,7 +1416,7 @@ export default function ExpensesClient({
                         <div className="space-y-2 pt-2">
                             <div className="flex items-center justify-between">
                                 <label className="text-xs font-semibold text-foreground">
-                                    Journal Lines
+                                    Journal lines
                                 </label>
                                 <Button
                                     type="button"
@@ -1449,7 +1439,7 @@ export default function ExpensesClient({
                                     className="h-7 text-xs gap-1"
                                 >
                                     <Plus className="h-3 w-3" />
-                                    Add Line
+                                    Add line
                                 </Button>
                             </div>
 
@@ -1509,7 +1499,7 @@ export default function ExpensesClient({
                                                             if (e.target.value) newLines[idx].credit = ""
                                                             setJeForm({ ...jeForm, lines: newLines })
                                                         }}
-                                                        className="h-8 text-xs text-right font-mono"
+                                                        className="h-8 text-xs text-right tabular-nums"
                                                     />
                                                 </td>
                                                 <td className="p-2">
@@ -1525,7 +1515,7 @@ export default function ExpensesClient({
                                                             if (e.target.value) newLines[idx].debit = ""
                                                             setJeForm({ ...jeForm, lines: newLines })
                                                         }}
-                                                        className="h-8 text-xs text-right font-mono"
+                                                        className="h-8 text-xs text-right tabular-nums"
                                                     />
                                                 </td>
                                                 <td className="p-2 text-center">
@@ -1550,10 +1540,10 @@ export default function ExpensesClient({
                                             <td colSpan={2} className="py-2.5 px-3 text-right">
                                                 Totals:
                                             </td>
-                                            <td className="py-2.5 px-3 text-right font-mono text-emerald-700 dark:text-emerald-400">
+                                            <td className="py-2.5 px-3 text-right tabular-nums text-emerald-700 dark:text-emerald-400">
                                                 {formatMoney(Number(jeTotalDebit))}
                                             </td>
-                                            <td className="py-2.5 px-3 text-right font-mono text-indigo-700 dark:text-indigo-400">
+                                            <td className="py-2.5 px-3 text-right tabular-nums">
                                                 {formatMoney(Number(jeTotalCredit))}
                                             </td>
                                             <td></td>
@@ -1568,7 +1558,7 @@ export default function ExpensesClient({
                                 {isJeBalanced ? (
                                     <span className="text-emerald-700 dark:text-emerald-400 font-semibold flex items-center gap-1">
                                         <CheckCircle2 className="h-4 w-4" />
-                                        Balanced Entry ({formatMoney(Number(jeTotalDebit))} = {formatMoney(Number(jeTotalCredit))})
+                                        Balanced entry ({formatMoney(Number(jeTotalDebit))} = {formatMoney(Number(jeTotalCredit))})
                                     </span>
                                 ) : (
                                     <span className="text-destructive font-semibold flex items-center gap-1">
@@ -1590,9 +1580,8 @@ export default function ExpensesClient({
                             <Button
                                 type="submit"
                                 disabled={!isJeBalanced || isPending}
-                                className="bg-indigo-600 hover:bg-indigo-700 text-white"
                             >
-                                {isPending ? "Posting..." : "Post Journal Voucher"}
+                                {isPending ? "Posting..." : "Post journal voucher"}
                             </Button>
                         </DialogFooter>
                     </form>
@@ -1605,7 +1594,7 @@ export default function ExpensesClient({
                     <DialogContent className="max-w-lg">
                         <DialogHeader>
                             <DialogTitle className="flex items-center justify-between">
-                                <span className="font-mono text-indigo-700 dark:text-indigo-400">
+                                <span className="font-mono">
                                     {selectedExpense.expenseNumber}
                                 </span>
                                 <Badge variant="outline">{selectedExpense.category}</Badge>
@@ -1616,31 +1605,31 @@ export default function ExpensesClient({
                         <div className="space-y-3 py-2 text-xs">
                             <div className="grid grid-cols-2 gap-2 p-3 bg-muted/30 rounded-lg border">
                                 <div>
-                                    <span className="text-muted-foreground block">Voucher Date</span>
+                                    <span className="text-muted-foreground block">Voucher date</span>
                                     <span className="font-medium text-foreground">
                                         {new Date(selectedExpense.expenseDate).toLocaleDateString(undefined, { timeZone: "UTC" })}
                                     </span>
                                 </div>
                                 <div>
-                                    <span className="text-muted-foreground block">Payee / Vendor</span>
+                                    <span className="text-muted-foreground block">Payee / vendor</span>
                                     <span className="font-medium text-foreground">
                                         {selectedExpense.vendorName || "—"}
                                     </span>
                                 </div>
                                 <div>
-                                    <span className="text-muted-foreground block">Expense Account</span>
+                                    <span className="text-muted-foreground block">Expense account</span>
                                     <span className="font-mono font-medium text-foreground">
                                         {selectedExpense.accountCode} - {selectedExpense.accountName}
                                     </span>
                                 </div>
                                 <div>
-                                    <span className="text-muted-foreground block">Payment Account</span>
+                                    <span className="text-muted-foreground block">Payment account</span>
                                     <span className="font-medium text-foreground">
                                         {selectedExpense.paymentAccountName || "Cash/Bank"}
                                     </span>
                                 </div>
                                 <div>
-                                    <span className="text-muted-foreground block">Method & Ref</span>
+                                    <span className="text-muted-foreground block">Method & ref</span>
                                     <span className="font-medium text-foreground">
                                         {selectedExpense.paymentMethod || "Bank"} (
                                         {selectedExpense.paymentReference || "N/A"})
@@ -1656,17 +1645,17 @@ export default function ExpensesClient({
                                 </div>
                             </div>
 
-                            <div className="p-3 bg-indigo-50/50 dark:bg-indigo-950/20 rounded-lg border border-indigo-100 dark:border-indigo-900/30 flex justify-between items-center text-sm">
+                            <div className="p-3 rounded-lg border flex justify-between items-center text-sm">
                                 <span className="font-medium text-muted-foreground">Total Voucher Outlay:</span>
                                 <span className="font-mono font-semibold text-base text-foreground">
-                                    {formatINR(selectedExpense.totalAmount)}
+                                    {formatAmount(selectedExpense.totalAmount)}
                                 </span>
                             </div>
 
                             {selectedExpense.journalEntryNumber && (
                                 <div className="p-2.5 rounded bg-muted/40 text-muted-foreground border flex items-center justify-between">
-                                    <span>Linked General Ledger Voucher:</span>
-                                    <span className="font-mono font-semibold text-indigo-700 dark:text-indigo-400">
+                                    <span>Linked general ledger voucher:</span>
+                                    <span className="font-mono font-semibold">
                                         {selectedExpense.journalEntryNumber}
                                     </span>
                                 </div>
@@ -1677,10 +1666,10 @@ export default function ExpensesClient({
                                     href={selectedExpense.receiptUrl}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="flex items-center gap-1 text-indigo-700 dark:text-indigo-400 hover:underline pt-1 block"
+                                    className="flex items-center gap-1 hover:underline pt-1 block"
                                 >
                                     <ExternalLink className="h-3.5 w-3.5" />
-                                    View Attached Receipt Document
+                                    View attached receipt document
                                 </a>
                             )}
                         </div>
@@ -1700,11 +1689,11 @@ export default function ExpensesClient({
                     <DialogContent className="sm:max-w-2xl">
                         <DialogHeader>
                             <DialogTitle className="flex items-center justify-between">
-                                <span className="font-mono text-indigo-700 dark:text-indigo-400">
+                                <span className="font-mono">
                                     {selectedJournal.entryNumber}
                                 </span>
                                 <Badge className="bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
-                                    Balanced Voucher
+                                    Balanced voucher
                                 </Badge>
                             </DialogTitle>
                             <DialogDescription>{selectedJournal.narration}</DialogDescription>
@@ -1723,7 +1712,7 @@ export default function ExpensesClient({
                                     <thead className="bg-muted/40 border-b text-muted-foreground">
                                         <tr>
                                             <th className="p-2.5">Account</th>
-                                            <th className="p-2.5">Line Memo</th>
+                                            <th className="p-2.5">Line memo</th>
                                             <th className="p-2.5 text-right">Debit</th>
                                             <th className="p-2.5 text-right">Credit</th>
                                         </tr>
@@ -1740,11 +1729,11 @@ export default function ExpensesClient({
                                                 <td className="p-2.5 text-muted-foreground">
                                                     {l.description || "—"}
                                                 </td>
-                                                <td className="p-2.5 text-right font-mono text-emerald-700 dark:text-emerald-400 font-medium">
-                                                    {l.debit > 0 ? formatINR(l.debit) : "—"}
+                                                <td className="p-2.5 text-right tabular-nums text-emerald-700 dark:text-emerald-400 font-medium">
+                                                    {l.debit > 0 ? formatAmount(l.debit) : "—"}
                                                 </td>
-                                                <td className="p-2.5 text-right font-mono text-indigo-700 dark:text-indigo-400 font-medium">
-                                                    {l.credit > 0 ? formatINR(l.credit) : "—"}
+                                                <td className="p-2.5 text-right tabular-nums font-medium">
+                                                    {l.credit > 0 ? formatAmount(l.credit) : "—"}
                                                 </td>
                                             </tr>
                                         ))}
@@ -1754,11 +1743,11 @@ export default function ExpensesClient({
                                             <td colSpan={2} className="p-2.5 text-right">
                                                 Sum:
                                             </td>
-                                            <td className="p-2.5 text-right font-mono text-emerald-700 dark:text-emerald-400">
-                                                {formatINR(selectedJournal.totalDebit)}
+                                            <td className="p-2.5 text-right tabular-nums text-emerald-700 dark:text-emerald-400">
+                                                {formatAmount(selectedJournal.totalDebit)}
                                             </td>
-                                            <td className="p-2.5 text-right font-mono text-indigo-700 dark:text-indigo-400">
-                                                {formatINR(selectedJournal.totalCredit)}
+                                            <td className="p-2.5 text-right tabular-nums">
+                                                {formatAmount(selectedJournal.totalCredit)}
                                             </td>
                                         </tr>
                                     </tfoot>

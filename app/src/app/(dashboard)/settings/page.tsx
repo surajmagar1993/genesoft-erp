@@ -57,7 +57,7 @@ export default async function SettingsPage({
                     className="inline-flex items-center gap-2 px-3.5 py-2 bg-primary text-primary-foreground text-xs font-semibold rounded-lg hover:bg-primary/90 transition-colors shadow-sm"
                 >
                     <Zap className="h-4 w-4" />
-                    Workflow Automation
+                    Workflow automation
                 </Link>
             </div>
 
@@ -70,7 +70,7 @@ export default async function SettingsPage({
             <Tabs defaultValue={(initialTab === "team" || initialTab === "data") && !isAdmin ? "organization" : initialTab} className="space-y-4">
                 <TabsList className="bg-muted/50 p-1">
                     <TabsTrigger value="organization" className="flex items-center gap-2">
-                        <Building2 className="h-4 w-4" /> Organization & Branding
+                        <Building2 className="h-4 w-4" /> Organization & branding
                     </TabsTrigger>
                     <TabsTrigger value="taxation" className="flex items-center gap-2">
                         <ShieldCheck className="h-4 w-4" /> Taxation
@@ -83,12 +83,12 @@ export default async function SettingsPage({
                     </TabsTrigger>
                     {isAdmin && (
                         <TabsTrigger value="team" className="flex items-center gap-2">
-                            <Users className="h-4 w-4" /> Team & Access
+                            <Users className="h-4 w-4" /> Team & access
                         </TabsTrigger>
                     )}
                     {isAdmin && (
                         <TabsTrigger value="data" className="flex items-center gap-2">
-                            <Database className="h-4 w-4" /> Data & Account
+                            <Database className="h-4 w-4" /> Data & account
                         </TabsTrigger>
                     )}
                     {isAdmin && (
@@ -112,13 +112,13 @@ export default async function SettingsPage({
                 <TabsContent value="account">
                     <Card>
                         <CardHeader>
-                            <CardTitle>Regional & Localization</CardTitle>
+                            <CardTitle>Regional & localization</CardTitle>
                             <CardDescription>Configure currency and number formats.</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-6">
                             <div className="flex items-center justify-between p-4 rounded-xl border bg-card">
                                 <div className="space-y-1">
-                                    <p className="font-semibold text-lg">Base Currency</p>
+                                    <p className="font-semibold text-lg">Base currency</p>
                                     <p className="text-sm text-muted-foreground">All transactions will be normalized to this currency.</p>
                                 </div>
                                 <div className="px-6 py-2 rounded-lg bg-primary/10 border border-primary/20 text-primary font-mono font-semibold text-xl">
@@ -132,14 +132,14 @@ export default async function SettingsPage({
                                     <p className="text-xs font-semibold text-muted-foreground">Business country</p>
                                     <p className="font-semibold mt-1">{regime.countryName} ({regime.countryCode})</p>
                                  </div>
-                                 <p className="text-xs text-muted-foreground mt-4 italic">Dates look like {sampleDate}</p>
+                                 <p className="text-xs text-muted-foreground mt-4">Dates look like {sampleDate}</p>
                               </Card>
                               <Card className="border-dashed bg-muted/5 p-4 flex flex-col justify-between">
                                  <div>
                                     <p className="text-xs font-semibold text-muted-foreground">Number format</p>
                                     <p className="font-semibold mt-1">{regime.locale}</p>
                                  </div>
-                                 <p className="text-xs text-muted-foreground mt-4 italic">Example: {sampleNumber}</p>
+                                 <p className="text-xs text-muted-foreground mt-4">Example: {sampleNumber}</p>
                               </Card>
                             </div>
                         </CardContent>

@@ -68,7 +68,7 @@ export default function EditAccountForm({ account, parentAccounts }: Props) {
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Edit Account</h1>
+          <h1 className="text-xl font-semibold tracking-tight">Edit account</h1>
           <p className="text-muted-foreground">{account.code} — {account.name}</p>
         </div>
       </div>
@@ -76,7 +76,7 @@ export default function EditAccountForm({ account, parentAccounts }: Props) {
       <form onSubmit={handleSubmit}>
         <Card className="shadow-sm">
           <CardHeader>
-            <CardTitle className="text-base">Account Details</CardTitle>
+            <CardTitle className="text-base">Account details</CardTitle>
           </CardHeader>
           <CardContent className="space-y-5">
             {error && (
@@ -113,7 +113,7 @@ export default function EditAccountForm({ account, parentAccounts }: Props) {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="parent">Parent Account</Label>
+              <Label htmlFor="parent">Parent account</Label>
               <Select value={form.parent_id || "none"} onValueChange={v => setForm(f => ({ ...f, parent_id: v === "none" ? null : v }))}>
                 <SelectTrigger id="parent"><SelectValue placeholder="No parent" /></SelectTrigger>
                 <SelectContent>
@@ -169,7 +169,7 @@ export default function EditAccountForm({ account, parentAccounts }: Props) {
               </Button>
               <Button type="submit" disabled={saving}>
                 {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
-                Save Changes
+                Save changes
               </Button>
             </div>
           </CardContent>

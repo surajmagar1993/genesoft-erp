@@ -44,7 +44,7 @@ const activeStages: StageConfig[] = [
   { key: "QUALIFICATION", label: "Qualification", color: "bg-amber-500", dotColor: "bg-amber-500" },
   { key: "PROPOSAL", label: "Proposal", color: "bg-purple-500", dotColor: "bg-purple-500" },
   { key: "NEGOTIATION", label: "Negotiation", color: "bg-orange-500", dotColor: "bg-orange-500" },
-  { key: "CLOSED_WON", label: "Closed Won", color: "bg-emerald-500", dotColor: "bg-emerald-500" },
+  { key: "CLOSED_WON", label: "Closed won", color: "bg-emerald-500", dotColor: "bg-emerald-500" },
 ]
 
 const stageInfoMap: Record<DealStage, { label: string; badgeColor: string }> = {
@@ -52,8 +52,8 @@ const stageInfoMap: Record<DealStage, { label: string; badgeColor: string }> = {
   QUALIFICATION: { label: "Qualification", badgeColor: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20" },
   PROPOSAL: { label: "Proposal", badgeColor: "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20" },
   NEGOTIATION: { label: "Negotiation", badgeColor: "bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/20" },
-  CLOSED_WON: { label: "Closed Won", badgeColor: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20" },
-  CLOSED_LOST: { label: "Closed Lost", badgeColor: "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20" },
+  CLOSED_WON: { label: "Closed won", badgeColor: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20" },
+  CLOSED_LOST: { label: "Closed lost", badgeColor: "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20" },
 }
 
 interface Props {
@@ -143,7 +143,7 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
             className="bg-primary shadow-sm"
             onClick={() => router.push(`/sales/quotes/new?dealId=${deal.id}&customer=${encodeURIComponent(deal.contact_name || "")}`)}
           >
-            <FileText className="h-4 w-4 mr-1.5" /> Create Quote
+            <FileText className="h-4 w-4 mr-1.5" /> Create quote
           </Button>
           <Button
             variant="outline"
@@ -222,7 +222,7 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
                 ) : (
                   <XCircle className="h-3.5 w-3.5" />
                 )}
-                <span>Closed Lost</span>
+                <span>Closed lost</span>
               </div>
               <span className={`text-xs mt-0.5 ${deal.stage === "CLOSED_LOST" ? "text-destructive-foreground/80" : "text-muted-foreground"}`}>
                 0%
@@ -238,12 +238,10 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-muted-foreground font-medium">Deal Value</p>
+                <p className="text-xs text-muted-foreground font-medium">Deal value</p>
                 <p className="text-2xl font-semibold mt-1 text-primary">{formatCurrency(dealValue)}</p>
               </div>
-              <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                <DollarSign className="h-5 w-5 text-primary" />
-              </div>
+              <DollarSign className="h-5 w-5 text-muted-foreground" />
             </div>
           </CardContent>
         </Card>
@@ -252,12 +250,10 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-muted-foreground font-medium">Win Probability</p>
+                <p className="text-xs text-muted-foreground font-medium">Win probability</p>
                 <p className="text-2xl font-semibold mt-1">{probability}%</p>
               </div>
-              <div className="h-10 w-10 rounded-lg bg-amber-500/10 flex items-center justify-center">
-                <TrendingUp className="h-5 w-5 text-amber-700 dark:text-amber-400" />
-              </div>
+              <TrendingUp className="h-5 w-5 text-muted-foreground" />
             </div>
           </CardContent>
         </Card>
@@ -266,12 +262,10 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-muted-foreground font-medium">Weighted Forecast</p>
+                <p className="text-xs text-muted-foreground font-medium">Weighted forecast</p>
                 <p className="text-2xl font-semibold mt-1 text-emerald-700 dark:text-emerald-400">{formatCurrency(weightedValue)}</p>
               </div>
-              <div className="h-10 w-10 rounded-lg bg-emerald-500/10 flex items-center justify-center">
-                <Briefcase className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
-              </div>
+              <Briefcase className="h-5 w-5 text-muted-foreground" />
             </div>
           </CardContent>
         </Card>
@@ -280,7 +274,7 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-muted-foreground font-medium">Expected Close</p>
+                <p className="text-xs text-muted-foreground font-medium">Expected close</p>
                 <p className="text-xl font-semibold mt-1">
                   {deal.expected_close
                     ? new Date(deal.expected_close).toLocaleDateString(appLocale, { timeZone: "UTC", 
@@ -288,12 +282,10 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
                         month: "short",
                         year: "numeric"
                       })
-                    : "Not Set"}
+                    : "Not set"}
                 </p>
               </div>
-              <div className="h-10 w-10 rounded-lg bg-purple-500/10 flex items-center justify-center">
-                <Calendar className="h-5 w-5 text-purple-700 dark:text-purple-400" />
-              </div>
+              <Calendar className="h-5 w-5 text-muted-foreground" />
             </div>
           </CardContent>
         </Card>
@@ -306,7 +298,7 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
           <Tabs defaultValue="overview" className="w-full">
             <TabsList className="w-full max-w-[420px] bg-muted/50 border shadow-sm">
               <TabsTrigger value="overview">Overview</TabsTrigger>
-              <TabsTrigger value="tasks">Tasks & Activities</TabsTrigger>
+              <TabsTrigger value="tasks">Tasks & activities</TabsTrigger>
               <TabsTrigger value="communications">Communications</TabsTrigger>
             </TabsList>
 
@@ -314,18 +306,18 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
             <TabsContent value="overview" className="space-y-6 pt-4">
               <Card className="shadow-sm">
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-base font-semibold">Deal Overview</CardTitle>
+                  <CardTitle className="text-base font-semibold">Deal overview</CardTitle>
                   <CardDescription>Key metadata, ownership, and pipeline milestones</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4 text-sm">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="p-3 rounded-lg border bg-muted/20">
-                      <p className="text-xs text-muted-foreground">Deal Title</p>
+                      <p className="text-xs text-muted-foreground">Deal title</p>
                       <p className="font-semibold mt-0.5">{deal.title}</p>
                     </div>
 
                     <div className="p-3 rounded-lg border bg-muted/20">
-                      <p className="text-xs text-muted-foreground">Current Stage</p>
+                      <p className="text-xs text-muted-foreground">Current stage</p>
                       <div className="flex items-center gap-1.5 mt-0.5">
                         <Badge variant="outline" className={`text-xs ${currentStageInfo.badgeColor}`}>
                           {currentStageInfo.label}
@@ -335,12 +327,12 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
                     </div>
 
                     <div className="p-3 rounded-lg border bg-muted/20">
-                      <p className="text-xs text-muted-foreground">Pipeline Owner / Assigned To</p>
+                      <p className="text-xs text-muted-foreground">Pipeline owner / assigned to</p>
                       <p className="font-medium mt-0.5">{deal.assigned_to || "Unassigned"}</p>
                     </div>
 
                     <div className="p-3 rounded-lg border bg-muted/20">
-                      <p className="text-xs text-muted-foreground">Expected Target Date</p>
+                      <p className="text-xs text-muted-foreground">Expected target date</p>
                       <p className="font-medium mt-0.5">
                         {deal.expected_close
                           ? new Date(deal.expected_close).toLocaleDateString(appLocale, { timeZone: "UTC", 
@@ -355,13 +347,13 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
 
                   {/* Notes Card */}
                   <div className="mt-4 pt-4 border-t">
-                    <h4 className="text-xs font-semibold text-muted-foreground mb-2">Deal Notes & Brief</h4>
+                    <h4 className="text-xs font-semibold text-muted-foreground mb-2">Deal notes & brief</h4>
                     {deal.notes ? (
                       <div className="p-3.5 rounded-lg border bg-muted/30 text-sm whitespace-pre-wrap leading-relaxed">
                         {deal.notes}
                       </div>
                     ) : (
-                      <p className="text-xs text-muted-foreground italic">No notes recorded for this deal.</p>
+                      <p className="text-xs text-muted-foreground">No notes recorded for this deal.</p>
                     )}
                   </div>
                 </CardContent>
@@ -387,7 +379,7 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-semibold flex items-center justify-between">
                 <span className="flex items-center gap-2">
-                  <User className="h-4 w-4 text-primary" /> Key Contact
+                  <User className="h-4 w-4 text-muted-foreground" /> Key contact
                 </span>
                 {contact && (
                   <Button
@@ -447,7 +439,7 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-semibold flex items-center justify-between">
                 <span className="flex items-center gap-2">
-                  <Building2 className="h-4 w-4 text-primary" /> Company Account
+                  <Building2 className="h-4 w-4 text-muted-foreground" /> Company account
                 </span>
                 {company && (
                   <Button
@@ -478,7 +470,7 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
 
                   {company?.city && (
                     <p className="text-xs text-muted-foreground">
-                      📍 {company.city} {company.country ? `, ${company.country}` : ""}
+                      {company.city} {company.country ? `, ${company.country}` : ""}
                     </p>
                   )}
                 </>
@@ -491,7 +483,7 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
           {/* Quick Stage Shortcuts */}
           <Card className="shadow-sm border-primary/20 bg-primary/[0.02]">
             <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-semibold">Quick Stage Transition</CardTitle>
+              <CardTitle className="text-sm font-semibold">Quick stage transition</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               {deal.stage !== "CLOSED_WON" && (
@@ -522,7 +514,7 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
                 className="w-full justify-start"
                 onClick={() => router.push(`/sales/quotes/new?dealId=${deal.id}&customer=${encodeURIComponent(deal.contact_name || "")}`)}
               >
-                <FileText className="h-4 w-4 mr-2" /> Convert to Quotation
+                <FileText className="h-4 w-4 mr-2" /> Convert to quotation
               </Button>
             </CardContent>
           </Card>

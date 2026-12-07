@@ -1,6 +1,6 @@
 import { getPlatformStats, getRecentSystemLogs, getDashboardCharts, getDatabaseHealth } from "@/app/actions/saas/admin"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Building2, Users, CreditCard, MessageSquare, AlertCircle, Activity, Zap, Database, Settings, Receipt, Globe } from "lucide-react"
+import { Building2, Users, CreditCard, MessageSquare, AlertCircle, Activity, Database, Settings, Receipt, Globe } from "lucide-react"
 import { formatDistanceToNow } from "date-fns"
 import { Badge } from "@/components/ui/badge"
 import { DashboardCharts } from "./DashboardCharts"
@@ -17,25 +17,25 @@ export default async function AdminDashboardPage() {
 
     const cards = [
         {
-            title: "Total Tenants",
+            title: "Total tenants",
             value: stats.totalTenants,
             description: "Total registered businesses",
             icon: Building2
         },
         {
-            title: "Active Users",
+            title: "Active users",
             value: stats.totalUsers,
             description: "Total across all tenants",
             icon: Users
         },
         {
-            title: "Estimated Revenue",
+            title: "Estimated revenue",
             value: `₹${stats.revenueEst.toLocaleString()}`,
-            description: "Monthly recurring revenue",
+            description: "Monthly recurring revenue, converted to INR",
             icon: CreditCard
         },
         {
-            title: "Open Support Tickets",
+            title: "Open support tickets",
             value: stats.openTickets,
             description: "Awaiting response",
             icon: MessageSquare
@@ -43,28 +43,25 @@ export default async function AdminDashboardPage() {
     ]
 
     const quickActions = [
-        { title: "Manage Tenants", href: "/admin/tenants", icon: Building2, color: "text-blue-700 dark:text-blue-400" },
-        { title: "Global Users", href: "/admin/users", icon: Users, color: "text-indigo-500" },
-        { title: "Subscriptions", href: "/admin/subscriptions", icon: Receipt, color: "text-emerald-700 dark:text-emerald-400" },
-        { title: "Support Inbox", href: "/admin/support", icon: MessageSquare, color: "text-purple-500" },
-        { title: "Global Regions", href: "/admin/regions", icon: Globe, color: "text-cyan-500" },
-        { title: "System Settings", href: "/admin/settings", icon: Settings, color: "text-amber-700 dark:text-amber-400" },
+        { title: "Manage tenants", href: "/admin/tenants", icon: Building2 },
+        { title: "Global users", href: "/admin/users", icon: Users },
+        { title: "Subscriptions", href: "/admin/subscriptions", icon: Receipt },
+        { title: "Support inbox", href: "/admin/support", icon: MessageSquare },
+        { title: "Global regions", href: "/admin/regions", icon: Globe },
+        { title: "System settings", href: "/admin/settings", icon: Settings },
     ]
 
     return (
-        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+        <div className="space-y-8">
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                         <Zap className="h-6 w-6 text-primary" />
-                         <h1 className="text-4xl font-semibold tracking-tight text-foreground">SaaS Command Center</h1>
-                    </div>
-                    <p className="text-muted-foreground text-sm font-medium">Real-time intelligence and resource orchestration for Genesoft Platform.</p>
+                    <h1 className="text-xl font-semibold text-foreground">Platform overview</h1>
+                    <p className="text-muted-foreground text-sm">Businesses, users, revenue and system health</p>
                 </div>
                 
                 {/* Cluster Status Pill */}
-                <div className="flex items-center gap-2 bg-card px-4 py-2 rounded-xl border border-primary/10 shadow-sm backdrop-blur">
+                <div className="flex items-center gap-2 bg-card px-4 py-2 rounded-xl border border-primary/10 shadow-sm">
                     <span className="relative flex h-2.5 w-2.5">
                         <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
                     </span>
@@ -75,15 +72,13 @@ export default async function AdminDashboardPage() {
             {/* KPI Overview */}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 {cards.map((card) => (
-                    <Card key={card.title} className="relative overflow-hidden border-primary/5 shadow-lg bg-card/40 backdrop-blur-sm group hover:border-primary/20 transition">
+                    <Card key={card.title}>
                         <div className="p-6">
                             <div className="flex items-center justify-between space-y-0 pb-2">
                                 <span className="text-xs font-semibold text-muted-foreground">{card.title}</span>
-                                <div className="p-2 rounded-lg bg-primary/5 text-primary group-hover:bg-primary group-hover:text-white transition-colors">
-                                    <card.icon className="h-4 w-4" />
-                                </div>
+                                <card.icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                             </div>
-                            <div className="text-3xl font-semibold tracking-tight mt-2 text-foreground">{card.value}</div>
+                            <div className="text-2xl font-semibold mt-2 text-foreground tabular-nums">{card.value}</div>
                             <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1 font-medium">
                                 {card.description}
                             </p>
@@ -99,12 +94,10 @@ export default async function AdminDashboardPage() {
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
                 {quickActions.map((action) => (
                     <Link key={action.title} href={action.href}>
-                        <Card className="hover:bg-muted/50 transition cursor-pointer border-primary/5 shadow group overflow-hidden">
+                        <Card className="hover:bg-muted/50 transition-colors">
                             <CardContent className="p-4 flex flex-col items-center gap-2">
-                                <div className={`p-2 rounded-lg bg-background shadow-inner transition-transform ${action.color}`}>
-                                    <action.icon size={20} />
-                                </div>
-                                <span className="text-sm font-semibold tracking-tight text-center">{action.title}</span>
+                                <action.icon className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+                                <span className="text-sm font-medium text-center">{action.title}</span>
                             </CardContent>
                         </Card>
                     </Link>
@@ -113,15 +106,15 @@ export default async function AdminDashboardPage() {
 
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
                 {/* Recent Tenants */}
-                <Card className="lg:col-span-4 shadow-sm bg-card/30 backdrop-blur-sm">
+                <Card className="lg:col-span-4 shadow-sm bg-card">
                     <CardHeader className="border-b bg-muted/20">
                         <div className="flex items-center justify-between">
                             <div>
-                                <CardTitle className="text-xl">Recent Subscriptions</CardTitle>
+                                <CardTitle className="text-xl">Recent subscriptions</CardTitle>
                                 <CardDescription>Latest businesses to join the platform.</CardDescription>
                             </div>
                             <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 font-semibold">
-                                Global Growth
+                                Global growth
                             </Badge>
                         </div>
                     </CardHeader>
@@ -153,7 +146,7 @@ export default async function AdminDashboardPage() {
                         </div>
                         <div className="p-4 border-t bg-muted/10 text-center">
                             <Button variant="ghost" size="sm" className="text-primary font-semibold hover:bg-primary/5" asChild>
-                                <Link href="/admin/tenants">View All Tenants</Link>
+                                <Link href="/admin/tenants">View all tenants</Link>
                             </Button>
                         </div>
                     </CardContent>
@@ -165,8 +158,8 @@ export default async function AdminDashboardPage() {
                     <Card className="shadow-sm">
                        <CardHeader className="pb-2">
                            <div className="flex items-center gap-2">
-                               <Database className="h-4 w-4 text-primary" />
-                               <CardTitle className="text-lg">Database Health</CardTitle>
+                               <Database className="h-4 w-4 text-muted-foreground" />
+                               <CardTitle className="text-lg">Database health</CardTitle>
                            </div>
                        </CardHeader>
                        <CardContent className="space-y-4">
@@ -175,7 +168,7 @@ export default async function AdminDashboardPage() {
                                <span className="font-mono text-emerald-700 dark:text-emerald-400 font-semibold">{health.latency}</span>
                            </div>
                            <div className="flex items-center justify-between text-sm">
-                               <span className="text-muted-foreground font-medium">Record Count</span>
+                               <span className="text-muted-foreground font-medium">Record count</span>
                                <span className="font-mono font-semibold">{((health.metrics?.tenants ?? 0) + (health.metrics?.users ?? 0) + (health.metrics?.logs ?? 0)).toLocaleString()}</span>
                            </div>
                            <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
@@ -184,14 +177,14 @@ export default async function AdminDashboardPage() {
                        </CardContent>
                     </Card>
 
-                    <Card className="shadow-sm bg-card/30 backdrop-blur-sm">
+                    <Card className="shadow-sm bg-card">
                         <CardHeader className="border-b bg-muted/20">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <CardTitle className="text-xl">Incident Monitor</CardTitle>
+                                    <CardTitle className="text-xl">Incident monitor</CardTitle>
                                     <CardDescription>Recent system events.</CardDescription>
                                 </div>
-                                <Activity className="h-4 w-4 text-primary" />
+                                <Activity className="h-4 w-4 text-muted-foreground" />
                             </div>
                         </CardHeader>
                         <CardContent className="p-4">

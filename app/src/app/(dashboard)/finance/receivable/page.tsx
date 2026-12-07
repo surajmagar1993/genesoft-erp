@@ -2,7 +2,7 @@ import { getReceivablesOverview } from "@/app/actions/finance/receivable"
 import ReceivableClient from "./ReceivableClient"
 
 export const metadata = {
-  title: "Accounts Receivable | Genesoft ERP",
+  title: "Accounts receivable | Genesoft ERP",
   description: "Manage customer aging and outstanding balances.",
 }
 

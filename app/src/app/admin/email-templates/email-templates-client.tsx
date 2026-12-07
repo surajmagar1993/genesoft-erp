@@ -279,7 +279,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
             <div className="flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-4">
                 <div>
                     <div className="flex items-center gap-2">
-                        <h1 className="text-xl font-semibold tracking-tight">System Email Templates</h1>
+                        <h1 className="text-xl font-semibold tracking-tight">System email templates</h1>
                         <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 text-xs font-semibold">
                             Transactional Engine v2.0
                         </Badge>
@@ -298,8 +298,8 @@ export function EmailTemplatesClient({ initialData }: Props) {
                         }}
                         className="gap-2 shadow-sm"
                     >
-                        <Send className="h-4 w-4 text-primary" />
-                        Send Test Email
+                        <Send className="h-4 w-4 text-muted-foreground" />
+                        Send test email
                     </Button>
                     <Button
                         onClick={handleSave}
@@ -307,7 +307,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
                         className="gap-2 shadow-sm font-semibold"
                     >
                         {isSaving ? <RotateCcw className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                        Save Changes
+                        Save changes
                     </Button>
                 </div>
             </div>
@@ -345,9 +345,9 @@ export function EmailTemplatesClient({ initialData }: Props) {
                 <Card className="border-primary/10 shadow-sm hover:border-primary/30 transition">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <CardTitle className="text-xs font-semibold text-muted-foreground">
-                            System Templates
+                            System templates
                         </CardTitle>
-                        <Mail className="h-4 w-4 text-primary" />
+                        <Mail className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-semibold">{templates.length}</div>
@@ -358,9 +358,9 @@ export function EmailTemplatesClient({ initialData }: Props) {
                 <Card className="border-primary/10 shadow-sm hover:border-primary/30 transition">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <CardTitle className="text-xs font-semibold text-muted-foreground">
-                            Active Transports
+                            Active transports
                         </CardTitle>
-                        <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
+                        <CheckCircle2 className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-semibold text-emerald-700 dark:text-emerald-400">
@@ -373,12 +373,12 @@ export function EmailTemplatesClient({ initialData }: Props) {
                 <Card className="border-primary/10 shadow-sm hover:border-primary/30 transition">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <CardTitle className="text-xs font-semibold text-muted-foreground">
-                            Merge Tag Library
+                            Merge tag library
                         </CardTitle>
-                        <Code2 className="h-4 w-4 text-blue-700 dark:text-blue-400" />
+                        <Code2 className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-semibold text-blue-700 dark:text-blue-400">
+                        <div className="text-2xl font-semibold">
                             {initialData.metrics.totalMergeTags} Tokens
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">Dynamic data variables</p>
@@ -388,9 +388,9 @@ export function EmailTemplatesClient({ initialData }: Props) {
                 <Card className="border-primary/10 shadow-sm hover:border-primary/30 transition">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <CardTitle className="text-xs font-semibold text-muted-foreground">
-                            Outbound Gateway
+                            Outbound gateway
                         </CardTitle>
-                        <Sparkles className="h-4 w-4 text-amber-700 dark:text-amber-400" />
+                        <Sparkles className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="flex items-center gap-2">
@@ -433,7 +433,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
                             onClick={() => setSelectedCategory("BILLING")}
                             className="text-xs"
                         >
-                            Billing & Tax
+                            Billing & tax
                         </Button>
                         <Button
                             variant={selectedCategory === "ONBOARDING" ? "default" : "outline"}
@@ -478,7 +478,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
                 {/* Left Column: Template List (4 cols) */}
                 <div className="lg:col-span-4 space-y-3">
                     <div className="text-xs font-semibold text-muted-foreground px-1">
-                        System Transactional Presets ({filteredTemplates.length})
+                        System transactional presets ({filteredTemplates.length})
                     </div>
 
                     <div className="space-y-2">
@@ -529,7 +529,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
                                                     Customized
                                                 </Badge>
                                             ) : (
-                                                <span className="text-muted-foreground">Factory Default</span>
+                                                <span className="text-muted-foreground">Factory default</span>
                                             )}
                                             <span
                                                 className={`size-2 rounded-full ${
@@ -594,7 +594,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
                                         className="h-8 text-xs text-muted-foreground hover:text-rose-600 gap-1.5"
                                     >
                                         <RotateCcw className="h-3.5 w-3.5" />
-                                        Reset to Default
+                                        Reset to default
                                     </Button>
                                 </div>
                             </div>
@@ -604,7 +604,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
                             {/* Subject Line Editor with Token Injectors */}
                             <div className="space-y-2">
                                 <label className="text-xs font-semibold text-muted-foreground flex items-center justify-between">
-                                    <span>Subject Line</span>
+                                    <span>Subject line</span>
                                     <span className="text-xs font-normal text-muted-foreground">
                                         Click a token to inject into subject
                                     </span>
@@ -640,18 +640,18 @@ export function EmailTemplatesClient({ initialData }: Props) {
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-2">
                                     <TabsList className="bg-muted/60 p-1">
                                         <TabsTrigger value="editor" className="text-xs gap-1.5">
-                                            <Code2 className="h-3.5 w-3.5" /> HTML Body
+                                            <Code2 className="h-3.5 w-3.5" /> HTML body
                                         </TabsTrigger>
                                         <TabsTrigger value="plaintext" className="text-xs gap-1.5">
-                                            <FileText className="h-3.5 w-3.5" /> Plain Text
+                                            <FileText className="h-3.5 w-3.5" /> Plain text
                                         </TabsTrigger>
                                         <TabsTrigger value="preview" className="text-xs gap-1.5">
-                                            <Eye className="h-3.5 w-3.5" /> Live Rendered Preview
+                                            <Eye className="h-3.5 w-3.5" /> Live rendered preview
                                         </TabsTrigger>
                                     </TabsList>
 
                                     <div className="text-xs text-muted-foreground flex items-center gap-1">
-                                        <span>Template Key:</span>
+                                        <span>Template key:</span>
                                         <span className="font-mono font-semibold text-foreground">
                                             {currentTemplate.key}
                                         </span>
@@ -726,7 +726,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
                                                 onClick={() => setPreviewMode("html")}
                                                 className="h-7 text-xs"
                                             >
-                                                HTML Render
+                                                HTML render
                                             </Button>
                                             <Button
                                                 variant={previewMode === "text" ? "secondary" : "ghost"}
@@ -734,7 +734,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
                                                 onClick={() => setPreviewMode("text")}
                                                 className="h-7 text-xs"
                                             >
-                                                Text Fallback
+                                                Text fallback
                                             </Button>
                                         </div>
                                     </div>
@@ -787,8 +787,8 @@ export function EmailTemplatesClient({ initialData }: Props) {
                             <div className="space-y-3 pt-4 border-t">
                                 <div className="flex items-center justify-between">
                                     <span className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
-                                        <Code2 className="h-4 w-4 text-primary" />
-                                        Supported Merge Tags for {currentTemplate.name} ({currentTemplate.mergeTags.length})
+                                        <Code2 className="h-4 w-4 text-muted-foreground" />
+                                        Supported merge tags for {currentTemplate.name} ({currentTemplate.mergeTags.length})
                                     </span>
                                     <span className="text-xs text-muted-foreground">
                                         Click any token to copy to clipboard
@@ -814,7 +814,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
                                                         </span>
                                                     </div>
                                                     <div className="text-xs text-muted-foreground truncate mt-0.5">
-                                                        {mt.description} &bull; <span className="italic font-mono">e.g. &quot;{mt.sampleValue}&quot;</span>
+                                                        {mt.description} &bull; <span className="font-mono">e.g. &quot;{mt.sampleValue}&quot;</span>
                                                     </div>
                                                 </div>
 
@@ -843,7 +843,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
                 <DialogContent className="max-w-lg">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <Send className="h-5 w-5 text-primary" />
+                            <Send className="h-5 w-5 text-muted-foreground" />
                             Send Test Email: {currentTemplate.name}
                         </DialogTitle>
                         <DialogDescription>
@@ -854,7 +854,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
                     <div className="space-y-4 py-2">
                         <div className="space-y-2">
                             <label className="text-xs font-semibold text-muted-foreground">
-                                Recipient Email Address
+                                Recipient email address
                             </label>
                             <Input
                                 type="email"
@@ -932,7 +932,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
                             ) : (
                                 <>
                                     <Send className="h-4 w-4" />
-                                    Transmit Test
+                                    Transmit test
                                 </>
                             )}
                         </Button>
@@ -973,7 +973,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
                             ) : (
                                 <RotateCcw className="h-4 w-4" />
                             )}
-                            Confirm Reset
+                            Confirm reset
                         </Button>
                     </DialogFooter>
                 </DialogContent>

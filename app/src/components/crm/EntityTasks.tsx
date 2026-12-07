@@ -54,20 +54,20 @@ export default function EntityTasks({ entityId, entityType, initialTasks }: Prop
   return (
       <div className="space-y-4">
           <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold">Activities & Tasks</h3>
+              <h3 className="text-lg font-semibold">Activities & tasks</h3>
               <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                   <DialogTrigger asChild>
                       <Button size="sm" variant="outline">
-                          <Plus className="h-4 w-4 mr-2" /> Add Task
+                          <Plus className="h-4 w-4 mr-2" /> Add task
                       </Button>
                   </DialogTrigger>
                   <DialogContent>
                       <DialogHeader>
-                          <DialogTitle>Add Activity for {entityType}</DialogTitle>
+                          <DialogTitle>Add activity for {entityType}</DialogTitle>
                       </DialogHeader>
                       <form onSubmit={handleCreate} className="space-y-4 pt-4">
                           <div className="space-y-2">
-                              <Label htmlFor="title">Task Summary</Label>
+                              <Label htmlFor="title">Task summary</Label>
                               <Input 
                                   id="title" 
                                   placeholder="Enter task summary"
@@ -93,8 +93,8 @@ export default function EntityTasks({ entityId, entityType, initialTasks }: Prop
                                   </Select>
                               </div>
                               <div className="space-y-2">
-                                  <Label>Due Date</Label>
-                                  <Input aria-label="Due Date" 
+                                  <Label>Due date</Label>
+                                  <Input aria-label="Due date"
                                       type="date" 
                                       value={formData.due_date} 
                                       onChange={(e) => setFormData({ ...formData, due_date: e.target.value })} 
@@ -105,7 +105,7 @@ export default function EntityTasks({ entityId, entityType, initialTasks }: Prop
                               <Button type="button" variant="ghost" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
                               <Button type="submit" disabled={isSaving}>
                                   {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                                  Add Task
+                                  Add task
                               </Button>
                           </DialogFooter>
                       </form>

@@ -24,7 +24,7 @@ export default async function SupportInboxPage() {
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-xl font-semibold tracking-tight">Support Command</h1>
+                    <h1 className="text-xl font-semibold tracking-tight">Support command</h1>
                     <p className="text-muted-foreground mt-1">
                         Unified inbox for platform-wide tenant assistance.
                     </p>
@@ -39,21 +39,21 @@ export default async function SupportInboxPage() {
                 </div>
             </div>
 
-            <Card className="border-primary/10 shadow-xl bg-card/50 backdrop-blur overflow-hidden">
+            <Card className="border-primary/10 shadow-sm bg-card overflow-hidden">
                 <CardHeader className="bg-muted/30 border-b">
                     <div className="flex items-center gap-2">
-                        <Inbox className="h-5 w-5 text-primary" />
-                        <CardTitle>Global Inbox</CardTitle>
+                        <Inbox className="h-5 w-5 text-muted-foreground" />
+                        <CardTitle>Global inbox</CardTitle>
                     </div>
                 </CardHeader>
                 <CardContent className="p-0">
                     <Table>
                         <TableHeader>
                             <TableRow className="hover:bg-transparent">
-                                <TableHead className="w-[400px]">Issue & Tenant</TableHead>
+                                <TableHead className="w-[400px]">Issue & tenant</TableHead>
                                 <TableHead>Status</TableHead>
                                 <TableHead>Priority</TableHead>
-                                <TableHead>Last Activity</TableHead>
+                                <TableHead>Last activity</TableHead>
                                 <TableHead className="text-right pr-6">Action</TableHead>
                             </TableRow>
                         </TableHeader>
@@ -95,7 +95,7 @@ export default async function SupportInboxPage() {
                                         </TableCell>
                                         <TableCell className="text-right pr-6">
                                             <Link href={`/admin/support/${ticket.id}`}>
-                                                <Button variant="ghost" size="sm" className="h-8 gap-2 font-semibold group-hover:bg-primary group-hover:text-white transition">
+                                                <Button variant="ghost" size="sm" className="h-8 gap-2 font-semibold transition">
                                                     Respond
                                                     <ChevronRight className="h-3.5 w-3.5" />
                                                 </Button>
@@ -108,7 +108,7 @@ export default async function SupportInboxPage() {
                                     <TableCell colSpan={5} className="h-48 text-center text-muted-foreground">
                                         <div className="flex flex-col items-center justify-center gap-3">
                                             <CheckCircle2 className="h-10 w-10 opacity-20" />
-                                            <p className="font-medium text-lg">Inbox Zero achieved!</p>
+                                            <p className="font-medium text-lg">No open tickets</p>
                                             <p className="text-sm text-muted-foreground">All platform enquiries have been addressed.</p>
                                         </div>
                                     </TableCell>

@@ -26,7 +26,7 @@ export default async function AdminAuditPage() {
             <Card className="border-primary/10 shadow-sm overflow-hidden">
                 <CardHeader className="bg-muted/30 border-b">
                     <CardTitle className="flex items-center gap-2">
-                        <ShieldCheck className="h-5 w-5 text-primary" />
+                        <ShieldCheck className="h-5 w-5 text-muted-foreground" />
                         Super Admin actions
                     </CardTitle>
                     <CardDescription>
@@ -38,7 +38,7 @@ export default async function AdminAuditPage() {
                         <TableHeader>
                             <TableRow>
                                 <TableHead>Action</TableHead>
-                                <TableHead>Executed By</TableHead>
+                                <TableHead>Executed by</TableHead>
                                 <TableHead>Target</TableHead>
                                 <TableHead>Timestamp</TableHead>
                                 <TableHead className="text-right pr-6">Metadata</TableHead>
@@ -83,7 +83,7 @@ export default async function AdminAuditPage() {
             <Card className="border-primary/10 shadow-sm overflow-hidden">
                 <CardHeader className="bg-muted/30 border-b">
                     <CardTitle className="flex items-center gap-2">
-                        <Building2 className="h-5 w-5 text-primary" />
+                        <Building2 className="h-5 w-5 text-muted-foreground" />
                         Client activity
                     </CardTitle>
                     <CardDescription>

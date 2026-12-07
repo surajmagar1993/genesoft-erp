@@ -25,9 +25,9 @@ export function DashboardCharts({ growthData, distributionData }: DashboardChart
   return (
     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
       {/* Signup Growth Chart */}
-      <Card className="lg:col-span-4 shadow-xl border-primary/5 bg-card/30 backdrop-blur-sm">
+      <Card className="lg:col-span-4">
         <CardHeader>
-          <CardTitle>Tenant Growth</CardTitle>
+          <CardTitle>Tenant growth</CardTitle>
           <CardDescription>New subscriptions over the last 6 months.</CardDescription>
         </CardHeader>
         <CardContent>
@@ -72,9 +72,9 @@ export function DashboardCharts({ growthData, distributionData }: DashboardChart
       </Card>
 
       {/* Regional Distribution */}
-      <Card className="lg:col-span-3 shadow-xl border-primary/5 bg-card/30 backdrop-blur-sm">
+      <Card className="lg:col-span-3">
         <CardHeader>
-          <CardTitle>Global Presence</CardTitle>
+          <CardTitle>Global presence</CardTitle>
           <CardDescription>Top 5 countries by tenant count.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col items-center justify-center">

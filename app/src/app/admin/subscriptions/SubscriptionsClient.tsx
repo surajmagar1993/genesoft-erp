@@ -88,9 +88,9 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b pb-5">
                 <div>
                     <div className="flex items-center gap-2">
-                        <h1 className="text-xl font-semibold tracking-tight">Platform Subscriptions & Billing</h1>
+                        <h1 className="text-xl font-semibold tracking-tight">Platform subscriptions & billing</h1>
                         <Badge variant="outline" className="text-xs font-semibold border-primary/20 bg-primary/5">
-                            Revenue Engine
+                            Revenue engine
                         </Badge>
                     </div>
                     <p className="text-sm text-muted-foreground mt-0.5">
@@ -101,7 +101,7 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                     <Link href="/admin/pricing">
                         <Button variant="outline" size="sm" className="text-xs font-semibold gap-1.5">
                             <CreditCard className="h-3.5 w-3.5" />
-                            Manage Pricing Plans
+                            Manage pricing plans
                         </Button>
                     </Link>
                 </div>
@@ -109,7 +109,7 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
 
             {/* KPI Cards */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
+                <Card className="border-primary/10 shadow-sm bg-card">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
                             <div className="text-xs font-semibold text-muted-foreground">Estimated MRR</div>
@@ -120,71 +120,63 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                                 From {data.payingTenants ?? 0} paying tenant{data.payingTenants === 1 ? "" : "s"} (trials excluded)
                             </span>
                         </div>
-                        <div className="h-10 w-10 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
-                            <TrendingUp className="h-5 w-5" />
-                        </div>
+                        <TrendingUp className="h-5 w-5 text-muted-foreground" />
                     </CardContent>
                 </Card>
 
-                <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
+                <Card className="border-primary/10 shadow-sm bg-card">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
                             <div className="text-xs font-semibold text-muted-foreground">Annualized ARR</div>
                             <div className="text-xl font-semibold mt-1 text-foreground">
                                 {formatCurrency(data.totalMrr * 12)}
                             </div>
-                            <span className="text-xs text-blue-700 dark:text-blue-400 font-semibold">Annual Projected</span>
+                            <span className="text-xs font-semibold">Annual projected</span>
                         </div>
-                        <div className="h-10 w-10 rounded-lg bg-blue-500/10 text-blue-700 dark:text-blue-400 flex items-center justify-center">
-                            <Receipt className="h-5 w-5" />
-                        </div>
+                        <Receipt className="h-5 w-5 text-muted-foreground" />
                     </CardContent>
                 </Card>
 
-                <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
+                <Card className="border-primary/10 shadow-sm bg-card">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground">Active Tenants</div>
+                            <div className="text-xs font-semibold text-muted-foreground">Active tenants</div>
                             <div className="text-xl font-semibold mt-1 text-foreground">
                                 {data.totalTenants}
                             </div>
                             <span className="text-xs text-muted-foreground">Across all regions</span>
                         </div>
-                        <div className="h-10 w-10 rounded-lg bg-purple-500/10 text-purple-700 dark:text-purple-400 flex items-center justify-center">
-                            <Building2 className="h-5 w-5" />
-                        </div>
+                        <Building2 className="h-5 w-5 text-muted-foreground" />
                     </CardContent>
                 </Card>
 
-                <Card className="border-primary/10 shadow-sm bg-card/60 backdrop-blur">
+                <Card className="border-primary/10 shadow-sm bg-card">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground">Active Trials</div>
+                            <div className="text-xs font-semibold text-muted-foreground">Active trials</div>
                             <div className="text-xl font-semibold mt-1 text-foreground">
                                 {data.tenants.filter(t => trialActive(t.isTrial, t.trialEndsAt)).length}
                             </div>
                             <span className="text-xs text-amber-700 dark:text-amber-400 font-semibold">Not yet ended</span>
                         </div>
-                        <div className="h-10 w-10 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-400 flex items-center justify-center">
-                            <Clock className="h-5 w-5" />
-                        </div>
+                        <Clock className="h-5 w-5 text-muted-foreground" />
                     </CardContent>
                 </Card>
             </div>
 
             {/* Tier Breakdown Pills */}
-            <div className="flex flex-wrap items-center gap-3 p-3.5 rounded-xl border bg-card/40 backdrop-blur text-xs">
+            <div className="flex flex-wrap items-center gap-3 p-3.5 rounded-xl border bg-card text-xs">
                 <span className="font-semibold text-muted-foreground mr-1">Plan Distribution:</span>
                 <span className="px-2.5 py-1 rounded-full bg-slate-500/10 text-slate-700 dark:text-slate-300 font-semibold border">
                     FREE: {data.planCounts["FREE"] || 0}
                 </span>
-                <span className="px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-700 dark:text-blue-300 font-semibold border border-blue-500/20">
+                <span className="px-2.5 py-1 rounded-full font-semibold border">
                     BASIC: {data.planCounts["BASIC"] || 0}
                 </span>
                 <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-semibold border border-emerald-500/20">
                     PRO: {data.planCounts["PRO"] || 0}
                 </span>
-                <span className="px-2.5 py-1 rounded-full bg-purple-500/10 text-purple-700 dark:text-purple-300 font-semibold border border-purple-500/20">
+                <span className="px-2.5 py-1 rounded-full font-semibold border">
                     ENTERPRISE: {data.planCounts["ENTERPRISE"] || 0}
                 </span>
             </div>
@@ -199,7 +191,7 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                             : "border-transparent text-muted-foreground hover:text-foreground"
                     }`}
                 >
-                    Tenant Subscription Ledger ({data.tenants.length})
+                    Tenant subscription ledger ({data.tenants.length})
                 </button>
                 <button
                     onClick={() => setActiveTab("invoices")}
@@ -209,21 +201,21 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                             : "border-transparent text-muted-foreground hover:text-foreground"
                     }`}
                 >
-                    Issued Subscription Invoices ({data.invoices.length})
+                    Issued subscription invoices ({data.invoices.length})
                 </button>
             </div>
 
             {/* Tab 1: Tenant Subscriptions */}
             {activeTab === "tenants" && (
-                <Card className="border-primary/10 shadow-lg bg-card/50 backdrop-blur overflow-hidden">
+                <Card className="border-primary/10 shadow-sm bg-card overflow-hidden">
                     <CardContent className="p-0">
                         <Table>
                             <TableHeader>
                                 <TableRow>
                                     <TableHead className="w-[280px]">Organization</TableHead>
-                                    <TableHead>Subscription Tier</TableHead>
+                                    <TableHead>Subscription tier</TableHead>
                                     <TableHead>Status</TableHead>
-                                    <TableHead>Trial Expiration</TableHead>
+                                    <TableHead>Trial expiration</TableHead>
                                     <TableHead>Registered</TableHead>
                                     <TableHead className="text-right pr-6">Action</TableHead>
                                 </TableRow>
@@ -269,7 +261,7 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                                                     {format(new Date(t.trialEndsAt), "MMM d, yyyy")}
                                                 </span>
                                             ) : (
-                                                <span className="text-muted-foreground">Standard Paid / Non-trial</span>
+                                                <span className="text-muted-foreground">Standard paid / non-trial</span>
                                             )}
                                         </TableCell>
 
@@ -285,7 +277,7 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                                                     </Button>
                                                 </DropdownMenuTrigger>
                                                 <DropdownMenuContent align="end" className="w-48">
-                                                    <DropdownMenuLabel>Billing Operations</DropdownMenuLabel>
+                                                    <DropdownMenuLabel>Billing operations</DropdownMenuLabel>
                                                     <DropdownMenuSeparator />
                                                     <DropdownMenuItem asChild className="gap-2 cursor-pointer text-xs">
                                                         <Link href={`/admin/tenants/${t.id}`}>
@@ -314,17 +306,17 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
 
             {/* Tab 2: Issued Subscription Invoices */}
             {activeTab === "invoices" && (
-                <Card className="border-primary/10 shadow-lg bg-card/50 backdrop-blur overflow-hidden">
+                <Card className="border-primary/10 shadow-sm bg-card overflow-hidden">
                     <CardContent className="p-0">
                         {data.invoices.length > 0 ? (
                             <Table>
                                 <TableHeader>
                                     <TableRow>
                                         <TableHead>Invoice #</TableHead>
-                                        <TableHead>Client / Tenant</TableHead>
+                                        <TableHead>Client / tenant</TableHead>
                                         <TableHead>Date</TableHead>
-                                        <TableHead>Tier & Cycle</TableHead>
-                                        <TableHead>Total Paid</TableHead>
+                                        <TableHead>Tier & cycle</TableHead>
+                                        <TableHead>Total paid</TableHead>
                                         <TableHead>Status</TableHead>
                                         <TableHead className="text-right pr-6">Receipt</TableHead>
                                     </TableRow>
@@ -367,7 +359,7 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                                                     className="h-7 text-xs gap-1"
                                                 >
                                                     <Printer className="h-3 w-3" />
-                                                    Print Slip
+                                                    Print slip
                                                 </Button>
                                             </TableCell>
                                         </TableRow>

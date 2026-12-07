@@ -6,7 +6,7 @@ import { TaxSummaryClient } from "./tax-summary-client"
 export const dynamic = "force-dynamic"
 
 export const metadata = {
-    title: "Tax Summary | Genesoft ERP",
+    title: "Tax summary | Genesoft ERP",
 }
 
 /** This month in the business's calendar (not the server's) */

@@ -199,7 +199,7 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
                         <div className="flex items-center justify-between">
                             <div>
                                 <CardTitle className="text-lg flex items-center gap-2">
-                                    <Building2 className="h-5 w-5 text-primary" /> Company Profile
+                                    <Building2 className="h-5 w-5 text-muted-foreground" /> Company profile
                                 </CardTitle>
                                 <CardDescription className="mt-1">
                                     Update your business credentials, contact info, and tax identity.
@@ -212,7 +212,7 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label htmlFor="entityName">
-                                    Entity Name <span className="text-destructive">*</span>
+                                    Entity name <span className="text-destructive">*</span>
                                 </Label>
                                 <Input
                                     id="entityName"
@@ -252,7 +252,7 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
                                     <Input id="nameAr" dir="rtl" lang="ar" value={nameAr} onChange={(e) => setNameAr(e.target.value)} placeholder="Enter your business name in Arabic" />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="crNumber">CR Number</Label>
+                                    <Label htmlFor="crNumber">CR number</Label>
                                     <Input id="crNumber" value={crNumber} onChange={(e) => setCrNumber(e.target.value)} placeholder="Enter commercial registration number" className="font-mono" />
                                 </div>
                                 <div className="space-y-2 md:col-span-2">
@@ -286,7 +286,7 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label htmlFor="supportEmail">Support Email</Label>
+                                <Label htmlFor="supportEmail">Support email</Label>
                                 <div className="relative">
                                     <Mail className="h-4 w-4 absolute left-3 top-3 text-muted-foreground" />
                                     <Input
@@ -300,7 +300,7 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
                                 </div>
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="phone">Phone Number</Label>
+                                <Label htmlFor="phone">Phone number</Label>
                                 <div className="relative">
                                     <Phone className="h-4 w-4 absolute left-3 top-3 text-muted-foreground" />
                                     <Input
@@ -331,11 +331,11 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
                         {/* Registered Address */}
                         <div className="border-t pt-4">
                             <h4 className="text-xs font-semibold text-muted-foreground mb-3 flex items-center gap-2">
-                                <MapPin className="h-3.5 w-3.5" /> Registered Office Address
+                                <MapPin className="h-3.5 w-3.5" /> Registered office address
                             </h4>
                             <div className="space-y-3">
                                 <div className="space-y-1.5">
-                                    <Label htmlFor="street" className="text-xs">Street Address</Label>
+                                    <Label htmlFor="street" className="text-xs">Street address</Label>
                                     <Input
                                         id="street"
                                         value={address.street}
@@ -366,7 +366,7 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
                                     </div>
 
                                     <div className="space-y-1.5">
-                                        <Label htmlFor="companyState" className="text-xs">State / Province</Label>
+                                        <Label htmlFor="companyState" className="text-xs">State / province</Label>
                                         <AutoSuggestInput
                                             id="companyState"
                                             value={address.state || ""}
@@ -401,7 +401,7 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <Label htmlFor="postalCode" className="text-xs">Postal / PIN Code</Label>
+                                    <Label htmlFor="postalCode" className="text-xs">Postal / PIN code</Label>
                                     <Input
                                         id="postalCode"
                                         value={address.postalCode}
@@ -449,7 +449,7 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
                     <div>
                         <CardHeader className="bg-primary/5 border-b pb-4">
                             <CardTitle className="text-md flex items-center gap-2">
-                                <Building2 className="h-4 w-4 text-primary" /> Brand Identity & Logo
+                                <Building2 className="h-4 w-4 text-muted-foreground" /> Brand identity & logo
                             </CardTitle>
                             <CardDescription>
                                 This logo appears on your PDF invoices, quotations, and client portal.

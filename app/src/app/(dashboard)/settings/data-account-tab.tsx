@@ -41,7 +41,7 @@ export default function DataAccountTab({ workspaceName }: { workspaceName: strin
         <div className="space-y-4">
             <Card>
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2"><Download className="h-5 w-5 text-primary" /> Export all data</CardTitle>
+                    <CardTitle className="flex items-center gap-2"><Download className="h-5 w-5 text-muted-foreground" /> Export all data</CardTitle>
                     <CardDescription>
                         Download everything in this workspace as a ZIP file: every table as JSON and CSV (contacts, invoices, payments, stock, HR,
                         settings and more). Passwords, API keys and other credentials are left out.
@@ -63,8 +63,8 @@ export default function DataAccountTab({ workspaceName }: { workspaceName: strin
                     <CardDescription>
                         Everyone in the workspace loses access immediately and any card subscription is cancelled. We keep the data for{" "}
                         {CLOSURE_GRACE_DAYS} days in case you change your mind (email support to reopen), then delete it as described in our{" "}
-                        <Link href="/privacy#retention" target="_blank" className="underline">Privacy Policy</Link>. Renewal payments aren&apos;t refunded
-                        (see the <Link href="/refund-policy" target="_blank" className="underline">Refund Policy</Link>). Export your data first.
+                        <Link href="/privacy#retention" target="_blank" className="underline">Privacy policy</Link>. Renewal payments aren&apos;t refunded
+                        (see the <Link href="/refund-policy" target="_blank" className="underline">Refund policy</Link>). Export your data first.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4 max-w-lg">

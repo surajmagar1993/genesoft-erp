@@ -102,16 +102,16 @@ export default function EntityCommunications({ entityId, entityType, initialLogs
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold">Communication Log</h3>
+        <h3 className="text-lg font-semibold">Communication log</h3>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
             <Button size="sm" variant="outline">
-              <Plus className="h-4 w-4 mr-2" /> Log Interaction
+              <Plus className="h-4 w-4 mr-2" /> Log interaction
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-[480px]">
             <DialogHeader>
-              <DialogTitle>Log Interaction</DialogTitle>
+              <DialogTitle>Log interaction</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleCreate} className="space-y-4 pt-4">
               <div className="grid grid-cols-2 gap-4">
@@ -123,11 +123,11 @@ export default function EntityCommunications({ entityId, entityType, initialLogs
                   >
                     <SelectTrigger aria-label="Type"><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="NOTE">📝 Note</SelectItem>
-                      <SelectItem value="CALL">📞 Call</SelectItem>
-                      <SelectItem value="EMAIL">📧 Email</SelectItem>
-                      <SelectItem value="MEETING">👥 Meeting</SelectItem>
-                      <SelectItem value="TASK">✅ Task</SelectItem>
+                      <SelectItem value="NOTE">Note</SelectItem>
+                      <SelectItem value="CALL">Call</SelectItem>
+                      <SelectItem value="EMAIL">Email</SelectItem>
+                      <SelectItem value="MEETING">Meeting</SelectItem>
+                      <SelectItem value="TASK">Task</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -157,7 +157,7 @@ export default function EntityCommunications({ entityId, entityType, initialLogs
                 <Button type="button" variant="ghost" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
                 <Button type="submit" disabled={isSaving}>
                   {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Save Entry
+                  Save entry
                 </Button>
               </DialogFooter>
             </form>

@@ -37,15 +37,15 @@ import {
 import { createTask, updateTask, deleteTask, type Task, type TaskStatus, type TaskPriority } from "@/app/actions/crm/tasks"
 
 const statusConfig: Record<TaskStatus, { label: string; color: string; icon: React.ElementType }> = {
-    TODO: { label: "To Do", color: "bg-slate-500/10 text-slate-500 border-slate-500/20", icon: ListTodo },
-    IN_PROGRESS: { label: "In Progress", color: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20", icon: Activity },
+    TODO: { label: "To do", color: "bg-slate-500/10 text-slate-500 border-slate-500/20", icon: ListTodo },
+    IN_PROGRESS: { label: "In progress", color: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20", icon: Activity },
     COMPLETED: { label: "Completed", color: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20", icon: CheckCircle2 },
     CANCELLED: { label: "Cancelled", color: "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20", icon: History },
 }
 
 const priorityConfig: Record<TaskPriority, { label: string; color: string }> = {
-    LOW: { label: "Low", color: "text-slate-400 bg-slate-400/10" },
-    MEDIUM: { label: "Medium", color: "text-amber-400 bg-amber-400/10" },
+    LOW: { label: "Low", color: "text-muted-foreground bg-muted" },
+    MEDIUM: { label: "Medium", color: "text-amber-700 dark:text-amber-400 bg-amber-400/10" },
     HIGH: { label: "High", color: "text-orange-700 dark:text-orange-400 bg-orange-500/10" },
     URGENT: { label: "Urgent", color: "text-red-700 dark:text-red-400 bg-red-500/10 border-red-500" },
 }
@@ -171,7 +171,7 @@ export default function TasksClient({ initialTasks, total }: Props) {
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-xl font-semibold tracking-tight">CRM Tasks</h1>
+                    <h1 className="text-xl font-semibold tracking-tight">CRM tasks</h1>
                     <p className="text-muted-foreground mt-1">Manage activities, follow-ups and meetings</p>
                 </div>
                 <Dialog open={isDialogOpen} onOpenChange={(open) => {
@@ -182,7 +182,7 @@ export default function TasksClient({ initialTasks, total }: Props) {
                     }
                 }}>
                     <Button size="sm" onClick={handleOpenCreate}>
-                        <Plus className="h-4 w-4 mr-2" /> New Task
+                        <Plus className="h-4 w-4 mr-2" /> New task
                     </Button>
                     <DialogContent>
                         <DialogHeader>
@@ -193,7 +193,7 @@ export default function TasksClient({ initialTasks, total }: Props) {
                         </DialogHeader>
                         <form onSubmit={handleSaveTask} className="space-y-4 pt-4">
                             <div className="space-y-2">
-                                <Label htmlFor="title">Task Title</Label>
+                                <Label htmlFor="title">Task title</Label>
                                 <Input 
                                     id="title" 
                                     placeholder="Enter task title" 
@@ -221,7 +221,7 @@ export default function TasksClient({ initialTasks, total }: Props) {
                                     </Select>
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="due_date">Due Date</Label>
+                                    <Label htmlFor="due_date">Due date</Label>
                                     <Input 
                                         id="due_date" 
                                         type="date" 
@@ -291,7 +291,7 @@ export default function TasksClient({ initialTasks, total }: Props) {
             <Card>
                 <CardHeader className="pb-3 px-6">
                     <div className="flex items-center justify-between">
-                        <CardTitle className="text-base font-semibold">Active Tasks</CardTitle>
+                        <CardTitle className="text-base font-semibold">Active tasks</CardTitle>
                         <CardDescription>{total} items total</CardDescription>
                     </div>
                 </CardHeader>
@@ -300,9 +300,9 @@ export default function TasksClient({ initialTasks, total }: Props) {
                         <TableHeader>
                             <TableRow className="bg-muted/50">
                                 <TableHead className="w-12 text-center pl-6">Status</TableHead>
-                                <TableHead>Task Details</TableHead>
+                                <TableHead>Task details</TableHead>
                                 <TableHead>Priority</TableHead>
-                                <TableHead>Due Date</TableHead>
+                                <TableHead>Due date</TableHead>
                                 <TableHead className="w-10 pr-6"></TableHead>
                             </TableRow>
                         </TableHeader>
@@ -312,7 +312,7 @@ export default function TasksClient({ initialTasks, total }: Props) {
                                 <TableCell colSpan={5} className="h-40 text-center text-muted-foreground">
                                     <div className="flex flex-col items-center justify-center space-y-2">
                                         <CheckSquare className="h-10 w-10 text-muted-foreground/20" />
-                                        <p>No tasks found. Create one to get started!</p>
+                                        <p>No tasks found. Create one to get started.</p>
                                     </div>
                                 </TableCell>
                             </TableRow>
@@ -362,14 +362,14 @@ export default function TasksClient({ initialTasks, total }: Props) {
                                                 </DropdownMenuTrigger>
                                                 <DropdownMenuContent align="end">
                                                     <DropdownMenuItem onClick={() => handleStatusUpdate(task.id, "IN_PROGRESS")}>
-                                                        <Clock className="mr-2 h-4 w-4" /> Mark In Progress
+                                                        <Clock className="mr-2 h-4 w-4" /> Mark in progress
                                                     </DropdownMenuItem>
                                                     <DropdownMenuItem onClick={() => handleOpenEdit(task)}>
-                                                        <Pencil className="mr-2 h-4 w-4" /> Edit Details
+                                                        <Pencil className="mr-2 h-4 w-4" /> Edit details
                                                     </DropdownMenuItem>
                                                     <DropdownMenuSeparator />
                                                     <DropdownMenuItem className="text-red-700 dark:text-red-400" onClick={() => handleDelete(task.id)}>
-                                                        <Trash2 className="mr-2 h-4 w-4" /> Delete Task
+                                                        <Trash2 className="mr-2 h-4 w-4" /> Delete task
                                                     </DropdownMenuItem>
                                                 </DropdownMenuContent>
                                             </DropdownMenu>
