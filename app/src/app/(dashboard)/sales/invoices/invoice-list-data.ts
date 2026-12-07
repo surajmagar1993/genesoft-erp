@@ -15,15 +15,17 @@ export const INVOICE_VIEWS = [
     { key: "overdue", label: "Overdue" },
     { key: "paid", label: "Paid" },
     { key: "cancelled", label: "Cancelled" },
+    { key: "rental", label: "Rental" },
 ] as const
 
-function viewFilter(view: string | undefined): { statuses?: string[]; overdue?: boolean } {
+function viewFilter(view: string | undefined): { statuses?: string[]; overdue?: boolean; kinds?: ("RENTAL" | "RENTAL_CHARGES")[] } {
     switch (view) {
         case "draft": return { statuses: ["DRAFT"] }
         case "unpaid": return { statuses: UNPAID }
         case "overdue": return { statuses: UNPAID, overdue: true }
         case "paid": return { statuses: ["PAID"] }
         case "cancelled": return { statuses: ["CANCELLED"] }
+        case "rental": return { kinds: ["RENTAL", "RENTAL_CHARGES"] }
         default: return {}
     }
 }

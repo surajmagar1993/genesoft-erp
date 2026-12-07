@@ -173,6 +173,11 @@ export interface InvoiceDB {
   invoice_line_items?: InvoiceLineItemDB[]
   tenants?: TenantDB
   // Country tax setup (from the business's country and Settings)
+  /** STANDARD, or RENTAL / RENTAL_CHARGES for rental invoices (changed in Rentals, not here) */
+  kind?: "STANDARD" | "RENTAL" | "RENTAL_CHARGES"
+  /** A rental invoice's period (UTC midnight) */
+  rental_from?: string | null
+  rental_to?: string | null
   /** "quote" / "order" when a quotation or sales order is shown in the invoice layout (src/lib/quote-view.ts) */
   doc_kind?: "invoice" | "quote" | "order"
   /** The business's country (ISO code), which picks the invoice layout */
@@ -190,7 +195,7 @@ export interface InvoiceDB {
 export async function getInvoices(
   page: number = 1,
   limit: number = 10,
-  filters?: { status?: string; statuses?: string[]; overdue?: boolean; type?: InvoiceTypeEnum; search?: string }
+  filters?: { status?: string; statuses?: string[]; overdue?: boolean; type?: InvoiceTypeEnum; search?: string; kinds?: ("STANDARD" | "RENTAL" | "RENTAL_CHARGES")[]; ids?: string[]; notIds?: string[] }
 ) {
   const tenantId = await getTenantId(MODULE)
   const offset = (page - 1) * limit
@@ -210,6 +215,8 @@ export async function getInvoices(
   if (filters?.type) {
     whereClause.type = filters.type
   }
+  if (filters?.kinds?.length) whereClause.kind = { in: filters.kinds }
+  if (filters?.ids || filters?.notIds) whereClause.id = { ...(filters.ids ? { in: filters.ids } : {}), ...(filters.notIds ? { notIn: filters.notIds } : {}) }
   if (filters?.search) {
     whereClause.OR = [
       { invoiceNumber: { contains: filters.search, mode: "insensitive" } },

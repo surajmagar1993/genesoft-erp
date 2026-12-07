@@ -17,6 +17,7 @@ import { getTenantId, getTenantManagerId, getTenantWriterId } from "@/lib/get-te
 import { assertTenantRefs } from "@/lib/tenant-refs"
 import { revalidatePath } from "next/cache"
 import { safeAction } from "@/lib/safe-action"
+import { parseSerialList } from "@/lib/serial-list"
 import {
     AssetCondition,
     RentalAssetStatus,
@@ -748,6 +749,92 @@ async function _createRentalAsset(input: CreateRentalAssetInput) {
 
     revalidatePath("/sales/rental")
     return newAsset
+}
+
+const MAX_BULK_UNITS = 500
+
+/** Items rental units can be made from in bulk, with how many more units each can take (one unit = one piece in stock; rented units have left stock) */
+async function _getBulkUnitItems() {
+    const tenantId = await getTenantWriterId(MODULE)
+    await assertPlanFeature(tenantId, "rentals")
+    const [items, held] = await Promise.all([
+        prisma.product.findMany({ where: { tenantId, type: "PRODUCT", isActive: true, OR: [{ serialNo: null }, { serialNo: "" }] }, select: { id: true, name: true, category: true, description: true, stockQty: true }, orderBy: { name: "asc" } }),
+        prisma.rentalAsset.groupBy({ by: ["productId"], where: { tenantId, productId: { not: null }, status: { notIn: ["RETIRED", "RENTED"] } }, _count: { _all: true } }),
+    ])
+    const heldOf = new Map(held.map((h) => [h.productId, h._count._all]))
+    return items.map((i) => ({ id: i.id, name: i.name, category: i.category, description: i.description, room: Math.max(0, Math.floor(Number(i.stockQty)) - (heldOf.get(i.id) ?? 0)) }))
+}
+
+export interface BulkUnitsInput {
+    /** The inventory item the units are pieces of; empty for units not kept in inventory */
+    productId?: string | null
+    name: string
+    category: string
+    dailyRate: number
+    description?: string | null
+    /** Serial numbers, one a line (or comma separated) */
+    serials: string
+}
+
+/**
+ * Add units in bulk (Rental fleet): one unit per serial number, in one go. Units of an inventory
+ * item in stock (not rented, not retired) can't outnumber its pieces in stock, and an
+ * item that carries its own serial number is one piece, so it isn't offered.
+ */
+async function _createRentalUnitsBulk(input: BulkUnitsInput) {
+    const tenantId = await getTenantWriterId(MODULE)
+    await assertPlanFeature(tenantId, "rentals")
+    const productId = input.productId || null
+    await assertTenantRefs(tenantId, { product: productId })
+    const name = String(input.name ?? "").trim().slice(0, 200)
+    const category = String(input.category ?? "").trim().slice(0, 100)
+    if (!name || !category) throw new Error("Enter the unit name and category")
+    const dailyRate = Number(input.dailyRate)
+    if (!Number.isFinite(dailyRate) || dailyRate < 0) throw new Error("Enter a daily rate of 0 or more")
+    const { serials, repeated } = parseSerialList(String(input.serials ?? ""))
+    if (repeated.length) throw new Error(`Listed twice: ${repeated.slice(0, 5).join(", ")}${repeated.length > 5 ? "…" : ""}`)
+    if (!serials.length) throw new Error("Enter at least one serial number")
+    if (serials.length > MAX_BULK_UNITS) throw new Error(`At most ${MAX_BULK_UNITS} units at a time`)
+    if (serials.some((s) => s.length > 100)) throw new Error("A serial number is longer than 100 characters")
+
+    const created = await prisma.$transaction(async (tx) => {
+        if (productId) {
+            const item = await tx.product.findFirst({ where: { id: productId, tenantId, type: "PRODUCT", isActive: true }, select: { stockQty: true, serialNo: true } })
+            if (!item) throw new Error("Choose an active stock item (not a service)")
+            if (item.serialNo?.trim()) throw new Error("This item carries its own serial number: it is one piece, not a batch")
+            const held = await tx.rentalAsset.count({ where: { tenantId, productId, status: { notIn: ["RETIRED", "RENTED"] } } })
+            const room = Math.floor(Number(item.stockQty)) - held
+            if (serials.length > room) throw new Error(`This item has room for ${Math.max(0, room)} more unit${room === 1 ? "" : "s"} (one unit for each piece in stock)`)
+        }
+        const taken = await tx.rentalAsset.findMany({ where: { tenantId, serialNumber: { in: serials, mode: "insensitive" } }, select: { serialNumber: true, assetCode: true }, take: 5 })
+        if (taken.length) throw new Error(`Already on a unit: ${taken.map((t) => `${t.serialNumber} (${t.assetCode})`).join(", ")}`)
+        // A serial recorded on an inventory item or in Batch & serial belongs to that item's piece, not a new unit
+        const [onItem, inBatch] = await Promise.all([
+            tx.product.findFirst({ where: { tenantId, serialNo: { in: serials, mode: "insensitive" } }, select: { serialNo: true, name: true } }),
+            tx.productSerial.findFirst({ where: { tenantId, serialNumber: { in: serials, mode: "insensitive" } }, select: { serialNumber: true, product: { select: { name: true } } } }),
+        ])
+        if (onItem) throw new Error(`${onItem.serialNo} is the serial number of ${onItem.name} in inventory`)
+        if (inBatch) throw new Error(`${inBatch.serialNumber} is the serial number of ${inBatch.product.name} in inventory`)
+        const codes: string[] = []
+        for (const serialNumber of serials) {
+            const u = await tx.rentalAsset.create({
+                data: { tenantId, assetCode: await nextSequence(tx, "rentalAsset", tenantId, "AST-", 3), name, category, serialNumber, dailyRate, productId, description: input.description?.trim().slice(0, 1000) || null },
+                select: { assetCode: true },
+            })
+            codes.push(u.assetCode)
+        }
+        return codes
+    }, { timeout: 60_000, maxWait: 15_000 })
+
+    revalidatePath("/sales/rental")
+    return { count: created.length, first: created[0], last: created.at(-1)! }
+}
+
+export async function getBulkUnitItems() {
+    return safeAction(() => _getBulkUnitItems())
+}
+export async function createRentalUnitsBulk(...args: Parameters<typeof _createRentalUnitsBulk>) {
+    return safeAction(() => _createRentalUnitsBulk(...args))
 }
 
 /** A serial number belongs to one unit of the business (unique in the database too): say which unit has it */

@@ -6,6 +6,7 @@ import InvoiceDetailsClient from "./invoice-details-client"
 import { InvoiceListPane } from "../invoice-list-pane"
 import { DocumentWorkspace } from "@/components/documents/document-workspace"
 import { loadInvoiceList, type ListParams } from "../invoice-list-data"
+import { RentalUnitsPanel } from "@/components/rentals/rental-units-panel"
 
 export const dynamic = "force-dynamic"
 
@@ -23,7 +24,7 @@ export default async function InvoiceDetailsPage({ params, searchParams }: Props
 
     return (
         <DocumentWorkspace listLabel="Invoice list" hasSelection list={<InvoiceListPane {...list} selectedId={id} />}>
-            <InvoiceDetailsClient key={id} invoice={invoice} payments={payments} listQuery={list.query} />
+            <InvoiceDetailsClient key={id} invoice={invoice} payments={payments} listQuery={list.query} rental={<RentalUnitsPanel invoice={invoice} basePath="/sales/rental/invoices" />} />
         </DocumentWorkspace>
     )
 }

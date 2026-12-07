@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { prisma } from "@/lib/prisma"
-import { createRentalInvoice, getRentalInvoiceFormData, previewRentalInvoiceUnits } from "@/app/actions/rental-invoices"
+import { billRentalNextPeriod, cancelRentalInvoiceById, createRentalInvoice, getRentalHireViews, getRentalInvoiceFormData, getRentalInvoiceUnits, getUnitsOnRent, previewRentalInvoiceUnits } from "@/app/actions/rental-invoices"
 import { billNextPeriod, cancelRentalInvoice, issueRentalInvoice, receiveRentalUnits, saveRentalInvoice } from "@/lib/rental-invoices"
-import { createRentalAsset, deleteRentalAsset, updateRentalAsset } from "@/app/actions/rental"
+import { createRentalAsset, createRentalUnitsBulk, deleteRentalAsset, getBulkUnitItems, updateRentalAsset } from "@/app/actions/rental"
 import { unwrap } from "@/lib/action-result"
 import { deleteInvoice, markInvoicesSent, updateInvoice } from "@/app/actions/sales/invoices"
 import { actAs, createCustomer, createTestTenant } from "./helpers"
@@ -266,5 +266,54 @@ describe("rental invoices", () => {
         const typed = unwrap(await createRentalInvoice({ contactId: customer.id, invoiceDate: "2026-12-01", paymentTerms: "NET_15", period: { kind: "WEEK", from: "2026-12-01" }, lines: [{ model: { productId: drill.id }, quantity: 1, rate: 1, serials: ["DR-7781"] }], issue: true }))
         expect((await prisma.invoiceItem.findFirstOrThrow({ where: { invoiceId: typed.id } })).description).toMatch(/\nS\/N: DR-7781$/)
         expect(await prisma.rentalAsset.findFirst({ where: { tenantId: tenant.id, serialNumber: "DR-7781" }, select: { status: true, productId: true } })).toEqual({ status: "RENTED", productId: drill.id })
+    })
+
+    it("rental screens: units on an invoice and where they are, bill next period, cancel, list views and units on rent", async () => {
+        const { tenant, customer } = await setup()
+        const inv = await saveRentalInvoice(tenant.id, { ...base(customer.id), lines: [{ model: { modelNo: "LT-5" }, quantity: 2, rate: 1500 }] })
+        const view = unwrap(await getRentalInvoiceUnits(inv.id))!
+        expect(view.units.map((u) => [u.label, u.state, u.paidUntil])).toEqual([["S/N SN1000", "out", "2026-12-31"], ["S/N SN1001", "out", "2026-12-31"]])
+        expect(view).toMatchObject({ canBillNext: true, canCancel: true, next: null })
+
+        const views = await getRentalHireViews()
+        expect(views.onRent).toEqual([inv.id])
+        const onRent = unwrap(await getUnitsOnRent())
+        expect(onRent.units.map((u) => [u.serialNumber, u.invoiceNumber, u.paidUntil])).toEqual([["SN1000", inv.invoiceNumber, "2026-12-31"], ["SN1001", inv.invoiceNumber, "2026-12-31"]])
+
+        // One unit back: the next period bills the other only, and its view links back
+        const [first] = await prisma.rentalAsset.findMany({ where: { tenantId: tenant.id, serialNumber: "SN1000" } })
+        await receiveRentalUnits(tenant.id, { returnDate: "2026-12-20", units: [{ assetId: first.id, condition: "GOOD" }] })
+        expect(unwrap(await getRentalInvoiceUnits(inv.id))!.units.map((u) => [u.state, u.returnedOn])).toEqual([["back", "2026-12-20"], ["out", null]])
+        const next = unwrap(await billRentalNextPeriod(inv.id))
+        expect(unwrap(await getRentalInvoiceUnits(inv.id))).toMatchObject({ canBillNext: false, canCancel: false, next: { id: next.id, status: "DRAFT" } })
+        expect(unwrapError(await billRentalNextPeriod(inv.id))).toMatch(/already been billed/)
+        expect(unwrapError(await cancelRentalInvoiceById(inv.id))).toMatch(/next period's invoice first/)
+
+        // A draft's units haven't gone out yet; after issue the next period covers the unit still out
+        expect(unwrap(await getRentalInvoiceUnits(next.id))!.units.map((u) => u.state)).toEqual(["waiting"])
+        await issueRentalInvoice(tenant.id, next.id)
+        expect((await getRentalHireViews()).onRent).toEqual([next.id])
+        expect(unwrap(await getUnitsOnRent()).units.map((u) => [u.serialNumber, u.paidUntil])).toEqual([["SN1001", "2027-01-31"]])
+
+        // Cancel the next period: logged, and the unit's paid-until goes back
+        expect(unwrap(await cancelRentalInvoiceById(next.id))).toEqual({ done: true })
+        expect(await prisma.tenantAuditLog.count({ where: { tenantId: tenant.id, action: "RENTAL_INVOICE_CANCELLED" } })).toBe(1)
+        expect(unwrap(await getUnitsOnRent()).units.map((u) => [u.serialNumber, u.paidUntil, u.invoiceId])).toEqual([["SN1001", "2026-12-31", inv.id]])
+    })
+
+    it("add units in bulk: one unit per serial, room limited by stock, repeats and serials already on a unit refused", async () => {
+        const { tenant } = await setup()
+        const drill = await prisma.product.create({ data: { tenantId: tenant.id, name: "Drill", category: "Tools", stockQty: 3 } })
+        const items = unwrap(await getBulkUnitItems())
+        expect(items.find((i) => i.id === drill.id)?.room).toBe(3)
+        expect(items.some((i) => i.name === "Laptop i5 16 GB")).toBe(false) // items with their own serial are one piece
+        const bulk = (serials: string, productId: string | null = drill.id) => createRentalUnitsBulk({ productId, name: "Drill", category: "Tools", dailyRate: 50, serials })
+        expect(unwrapError(await bulk("D1\nD2\nD3\nD4"))).toMatch(/room for 3 more units/)
+        expect(unwrapError(await bulk("D1, d1"))).toMatch(/Listed twice: d1/)
+        expect(unwrapError(await bulk("X9\nsn1000", null))).toMatch(/SN1000 is the serial number of Laptop i5 16 GB in inventory/)
+        expect(unwrap(await bulk("Serial\nD1\nD2"))).toMatchObject({ count: 2 })
+        expect(unwrapError(await bulk("X9\nd2", null))).toMatch(/Already on a unit: D2 \(AST-/)
+        expect(await prisma.rentalAsset.count({ where: { tenantId: tenant.id, productId: drill.id, serialNumber: { in: ["D1", "D2"] } } })).toBe(2)
+        expect(unwrap(await getBulkUnitItems()).find((i) => i.id === drill.id)?.room).toBe(1)
     })
 })

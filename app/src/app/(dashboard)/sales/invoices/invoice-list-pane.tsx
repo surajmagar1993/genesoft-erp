@@ -19,37 +19,46 @@ interface Props {
     selectedId?: string
 }
 
+/** One invoice as a list row (shared with the rental invoice list) */
+export function invoiceRow(inv: InvoiceDB): DocRow {
+    const status = INVOICE_STATUS[inv.status] ?? INVOICE_STATUS.DRAFT
+    // Proformas aren't owed: no balance or overdue note (as the summary strip)
+    const owed = inv.type !== "PROFORMA" && UNPAID.includes(inv.status)
+    const late = owed ? daysOverdue(inv.valid_until, inv.status) : 0
+    const amount = formatMoney(Number(inv.total || 0), inv.currency_code)
+    const balance = owed ? Math.max(0, roundMoney(Number(inv.total || 0) - (inv.amount_paid ?? 0))) : 0
+    const due = formatMoney(balance, inv.currency_code)
+    return {
+        id: inv.id,
+        title: inv.customer_name,
+        amount,
+        subtitle: `${inv.invoice_number} · ${formatDocDate(inv.invoice_date)}${inv.type === "PROFORMA" ? " · Proforma" : ""}${kindNote(inv)}`,
+        status: { label: late ? "Overdue" : status.label, tone: late ? "danger" : INVOICE_TONE[inv.status] ?? "muted" },
+        note: late
+            ? { text: `Overdue by ${late} day${late === 1 ? "" : "s"} · ${due} due`, tone: "danger" }
+            : inv.status === "PARTIALLY_PAID" ? { text: `${due} due`, tone: "warning" } : undefined,
+        csv: {
+            "Invoice #": inv.invoice_number,
+            Date: inv.invoice_date?.slice(0, 10) ?? "",
+            "Due date": inv.valid_until?.slice(0, 10) ?? "",
+            Customer: inv.customer_name,
+            Status: status.label,
+            Currency: inv.currency_code,
+            Total: Number(inv.total || 0),
+            "Balance due": balance,
+        },
+    }
+}
+
+/** Rental invoices say so in the list, with their period */
+const kindNote = (inv: InvoiceDB) =>
+    inv.kind === "RENTAL_CHARGES" ? " · Rental charges"
+    : inv.kind === "RENTAL" ? ` · Rental${inv.rental_from && inv.rental_to ? ` ${formatDocDate(inv.rental_from)} – ${formatDocDate(inv.rental_to)}` : ""}`
+    : ""
+
 /** The invoice list down the left side; picking one opens it beside the list and keeps the view and filters */
 export function InvoiceListPane({ invoices, total, page, pageSize, selectedId }: Props) {
-    const rows: DocRow[] = invoices.map((inv) => {
-        const status = INVOICE_STATUS[inv.status] ?? INVOICE_STATUS.DRAFT
-        // Proformas aren't owed: no balance or overdue note (as the summary strip)
-        const owed = inv.type !== "PROFORMA" && UNPAID.includes(inv.status)
-        const late = owed ? daysOverdue(inv.valid_until, inv.status) : 0
-        const amount = formatMoney(Number(inv.total || 0), inv.currency_code)
-        const balance = owed ? Math.max(0, roundMoney(Number(inv.total || 0) - (inv.amount_paid ?? 0))) : 0
-        const due = formatMoney(balance, inv.currency_code)
-        return {
-            id: inv.id,
-            title: inv.customer_name,
-            amount,
-            subtitle: `${inv.invoice_number} · ${formatDocDate(inv.invoice_date)}${inv.type === "PROFORMA" ? " · Proforma" : ""}`,
-            status: { label: late ? "Overdue" : status.label, tone: late ? "danger" : INVOICE_TONE[inv.status] ?? "muted" },
-            note: late
-                ? { text: `Overdue by ${late} day${late === 1 ? "" : "s"} · ${due} due`, tone: "danger" }
-                : inv.status === "PARTIALLY_PAID" ? { text: `${due} due`, tone: "warning" } : undefined,
-            csv: {
-                "Invoice #": inv.invoice_number,
-                Date: inv.invoice_date?.slice(0, 10) ?? "",
-                "Due date": inv.valid_until?.slice(0, 10) ?? "",
-                Customer: inv.customer_name,
-                Status: status.label,
-                Currency: inv.currency_code,
-                Total: Number(inv.total || 0),
-                "Balance due": balance,
-            },
-        }
-    })
+    const rows = invoices.map(invoiceRow)
 
     return (
         <DocumentListPane

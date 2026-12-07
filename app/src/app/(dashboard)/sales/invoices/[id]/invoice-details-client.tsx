@@ -4,7 +4,7 @@ import { confirmAction } from "@/components/confirm-dialog"
 import { localeForCurrency, errorMessage } from "@/lib/utils"
 import { COMPLIANCE_MODULES_ENABLED, PARKED_MODULES_ENABLED } from "@/lib/features"
 
-import { useState, useTransition } from "react"
+import { useState, useTransition, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { ArrowLeft, Download, CreditCard, Pencil, Trash2, ArrowRightLeft, ShieldCheck, Truck, MessageSquare, ExternalLink, Loader2, Palette, Send, MoreHorizontal } from "lucide-react"
@@ -53,9 +53,15 @@ interface Props {
     payments: PaymentDB[]
     /** The list's filters, kept when going back on a phone */
     listQuery?: string
+    /** The list this invoice is opened from (rental invoices have their own) */
+    basePath?: string
+    /** Shown under the header: a rental invoice's units */
+    rental?: ReactNode
 }
 
-export default function InvoiceDetailsClient({ invoice, payments: initialPayments, listQuery = "" }: Props) {
+export default function InvoiceDetailsClient({ invoice, payments: initialPayments, listQuery = "", basePath = "/sales/invoices", rental }: Props) {
+    // Rental invoices are changed in Rentals: no edit, and only a draft can be deleted (an issued one is cancelled there)
+    const isRental = !!invoice.kind && invoice.kind !== "STANDARD"
     const router = useRouter()
     // Straight from the server: router.refresh() after a payment brings the new list
     const payments = initialPayments
@@ -166,7 +172,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
         startTransition(async () => {
             const { error } = await deleteInvoice(invoice.id)
             if (!error) {
-                router.push(`/sales/invoices${listQuery ? `?${listQuery}` : ""}`)
+                router.push(`${basePath}${listQuery ? `?${listQuery}` : ""}`)
             } else {
                 toast.error(`Failed to delete invoice: ${error}`)
             }
@@ -227,7 +233,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex min-w-0 items-start gap-2">
                         <Button asChild variant="ghost" size="icon" className="lg:hidden shrink-0" aria-label="Back to invoices">
-                            <Link href={`/sales/invoices${listQuery ? `?${listQuery}` : ""}`}><ArrowLeft className="h-4 w-4" /></Link>
+                            <Link href={`${basePath}${listQuery ? `?${listQuery}` : ""}`}><ArrowLeft className="h-4 w-4" /></Link>
                         </Button>
                         <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
@@ -236,7 +242,11 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                                 {invoice.type === "PROFORMA" && (
                                     <Badge variant="outline" className="border-amber-500/50 text-amber-700 dark:text-amber-400">Proforma</Badge>
                                 )}
+                                {isRental && <Badge variant="outline">{invoice.kind === "RENTAL_CHARGES" ? "Rental charges" : "Rental"}</Badge>}
                             </div>
+                            {invoice.kind === "RENTAL" && invoice.rental_from && invoice.rental_to && (
+                                <p className="mt-0.5 text-sm">Rental period {formatDate(invoice.rental_from)} – {formatDate(invoice.rental_to)}</p>
+                            )}
                             <p className="mt-0.5 truncate text-sm text-muted-foreground">
                                 {invoice.customer_name}{invoice.customer_email ? ` · ${invoice.customer_email}` : ""}
                             </p>
@@ -255,9 +265,11 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                                 <Download className="mr-1.5 h-4 w-4" /> PDF
                             </a>
                         </Button>
-                        <Button size="sm" variant="outline" onClick={() => router.push(`/sales/invoices/${invoice.id}/edit`)}>
-                            <Pencil className="mr-1.5 h-4 w-4" /> Edit
-                        </Button>
+                        {!isRental && (
+                            <Button size="sm" variant="outline" onClick={() => router.push(`/sales/invoices/${invoice.id}/edit`)}>
+                                <Pencil className="mr-1.5 h-4 w-4" /> Edit
+                            </Button>
+                        )}
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                                 <Button size="sm" variant="outline" aria-label="More actions"><MoreHorizontal className="h-4 w-4" /></Button>
@@ -281,12 +293,14 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                                         <MessageSquare className="mr-2 h-4 w-4" /> Share on WhatsApp
                                     </DropdownMenuItem>
                                 )}
-                                <RequireRole min="MANAGER">
-                                    <DropdownMenuSeparator />
-                                    <DropdownMenuItem onClick={handleDeleteInvoice} className="text-destructive focus:text-destructive">
-                                        <Trash2 className="mr-2 h-4 w-4" /> Delete invoice
-                                    </DropdownMenuItem>
-                                </RequireRole>
+                                {(!isRental || invoice.status === "DRAFT") && (
+                                    <RequireRole min="MANAGER">
+                                        <DropdownMenuSeparator />
+                                        <DropdownMenuItem onClick={handleDeleteInvoice} className="text-destructive focus:text-destructive">
+                                            <Trash2 className="mr-2 h-4 w-4" /> Delete invoice
+                                        </DropdownMenuItem>
+                                    </RequireRole>
+                                )}
                             </DropdownMenuContent>
                         </DropdownMenu>
                     </div>
@@ -301,6 +315,8 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                 </dl>
                 {invoice.salesperson_name && <p className="text-xs text-muted-foreground">Salesperson: <span className="font-medium text-foreground">{invoice.salesperson_name}</span></p>}
             </div>
+
+            {rental}
 
             {/* What's next for a draft (Zoho Books style) */}
             {invoice.status === "DRAFT" && (

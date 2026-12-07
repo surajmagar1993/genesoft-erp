@@ -1,15 +1,19 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import { getTenantId, getTenantWriterId } from "@/lib/get-tenant-id"
+import { getTenantId, getTenantManagerId, getTenantWriterId } from "@/lib/get-tenant-id"
 import { assertPlanFeature } from "@/lib/plan-limits"
 import { safeAction } from "@/lib/safe-action"
 import { nextInvoiceNumber } from "@/lib/invoice-number"
 import { parsePaymentTerms } from "@/lib/payment-terms"
-import { isUuid } from "@/lib/utils"
+import { isRecordId, isUuid } from "@/lib/utils"
+import { prisma } from "@/lib/prisma"
+import { logTenantAudit } from "@/lib/tenant-audit"
+import { dayOf } from "@/lib/rental-period"
+import { invoicesByHireState, unitsOnHire } from "@/lib/rental-on-hire"
 import { assertTenantRefs } from "@/lib/tenant-refs"
 import { businessToday } from "@/lib/attendance"
-import { previewRentalUnits, rentalOptions, saveRentalInvoice, type RentalInvoiceInput, type RentalLineInput, type RentalModel } from "@/lib/rental-invoices"
+import { billNextPeriod, cancelRentalInvoice, previewRentalUnits, rentalOptions, saveRentalInvoice, type RentalInvoiceInput, type RentalLineInput, type RentalModel } from "@/lib/rental-invoices"
 
 /** Rental invoices (RENTAL_INVOICES_PLAN.md Step 2): the form's data, unit preview and save. Sales module, Rentals plan part. */
 const MODULE = "sales" as const
@@ -106,4 +110,102 @@ async function _createRentalInvoice(raw: RentalInvoicePayload) {
 }
 export async function createRentalInvoice(...args: Parameters<typeof _createRentalInvoice>) {
     return safeAction(() => _createRentalInvoice(...args))
+}
+
+/** Units out on rent now, each with the invoice covering its period, and the business's today (Units on rent) */
+async function _getUnitsOnRent() {
+    const tenantId = await getTenantId(MODULE)
+    await assertPlanFeature(tenantId, "rentals")
+    const [units, { today }] = await Promise.all([unitsOnHire(tenantId), businessToday(tenantId)])
+    return { units, today }
+}
+export async function getUnitsOnRent() {
+    return safeAction(() => _getUnitsOnRent())
+}
+
+/** Rental invoice ids for the list's On rent / Due back / Overdue return views */
+export async function getRentalHireViews() {
+    const tenantId = await getTenantId(MODULE)
+    await assertPlanFeature(tenantId, "rentals")
+    const [units, { today }] = await Promise.all([unitsOnHire(tenantId), businessToday(tenantId)])
+    return invoicesByHireState(units, today)
+}
+
+export interface RentalInvoiceUnit {
+    assetId: string
+    label: string
+    name: string
+    /** out: with the customer; back: returned; waiting: not sent out yet (draft) */
+    state: "out" | "back" | "waiting"
+    paidUntil: string | null
+    returnedOn: string | null
+}
+
+/** The units on one rental invoice and where each is now, with what can be done next (rental invoice view) */
+async function _getRentalInvoiceUnits(invoiceId: string) {
+    const tenantId = await getTenantId(MODULE)
+    await assertPlanFeature(tenantId, "rentals")
+    if (!isRecordId(invoiceId)) throw new Error("Rental invoice not found")
+    const inv = await prisma.invoice.findFirst({
+        where: { id: invoiceId, tenantId, kind: "RENTAL" },
+        select: { id: true, status: true, contactId: true, rentalTo: true, items: { select: { units: { select: { assetId: true, serialNumber: true, assetCode: true, asset: { select: { name: true } } } } } } },
+    })
+    if (!inv) return null
+    const lineUnits = inv.items.flatMap((i) => i.units)
+    const [hires, next] = await Promise.all([
+        prisma.rentalHire.findMany({
+            where: { tenantId, assetId: { in: lineUnits.map((u) => u.assetId) }, contactId: inv.contactId },
+            orderBy: { outDate: "desc" },
+            select: { assetId: true, outDate: true, paidUntil: true, returnedAt: true },
+        }),
+        prisma.invoice.findFirst({ where: { tenantId, rentalPrevInvoiceId: inv.id, status: { not: "CANCELLED" } }, select: { id: true, invoiceNumber: true, status: true } }),
+    ])
+    const issued = inv.status !== "DRAFT" && inv.status !== "CANCELLED"
+    const end = inv.rentalTo ? dayOf(inv.rentalTo) : null
+    const units: RentalInvoiceUnit[] = lineUnits.map((u) => {
+        // The customer's latest hire of this unit that started on or before this period's end
+        const hire = hires.find((h) => h.assetId === u.assetId && (!end || dayOf(h.outDate) <= end))
+        const base = { assetId: u.assetId, label: u.serialNumber ? `S/N ${u.serialNumber}` : u.assetCode, name: u.asset.name }
+        if (!issued || !hire) return { ...base, state: "waiting" as const, paidUntil: null, returnedOn: null }
+        if (hire.returnedAt) return { ...base, state: "back" as const, paidUntil: dayOf(hire.paidUntil), returnedOn: dayOf(hire.returnedAt) }
+        return { ...base, state: "out" as const, paidUntil: dayOf(hire.paidUntil), returnedOn: null }
+    })
+    units.sort((a, b) => a.label.localeCompare(b.label, "en", { numeric: true }))
+    // Next period: units still out and paid up to this period's end, none billed after it yet
+    const canBillNext = issued && !next && units.some((u) => u.state === "out" && u.paidUntil === end)
+    return { units, next, canBillNext, canCancel: issued && !next }
+}
+export async function getRentalInvoiceUnits(...args: Parameters<typeof _getRentalInvoiceUnits>) {
+    return safeAction(() => _getRentalInvoiceUnits(...args))
+}
+
+/** Bill next period: a draft rental invoice for the units still out, dated the business's today */
+async function _billRentalNextPeriod(invoiceId: string) {
+    const tenantId = await getTenantWriterId(MODULE)
+    await assertPlanFeature(tenantId, "rentals")
+    if (!isRecordId(invoiceId)) throw new Error("Rental invoice not found")
+    const { today } = await businessToday(tenantId)
+    const saved = await billNextPeriod(tenantId, invoiceId, today)
+    revalidatePath("/sales/rental")
+    revalidatePath("/sales/invoices")
+    return saved
+}
+export async function billRentalNextPeriod(...args: Parameters<typeof _billRentalNextPeriod>) {
+    return safeAction(() => _billRentalNextPeriod(...args))
+}
+
+/** Cancels an issued rental or charges invoice entered by mistake (managers; logged) */
+async function _cancelRentalInvoiceById(invoiceId: string) {
+    const tenantId = await getTenantManagerId(MODULE)
+    await assertPlanFeature(tenantId, "rentals")
+    if (!isRecordId(invoiceId)) throw new Error("Rental invoice not found")
+    await cancelRentalInvoice(tenantId, invoiceId)
+    const inv = await prisma.invoice.findFirst({ where: { id: invoiceId, tenantId }, select: { invoiceNumber: true } })
+    await logTenantAudit(tenantId, "RENTAL_INVOICE_CANCELLED", { target: { type: "invoice", id: invoiceId }, metadata: { invoiceNumber: inv?.invoiceNumber } })
+    revalidatePath("/sales/rental")
+    revalidatePath("/sales/invoices")
+    return { done: true }
+}
+export async function cancelRentalInvoiceById(...args: Parameters<typeof _cancelRentalInvoiceById>) {
+    return safeAction(() => _cancelRentalInvoiceById(...args))
 }

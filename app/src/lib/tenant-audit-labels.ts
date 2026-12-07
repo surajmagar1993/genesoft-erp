@@ -100,6 +100,7 @@ export const TENANT_ACTION_LABEL: Record<string, string> = {
     BANK_STATEMENT_REOPENED: "Reconciled bank statement reopened",
     BANK_STATEMENT_DELETED: "Bank statement deleted",
     INVOICE_DELETED: "Invoice deleted",
+    RENTAL_INVOICE_CANCELLED: "Rental invoice cancelled",
     INVOICES_MARKED_SENT: "Invoices marked as sent",
     QUOTE_DELETED: "Quote deleted",
     SALES_ORDER_DELETED: "Sales order deleted",

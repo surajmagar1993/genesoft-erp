@@ -508,6 +508,12 @@ export function RentalClient({ initialData }: RentalClientProps) {
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
+                    <Button asChild variant="outline">
+                        <Link href="/sales/rental/invoices">Rental invoices</Link>
+                    </Button>
+                    <Button asChild variant="outline">
+                        <Link href="/sales/rental/on-rent">Units on rent</Link>
+                    </Button>
                     <Button
                         variant="outline"
                         onClick={() => setIsNewAssetOpen(true)}
@@ -515,6 +521,9 @@ export function RentalClient({ initialData }: RentalClientProps) {
                     >
                         <Package className="h-4 w-4" />
                         Register asset
+                    </Button>
+                    <Button asChild variant="outline">
+                        <Link href="/sales/rental/fleet/new">Add units in bulk</Link>
                     </Button>
                     <Button
                         variant="outline"
