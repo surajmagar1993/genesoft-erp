@@ -3,7 +3,7 @@
 import { useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { CalendarPlus, XCircle } from "lucide-react"
+import { CalendarPlus, PackageCheck, XCircle } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -71,6 +71,11 @@ export function RentalUnitsCard({ invoiceId, invoiceNumber, kind, issued, data, 
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 id="rental-units-heading" className="text-sm font-semibold">{kind === "RENTAL" ? `Units on this rental (${data?.units.length ?? 0})` : "Rental charges"}</h2>
                 <div className="flex flex-wrap gap-2">
+                    {kind === "RENTAL" && data?.units.some((u) => u.state === "out") && (
+                        <Button asChild size="sm" variant="outline">
+                            <Link href={`/sales/rental/returns/new?invoiceId=${invoiceId}`}><PackageCheck className="mr-1.5 h-4 w-4" aria-hidden="true" /> Receive units back</Link>
+                        </Button>
+                    )}
                     {kind === "RENTAL" && data?.canBillNext && (
                         <Button size="sm" variant="outline" disabled={pending} onClick={billNext}>
                             <CalendarPlus className="mr-1.5 h-4 w-4" aria-hidden="true" /> Bill next period

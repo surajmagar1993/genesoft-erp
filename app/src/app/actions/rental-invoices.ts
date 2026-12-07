@@ -9,11 +9,11 @@ import { parsePaymentTerms } from "@/lib/payment-terms"
 import { isRecordId, isUuid } from "@/lib/utils"
 import { prisma } from "@/lib/prisma"
 import { logTenantAudit } from "@/lib/tenant-audit"
-import { dayOf } from "@/lib/rental-period"
+import { dayOf, isDay } from "@/lib/rental-period"
 import { invoicesByHireState, unitsOnHire } from "@/lib/rental-on-hire"
 import { assertTenantRefs } from "@/lib/tenant-refs"
 import { businessToday } from "@/lib/attendance"
-import { billNextPeriod, cancelRentalInvoice, previewRentalUnits, rentalOptions, saveRentalInvoice, type RentalInvoiceInput, type RentalLineInput, type RentalModel } from "@/lib/rental-invoices"
+import { billNextPeriod, cancelRentalInvoice, receiveRentalUnits, type ReturnInput, previewRentalUnits, rentalOptions, saveRentalInvoice, type RentalInvoiceInput, type RentalLineInput, type RentalModel } from "@/lib/rental-invoices"
 
 /** Rental invoices (RENTAL_INVOICES_PLAN.md Step 2): the form's data, unit preview and save. Sales module, Rentals plan part. */
 const MODULE = "sales" as const
@@ -208,4 +208,43 @@ async function _cancelRentalInvoiceById(invoiceId: string) {
 }
 export async function cancelRentalInvoiceById(...args: Parameters<typeof _cancelRentalInvoiceById>) {
     return safeAction(() => _cancelRentalInvoiceById(...args))
+}
+
+const CONDITIONS = ["EXCELLENT", "GOOD", "FAIR", "DAMAGED", "UNDER_MAINTENANCE"] as const
+const MAX_FEE = 100_000_000
+
+/**
+ * Receive units back (Step 5): several units of one customer at once, a condition for each, late and
+ * damage fees on one charges invoice. The return day can't be after the business's today.
+ */
+async function _receiveUnitsBack(raw: { returnDate: string; units: unknown[] }) {
+    const tenantId = await getTenantWriterId(MODULE)
+    await assertPlanFeature(tenantId, "rentals")
+    const returnDate = typeof raw?.returnDate === "string" ? raw.returnDate.trim() : ""
+    if (!isDay(returnDate)) throw new Error("Choose the return date")
+    const { today } = await businessToday(tenantId)
+    if (returnDate > today) throw new Error("The return date can't be in the future")
+    if (!Array.isArray(raw.units) || !raw.units.length) throw new Error("Choose the units coming back")
+    if (raw.units.length > 500) throw new Error("At most 500 units at a time")
+    const fee = (v: unknown) => {
+        if (v === undefined || v === null || v === "") return undefined
+        const n = Number(v)
+        if (!Number.isFinite(n) || n < 0 || n > MAX_FEE) throw new Error("Enter fees of 0 or more")
+        return n
+    }
+    const units: ReturnInput["units"] = raw.units.map((r) => {
+        const u = (r ?? {}) as Record<string, unknown>
+        if (typeof u.assetId !== "string" || !isUuid(u.assetId)) throw new Error("A unit wasn't found")
+        const condition = CONDITIONS.find((c) => c === u.condition)
+        if (!condition) throw new Error("Choose the condition of each unit")
+        const notes = typeof u.notes === "string" ? u.notes.trim().slice(0, 500) : ""
+        return { assetId: u.assetId, condition, notes: notes || undefined, lateFee: fee(u.lateFee), damageFee: fee(u.damageFee) }
+    })
+    const done = await receiveRentalUnits(tenantId, { returnDate, units })
+    revalidatePath("/sales/rental")
+    revalidatePath("/sales/invoices")
+    return done
+}
+export async function receiveUnitsBack(...args: Parameters<typeof _receiveUnitsBack>) {
+    return safeAction(() => _receiveUnitsBack(...args))
 }

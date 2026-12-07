@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { prisma } from "@/lib/prisma"
-import { billRentalNextPeriod, cancelRentalInvoiceById, createRentalInvoice, getRentalHireViews, getRentalInvoiceFormData, getRentalInvoiceUnits, getUnitsOnRent, previewRentalInvoiceUnits } from "@/app/actions/rental-invoices"
+import { billRentalNextPeriod, cancelRentalInvoiceById, createRentalInvoice, getRentalHireViews, getRentalInvoiceFormData, getRentalInvoiceUnits, getUnitsOnRent, previewRentalInvoiceUnits, receiveUnitsBack } from "@/app/actions/rental-invoices"
 import { billNextPeriod, cancelRentalInvoice, issueRentalInvoice, receiveRentalUnits, saveRentalInvoice } from "@/lib/rental-invoices"
 import { createRentalAsset, createRentalUnitsBulk, deleteRentalAsset, getBulkUnitItems, updateRentalAsset } from "@/app/actions/rental"
 import { unwrap } from "@/lib/action-result"
@@ -315,5 +315,29 @@ describe("rental invoices", () => {
         expect(unwrapError(await bulk("X9\nd2", null))).toMatch(/Already on a unit: D2 \(AST-/)
         expect(await prisma.rentalAsset.count({ where: { tenantId: tenant.id, productId: drill.id, serialNumber: { in: ["D1", "D2"] } } })).toBe(2)
         expect(unwrap(await getBulkUnitItems()).find((i) => i.id === drill.id)?.room).toBe(1)
+    })
+
+    it("receive units back: checks the date and each unit, then a partial return with fees and a full return close the rental", async () => {
+        const { tenant, customer } = await setup()
+        const inv = await saveRentalInvoice(tenant.id, { ...base(customer.id), lines: [{ model: { modelNo: "LT-5" }, quantity: 3, rate: 1000 }] })
+        const out = unwrap(await getUnitsOnRent()).units
+        const [a, b, c] = out.map((u) => u.assetId)
+        expect(unwrapError(await receiveUnitsBack({ returnDate: "2999-01-01", units: [{ assetId: a, condition: "GOOD" }] }))).toMatch(/can't be in the future/)
+        expect(unwrapError(await receiveUnitsBack({ returnDate: "2026-12-05", units: [{ assetId: a, condition: "BROKEN" }] }))).toMatch(/condition of each unit/)
+        expect(unwrapError(await receiveUnitsBack({ returnDate: "2026-12-05", units: [{ assetId: a, condition: "GOOD", lateFee: -5 }] }))).toMatch(/fees of 0 or more/)
+        expect(unwrapError(await receiveUnitsBack({ returnDate: "2026-12-05", units: [] }))).toMatch(/Choose the units/)
+
+        const part = unwrap(await receiveUnitsBack({ returnDate: "2026-12-05", units: [{ assetId: a, condition: "GOOD", lateFee: "" }, { assetId: b, condition: "DAMAGED", damageFee: "500", notes: "Hinge broken" }] }))
+        expect(part.returned).toBe(2)
+        const charges = await prisma.invoice.findUniqueOrThrow({ where: { id: part.chargesInvoiceId! }, include: { items: true } })
+        expect(charges.items.map((i) => i.description)).toEqual(["Damage charge: Laptop i5 16 GB (S/N SN1001). Hinge broken"])
+        expect(await prisma.rentalAsset.findUniqueOrThrow({ where: { id: b } })).toMatchObject({ status: "MAINTENANCE" })
+        expect(unwrap(await getUnitsOnRent()).units.map((u) => u.assetId)).toEqual([c])
+        expect((await getRentalHireViews()).onRent).toEqual([inv.id])
+
+        // Last unit back, no fees: no charges invoice, and the rental is no longer on rent
+        expect(unwrap(await receiveUnitsBack({ returnDate: "2026-12-06", units: [{ assetId: c, condition: "EXCELLENT" }] }))).toEqual({ returned: 1, chargesInvoiceId: null })
+        expect((await getRentalHireViews()).onRent).toEqual([])
+        expect(unwrap(await getRentalInvoiceUnits(inv.id))).toMatchObject({ canBillNext: false })
     })
 })

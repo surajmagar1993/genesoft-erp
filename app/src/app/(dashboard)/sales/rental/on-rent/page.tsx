@@ -48,7 +48,10 @@ export default async function UnitsOnRentPage({ searchParams }: { searchParams: 
                         <p className="text-sm text-muted-foreground">{rows.length} unit{rows.length === 1 ? "" : "s"} with {customers} customer{customers === 1 ? "" : "s"}</p>
                     </div>
                 </div>
-                <Button asChild variant="outline"><Link href="/sales/rental/invoices">Rental invoices</Link></Button>
+                <div className="flex flex-wrap gap-2">
+                    <Button asChild variant="outline"><Link href="/sales/rental/invoices">Rental invoices</Link></Button>
+                    {units.length > 0 && <Button asChild><Link href="/sales/rental/returns/new">Receive units back</Link></Button>}
+                </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
