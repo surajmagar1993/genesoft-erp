@@ -6,7 +6,7 @@ import { createPayment } from "@/app/actions/finance/payments"
 import { createCreditNote } from "@/app/actions/sales/credit-notes"
 import { syncLedger } from "@/lib/ledger"
 import { trialBalance } from "@/lib/accounting-reports"
-import { buildTallyExport } from "@/lib/tally-export"
+import { buildTallyExport, saveIssuedTallyNames } from "@/lib/tally-export"
 import { tallyMastersXml, tallyVouchersXml } from "@/lib/tally-xml"
 import { actAs, createTestTenant } from "./helpers"
 
@@ -93,5 +93,37 @@ describe("Tally export (Phase 7)", () => {
         expect(x.summary.currency).toBe("INR")
         await expect(buildTallyExport(t, "2026-10-31", "2026-10-01")).rejects.toThrow(/after the end date/)
         await expect(buildTallyExport(t, "2026-02-30", "2026-10-01")).rejects.toThrow(/start and end date/)
+    })
+
+    it("keeps each ledger's name from its first download, after renames and when a new customer takes the old name", async () => {
+        const { tenant, user } = await createTestTenant()
+        actAs(user)
+        const t = tenant.id
+        const acme = await prisma.contact.create({ data: { tenantId: t, displayName: "Acme" } })
+        await createInvoice(invoice(acme.id, "2026-10-01"))
+        const sales = await prisma.account.findFirstOrThrow({ where: { tenantId: t, code: "4100" } })
+        const ledgerNamesOf = async () => (await buildTallyExport(t, "2026-10-01", "2026-10-31")).ledgers.map((l) => l.name)
+
+        const first = await buildTallyExport(t, "2026-10-01", "2026-10-31")
+        expect(first.newNames.map((n) => n.sourceId)).toEqual(expect.arrayContaining([acme.id, sales.id]))
+        // Only a download saves names: before one, a rename shows up
+        await saveIssuedTallyNames(t, first.newNames)
+        await saveIssuedTallyNames(t, first.newNames) // a second download changes nothing
+        expect(await prisma.tallyLedgerName.count({ where: { tenantId: t } })).toBe(first.newNames.length)
+        expect((await buildTallyExport(t, "2026-10-01", "2026-10-31")).newNames).toEqual([])
+
+        await prisma.contact.update({ where: { id: acme.id }, data: { displayName: "Acme Industries" } })
+        await prisma.account.update({ where: { id: sales.id }, data: { name: "Revenue" } })
+        const salesName = first.ledgers.find((l) => l.name === first.newNames.find((n) => n.sourceId === sales.id)!.name)!.name
+        const newAcme = await prisma.contact.create({ data: { tenantId: t, displayName: "Acme" } })
+        await createInvoice(invoice(newAcme.id, "2026-10-02"))
+
+        const names = await ledgerNamesOf()
+        expect(names).toContain("Acme")
+        expect(names).toContain(salesName)
+        expect(names).not.toContain("Acme Industries")
+        expect(names).not.toContain("Revenue")
+        // The new customer called Acme gets its own ledger
+        expect(names.filter((n) => n.startsWith("Acme (")).length).toBe(1)
     })
 })

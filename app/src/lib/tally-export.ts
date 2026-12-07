@@ -31,6 +31,8 @@ export interface TallyExportSummary {
 export interface TallyExport {
     ledgers: TallyLedger[]
     vouchers: TallyVoucher[]
+    /** Ledgers in this export sent to Tally for the first time (saved on download by saveIssuedTallyNames) */
+    newNames: { sourceId: string; name: string }[]
     summary: TallyExportSummary
 }
 
@@ -81,11 +83,12 @@ export async function buildTallyExport(tenantId: string, from: string, to: strin
     const start = new Date(`${from}T00:00:00Z`)
     const end = new Date(`${to}T23:59:59.999Z`)
 
-    const [accounts, banks, contacts, tax] = await Promise.all([
+    const [accounts, banks, contacts, tax, issuedRows] = await Promise.all([
         prisma.account.findMany({ where: { tenantId }, select: { id: true, code: true, name: true, type: true, isGroup: true }, orderBy: { code: "asc" } }),
         prisma.bankAccount.findMany({ where: { tenantId, chartOfAccountId: { not: null } }, select: { chartOfAccountId: true } }),
         prisma.contact.findMany({ where: { tenantId }, select: { id: true, displayName: true }, orderBy: [{ createdAt: "asc" }, { id: "asc" }] }),
         getTenantTaxContext(tenantId),
+        prisma.tallyLedgerName.findMany({ where: { tenantId }, select: { sourceId: true, name: true }, orderBy: { createdAt: "asc" } }),
     ])
     const india = tax.regime.mode === "IN_GST"
 
@@ -98,7 +101,9 @@ export async function buildTallyExport(tenantId: string, from: string, to: strin
     }
     const partyAccounts = accounts.filter((a) => role.get(a.id) === "AR" || role.get(a.id) === "AP").map((a) => a.id)
     const isParty = (accountId: string, contactId: string | null) => !!contactId && partyAccounts.includes(accountId)
-    const names = ledgerNames(accounts, contacts.map((c) => ({ id: c.id, name: c.displayName })))
+    const issued = new Map(issuedRows.map((r) => [r.sourceId, r.name]))
+    const names = ledgerNames(accounts, contacts.map((c) => ({ id: c.id, name: c.displayName })), issued)
+    const exported: string[] = []
 
     /* Opening balances: everything before the first day */
     const accountRows: { account_id: string; amount: number }[] = await prisma.$queryRaw`
@@ -191,6 +196,7 @@ export async function buildTallyExport(tenantId: string, from: string, to: strin
     for (const a of accounts) {
         const opening = cents(accountOpening.get(a.id) ?? 0)
         if (opening === 0 && !usedAccounts.has(a.id)) continue
+        exported.push(a.id)
         const r = role.get(a.id) ?? null
         ledgers.push({
             name: names.get(a.id)!,
@@ -217,6 +223,7 @@ export async function buildTallyExport(tenantId: string, from: string, to: strin
     })
     const detailById = new Map(details.map((d) => [d.id, d]))
     for (const id of partyIds) {
+        exported.push(id)
         const opening = partyOpening.get(id)
         const account = usedParties.get(id) ?? opening!.account
         const d = detailById.get(id)
@@ -243,6 +250,7 @@ export async function buildTallyExport(tenantId: string, from: string, to: strin
     return {
         ledgers,
         vouchers,
+        newNames: exported.filter((id) => !issued.has(id)).map((id) => ({ sourceId: id, name: names.get(id)! })),
         summary: {
             from,
             to,
@@ -255,4 +263,9 @@ export async function buildTallyExport(tenantId: string, from: string, to: strin
             currency: tax.currency,
         },
     }
+}
+
+/** After a download: keep the names of ledgers that went to Tally for the first time. */
+export async function saveIssuedTallyNames(tenantId: string, names: { sourceId: string; name: string }[]): Promise<void> {
+    if (names.length) await prisma.tallyLedgerName.createMany({ data: names.map((n) => ({ tenantId, ...n })), skipDuplicates: true })
 }

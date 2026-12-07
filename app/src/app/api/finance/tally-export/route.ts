@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { getTenantId } from "@/lib/get-tenant-id"
-import { buildTallyExport } from "@/lib/tally-export"
+import { buildTallyExport, saveIssuedTallyNames } from "@/lib/tally-export"
 import { tallyMastersXml, tallyVouchersXml } from "@/lib/tally-xml"
 import { logTenantAudit } from "@/lib/tenant-audit"
 import { isUserMessage } from "@/lib/safe-action"
@@ -30,6 +30,8 @@ export async function GET(req: Request) {
     try {
         const data = await buildTallyExport(tenantId, from, to)
         const xml = part === "masters" ? tallyMastersXml(data.ledgers) : tallyVouchersXml(data.vouchers)
+        // From now on these ledgers keep this name in later exports, even after a rename
+        await saveIssuedTallyNames(tenantId, data.newNames)
         await logTenantAudit(tenantId, "TALLY_EXPORT", {
             metadata: { part, from, to, ledgers: data.summary.ledgers, vouchers: data.vouchers.length },
         })

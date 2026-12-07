@@ -73,11 +73,22 @@ const RESERVED = ["Profit & Loss A/c", "Cash"]
  * and every contact, oldest first: the oldest keeps the plain name.
  * shortcut: deleting or renaming the oldest of two same-named contacts gives the other the plain name in the next export; save issued names if CAs hit that
  */
-export function ledgerNames(accounts: { id: string; code: string; name: string }[], parties: { id: string; name: string }[]): Map<string, string> {
+export function ledgerNames(
+    accounts: { id: string; code: string; name: string }[],
+    parties: { id: string; name: string }[],
+    issued: Map<string, string> = new Map()
+): Map<string, string> {
     const key = (s: string) => s.trim().replace(/\s+/g, " ").toLowerCase()
     const taken = new Set<string>(["profit & loss a/c"])
     const out = new Map<string, string>()
+    // Names already sent to Tally stay, even after a rename; the rest are worked out around them
+    for (const [id, name] of issued) {
+        if (taken.has(key(name))) continue
+        taken.add(key(name))
+        out.set(id, name)
+    }
     const claim = (id: string, wanted: string, alt: (n: number) => string) => {
+        if (out.has(id)) return
         let name = wanted
         for (let n = 1; taken.has(key(name)); n++) name = alt(n)
         taken.add(key(name))
