@@ -1188,13 +1188,12 @@ async function _convertAgreementToInvoice(agreementId: string) {
                 unitPrice: Math.round((Number(item.totalAmount) / qty) * 100) / 100,
             }
         }),
-        // A late return is more rental: taxed at the business's own rate, like the rental
+        // Late and damage fees are taxed at the business's own rate, like the rental (owner decision 2026-12-07: damage carries 18% GST in India)
         ...(lateFees > 0
             ? [{ description: `Late return fee (agreement ${agreement.agreementNumber})`, hsnSacCode: india ? "9973" : null, quantity: 1, unitPrice: lateFees }]
             : []),
-        // Damage paid as compensation is not a supply (India: CBIC circular 178/10/2022; outside the scope of VAT elsewhere), so no tax
         ...(damageFees > 0
-            ? [{ description: `Damage charge (agreement ${agreement.agreementNumber})`, hsnSacCode: null, quantity: 1, unitPrice: damageFees, taxRate: 0 }]
+            ? [{ description: `Damage charge (agreement ${agreement.agreementNumber})`, hsnSacCode: india ? "9973" : null, quantity: 1, unitPrice: damageFees }]
             : []),
     ], placeOfSupply)
     const invoiceNumber = await nextInvoiceNumber(tenantId)

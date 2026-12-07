@@ -130,7 +130,7 @@ describe("C4 rental → invoice", () => {
         expect(Number(full.items[0].cgstRate ?? 0)).toBe(0)
     })
 
-    it("return fees: late fee taxed like the rental, damage untaxed, no Indian SAC outside India, journal and statement posted with it", async () => {
+    it("return fees: late and damage fees taxed like the rental, no Indian SAC outside India, journal and statement posted with it", async () => {
         const { tenant, user } = await createTestTenant({ country: "AE", currency: "AED" })
         actAs(user)
         const customer = await createCustomer(tenant.id)
@@ -139,13 +139,13 @@ describe("C4 rental → invoice", () => {
         await prisma.rentalReturn.create({ data: { tenantId: tenant.id, agreementId: ag.id, assetId, condition: "DAMAGED", lateFee: 1000, damageFee: 400 } as never })
         const inv = unwrap(await convertAgreementToInvoice(ag.id))
         const full = await prisma.invoice.findUniqueOrThrow({ where: { id: inv.id }, include: { items: true } })
-        expect(full.items.map((i: InvoiceItem) => [Number(i.unitPrice), Number(i.vatRate), i.hsnSacCode])).toEqual([[5000, 5, null], [1000, 5, null], [400, 0, null]])
-        expect(Number(full.total)).toBe(5000 + 1000 + 300 + 400)
+        expect(full.items.map((i: InvoiceItem) => [Number(i.unitPrice), Number(i.vatRate), i.hsnSacCode])).toEqual([[5000, 5, null], [1000, 5, null], [400, 5, null]])
+        expect(Number(full.total)).toBe(6400 + 320)
         expect(await prisma.journalEntry.count({ where: { tenantId: tenant.id, sourceId: inv.id, status: "POSTED" } })).toBe(1)
-        expect(Number((await prisma.contact.findUniqueOrThrow({ where: { id: customer.id } })).balance)).toBe(6700)
+        expect(Number((await prisma.contact.findUniqueOrThrow({ where: { id: customer.id } })).balance)).toBe(6720)
     })
 
-    // Every signup country (as in countries-tax.int.test.ts): rental and late fee at the business's own rate, damage at 0, SAC codes only in India
+    // Every signup country (as in countries-tax.int.test.ts): rental, late and damage fees at the business's own rate, SAC codes only in India
     it.each([
         { country: "IN", currency: "INR", settings: { gstin: "27AAAAA0000A1Z5", state: "Maharashtra" }, rate: 18 },
         { country: "AE", currency: "AED", settings: { trn: "100000000000003" }, rate: 5 },
@@ -171,9 +171,9 @@ describe("C4 rental → invoice", () => {
         expect(full.items.map((i: InvoiceItem) => [Number(i.unitPrice), rateOf(i), i.hsnSacCode])).toEqual([
             [5000, c.rate, india ? "9973" : null],
             [1000, c.rate, india ? "9973" : null],
-            [400, 0, null],
+            [400, c.rate, india ? "9973" : null],
         ])
-        expect(Number(full.total)).toBe(Math.round((6000 * (1 + c.rate / 100) + 400) * 100) / 100)
+        expect(Number(full.total)).toBe(Math.round(6400 * (1 + c.rate / 100) * 100) / 100)
         if (!india) expect(full.items.every((i: InvoiceItem) => Number(i.cgstRate ?? 0) === 0 && Number(i.igstRate ?? 0) === 0)).toBe(true)
 
         const journal = await prisma.journalEntry.findFirstOrThrow({ where: { tenantId: tenant.id, sourceId: inv.id, status: "POSTED" }, include: { lines: true } })
