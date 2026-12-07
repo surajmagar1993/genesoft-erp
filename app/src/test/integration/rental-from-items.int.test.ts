@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { prisma } from "@/lib/prisma"
-import { createRentalAgreement, createRentalAsset, getRentalOverview } from "@/app/actions/rental"
+import { createRentalAgreement, createRentalAsset, getRentalOverview, processRentalReturn, updateRentalAgreementStatus } from "@/app/actions/rental"
 import { unwrap } from "@/lib/action-result"
 import { actAs, createCustomer, createTestTenant } from "./helpers"
 
@@ -52,5 +52,48 @@ describe("rentals from inventory items", () => {
         actAs(user)
         expect(unwrapError(await createRentalAgreement({ ...dates, items: [{ productId: foreign.id, quantity: 1, rate: 10 }] }))).toMatch(/./)
         expect(unwrapError(await createRentalAsset({ name: "X", category: "Y", dailyRate: 1, productId: foreign.id }))).toMatch(/./)
+    })
+
+    it("a unit out on rent leaves stock and comes back on return or cancel, once", async () => {
+        const { tenant, user } = await createTestTenant({ country: "IN", currency: "INR" })
+        actAs(user)
+        const customer = await createCustomer(tenant.id)
+        const wh = await prisma.warehouse.create({ data: { tenantId: tenant.id, name: "Main", code: "MAIN", isDefault: true } })
+        const drill = await prisma.product.create({ data: { tenantId: tenant.id, name: "Drill", stockQty: 3 } })
+        await prisma.warehouseStock.create({ data: { tenantId: tenant.id, warehouseId: wh.id, productId: drill.id, quantity: 3 } })
+        const stock = async () => {
+            const p = await prisma.product.findUniqueOrThrow({ where: { id: drill.id } })
+            const w = await prisma.warehouseStock.findFirstOrThrow({ where: { warehouseId: wh.id, productId: drill.id } })
+            return [Number(p.stockQty), Number(w.quantity)]
+        }
+        const dates = { contactId: customer.id, startDate: "2026-12-01", endDate: "2026-12-04" }
+        const line = { productId: drill.id, quantity: 1, rate: 100 }
+
+        const a = unwrap(await createRentalAgreement({ ...dates, items: [line, line] }))
+        expect(await stock()).toEqual([1, 1])
+        const b = unwrap(await createRentalAgreement({ ...dates, items: [line] }))
+        expect(await stock()).toEqual([0, 0])
+        // All three units are out: no fourth asset
+        expect(unwrapError(await createRentalAgreement({ ...dates, items: [line] }))).toMatch(/No free units of Drill: 0 in stock/)
+
+        // A return puts its unit back, even damaged (the business still has it); a second return is refused
+        const [first, second] = await prisma.rentalAgreementItem.findMany({ where: { agreementId: a.id } })
+        unwrap(await processRentalReturn({ agreementId: a.id, assetId: first.assetId, returnDate: "2026-12-04", condition: "DAMAGED" as never }))
+        expect(await stock()).toEqual([1, 1])
+        expect(unwrapError(await processRentalReturn({ agreementId: a.id, assetId: first.assetId, returnDate: "2026-12-04", condition: "GOOD" as never }))).toMatch(/already been returned/)
+
+        // Cancelling puts back only what is still out
+        unwrap(await updateRentalAgreementStatus(a.id, "CANCELLED" as never))
+        expect(await stock()).toEqual([2, 2])
+        expect((await prisma.rentalAsset.findUniqueOrThrow({ where: { id: first.assetId } })).status).toBe("MAINTENANCE")
+        expect((await prisma.rentalAsset.findUniqueOrThrow({ where: { id: second.assetId } })).status).toBe("AVAILABLE")
+        expect(unwrapError(await updateRentalAgreementStatus(a.id, "CANCELLED" as never))).toMatch(/already cancelled/)
+
+        unwrap(await updateRentalAgreementStatus(b.id, "CANCELLED" as never))
+        expect(await stock()).toEqual([3, 3])
+        const moves = await prisma.stockMovement.findMany({ where: { tenantId: tenant.id, productId: drill.id } })
+        expect(moves.filter((m) => m.type === "OUT")).toHaveLength(3)
+        expect(moves.filter((m) => m.type === "IN")).toHaveLength(3)
+        expect(moves.every((m) => m.referenceNo?.startsWith("RNT-") && /^Rental (out|return) AST-/.test(m.reason ?? ""))).toBe(true)
     })
 })

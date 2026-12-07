@@ -36,28 +36,53 @@ export async function deductStockForSale(
 
     for (const line of wanted) {
         if (!goods.has(line.productId)) continue
-        const qty = Number(line.quantity)
-        await db.product.updateMany({ where: { id: line.productId, tenantId }, data: { stockQty: { decrement: qty } } })
-        if (!warehouse) continue
-        const stock = await db.warehouseStock.findFirst({ where: { tenantId, warehouseId: warehouse, productId: line.productId } })
-        const previousQty = stock ? Number(stock.quantity) : 0
-        const newQty = previousQty - qty
-        if (stock) await db.warehouseStock.update({ where: { id: stock.id }, data: { quantity: newQty } })
-        else await db.warehouseStock.create({ data: { tenantId, warehouseId: warehouse, productId: line.productId, quantity: newQty } })
-        await db.stockMovement.create({
-            data: {
-                tenantId,
-                productId: line.productId,
-                warehouseId: warehouse,
-                type: "OUT",
-                quantity: qty,
-                previousQty,
-                newQty,
-                reason: `Sale ${reference}`,
-                referenceNo: reference,
-                performedBy: "Sales",
-            },
-        })
+        await shiftStock(db, tenantId, line.productId, warehouse, -Number(line.quantity), `Sale ${reference}`, reference, "Sales")
+    }
+}
+
+/**
+ * Changes one item's stock by `delta` (negative = out): the product's total, its stock in the
+ * warehouse (if there is one) and an OUT/IN movement.
+ */
+async function shiftStock(db: Db, tenantId: string, productId: string, warehouse: string | null, delta: number, reason: string, reference: string, performedBy: string) {
+    await db.product.updateMany({ where: { id: productId, tenantId }, data: { stockQty: { increment: delta } } })
+    if (!warehouse) return
+    const stock = await db.warehouseStock.findFirst({ where: { tenantId, warehouseId: warehouse, productId } })
+    const previousQty = stock ? Number(stock.quantity) : 0
+    const newQty = previousQty + delta
+    if (stock) await db.warehouseStock.update({ where: { id: stock.id }, data: { quantity: newQty } })
+    else await db.warehouseStock.create({ data: { tenantId, warehouseId: warehouse, productId, quantity: newQty } })
+    await db.stockMovement.create({
+        data: { tenantId, productId, warehouseId: warehouse, type: delta < 0 ? "OUT" : "IN", quantity: Math.abs(delta), previousQty, newQty, reason, referenceNo: reference, performedBy },
+    })
+}
+
+/**
+ * A rental asset made from an inventory item is one unit of it: while it is out on rent the unit
+ * leaves stock, and it comes back when the asset is returned or the agreement cancelled.
+ * Movements carry the agreement number and name the asset, so each asset goes out and back
+ * once per agreement however often this is called.
+ */
+export async function moveRentalStock(
+    db: Db,
+    tenantId: string,
+    asset: { productId: string | null; warehouseId: string | null; assetCode: string },
+    agreementNumber: string,
+    direction: "out" | "back"
+): Promise<void> {
+    if (!asset.productId) return
+    const outReason = `Rental out ${asset.assetCode}`
+    const moves = await db.stockMovement.findMany({
+        where: { tenantId, productId: asset.productId, referenceNo: agreementNumber, reason: { in: [outReason, `Rental return ${asset.assetCode}`] } },
+        select: { reason: true, warehouseId: true },
+    })
+    const outs = moves.filter((m) => m.reason === outReason)
+    const isOut = outs.length > moves.length - outs.length
+    if (direction === "out" && !isOut) {
+        const warehouse = asset.warehouseId ?? (await defaultWarehouseId(db, tenantId))
+        await shiftStock(db, tenantId, asset.productId, warehouse, -1, outReason, agreementNumber, "Rentals")
+    } else if (direction === "back" && isOut) {
+        await shiftStock(db, tenantId, asset.productId, outs[outs.length - 1].warehouseId, 1, `Rental return ${asset.assetCode}`, agreementNumber, "Rentals")
     }
 }
 
@@ -112,17 +137,8 @@ export async function syncInvoiceStock(tenantId: string, ref: { invoiceId?: stri
 
 /** Puts goods back (sale cancelled, deleted or reduced) with an IN movement. */
 async function restoreStock(db: Db, tenantId: string, productId: string, qty: number, reference: string, warehouseId: string | null) {
-    await db.product.updateMany({ where: { id: productId, tenantId }, data: { stockQty: { increment: qty } } })
     const warehouse = warehouseId ?? (await defaultWarehouseId(db, tenantId))
-    if (!warehouse) return
-    const stock = await db.warehouseStock.findFirst({ where: { tenantId, warehouseId: warehouse, productId } })
-    const previousQty = stock ? Number(stock.quantity) : 0
-    const newQty = previousQty + qty
-    if (stock) await db.warehouseStock.update({ where: { id: stock.id }, data: { quantity: newQty } })
-    else await db.warehouseStock.create({ data: { tenantId, warehouseId: warehouse, productId, quantity: newQty } })
-    await db.stockMovement.create({
-        data: { tenantId, productId, warehouseId: warehouse, type: "IN", quantity: qty, previousQty, newQty, reason: `Sale reversal ${reference}`, referenceNo: reference, performedBy: "Sales" },
-    })
+    await shiftStock(db, tenantId, productId, warehouse, qty, `Sale reversal ${reference}`, reference, "Sales")
 }
 
 /** For actions: never fails the action; problems go to System Logs. */

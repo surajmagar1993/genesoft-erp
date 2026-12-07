@@ -3,6 +3,7 @@
 import { assertPlanFeature, planLimitError } from "@/lib/plan-limits"
 import type { Prisma } from "@prisma/client"
 import { nextSequence } from "@/lib/sequence"
+import { moveRentalStock } from "@/lib/stock"
 import { prisma } from "@/lib/prisma"
 import { syncLedgerIn } from "@/lib/ledger"
 import { roundMoney } from "@/lib/gst-engine"
@@ -869,10 +870,10 @@ async function _createRentalAgreement(input: CreateRentalAgreementInput) {
                     select: { id: true, name: true, category: true, description: true, stockQty: true },
                 })
                 if (!product) throw new Error("Choose an active stock item (not a service)")
-                // Each rental asset made from an item stands for one unit in stock
-                const madeAlready = await tx.rentalAsset.count({ where: { tenantId, productId: product.id, status: { not: RentalAssetStatus.RETIRED } } })
-                if (madeAlready >= Number(product.stockQty)) {
-                    throw new Error(`No free units of ${product.name}: ${Number(product.stockQty)} in stock, ${madeAlready} already rental assets. Add stock in Inventory or free an asset.`)
+                // Each rental asset made from an item stands for one unit; units out on rent have already left stock
+                const inStock = await tx.rentalAsset.count({ where: { tenantId, productId: product.id, status: { notIn: [RentalAssetStatus.RETIRED, RentalAssetStatus.RENTED] } } })
+                if (inStock >= Number(product.stockQty)) {
+                    throw new Error(`No free units of ${product.name}: ${Number(product.stockQty)} in stock, ${inStock} already rental assets. Add stock in Inventory or free an asset.`)
                 }
                 const created = await tx.rentalAsset.create({
                     data: {
@@ -964,6 +965,7 @@ async function _createRentalAgreement(input: CreateRentalAgreementInput) {
                 data: { status: RentalAssetStatus.RENTED }
             })
             if (count === 0) throw new Error("An asset on this agreement was just rented out by someone else. Refresh and try again.")
+            await moveRentalStock(tx, tenantId, assetMap.get(item.assetId)!, agreementNumber, "out")
         }
 
         return ag
@@ -985,6 +987,9 @@ async function _updateRentalAgreementStatus(id: string, status: RentalStatus) {
         include: { items: true }
     })
     if (!agreement) throw new Error("Agreement not found")
+    if (status === RentalStatus.CANCELLED && (agreement.status === RentalStatus.RETURNED || agreement.status === RentalStatus.CANCELLED)) {
+        throw new Error(`This agreement is already ${agreement.status.toLowerCase()}.`)
+    }
 
     await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
         await tx.rentalAgreement.update({
@@ -992,13 +997,14 @@ async function _updateRentalAgreementStatus(id: string, status: RentalStatus) {
             data: { status }
         })
 
-        // If cancelled, release rented assets back to AVAILABLE
+        // If cancelled, assets not yet returned are free again and their units go back into stock
         if (status === RentalStatus.CANCELLED) {
-            for (const item of agreement.items) {
-                await tx.rentalAsset.update({
+            for (const item of agreement.items.filter((i) => i.conditionIn === null)) {
+                const asset = await tx.rentalAsset.update({
                     where: { id: item.assetId, tenantId },
                     data: { status: RentalAssetStatus.AVAILABLE }
                 })
+                await moveRentalStock(tx, tenantId, asset, agreement.agreementNumber, "back")
             }
         }
     })
@@ -1088,14 +1094,15 @@ async function _processRentalReturn(input: ProcessRentalReturnInput) {
             }
         })
 
-        // 3. Update asset status and condition
-        await tx.rentalAsset.update({
+        // 3. Update asset status and condition; a unit made from an inventory item is back in stock
+        const asset = await tx.rentalAsset.update({
             where: { id: input.assetId, tenantId },
             data: {
                 status: newAssetStatus,
                 condition: input.condition
             }
         })
+        await moveRentalStock(tx, tenantId, asset, agreement.agreementNumber, "back")
 
         // 4. Check if all items for this agreement are returned
         const allItems = await tx.rentalAgreementItem.findMany({
