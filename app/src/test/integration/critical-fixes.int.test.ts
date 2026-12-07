@@ -129,6 +129,21 @@ describe("C4 rental → invoice", () => {
         expect(Number(full.items[0].vatRate)).toBe(5)
         expect(Number(full.items[0].cgstRate ?? 0)).toBe(0)
     })
+
+    it("return fees: late fee taxed like the rental, damage untaxed, no Indian SAC outside India, journal and statement posted with it", async () => {
+        const { tenant, user } = await createTestTenant({ country: "AE", currency: "AED" })
+        actAs(user)
+        const customer = await createCustomer(tenant.id)
+        const ag = await rental(tenant.id, customer.id)
+        const assetId = (await prisma.rentalAgreementItem.findFirstOrThrow({ where: { agreementId: ag.id } })).assetId
+        await prisma.rentalReturn.create({ data: { tenantId: tenant.id, agreementId: ag.id, assetId, condition: "DAMAGED", lateFee: 1000, damageFee: 400 } as never })
+        const inv = unwrap(await convertAgreementToInvoice(ag.id))
+        const full = await prisma.invoice.findUniqueOrThrow({ where: { id: inv.id }, include: { items: true } })
+        expect(full.items.map((i: InvoiceItem) => [Number(i.unitPrice), Number(i.vatRate), i.hsnSacCode])).toEqual([[5000, 5, null], [1000, 5, null], [400, 0, null]])
+        expect(Number(full.total)).toBe(5000 + 1000 + 300 + 400)
+        expect(await prisma.journalEntry.count({ where: { tenantId: tenant.id, sourceId: inv.id, status: "POSTED" } })).toBe(1)
+        expect(Number((await prisma.contact.findUniqueOrThrow({ where: { id: customer.id } })).balance)).toBe(6700)
+    })
 })
 
 describe("C5 delivery challan → invoice", () => {

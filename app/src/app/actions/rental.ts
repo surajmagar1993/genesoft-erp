@@ -1,11 +1,13 @@
 "use server"
 
-import { reportCaught } from "@/lib/error-reporting"
-import { assertPlanFeature } from "@/lib/plan-limits"
+import { assertPlanFeature, planLimitError } from "@/lib/plan-limits"
 import type { Prisma } from "@prisma/client"
 import { nextSequence } from "@/lib/sequence"
 import { prisma } from "@/lib/prisma"
-import { postToLedger } from "@/lib/ledger"
+import { syncLedgerIn } from "@/lib/ledger"
+import { roundMoney } from "@/lib/gst-engine"
+import { assertOpenPeriod } from "@/lib/period-lock"
+import { getTenantTaxContext } from "@/lib/tenant-tax"
 import { recordContactTransaction } from "@/lib/contact-ledger"
 import { nextInvoiceNumber } from "@/lib/invoice-number"
 import { buildInvoiceLines, contactPlaceOfSupply } from "@/lib/invoice-lines"
@@ -1156,10 +1158,16 @@ async function _convertAgreementToInvoice(agreementId: string) {
         gstin: agreement.contact.gstin || null,
     }
 
-    const totalDamageLateFees = (agreement.returns as { damageFee: unknown; lateFee: unknown }[]).reduce(
-        (sum: number, r) => sum + Number(r.damageFee || 0) + Number(r.lateFee || 0),
-        0
-    )
+    const invoiceDate = new Date()
+    await assertOpenPeriod(tenantId, invoiceDate)
+    const limit = await planLimitError(tenantId, "invoicesPerMonth")
+    if (limit) throw new Error(limit)
+
+    const returns = agreement.returns as { damageFee: unknown; lateFee: unknown }[]
+    const lateFees = roundMoney(returns.reduce((sum, r) => sum + Number(r.lateFee || 0), 0))
+    const damageFees = roundMoney(returns.reduce((sum, r) => sum + Number(r.damageFee || 0), 0))
+    // SAC codes are Indian; other countries print none
+    const india = (await getTenantTaxContext(tenantId)).regime.mode === "IN_GST"
 
     // Tax follows the business's country (India: CGST+SGST or IGST; elsewhere VAT/GST)
     const placeOfSupply = contactPlaceOfSupply(agreement.contact)
@@ -1168,19 +1176,18 @@ async function _convertAgreementToInvoice(agreementId: string) {
             const qty = Number(item.quantity) || 1
             return {
                 description: `Rental: ${item.asset.name} (${item.asset.assetCode}) - ${item.rentalDays} Days`,
-                hsnSacCode: "9973", // SAC: leasing or rental services
+                hsnSacCode: india ? "9973" : null, // SAC: leasing or rental services
                 quantity: qty,
                 unitPrice: Math.round((Number(item.totalAmount) / qty) * 100) / 100,
             }
         }),
-        ...(totalDamageLateFees > 0
-            ? [{
-                  description: `Rental Damage & Late Return Fees (Agreement #${agreement.agreementNumber})`,
-                  hsnSacCode: "9997",
-                  quantity: 1,
-                  unitPrice: totalDamageLateFees,
-                  taxRate: 0,
-              }]
+        // A late return is more rental: taxed at the business's own rate, like the rental
+        ...(lateFees > 0
+            ? [{ description: `Late return fee (agreement ${agreement.agreementNumber})`, hsnSacCode: india ? "9973" : null, quantity: 1, unitPrice: lateFees }]
+            : []),
+        // Damage paid as compensation is not a supply (India: CBIC circular 178/10/2022; outside the scope of VAT elsewhere), so no tax
+        ...(damageFees > 0
+            ? [{ description: `Damage charge (agreement ${agreement.agreementNumber})`, hsnSacCode: null, quantity: 1, unitPrice: damageFees, taxRate: 0 }]
             : []),
     ], placeOfSupply)
     const invoiceNumber = await nextInvoiceNumber(tenantId)
@@ -1193,8 +1200,8 @@ async function _convertAgreementToInvoice(agreementId: string) {
                 invoiceNumber,
                 type: InvoiceType.TAX_INVOICE,
                 status: InvoiceStatus.SENT,
-                invoiceDate: new Date(),
-                dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // Net 30
+                invoiceDate,
+                dueDate: new Date(invoiceDate.getTime() + 30 * 24 * 60 * 60 * 1000), // Net 30
                 billTo,
                 placeOfSupply,
                 subtotal: built.subtotal,
@@ -1208,22 +1215,18 @@ async function _convertAgreementToInvoice(agreementId: string) {
             }
         })
 
-        // Link back to agreement
-        await tx.rentalAgreement.update({
-            where: { id: agreementId, tenantId },
+        // Link back to the agreement, once: a second click at the same moment finds it billed and undoes its invoice
+        const linked = await tx.rentalAgreement.updateMany({
+            where: { id: agreementId, tenantId, invoiceId: null },
             data: { invoiceId: inv.id }
         })
+        if (linked.count !== 1) throw new Error("An invoice has already been generated for this rental agreement")
 
+        // As every invoice save: customer statement and journal in the same transaction
+        await recordContactTransaction(tenantId, { contactId: agreement.contactId, type: "INVOICE", amount: built.total, currencyCode: built.currencyCode, referenceId: inv.id, description: `Invoice ${invoiceNumber} (rental ${agreement.agreementNumber})`, date: invoiceDate }, tx)
+        await syncLedgerIn(tx, tenantId, { kind: "invoice", id: inv.id })
         return inv
-    })
-
-    await postToLedger(tenantId, { kind: "invoice", id: newInvoice.id })
-    // Customer statement: the customer owes this invoice
-    try {
-        await recordContactTransaction(tenantId, { contactId: agreement.contactId, type: "INVOICE", amount: built.total, currencyCode: built.currencyCode, referenceId: newInvoice.id, description: `Invoice ${invoiceNumber} (rental ${agreement.agreementNumber})`, date: newInvoice.invoiceDate })
-    } catch (err) {
-        await reportCaught(err, "rental invoice: customer ledger entry", { tenantId })
-    }
+    }, { timeout: 30_000 })
 
     revalidatePath("/sales/rental")
     revalidatePath("/sales/invoices")
