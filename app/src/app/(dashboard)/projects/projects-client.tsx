@@ -80,6 +80,10 @@ interface ProjectsClientProps {
     initialData: ProjectsOverviewData
 }
 
+// Shown in the select triggers before the page is interactive (Radix leaves SelectValue blank until its options mount)
+const PRIORITY_FILTER_LABELS: Record<string, string> = { all: "All priorities", URGENT: "Urgent", HIGH: "High", MEDIUM: "Medium", LOW: "Low" }
+const TASK_STATUS_LABELS: Record<string, string> = { BACKLOG: "Backlog", TODO: "To do", IN_PROGRESS: "In progress", IN_REVIEW: "In review", DONE: "Done" }
+
 export function ProjectsClient({ initialData }: ProjectsClientProps) {
     const { formatMoney } = useTaxRegime()
     const router = useRouter()
@@ -566,7 +570,12 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                             }}
                         >
                             <SelectTrigger aria-label="Project" className="h-9 w-full bg-card [&>[data-slot=select-value]]:block [&>[data-slot=select-value]]:truncate">
-                                <SelectValue placeholder="All projects" />
+                                <SelectValue placeholder="All projects">
+                                    {selectedProjectId === "all" ? "All projects" : (() => {
+                                        const p = data.projects.find(x => x.id === selectedProjectId)
+                                        return p ? `${p.projectCode} • ${p.name.length > 20 ? p.name.substring(0, 20) + "..." : p.name}` : undefined
+                                    })()}
+                                </SelectValue>
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="all">All projects</SelectItem>
@@ -734,7 +743,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
 
                             <Select value={taskPriorityFilter} onValueChange={setTaskPriorityFilter}>
                                 <SelectTrigger aria-label="Priority" className="w-36 h-9">
-                                    <SelectValue placeholder="Priority" />
+                                    <SelectValue placeholder="Priority">{PRIORITY_FILTER_LABELS[taskPriorityFilter]}</SelectValue>
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="all">All priorities</SelectItem>
@@ -847,8 +856,8 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                                             value={task.status}
                                                             onValueChange={(newStatus) => handleTaskStatusChange(task.id, newStatus as ProjectTaskStatus)}
                                                         >
-                                                            <SelectTrigger aria-label="Backlog" className="h-6 text-xs px-1.5 w-28 bg-background">
-                                                                <SelectValue />
+                                                            <SelectTrigger aria-label={`Status of ${task.title}`} className="h-6 text-xs px-1.5 w-28 bg-background">
+                                                                <SelectValue>{TASK_STATUS_LABELS[task.status]}</SelectValue>
                                                             </SelectTrigger>
                                                             <SelectContent>
                                                                 <SelectItem value="BACKLOG">Backlog</SelectItem>
