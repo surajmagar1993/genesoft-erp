@@ -175,7 +175,8 @@ export function GanttChartView({
         minDate = subDays(minDate, 3)
         maxDate = addDays(maxDate, 7)
 
-        const total = Math.max(differenceInCalendarDays(maxDate, minDate) + 1, 14)
+        if (differenceInCalendarDays(maxDate, minDate) < 13) maxDate = addDays(minDate, 13)
+        const total = differenceInCalendarDays(maxDate, minDate) + 1
         return { timelineStart: minDate, timelineEnd: maxDate, totalDays: total }
     }, [project, tasks, milestones])
 
@@ -188,8 +189,11 @@ export function GanttChartView({
 
     const totalCanvasWidth = totalDays * dayColumnWidth
 
-    // Column headers (Days or Weeks or Months)
+    // Column headers (Days or Weeks or Months). Bars and the today line are measured from
+    // timelineStart, so the first and last week/month are cut to the days on the timeline.
     const headerIntervals = useMemo(() => {
+        const visibleDays = (from: Date, to: Date) =>
+            differenceInCalendarDays(isAfter(to, timelineEnd) ? timelineEnd : to, isBefore(from, timelineStart) ? timelineStart : from) + 1
         if (zoomScale === "DAY") {
             return eachDayOfInterval({ start: timelineStart, end: timelineEnd }).map((day) => ({
                 date: day,
@@ -204,11 +208,14 @@ export function GanttChartView({
             return weeks.map((wStart) => {
                 const wEnd = addDays(wStart, 6)
                 const isCurrentWeek = isBefore(wStart, new Date()) && isAfter(wEnd, new Date())
+                const days = visibleDays(wStart, wEnd)
+                const shown = isBefore(wStart, timelineStart) ? timelineStart : wStart
                 return {
                     date: wStart,
-                    label: `Wk ${format(wStart, "w")}`,
-                    subLabel: format(wStart, "MMM d"),
-                    width: dayColumnWidth * 7,
+                    // too narrow for a label when only a day or two of the week is on the timeline
+                    label: days < 3 ? "" : `Wk ${format(wStart, "w")}`,
+                    subLabel: days < 3 ? "" : format(shown, "MMM d"),
+                    width: dayColumnWidth * days,
                     isToday: isCurrentWeek,
                     isWeekend: false
                 }
@@ -217,12 +224,12 @@ export function GanttChartView({
             const months = eachMonthOfInterval({ start: timelineStart, end: timelineEnd })
             return months.map((mStart) => {
                 const mEnd = endOfMonth(mStart)
-                const daysInMonth = differenceInCalendarDays(mEnd, mStart) + 1
+                const days = visibleDays(mStart, mEnd)
                 return {
                     date: mStart,
-                    label: format(mStart, "MMMM yyyy"),
-                    subLabel: `${daysInMonth} days`,
-                    width: dayColumnWidth * daysInMonth,
+                    label: days < 10 ? "" : format(mStart, "MMMM yyyy"),
+                    subLabel: days < 10 ? "" : `${days} days`,
+                    width: dayColumnWidth * days,
                     isToday: false,
                     isWeekend: false
                 }
@@ -624,16 +631,16 @@ export function GanttChartView({
                                     <div
                                         key={idx}
                                         style={{ width: `${interval.width}px` }}
-                                        className={`flex-shrink-0 border-r px-1 flex flex-col items-center justify-center text-xs transition-colors ${
+                                        className={`flex-shrink-0 overflow-hidden border-r px-1 flex flex-col items-center justify-center text-xs ${
                                             interval.isToday
-                                                ? "bg-indigo-500/10 font-semibold text-indigo-700 dark:text-indigo-400"
+                                                ? "bg-muted font-semibold text-foreground"
                                                 : interval.isWeekend
                                                 ? "bg-muted/50 text-muted-foreground"
                                                 : "text-muted-foreground"
                                         }`}
                                     >
-                                        <span className="font-semibold leading-tight">{interval.label}</span>
-                                        <span className="text-xs opacity-70 leading-tight">{interval.subLabel}</span>
+                                        <span className="max-w-full truncate font-semibold leading-tight">{interval.label}</span>
+                                        <span className="max-w-full truncate text-xs opacity-70 leading-tight">{interval.subLabel}</span>
                                     </div>
                                 ))}
                             </div>
@@ -644,7 +651,7 @@ export function GanttChartView({
                                     style={{ left: `${todayOffset}px` }}
                                     className="absolute top-0 bottom-0 w-[2px] bg-primary z-10 pointer-events-none"
                                 >
-                                    <div className="sticky top-12 -ml-3 px-1.5 py-0.5 rounded bg-primary text-primary-foreground text-xs font-semibold shadow-xs whitespace-nowrap">
+                                    <div className="sticky top-12 w-max -translate-x-1/2 px-1.5 py-0.5 rounded bg-primary text-primary-foreground text-xs font-semibold shadow-xs whitespace-nowrap">
                                         Today
                                     </div>
                                 </div>

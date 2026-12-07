@@ -1,3 +1,5 @@
+import { planName } from "@/lib/plan-config-shared"
+import type { PlanTier } from "@/lib/saas-subscription-engine"
 import { getTenants } from "@/app/actions/saas/admin"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -96,7 +98,7 @@ export default async function TenantsPage(props: {
                                     <TableCell>
                                         <div className="flex flex-col gap-1">
                                             <Badge variant={tenant.plan === "FREE" ? "outline" : "default"} className="w-fit text-xs">
-                                                {tenant.plan}
+                                                {planName((tenant.plan || "FREE") as PlanTier)}
                                             </Badge>
                                             {tenant.isTrial && (
                                                 <span className="text-xs text-amber-700 dark:text-amber-400 font-semibold">

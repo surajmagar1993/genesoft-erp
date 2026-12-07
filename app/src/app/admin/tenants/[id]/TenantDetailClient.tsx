@@ -37,6 +37,10 @@ import {
 } from "@/app/actions/saas/admin"
 import { generateSaaSInvoice } from "@/app/actions/saas/subscription"
 import { formatSaaSInvoiceReceiptHtml, PlanTier, BillingCycle } from "@/lib/saas-subscription-engine"
+import { planName } from "@/lib/plan-config-shared"
+
+/** "MONTHLY" → "Monthly", "ANNUAL" → "Annual" */
+const cycleName = (c?: string | null) => (c ? c.charAt(0) + c.slice(1).toLowerCase() : "")
 import { Printer, PlusCircle } from "lucide-react"
 import { readClosure } from "@/lib/workspace-closure"
 import { TenantClosureCard } from "./TenantClosureCard"
@@ -168,7 +172,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
         try {
             setIsLoading(true)
             unwrap(await updateTenantPlan(tenant.id, newPlan))
-            toast.success(`Tenant plan updated to ${newPlan}`)
+            toast.success(`Tenant plan updated to ${planName(newPlan as PlanTier)}`)
             router.refresh()
         } catch (error) {
             console.error(error)
@@ -222,12 +226,12 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                 <Badge variant={tenant.isActive ? "default" : "destructive"} className="text-xs font-semibold">
                                     {tenant.isActive ? "Active" : closure?.status === "PURGED" ? "Data deleted" : closure ? "Closed" : "Suspended"}
                                 </Badge>
-                                <Badge variant="outline" className="text-xs font-semibold border-primary/20 bg-primary/5">
-                                    {tenant.plan}
+                                <Badge variant="outline" className="text-xs font-semibold">
+                                    {planName(tenant.plan as PlanTier)}
                                 </Badge>
                                 {tenant.isTrial && (
                                     <span className="text-xs bg-amber-500/10 text-amber-700 dark:text-amber-400 font-semibold px-2 py-0.5 rounded-full border border-amber-500/20">
-                                        {trialActive(tenant.isTrial, tenant.trialEndsAt) ? "Trial Active" : "Trial Ended"}
+                                        {trialActive(tenant.isTrial, tenant.trialEndsAt) ? "Trial active" : "Trial ended"}
                                     </span>
                                 )}
                             </div>
@@ -434,7 +438,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                 <div className="flex justify-between py-1.5 border-b border-border/50 items-center">
                                     <span className="text-muted-foreground">Current plan</span>
                                     <div className="flex items-center gap-2">
-                                        <Badge variant="outline" className="font-semibold">{tenant.plan}</Badge>
+                                        <Badge variant="outline" className="font-semibold">{planName(tenant.plan as PlanTier)}</Badge>
                                         <select
                                             aria-label="Change plan"
                                             value={tenant.plan}
@@ -442,16 +446,16 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                             disabled={isLoading}
                                             className="h-7 text-xs rounded border bg-background px-2"
                                         >
-                                            <option value="FREE">FREE</option>
-                                            <option value="BASIC">BASIC</option>
-                                            <option value="PRO">PRO</option>
-                                            <option value="ENTERPRISE">ENTERPRISE</option>
+                                            <option value="FREE">Free</option>
+                                            <option value="BASIC">Basic</option>
+                                            <option value="PRO">Pro</option>
+                                            <option value="ENTERPRISE">Enterprise</option>
                                         </select>
                                     </div>
                                 </div>
                                 <div className="flex justify-between py-1.5 border-b border-border/50">
                                     <span className="text-muted-foreground">Billing cycle</span>
-                                    <span className="font-semibold">{subMeta.billingCycle || "MONTHLY"}</span>
+                                    <span className="font-semibold">{subMeta.billingCycle ? cycleName(subMeta.billingCycle) : "Not set"}</span>
                                 </div>
                                 <div className="flex justify-between py-1.5 border-b border-border/50">
                                     <span className="text-muted-foreground">Period renewal</span>
@@ -536,10 +540,10 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                                 <TableCell>
                                                     <div className="flex items-center gap-1.5">
                                                         <Badge variant="outline" className="text-xs font-semibold">
-                                                            {inv.plan}
+                                                            {inv.plan ? planName(inv.plan as PlanTier) : "—"}
                                                         </Badge>
                                                         <span className="text-xs text-muted-foreground">
-                                                            ({inv.billingCycle})
+                                                            {inv.billingCycle ? `(${cycleName(inv.billingCycle)})` : ""}
                                                         </span>
                                                     </div>
                                                 </TableCell>
@@ -908,10 +912,10 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                     onChange={e => setEditForm(prev => ({ ...prev, plan: e.target.value as typeof prev.plan }))}
                                     className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
                                 >
-                                    <option value="FREE">FREE</option>
-                                    <option value="BASIC">BASIC</option>
-                                    <option value="PRO">PRO</option>
-                                    <option value="ENTERPRISE">ENTERPRISE</option>
+                                    <option value="FREE">Free</option>
+                                    <option value="BASIC">Basic</option>
+                                    <option value="PRO">Pro</option>
+                                    <option value="ENTERPRISE">Enterprise</option>
                                 </select>
                             </div>
 
@@ -989,7 +993,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
 
                             <div className="p-3 bg-muted/40 rounded-lg border border-border/50 text-xs space-y-1 text-muted-foreground">
                                 <p className="font-semibold text-foreground">Invoice Specifications:</p>
-                                <p>• Country Jurisdiction: <span className="font-medium text-foreground">{tenant.countryCode}</span></p>
+                                <p>• Country: <span className="font-medium text-foreground">{tenant.countryCode}</span></p>
                                 <p>• Currency: <span className="font-medium text-foreground">{tenant.currencyCode}</span></p>
                                 <p>• Sequential format: <span className="font-mono text-primary font-semibold">SAAS-INV-{new Date().getFullYear()}-XXXX</span></p>
                                 <p>• Status will be recorded as <span className="text-emerald-700 dark:text-emerald-400 font-semibold">PAID</span> with regional tax breakdown.</p>
@@ -1054,7 +1058,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                             </div>
                             <div className="flex justify-between py-1 border-b border-border/40">
                                 <span className="text-muted-foreground">Plan Tier & Cycle:</span>
-                                <span className="font-semibold">{selectedInvoice.plan} ({selectedInvoice.billingCycle})</span>
+                                <span className="font-semibold">{selectedInvoice.plan ? planName(selectedInvoice.plan as PlanTier) : "—"}{selectedInvoice.billingCycle ? ` (${cycleName(selectedInvoice.billingCycle)})` : ""}</span>
                             </div>
                             <div className="flex justify-between py-1 border-b border-border/40">
                                 <span className="text-muted-foreground">Subtotal:</span>

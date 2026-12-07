@@ -565,11 +565,11 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                 setNewMember(prev => ({ ...prev, projectId: val === "all" ? (data.projects[0]?.id || "") : val }))
                             }}
                         >
-                            <SelectTrigger aria-label="Scope: All Projects" className="h-9 bg-card">
-                                <SelectValue placeholder="Scope: All Projects" />
+                            <SelectTrigger aria-label="Project" className="h-9 w-full bg-card [&>[data-slot=select-value]]:block [&>[data-slot=select-value]]:truncate">
+                                <SelectValue placeholder="All projects" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="all">Global (All Projects)</SelectItem>
+                                <SelectItem value="all">All projects</SelectItem>
                                 {data.projects.map(p => (
                                     <SelectItem key={p.id} value={p.id}>
                                         {p.projectCode} • {p.name.length > 20 ? p.name.substring(0, 20) + "..." : p.name}

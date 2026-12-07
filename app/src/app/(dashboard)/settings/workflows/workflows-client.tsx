@@ -82,15 +82,6 @@ import {
     runWorkflowSimulator
 } from "@/app/actions/settings/workflows"
 
-const CATEGORY_COLORS: Record<TriggerCategory, { badge: string; border: string; bg: string }> = {
-    SALES: { badge: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30", border: "border-emerald-500/20", bg: "bg-emerald-500/5" },
-    CRM: { badge: "bg-violet-500/15 text-violet-700 dark:text-violet-400 border-violet-500/30", border: "border-violet-500/20", bg: "bg-violet-500/5" },
-    INVENTORY: { badge: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30", border: "border-amber-500/20", bg: "bg-amber-500/5" },
-    FINANCE: { badge: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-400 border-indigo-500/30", border: "border-indigo-500/20", bg: "bg-indigo-500/5" },
-    HR: { badge: "bg-pink-500/15 text-pink-700 dark:text-pink-400 border-pink-500/30", border: "border-pink-500/20", bg: "bg-pink-500/5" },
-    SUPPORT: { badge: "bg-blue-500/15 text-blue-700 dark:text-blue-400 border-blue-500/30", border: "border-blue-500/20", bg: "bg-blue-500/5" },
-}
-
 interface WorkflowsClientProps {
     initialRules: WorkflowRuleItem[]
     initialExecutions: WorkflowExecutionItem[]
@@ -642,12 +633,11 @@ export function WorkflowsClient({
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                             {filteredRules.map(rule => {
                                 const meta = TRIGGER_CATALOG.find(t => t.event === rule.triggerEvent)
-                                const catColor = meta ? CATEGORY_COLORS[meta.category] : CATEGORY_COLORS.SALES
 
                                 return (
                                     <Card
                                         key={rule.id}
-                                        className={`border transition duration-200 hover:shadow-md ${rule.isActive ? catColor.border : "border-border/60 opacity-80"}`}
+                                        className={rule.isActive ? undefined : "opacity-80"}
                                     >
                                         <CardHeader className="p-4 pb-3">
                                             <div className="flex items-center justify-between gap-2">
@@ -656,8 +646,8 @@ export function WorkflowsClient({
                                                         {rule.code}
                                                     </span>
                                                     {meta && (
-                                                        <Badge variant="outline" className={`text-xs font-medium border ${catColor.badge}`}>
-                                                            {meta.category} · {meta.label}
+                                                        <Badge variant="outline" className="text-xs font-medium">
+                                                            {chipLabel(meta.category)} · {meta.label}
                                                         </Badge>
                                                     )}
                                                 </div>

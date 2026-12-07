@@ -1,4 +1,6 @@
 "use client"
+import { planName } from "@/lib/plan-config-shared"
+import type { PlanTier } from "@/lib/saas-subscription-engine"
 import { unwrap } from "@/lib/action-result"
 
 import { useState } from "react"
@@ -241,7 +243,7 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
 
                                         <TableCell>
                                             <Badge variant={t.plan === "FREE" ? "outline" : "default"} className="font-semibold text-xs">
-                                                {t.plan}
+                                                {planName((t.plan || "FREE") as PlanTier)}
                                             </Badge>
                                         </TableCell>
 

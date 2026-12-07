@@ -8,10 +8,7 @@ import {
   YAxis, 
   CartesianGrid, 
   Tooltip, 
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell
+  ResponsiveContainer
 } from "recharts"
 
 interface DashboardChartsProps {
@@ -19,7 +16,6 @@ interface DashboardChartsProps {
   distributionData: { name: string; value: number }[]
 }
 
-const COLORS = ['#0ea5e9', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981']
 
 export function DashboardCharts({ growthData, distributionData }: DashboardChartsProps) {
   return (
@@ -28,7 +24,7 @@ export function DashboardCharts({ growthData, distributionData }: DashboardChart
       <Card className="lg:col-span-4">
         <CardHeader>
           <CardTitle>Tenant growth</CardTitle>
-          <CardDescription>New subscriptions over the last 6 months.</CardDescription>
+          <CardDescription>New businesses each month, last 6 months</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="h-[300px] w-full mt-4">
@@ -71,49 +67,33 @@ export function DashboardCharts({ growthData, distributionData }: DashboardChart
         </CardContent>
       </Card>
 
-      {/* Regional Distribution */}
+      {/* Tenants per country: a ranked list, so the growth line stays the one main chart */}
       <Card className="lg:col-span-3">
         <CardHeader>
-          <CardTitle>Global presence</CardTitle>
-          <CardDescription>Top 5 countries by tenant count.</CardDescription>
+          <CardTitle>Tenants by country</CardTitle>
+          <CardDescription>Top 5 countries</CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col items-center justify-center">
-          <div className="h-[250px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={distributionData}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={60}
-                  outerRadius={80}
-                  paddingAngle={5}
-                  dataKey="value"
-                >
-                  {distributionData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                  ))}
-                </Pie>
-                <Tooltip 
-                  contentStyle={{ 
-                    backgroundColor: 'var(--card)', 
-                    borderColor: 'var(--border)',
-                    borderRadius: '8px',
-                    fontSize: '12px'
-                  }}
-                />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-          <div className="flex flex-wrap gap-4 justify-center mt-4">
-            {distributionData.map((region, index) => (
-              <div key={region.name} className="flex items-center gap-2">
-                <div className="h-2 w-2 rounded-full" style={{ backgroundColor: COLORS[index % COLORS.length] }} />
-                <span className="text-xs font-semibold">{region.name}</span>
-                <span className="text-xs text-muted-foreground">({region.value})</span>
-              </div>
-            ))}
-          </div>
+        <CardContent>
+          {distributionData.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No tenants yet</p>
+          ) : (
+            <ul className="space-y-4">
+              {distributionData.map((region) => {
+                const max = Math.max(...distributionData.map((r) => r.value), 1)
+                return (
+                  <li key={region.name} className="space-y-1.5">
+                    <div className="flex items-center justify-between text-sm">
+                      <span>{region.name}</span>
+                      <span className="tabular-nums text-muted-foreground">{region.value}</span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-muted">
+                      <div className="h-full rounded-full bg-primary" style={{ width: `${(region.value / max) * 100}%` }} />
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
         </CardContent>
       </Card>
     </div>

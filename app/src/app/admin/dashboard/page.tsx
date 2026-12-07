@@ -1,3 +1,5 @@
+import { planName } from "@/lib/plan-config-shared"
+import type { PlanTier } from "@/lib/saas-subscription-engine"
 import { getPlatformStats, getRecentSystemLogs, getDashboardCharts, getDatabaseHealth } from "@/app/actions/saas/admin"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Building2, Users, CreditCard, MessageSquare, AlertCircle, Activity, Database, Settings, Receipt, Globe } from "lucide-react"
@@ -6,6 +8,13 @@ import { Badge } from "@/components/ui/badge"
 import { DashboardCharts } from "./DashboardCharts"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
+
+
+// Named on the server, so the browser renders the same text (no hydration mismatch)
+const regionNames = new Intl.DisplayNames("en", { type: "region" })
+function countryName(code: string) {
+    try { return regionNames.of(code) ?? code } catch { return code }
+}
 
 export const dynamic = "force-dynamic"
 
@@ -88,7 +97,7 @@ export default async function AdminDashboardPage() {
             </div>
 
             {/* Visual Analytics */}
-            <DashboardCharts growthData={charts.growthData} distributionData={charts.distributionData} />
+            <DashboardCharts growthData={charts.growthData} distributionData={charts.distributionData.map((d) => ({ ...d, name: countryName(d.name) }))} />
 
             {/* Quick Actions Panel */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
@@ -132,7 +141,7 @@ export default async function AdminDashboardPage() {
                                         </div>
                                         <div className="text-right flex flex-col items-end gap-1">
                                             <Badge variant={tenant.isTrial ? "secondary" : "default"} className="font-semibold text-xs h-5">
-                                                {tenant.plan}
+                                                {planName((tenant.plan || "FREE") as PlanTier)}
                                             </Badge>
                                             <span className="text-xs text-muted-foreground font-semibold">
                                                 {tenant.trialEnded ? "Trial ended" : tenant.isTrial ? "Trial" : tenant.plan === "FREE" ? "Free" : tenant.comped ? "Given free" : "Paid"}
