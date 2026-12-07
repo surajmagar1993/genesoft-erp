@@ -7,10 +7,49 @@ import { Select as SelectPrimitive } from "radix-ui"
 import { cn } from "@/lib/utils"
 import { useDialogLayer } from "@/components/ui/dialog"
 
+// The chosen item's text, found among the Select's own children (see findItemLabel)
+const ChosenLabel = React.createContext<React.ReactNode>(undefined)
+
+/**
+ * Radix fills a bare <SelectValue /> only after hydration, so server-rendered
+ * pages showed an empty box until then. This finds the chosen item's text in
+ * the children (through SelectContent, SelectGroup and fragments) so it is in
+ * the first paint. Items made inside other components aren't seen: those
+ * Selects keep Radix's own behaviour.
+ */
+function findItemLabel(node: React.ReactNode, value: string): React.ReactNode {
+  let found: React.ReactNode
+  React.Children.forEach(node, (child) => {
+    if (found !== undefined || !React.isValidElement(child)) return
+    const props = child.props as { value?: unknown; children?: React.ReactNode }
+    if (child.type === SelectItem) {
+      if (props.value === value) found = props.children
+    } else if (child.type === SelectContent || child.type === SelectGroup || child.type === React.Fragment) {
+      found = findItemLabel(props.children, value)
+    }
+  })
+  return found
+}
+
 function Select({
+  children,
+  onValueChange,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Root>) {
-  return <SelectPrimitive.Root data-slot="select" {...props} />
+  const [chosen, setChosen] = React.useState(props.defaultValue)
+  const value = props.value ?? chosen
+  return (
+    <SelectPrimitive.Root
+      data-slot="select"
+      {...props}
+      onValueChange={(v) => {
+        setChosen(v)
+        onValueChange?.(v)
+      }}
+    >
+      <ChosenLabel.Provider value={value ? findItemLabel(children, value) : undefined}>{children}</ChosenLabel.Provider>
+    </SelectPrimitive.Root>
+  )
 }
 
 function SelectGroup({
@@ -20,9 +59,11 @@ function SelectGroup({
 }
 
 function SelectValue({
+  children,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Value>) {
-  return <SelectPrimitive.Value data-slot="select-value" {...props} />
+  const label = React.useContext(ChosenLabel)
+  return <SelectPrimitive.Value data-slot="select-value" {...props}>{children ?? label}</SelectPrimitive.Value>
 }
 
 function SelectTrigger({
