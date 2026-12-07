@@ -13,6 +13,7 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
         title: "Genesoft ERP",
         links: [
             { href: "/erp", label: "Overview" },
+            { href: "/erp/rentals", label: "For rental businesses" },
             { href: "/erp/pricing", label: "Pricing" },
             { href: "/register", label: "Start free trial" },
             { href: "/login", label: "Sign in" },

@@ -15,6 +15,7 @@ type MenuLink = { href: string; label: string; text?: string }
 
 const ERP_LINKS: MenuLink[] = [
     { href: "/erp", label: "Overview", text: "Sales, stock and accounts in one place" },
+    { href: "/erp/rentals", label: "For rental businesses", text: "Agreements, deposits, returns and invoices" },
     { href: "/erp/pricing", label: "Pricing", text: "Plans for your country" },
     { href: "/register", label: "Start free trial", text: "15 days, no card needed" },
     { href: "/login", label: "Sign in", text: "For existing customers" },
@@ -201,7 +202,7 @@ export function PublicNavbar() {
                                     Genesoft ERP <ChevronDown className="h-5 w-5 transition-transform group-open:rotate-180" aria-hidden="true" />
                                 </summary>
                                 <div className="flex flex-col pb-3 pl-3 text-base font-medium">
-                                    {ERP_LINKS.slice(0, 3).map((l) => (
+                                    {ERP_LINKS.filter((l) => l.href !== "/login").map((l) => (
                                         <Link key={l.href} href={l.href} className="flex h-11 items-center text-s-text">
                                             {l.label}
                                         </Link>

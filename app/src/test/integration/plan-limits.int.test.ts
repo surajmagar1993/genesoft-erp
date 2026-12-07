@@ -73,10 +73,10 @@ describe("plan limits", () => {
         expect(await setTeamMemberActive(staff[0].id, true)).toMatchObject({ success: false, error: expect.stringMatching(/5 users/) })
     })
 
-    it("Rentals need Enterprise", async () => {
-        const { user } = await createTestTenant({ plan: "PRO" })
+    it("Rentals need Pro (owner decision 2026-12-07)", async () => {
+        const { user } = await createTestTenant({ plan: "BASIC" })
         actAs(user)
-        await expect(createRentalAsset({ name: "Drill", category: "Tools" } as never).then(unwrap)).rejects.toThrow(/Enterprise/)
+        await expect(createRentalAsset({ name: "Drill", category: "Tools" } as never).then(unwrap)).rejects.toThrow(/Pro plan/)
     })
 })
 

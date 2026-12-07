@@ -152,4 +152,4 @@ export const WHY_US = [
 ]
 
 /** Topics on the contact form */
-export const CONTACT_TOPICS = ["General", "Software Development", "Digital Marketing", "IT Rentals", "IT Support", "Genesoft ERP", "Careers"] as const
+export const CONTACT_TOPICS = ["General", "Software Development", "Digital Marketing", "IT Rentals", "IT Support", "Genesoft ERP", "Genesoft ERP for Rentals", "Careers"] as const

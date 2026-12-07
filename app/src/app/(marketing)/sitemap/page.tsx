@@ -13,7 +13,7 @@ export const metadata = pageMeta({
 const GROUPS: { title: string; links: string[][] }[] = [
     { title: "Company", links: [["/", "Home"], ["/about", "About us"], ["/portfolio", "Portfolio"], ["/careers", "Careers"], ["/contact", "Contact us"]] },
     { title: "Services", links: [["/services", "All services"], ...SERVICES.map((s) => [`/services/${s.slug}`, s.name])] },
-    { title: "Genesoft ERP", links: [["/erp", "Overview"], ["/erp#features", "Features"], ["/erp#countries", "Countries & tax"], ["/erp/pricing", "Pricing"], ["/register", "Start free trial"], ["/login", "Sign in"], ["/forgot-password", "Reset password"]] },
+    { title: "Genesoft ERP", links: [["/erp", "Overview"], ["/erp#features", "Features"], ["/erp#countries", "Countries & tax"], ["/erp/rentals", "For rental businesses"], ["/erp/pricing", "Pricing"], ["/register", "Start free trial"], ["/login", "Sign in"], ["/forgot-password", "Reset password"]] },
 ]
 
 export default async function SitemapPage() {

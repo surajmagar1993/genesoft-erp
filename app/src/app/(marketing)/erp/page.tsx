@@ -14,6 +14,7 @@ import {
     Globe2,
     Smartphone,
     KeyRound,
+    PackageCheck,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { pageMeta } from "@/lib/seo"
@@ -38,6 +39,7 @@ const FEATURES = [
     { icon: UserRoundCheck, title: "HR & payroll", text: "Employees, attendance, leave, payslips and an employee self-service portal." },
     { icon: FolderKanban, title: "Projects", text: "Tasks on a board, milestones, team members and billable timesheets." },
     { icon: Workflow, title: "Automation", text: "Rules that create tasks, send emails or call webhooks when invoices, leads or stock change." },
+    { icon: PackageCheck, title: "Rentals", text: "Rental assets, agreements with security deposits, returns with damage fees, and invoices.", href: "/erp/rentals" },
 ]
 
 const COUNTRIES = [
@@ -147,13 +149,18 @@ export default function LandingPage() {
                         <p className="mt-3 text-s-text xl:text-lg">One login, one set of records. Sales, stock and accounts stay in step without re-typing.</p>
                     </div>
                     <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:gap-6">
-                        {FEATURES.map(({ icon: Icon, title, text }) => (
+                        {FEATURES.map(({ icon: Icon, title, text, href }) => (
                             <div key={title} className="rounded-xl border border-s-border bg-s-card p-5 transition-shadow hover:shadow-md xl:p-6">
                                 <div className="flex text-s-muted">
                                     <Icon className="h-5 w-5" />
                                 </div>
                                 <h3 className="mt-4 font-semibold text-s-ink">{title}</h3>
                                 <p className="mt-1.5 text-sm leading-relaxed text-s-text">{text}</p>
+                                {href && (
+                                    <Link href={href} className="mt-3 inline-block text-sm font-medium text-s-orange-text underline-offset-4 hover:underline">
+                                        Rentals in detail
+                                    </Link>
+                                )}
                             </div>
                         ))}
                     </div>

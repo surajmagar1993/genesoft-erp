@@ -47,7 +47,9 @@ export interface PlanSettings {
 
 export type PlanConfig = Record<PlanTier, PlanSettings>
 
-const ENTERPRISE_ONLY = new Set(["rentals", "manufacturing"])
+const ENTERPRISE_ONLY = new Set(["manufacturing"])
+// Rentals from Pro up (owner decision 2026-12-07, with the /erp/rentals page)
+const PRO_UP = new Set(["rentals"])
 
 export function defaultPlanConfig(): PlanConfig {
     return Object.fromEntries(
@@ -57,7 +59,7 @@ export function defaultPlanConfig(): PlanConfig {
                 tier,
                 {
                     limits: { users: l.maxTeamMembers, contacts: l.maxContacts, invoicesPerMonth: l.maxInvoicesPerMonth, warehouses: l.maxWarehouses },
-                    modules: Object.fromEntries(PLAN_MODULES.map((m) => [m.key, tier === "ENTERPRISE" || !ENTERPRISE_ONLY.has(m.key)])),
+                    modules: Object.fromEntries(PLAN_MODULES.map((m) => [m.key, tier === "ENTERPRISE" || (!ENTERPRISE_ONLY.has(m.key) && (tier === "PRO" || !PRO_UP.has(m.key)))])),
                     features: [...PLAN_TIERS[tier].features],
                 },
             ]
