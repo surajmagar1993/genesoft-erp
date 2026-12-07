@@ -44,6 +44,10 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # pdftotext reads the pages back in the long-invoice PDF test (it is skipped without it)
+      - name: PDF text tool
+        run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends poppler-utils)
+
       - name: Tests (unit and integration)
         run: npm run test:all
 

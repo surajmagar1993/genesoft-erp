@@ -144,7 +144,7 @@ export function TemplateModern({ invoice }: TemplateProps) {
                                         <td className="py-2.5 px-3 font-medium text-slate-900">
                                             {li.product_name}
                                             {li.description && (
-                                                <p className="text-[11px] text-slate-500 font-normal mt-0.5">{li.description}</p>
+                                                <p className="text-[11px] text-slate-500 font-normal mt-0.5 whitespace-pre-line">{li.description}</p>
                                             )}
                                         </td>
                                         <td className="py-2.5 px-3 text-center font-mono text-slate-600">{li.hsn_sac || "—"}</td>

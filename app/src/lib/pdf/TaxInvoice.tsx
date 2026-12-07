@@ -18,7 +18,8 @@ import { COMPANY } from "@/lib/constants/company"
 import { getCurrencySymbol } from "@/lib/utils"
 import { accentShades, DEFAULT_INVOICE_DESIGN } from "@/lib/invoice-design"
 import { amountInWords } from "@/lib/amount-words"
-import { PdfPoweredBy } from "./powered-by"
+import { PdfContinuation, PdfPoweredBy } from "./powered-by"
+import { fmtAmount } from "@/lib/invoice-standard"
 
 // ─── Styles ──────────────────────────────────────────────────────────────────
 const colors = {
@@ -102,15 +103,16 @@ const s = StyleSheet.create({
   thText: { color: colors.white, fontFamily: "Helvetica-Bold", fontSize: 7 },
   tdText: { fontSize: 7.5 },
   // column widths (% of page width)
+  // 100% with CGST and SGST: amounts with grouping (12,34,567.89) and the headings fit on one line
   colSr: { width: "4%" },
   colName: { width: "18%" },
   colHsn: { width: "8%" },
   colQty: { width: "5%", textAlign: "right" },
-  colPrice: { width: "9%", textAlign: "right" },
-  colTaxable: { width: "9%", textAlign: "right" },
-  colGstPct: { width: "5%", textAlign: "right" },
-  colGstAmt: { width: "8%", textAlign: "right" },
-  colTotal: { width: "10%", textAlign: "right" },
+  colPrice: { width: "10%", textAlign: "right" },
+  colTaxable: { width: "11%", textAlign: "right" },
+  colGstPct: { width: "6.5%", textAlign: "right" },
+  colGstAmt: { width: "9.5%", textAlign: "right" },
+  colTotal: { width: "12%", textAlign: "right" },
   // ── Summary
   summarySection: {
     flexDirection: "row",
@@ -354,10 +356,6 @@ const s = StyleSheet.create({
 })
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
-function fmt(n: number | null | undefined): string {
-  if (n == null) return "0.00"
-  return n.toFixed(2)
-}
 
 function fmtDate(d: string | null | undefined, locale = "en-IN"): string {
   if (!d) return "—"
@@ -385,6 +383,9 @@ interface TaxInvoiceProps {
 
 export function TaxInvoice({ invoice, templateId, zatcaQrDataUrl }: TaxInvoiceProps) {
   const chosenTemplate = (templateId || invoice.template_id || "CLASSIC").toUpperCase()
+  // Amounts like the Standard layout: 1,500.00 (1,50,000.00 in rupees)
+  // (no currency saved: plain 1,500.00 grouping, never India's by default)
+  const fmt = (n: number | null | undefined) => fmtAmount(n ?? 0, invoice.currency_code || "XXX")
   const design = invoice.design ?? DEFAULT_INVOICE_DESIGN
   const show = design.show
   const shades = design.accentColor ? accentShades(design.accentColor) : null
@@ -477,6 +478,7 @@ export function TaxInvoice({ invoice, templateId, zatcaQrDataUrl }: TaxInvoicePr
   return (
     <Document>
       <Page size="A4" style={s.page}>
+        <PdfContinuation seller={supplierName} title={isProforma ? "Proforma Invoice" : invoice.invoice_title || "Tax Invoice"} number={invoice.invoice_number} inset={32} top={14} pageNumbers={false} />
         <View style={s.body}>
 
         {/* ── Header ── */}
@@ -562,7 +564,7 @@ export function TaxInvoice({ invoice, templateId, zatcaQrDataUrl }: TaxInvoicePr
         {/* ── Line Items Table ── */}
         <View style={s.table}>
           {/* Header */}
-          <View style={[s.tableHeaderRow, { backgroundColor: palette.primary }]}>
+          <View fixed style={[s.tableHeaderRow, { backgroundColor: palette.primary }]}>
             <Text style={[s.thText, s.colSr]}>#</Text>
             <Text style={[s.thText, s.colName]}>Item / Description</Text>
             <Text style={[s.thText, s.colHsn]}>{isIndia ? "HSN/SAC" : "Code"}</Text>
@@ -598,6 +600,7 @@ export function TaxInvoice({ invoice, templateId, zatcaQrDataUrl }: TaxInvoicePr
               <View
                 key={item.id}
                 style={[s.tableRow, idx % 2 === 1 ? s.tableRowAlt : {}]}
+                wrap={false}
               >
                 <Text style={[s.tdText, s.colSr]}>{idx + 1}</Text>
                 <Text style={[s.tdText, s.colName]}>
@@ -632,7 +635,8 @@ export function TaxInvoice({ invoice, templateId, zatcaQrDataUrl }: TaxInvoicePr
           })}
         </View>
 
-        {/* ── GST Summary + Totals ── */}
+        {/* ── GST Summary + Totals, with the amount in words: kept together on one page ── */}
+        <View wrap={false}>
         <View style={s.summarySection}>
           {/* GST breakdown box */}
           <View style={s.gstBox}>
@@ -698,6 +702,7 @@ export function TaxInvoice({ invoice, templateId, zatcaQrDataUrl }: TaxInvoicePr
             Amount in Words: {amountInWords(summary.grandTotal, invoice.currency_code)}
           </Text>
         )}
+        </View>
 
         {/* ── Statutory Tax Exemption Notice Banner ── */}
         {isTaxExempt && (

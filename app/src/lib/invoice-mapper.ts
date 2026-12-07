@@ -160,15 +160,15 @@ export function mapPrismaInvoiceToDB(inv: InvoiceWithRelations): InvoiceDB & { t
     created_at: inv.createdAt ? new Date(inv.createdAt).toISOString() : new Date().toISOString(),
     updated_at: inv.updatedAt ? new Date(inv.updatedAt).toISOString() : new Date().toISOString(),
     invoice_line_items: (inv.items || []).map((li) => {
-      // Lines are stored as "Product — details" (see lineDescription in invoices.ts)
-      const text = String(li.description || "Item")
-      const sep = text.indexOf(" — ")
+      // Lines are stored as "Product — details" (see lineDescription in invoices.ts); rental lines
+      // as "Name\nperiod\nS/N: …" (rentalLineDescription), so there the first line is the name
+      const { name, details } = splitLineDescription(String(li.description || "Item"), !!inv.kind && inv.kind !== "STANDARD")
       return {
       id: li.id,
       invoice_id: li.invoiceId,
       product_id: li.productId ?? null,
-      product_name: sep > 0 ? text.slice(0, sep) : text,
-      description: sep > 0 ? text.slice(sep + 3) : "",
+      product_name: name,
+      description: details,
       qty: Number(li.quantity),
       unit_price: Number(li.unitPrice),
       discount: Number(li.discount || 0),
@@ -210,4 +210,11 @@ export function mapPrismaInvoiceToDB(inv: InvoiceWithRelations): InvoiceDB & { t
         }
       : undefined,
   }
+}
+
+/** A stored line's name and details: "Name — details", or for rental lines "Name\nperiod\nS/N: …" */
+export function splitLineDescription(text: string, rental: boolean): { name: string; details: string } {
+  const sep = rental ? "\n" : " — "
+  const at = text.indexOf(sep)
+  return at > 0 ? { name: text.slice(0, at), details: text.slice(at + sep.length) } : { name: text, details: "" }
 }

@@ -9,7 +9,7 @@ import type { InvoiceDB } from "@/app/actions/sales/invoices"
 import { isOwnStorageUrl } from "@/lib/storage"
 import { AR, fmtAmount, fmtDateIndia, fmtDateSaudi, fmtRate, standardInvoiceData, type StandardInvoiceData, type StandardLine } from "@/lib/invoice-standard"
 import { PDF_FONT, registerPdfFonts } from "./fonts"
-import { PdfPoweredBy } from "./powered-by"
+import { PdfContinuation, PdfPoweredBy } from "./powered-by"
 
 const LINE = "#9a9a9a"
 const GRID = "#c8c8c8"
@@ -29,6 +29,12 @@ const s = StyleSheet.create({
 })
 
 /** Only our own stored logo (or an embedded PNG/JPEG): the renderer fetches whatever address it gets */
+/** The title in the "continued" line: the business's own title as written ("GST Invoice"), else "TAX INVOICE" → "Tax Invoice" */
+function continuedTitle(title: string, own: string | null | undefined): string {
+    if (own && own.toUpperCase() === title) return own
+    return title.toLowerCase().replace(/(^|\s)\p{L}/gu, (c) => c.toUpperCase())
+}
+
 function safeImage(src: string | null | undefined, bucket: "tenant-logos"): string | null {
     if (!src) return null
     return /^data:image\/(png|jpe?g);base64,/.test(src) || isOwnStorageUrl(src, bucket) ? src : null
@@ -41,6 +47,7 @@ export function StandardInvoicePdf({ invoice, zatcaQrDataUrl }: { invoice: Invoi
     return (
         <Document title={`${d.title} ${invoice.invoice_number}`} author={d.seller.name}>
             <Page size="A4" style={s.page}>
+                <PdfContinuation seller={d.seller.name} title={continuedTitle(d.title, invoice.invoice_title)} number={invoice.invoice_number} />
                 <View style={s.body}>
                     {d.isSaudi
                         ? <SaudiPdf invoice={invoice} d={d} logo={logo} qr={zatcaQrDataUrl ?? null} />
@@ -53,6 +60,9 @@ export function StandardInvoicePdf({ invoice, zatcaQrDataUrl }: { invoice: Invoi
 }
 
 /* ───────────────────────────── India sample ───────────────────────────── */
+// About a third of a page of notes and terms: below it the totals block moves whole to the next page
+const KEEP_TOGETHER_CHARS = 1200
+
 type Col = { w: string; label: string; sub?: string; align?: "left" | "right" | "center"; cell: (l: StandardLine) => string }
 
 function IndiaPdf({ invoice, d, logo }: { invoice: InvoiceDB; d: StandardInvoiceData; logo: string | null }) {
@@ -128,8 +138,9 @@ function IndiaPdf({ invoice, d, logo }: { invoice: InvoiceDB; d: StandardInvoice
                 </View>
             </View>
 
-            {/* Items: header (tax groups over % / Amt) */}
-            <View style={[s.row, s.bold, { borderBottomWidth: 0.8, ...b }]}>
+            {/* Items: header (tax groups over % / Amt), repeated on each page the table runs onto */}
+            <View>
+            <View fixed style={[s.row, s.bold, { borderBottomWidth: 0.8, ...b }]}>
                 {cols.map((c, i) => {
                     const last = i === cols.length - 1
                     if (c.sub === "%") {
@@ -159,9 +170,11 @@ function IndiaPdf({ invoice, d, logo }: { invoice: InvoiceDB; d: StandardInvoice
                     ))}
                 </View>
             ))}
+            </View>
 
-            {/* Words, notes, bank, terms | totals, signature */}
-            <View style={[s.row, { borderTopWidth: 0.8, ...b }]}>
+            {/* Words, notes, bank, terms | totals, signature: kept together on one page, unless long
+                notes or terms would leave a mostly empty page (then it flows as before) */}
+            <View style={[s.row, { borderTopWidth: 0.8, ...b }]} wrap={(d.notes?.length ?? 0) + (d.terms?.length ?? 0) > KEEP_TOGETHER_CHARS}>
                 <View style={{ width: "58%", padding: 6 }}>
                     {d.words ? <Block label="Total In Words"><Text style={{ fontWeight: "bold", fontStyle: "italic" }}>{d.words}</Text></Block> : null}
                     {d.notes || d.declaration ? (
@@ -423,7 +436,8 @@ function SaudiPdf({ invoice, d, logo, qr }: { invoice: InvoiceDB; d: StandardInv
                     <Bx text="Description" box={{ width: "50%", padding: 2 }} font={s.bold} />
                     <Bx text={AR.description} box={{ width: "50%", padding: 2 }} font={s.bold} align="right" />
                 </View>
-                <View style={[s.row, { borderTopWidth: 0.6, ...g, backgroundColor: "#f0f0f0" }]}>
+                {/* Column headings repeat on each page the items run onto */}
+                <View fixed style={[s.row, { borderTopWidth: 0.6, ...g, backgroundColor: "#f0f0f0" }]}>
                     {itemCols.map((c, i) => (
                         <Bx key={c.en} text={`${c.en}\n${c.ar}`} box={{ width: c.w, padding: 2, borderRightWidth: i === itemCols.length - 1 ? 0 : 0.6, ...g }} align="center" />
                     ))}

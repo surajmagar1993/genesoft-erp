@@ -18,3 +18,17 @@ export function PdfPoweredBy({ pageLabel = "number", inset = 28 }: { pageLabel?:
         </View>
     )
 }
+
+/**
+ * A slim line at the top of every page after the first: who and which document it continues, and
+ * "Page 2 of 7". Sits in the page's top padding, so the page needs about 28pt of it.
+ */
+export function PdfContinuation({ seller, title, number, inset = 28, top = 10, pageNumbers = true }: { seller: string; title: string; number: string; inset?: number; top?: number; pageNumbers?: boolean }) {
+    return (
+        <View fixed style={{ position: "absolute", top, left: inset, right: inset, flexDirection: "row", justifyContent: "space-between" }}>
+            <Text style={{ fontSize: 7, color: "#444" }} render={({ pageNumber }) => (pageNumber > 1 ? `${seller} · ${title} ${number} (continued)` : "")} />
+            {/* Off where the footer already says "Page 2 of 7" */}
+            {pageNumbers ? <Text style={{ fontSize: 7, color: "#444" }} render={({ pageNumber, totalPages }) => (pageNumber > 1 ? `Page ${pageNumber} of ${totalPages}` : "")} /> : null}
+        </View>
+    )
+}

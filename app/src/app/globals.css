@@ -349,4 +349,7 @@ dialog[data-ui-dialog][open]:where(:not([data-closing]))::backdrop {
   [data-report] * { color: #000 !important; background: transparent !important; border-color: #9ca3af !important; }
   [data-report] table { font-size: 10px; }
   [data-report] tr { break-inside: avoid; }
+  /* Printed invoices: headings repeat on each page and an item line never splits across two */
+  .invoice-template-container thead { display: table-header-group; }
+  .invoice-template-container tr { break-inside: avoid; }
 }

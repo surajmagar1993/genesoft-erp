@@ -101,7 +101,7 @@ export function TemplateCreative({ invoice }: TemplateProps) {
                                             <td className="py-3 px-3 text-center text-slate-500">{idx + 1}</td>
                                             <td className="py-3 px-3">
                                                 <p className="font-bold text-slate-900">{li.product_name}</p>
-                                                {li.description && <p className="text-[11px] text-slate-500 mt-0.5">{li.description}</p>}
+                                                {li.description && <p className="text-[11px] text-slate-500 mt-0.5 whitespace-pre-line">{li.description}</p>}
                                             </td>
                                             <td className="py-3 px-3 text-center font-mono text-slate-500">{li.hsn_sac || "—"}</td>
                                             <td className="py-3 px-3 text-right font-medium">{li.qty}</td>

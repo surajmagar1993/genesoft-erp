@@ -3,6 +3,7 @@ import { lineNetAmount, roundMoney } from "@/lib/gst-engine"
 import { toBaseRate } from "@/lib/exchange-rates"
 import { tenantTimeZone } from "@/lib/timezone"
 import { docDay, widenedRange } from "@/lib/ageing"
+import { splitLineDescription } from "@/lib/invoice-mapper"
 
 /**
  * Sales for a period (Phase 4 Step 3): issued tax invoices dated in it (no drafts, proformas or cancelled) and
@@ -27,7 +28,7 @@ export async function salesForPeriod(tenantId: string, from: string, to: string)
         prisma.invoice.findMany({
             where: { tenantId, type: "TAX_INVOICE", status: { notIn: ["DRAFT", "CANCELLED"] }, invoiceDate: window },
             select: {
-                id: true, invoiceDate: true, subtotal: true, discount: true, currencyCode: true, exchangeRate: true, contactId: true, salespersonId: true,
+                id: true, kind: true, invoiceDate: true, subtotal: true, discount: true, currencyCode: true, exchangeRate: true, contactId: true, salespersonId: true,
                 contact: { select: { displayName: true } }, salesperson: { select: { fullName: true } },
                 items: { select: { productId: true, description: true, quantity: true, unitPrice: true, discount: true, discountType: true, product: { select: { name: true } } } },
             },
@@ -80,7 +81,7 @@ export async function salesForPeriod(tenantId: string, from: string, to: string)
         // Before tax, after the line discounts and the document discount (the saved discount is its amount)
         const amount = roundMoney((Number(inv.subtotal) - Number(inv.discount)) * rate)
         const lines = inv.items.map((li) => {
-            const name = li.product?.name || li.description.split(" — ")[0] || "Item"
+            const name = li.product?.name || splitLineDescription(li.description, inv.kind !== "STANDARD").name || "Item"
             return { key: itemKey(li.productId, name), name, qty: Number(li.quantity), net: lineNetAmount(Number(li.quantity), Number(li.unitPrice), Number(li.discount), li.discountType) }
         })
         sales.push({

@@ -87,7 +87,7 @@ export function TemplateMinimalist({ invoice }: TemplateProps) {
                                         <td className="py-4 pr-4">
                                             <p className="font-medium text-zinc-900">{li.product_name}</p>
                                             {li.description && (
-                                                <p className="text-[11px] text-zinc-500 mt-0.5 font-light">{li.description}</p>
+                                                <p className="text-[11px] text-zinc-500 mt-0.5 font-light whitespace-pre-line">{li.description}</p>
                                             )}
                                         </td>
                                         <td className="py-4 text-center font-mono text-zinc-500 text-[11px]">{li.hsn_sac || "—"}</td>

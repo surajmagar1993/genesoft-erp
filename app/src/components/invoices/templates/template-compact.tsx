@@ -83,6 +83,7 @@ export function TemplateCompact({ invoice }: TemplateProps) {
                                     <span className="truncate max-w-[200px]">{idx + 1}. {li.product_name}</span>
                                     <span>{formatCurrency(rowTotal, invoice.currency_code)}</span>
                                 </div>
+                                {li.description && <p className="text-[10px] text-slate-500 whitespace-pre-line break-words">{li.description}</p>}
                                 <div className="flex justify-between text-[10px] text-slate-500">
                                     <span>
                                         {li.qty} x {formatCurrency(li.unit_price, invoice.currency_code)}
