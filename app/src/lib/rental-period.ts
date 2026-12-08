@@ -111,6 +111,3 @@ export function rentalLineParts(text: string): { name: string; details: string }
     }
     return { name: lines[0], details: period > 1 ? lines.slice(1, period).join("\n") : "" }
 }
-
-/** The daily job makes the next period's draft when the current period has this many days or fewer left */
-export const NEXT_PERIOD_LEAD_DAYS = 3

@@ -8,7 +8,6 @@ import { pruneSystemLogs, reportCaught } from "@/lib/error-reporting"
 import { expireLapsedPlans } from "@/lib/plan-expiry"
 import { applyDueSalaryRevisions } from "@/lib/salary"
 import { runDueRecurringPurchases } from "@/lib/recurring-purchases"
-import { runDueRentalPeriods } from "@/lib/rental-schedule"
 
 export const dynamic = "force-dynamic"
 export const maxDuration = 300 // seconds; Vercel caps this per plan
@@ -38,8 +37,7 @@ const TIME_BUDGET_MS = (maxDuration - 45) * 1000
  *  2. paid plans that weren't renewed, and scheduled downgrades;
  *  3. time-based workflow triggers: INVOICE_OVERDUE (unpaid past its due date)
  *     and BILL_DUE (unpaid, due within 7 days or overdue), once per document;
- *  4. inbox sync (while the Emails module is on), recurring bills and expenses,
- *     rentals' next-period drafts, log pruning.
+ *  4. inbox sync (while the Emails module is on), recurring bills and expenses, log pruning.
  * One business's failure is reported and the rest carry on.
  */
 export async function GET(req: Request) {
@@ -208,16 +206,6 @@ export async function GET(req: Request) {
         await failed(err, "recurring bills and expenses")
     }
 
-    // 4b4. Rentals: the next period's invoice as a draft to check, for units still out
-    let rentalPeriodDrafts = 0
-    try {
-        const r = await runDueRentalPeriods(started + TIME_BUDGET_MS)
-        rentalPeriodDrafts = r.drafts
-        if (r.failed) failures += r.failed
-    } catch (err) {
-        await failed(err, "rental next periods")
-    }
-
     // 4c. Keep System Logs to the retention period (SYSTEM_LOG_RETENTION_DAYS, default 30)
     let logsPruned = 0
     try {
@@ -242,6 +230,5 @@ export async function GET(req: Request) {
         mailSynced,
         mailFailed,
         logsPruned,
-        rentalPeriodDrafts,
     })
 }

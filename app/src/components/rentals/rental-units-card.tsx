@@ -11,7 +11,6 @@ import { RequireRole } from "@/components/auth/role-context"
 import { confirmAction } from "@/components/confirm-dialog"
 import { unwrap } from "@/lib/action-result"
 import { errorMessage } from "@/lib/utils"
-import { NEXT_PERIOD_LEAD_DAYS } from "@/lib/rental-period"
 import { billRentalNextPeriod, cancelRentalInvoiceById, type RentalInvoiceUnit } from "@/app/actions/rental-invoices"
 
 export interface RentalUnitsData {
@@ -96,9 +95,6 @@ export function RentalUnitsCard({ invoiceId, invoiceNumber, kind, issued, data, 
                     )}
                 </div>
             </div>
-            {kind === "RENTAL" && data?.canBillNext && (
-                <p className="text-sm text-muted-foreground">The next period is made as a draft for you to check {NEXT_PERIOD_LEAD_DAYS} days before this one ends, or bill it now.</p>
-            )}
             {data?.next && (
                 <p className="text-sm text-muted-foreground">
                     Next period billed on <Link className="font-medium text-foreground underline underline-offset-2" href={`${basePath}/${data.next.id}`}>{data.next.invoiceNumber}</Link>{data.next.status === "DRAFT" ? " (draft)" : ""}.

@@ -20,7 +20,7 @@ const DEMO = `/contact?topic=${encodeURIComponent("Genesoft ERP for Rentals")}`
 const FLOW = [
     { icon: Boxes, title: "Add what you rent", text: "Laptops, projectors, tools or machines, one unit per serial number. Paste or upload a list of serials, or make units from the items already in your stock." },
     { icon: FileText, title: "Rent it on an invoice", text: "Choose a model and a quantity: 20 laptops take 20 free units and print their serial numbers on the invoice. Scan a serial to pick a particular unit. A unit out on rent can't be booked twice." },
-    { icon: Repeat, title: "Bill every month", text: "For a long hire, the next month's invoice is ready as a draft three days before the month ends, with the same serials, for you to check and send." },
+    { icon: Repeat, title: "Bill the next month", text: "While units are still out, one click makes the next month's invoice for the units the customer still has, with the same serials. Units that came back drop off it." },
     { icon: PackageCheck, title: "Take it back", text: "Scan the serials coming back and note each unit's condition. Late and damage fees go on one charges invoice, and damaged units go to maintenance." },
 ]
 
@@ -32,7 +32,7 @@ const DAILY = [
 
 const FAQ = [
     { q: "Which plan includes rentals?", a: `Rentals come with the ${PLAN} plan. The 15-day free trial includes them too, and no card is needed to start.` },
-    { q: "Can it bill a long rental every month?", a: "Yes. Each rental invoice covers a month, a week or the days you choose. Three days before it ends, the next period's invoice is made as a draft with the same units, for you to check and send." },
+    { q: "Can it bill a long rental every month?", a: "Yes. Each rental invoice covers a month, a week or the days you choose. When it ends, Bill next period makes the next invoice for the units still out, with the same serials and rates." },
     { q: "My CA uses Tally. Is that a problem?", a: "No. Finance → Export to Tally gives your CA two files for TallyPrime, ledgers and vouchers for any period, with each customer's open invoices, so their books match yours." },
     { q: "Do I enter my stock twice?", a: "No. Rental units can be made from the items in your stock list, one unit per piece in stock, and a unit out on rent leaves your stock until it comes back." },
     { q: "Does it work outside India?", a: "Yes. Invoices follow your country: CGST and SGST or IGST in India, one VAT line in the UAE, Saudi Arabia and the UK, GST in Australia, sales tax in the US." },
@@ -80,7 +80,7 @@ export default function RentalsLandingPage() {
                             </div>
                             <dl className="grid grid-cols-2 gap-3 py-4 text-sm">
                                 <div><dt className="text-s-muted">Period</dt><dd className="text-s-ink">1 Dec – 31 Dec 2026</dd></div>
-                                <div><dt className="text-s-muted">Next period</dt><dd className="text-s-ink">Draft on 28 Dec</dd></div>
+                                <div><dt className="text-s-muted">Units out</dt><dd className="text-s-ink">12</dd></div>
                             </dl>
                             <div className="space-y-2 border-t border-s-border py-4 text-sm">
                                 {[
