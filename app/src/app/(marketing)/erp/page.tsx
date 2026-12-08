@@ -39,7 +39,7 @@ const FEATURES = [
     { icon: UserRoundCheck, title: "HR & payroll", text: "Employees, attendance, leave, payslips and an employee self-service portal." },
     { icon: FolderKanban, title: "Projects", text: "Tasks on a board, milestones, team members and billable timesheets." },
     { icon: Workflow, title: "Automation", text: "Rules that create tasks, send emails or call webhooks when invoices, leads or stock change." },
-    { icon: PackageCheck, title: "Rentals", text: "Rental assets, agreements with security deposits, returns with damage fees, and invoices.", href: "/erp/rentals" },
+    { icon: PackageCheck, title: "Rentals", text: "Rental invoices with every serial number, monthly billing, security deposits and returns with damage fees.", href: "/erp/rentals" },
 ]
 
 const COUNTRIES = [

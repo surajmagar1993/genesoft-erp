@@ -15,7 +15,7 @@ type MenuLink = { href: string; label: string; text?: string }
 
 const ERP_LINKS: MenuLink[] = [
     { href: "/erp", label: "Overview", text: "Sales, stock and accounts in one place" },
-    { href: "/erp/rentals", label: "For rental businesses", text: "Agreements, deposits, returns and invoices" },
+    { href: "/erp/rentals", label: "For rental businesses", text: "Rental invoices, serials, deposits and returns" },
     { href: "/erp/pricing", label: "Pricing", text: "Plans for your country" },
     { href: "/register", label: "Start free trial", text: "15 days, no card needed" },
     { href: "/login", label: "Sign in", text: "For existing customers" },

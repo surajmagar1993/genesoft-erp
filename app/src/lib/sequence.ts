@@ -15,7 +15,6 @@ const SEQUENCES = {
     project: ["projects", "project_code"],
     projectTask: ["project_tasks", "task_code"],
     rentalAsset: ["rental_assets", "asset_code"],
-    rentalAgreement: ["rental_agreements", "agreement_number"],
     bom: ["bill_of_materials", "bom_number"],
     workOrder: ["work_orders", "order_number"],
     qualityInspection: ["quality_inspections", "inspection_number"],

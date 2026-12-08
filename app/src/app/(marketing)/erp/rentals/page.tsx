@@ -1,11 +1,11 @@
 import Link from "next/link"
-import { ArrowRight, Boxes, CalendarClock, ChevronDown, FileText, IndianRupee, PackageCheck, ScrollText, Wallet } from "lucide-react"
+import { ArrowRight, Boxes, CalendarClock, ChevronDown, FileText, IndianRupee, PackageCheck, Repeat, Wallet } from "lucide-react"
 import { SITE_CONTAINER } from "@/components/marketing/container"
 import { Button } from "@/components/ui/button"
 import { pageMeta } from "@/lib/seo"
 
 const DESCRIPTION =
-    "Genesoft ERP for rental businesses: rental assets, agreements with security deposits, returns with damage and late fees, and GST invoices, with your accounts kept in step."
+    "Genesoft ERP for rental businesses: rental invoices that list every serial number, monthly billing for long hires, returns with damage and late fees, and security deposits kept in your accounts."
 
 export const metadata = pageMeta({
     title: "Rental management software with GST invoices | Genesoft ERP",
@@ -18,25 +18,25 @@ const PLAN = "Professional"
 const DEMO = `/contact?topic=${encodeURIComponent("Genesoft ERP for Rentals")}`
 
 const FLOW = [
-    { icon: Boxes, title: "Register what you rent", text: "Laptops, AV kits, tools or machines, each with a code, daily rate and condition. Already in your stock list? Pick the item and the rental asset is made for you." },
-    { icon: ScrollText, title: "Write the agreement", text: "Customer, dates, daily rate and security deposit. An asset that is out on rent can't be booked twice, even when two people save at the same moment." },
-    { icon: PackageCheck, title: "Take it back", text: "Record the condition on return, add damage or late fees, and refund the deposit in full or in part. Damaged items go to maintenance, not back on the shelf." },
-    { icon: FileText, title: "Bill it", text: "Turn the agreement into a GST tax invoice in one step. It goes to the customer's statement and your accounts like any other invoice." },
+    { icon: Boxes, title: "Add what you rent", text: "Laptops, projectors, tools or machines, one unit per serial number. Paste or upload a list of serials, or make units from the items already in your stock." },
+    { icon: FileText, title: "Rent it on an invoice", text: "Choose a model and a quantity: 20 laptops take 20 free units and print their serial numbers on the invoice. Scan a serial to pick a particular unit. A unit out on rent can't be booked twice." },
+    { icon: Repeat, title: "Bill every month", text: "For a long hire, the next month's invoice is ready as a draft three days before the month ends, with the same serials, for you to check and send." },
+    { icon: PackageCheck, title: "Take it back", text: "Scan the serials coming back and note each unit's condition. Late and damage fees go on one charges invoice, and damaged units go to maintenance." },
 ]
 
 const DAILY = [
-    { icon: CalendarClock, title: "What's due back", text: "Overdue rentals are flagged as soon as the return date passes, with a schedule of what is out and when it comes back." },
-    { icon: Wallet, title: "Deposits you hold", text: "Every deposit and what happened to it: held, refunded, part refunded or kept against damage." },
+    { icon: CalendarClock, title: "What's out and due back", text: "Every unit on rent by customer and serial number, what is due back this week and what is overdue." },
+    { icon: Wallet, title: "Deposits you hold", text: "Deposits sit in your accounts as money owed back, not as income. Keep part against unpaid charges and refund the rest." },
     { icon: IndianRupee, title: "Money owed", text: "Unpaid rental invoices, payments received and what each customer owes, in the same place as the rest of your sales." },
 ]
 
 const FAQ = [
     { q: "Which plan includes rentals?", a: `Rentals come with the ${PLAN} plan. The 15-day free trial includes them too, and no card is needed to start.` },
-    { q: "Can it bill a long rental every month?", a: "Each agreement becomes one invoice when you bill it. For a long rental billed monthly, set up a recurring invoice for that customer and it is raised on the same day each month." },
+    { q: "Can it bill a long rental every month?", a: "Yes. Each rental invoice covers a month, a week or the days you choose. Three days before it ends, the next period's invoice is made as a draft with the same units, for you to check and send." },
     { q: "My CA uses Tally. Is that a problem?", a: "No. Finance → Export to Tally gives your CA two files for TallyPrime, ledgers and vouchers for any period, with each customer's open invoices, so their books match yours." },
-    { q: "Do I enter my stock twice?", a: "No. A new agreement can take an item straight from your stock list. Each unit rented becomes a rental asset, up to the quantity you have in stock." },
+    { q: "Do I enter my stock twice?", a: "No. Rental units can be made from the items in your stock list, one unit per piece in stock, and a unit out on rent leaves your stock until it comes back." },
     { q: "Does it work outside India?", a: "Yes. Invoices follow your country: CGST and SGST or IGST in India, one VAT line in the UAE, Saudi Arabia and the UK, GST in Australia, sales tax in the US." },
-    { q: "What if I need help setting up?", a: "Book a demo and we'll walk you through adding your assets, customers and first agreement." },
+    { q: "What if I need help setting up?", a: "Book a demo and we'll walk you through adding your units, customers and first rental invoice." },
 ]
 
 export default function RentalsLandingPage() {
@@ -48,7 +48,7 @@ export default function RentalsLandingPage() {
                     <div className="space-y-6">
                         <p className="text-sm font-medium text-s-orange-text">Genesoft ERP for rental businesses</p>
                         <h1 className="text-balance text-4xl font-semibold leading-tight tracking-tight text-s-ink md:text-5xl">
-                            Rental agreements, deposits, returns and GST invoices, in one place
+                            Rental invoices with every serial number, deposits and returns, in one place
                         </h1>
                         <p className="max-w-xl text-lg leading-relaxed text-s-text">
                             Stop keeping rentals in a register. Know what is out, what is late and whose deposit you hold, and bill each rental without typing it again.
@@ -68,37 +68,40 @@ export default function RentalsLandingPage() {
                         </p>
                     </div>
 
-                    {/* Illustrative agreement: sample data, not customer data */}
+                    {/* Illustrative rental invoice: sample data, not customer data */}
                     <figure className="w-full md:justify-self-end lg:max-w-xl">
                         <div className="rounded-xl border border-s-border bg-s-card p-5 shadow-lg shadow-black/5" aria-hidden="true">
                             <div className="flex items-start justify-between border-b border-s-border pb-4">
                                 <div>
-                                    <p className="text-xs font-medium text-s-muted">Rental agreement</p>
-                                    <p className="mt-1 font-mono text-sm text-s-ink">RNT-2026-0012</p>
+                                    <p className="text-xs font-medium text-s-muted">Rental invoice</p>
+                                    <p className="mt-1 font-mono text-sm text-s-ink">RNT-2026-27-0012</p>
                                 </div>
                                 <span className="rounded-full bg-s-band px-2.5 py-1 text-xs font-medium text-s-ink">On rent</span>
                             </div>
                             <dl className="grid grid-cols-2 gap-3 py-4 text-sm">
-                                <div><dt className="text-s-muted">Out</dt><dd className="text-s-ink">1 Dec 2026</dd></div>
-                                <div><dt className="text-s-muted">Due back</dt><dd className="text-s-ink">14 Dec 2026</dd></div>
+                                <div><dt className="text-s-muted">Period</dt><dd className="text-s-ink">1 Dec – 31 Dec 2026</dd></div>
+                                <div><dt className="text-s-muted">Next period</dt><dd className="text-s-ink">Draft on 28 Dec</dd></div>
                             </dl>
                             <div className="space-y-2 border-t border-s-border py-4 text-sm">
                                 {[
-                                    ["10 × Laptop i5, 16 GB", "₹300/day"],
-                                    ["2 × Projector 4K", "₹900/day"],
-                                ].map(([item, rate]) => (
-                                    <div key={item} className="flex justify-between text-s-text">
-                                        <span>{item}</span>
-                                        <span className="tabular-nums text-s-ink">{rate}</span>
+                                    ["10 × Laptop i5, 16 GB", "₹3,000/month", "S/N: LT1001–LT1010 (10)"],
+                                    ["2 × Projector 4K", "₹6,000/month", "S/N: PJ204, PJ207 (2)"],
+                                ].map(([item, rate, serials]) => (
+                                    <div key={item} className="text-s-text">
+                                        <div className="flex justify-between">
+                                            <span>{item}</span>
+                                            <span className="tabular-nums text-s-ink">{rate}</span>
+                                        </div>
+                                        <p className="text-xs text-s-muted">{serials}</p>
                                     </div>
                                 ))}
                             </div>
                             <div className="space-y-1.5 border-t border-s-border pt-4 text-sm">
-                                <div className="flex justify-between text-s-text"><span>Rental, 14 days</span><span className="tabular-nums text-s-ink">₹67,200.00</span></div>
+                                <div className="flex justify-between text-s-text"><span>Rent for December</span><span className="tabular-nums text-s-ink">₹42,000.00</span></div>
                                 <div className="flex justify-between text-s-text"><span>Security deposit held</span><span className="tabular-nums text-s-ink">₹25,000.00</span></div>
                             </div>
                         </div>
-                        <figcaption className="mt-3 text-xs text-s-muted">Sample agreement with made-up figures.</figcaption>
+                        <figcaption className="mt-3 text-xs text-s-muted">Sample invoice with made-up figures.</figcaption>
                     </figure>
                 </div>
             </section>
@@ -167,7 +170,7 @@ export default function RentalsLandingPage() {
             <section className={`${SITE_CONTAINER} pb-20`}>
                 <div className="rounded-2xl border border-s-border bg-s-card px-6 py-14 text-center md:px-12">
                     <h2 className="text-3xl font-semibold tracking-tight text-s-ink">See your rentals in Genesoft ERP</h2>
-                    <p className="mx-auto mt-3 max-w-xl text-s-text">A short call with your own assets and agreements on screen, so you can judge it on real work.</p>
+                    <p className="mx-auto mt-3 max-w-xl text-s-text">A short call with your own units and customers on screen, so you can judge it on real work.</p>
                     <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                         <Button asChild size="lg" className="bg-s-orange text-s-on-orange hover:brightness-95">
                             <Link href={DEMO}>Book a demo</Link>

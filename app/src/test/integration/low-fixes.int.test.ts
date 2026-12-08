@@ -5,8 +5,6 @@ import { deleteContact, importContacts } from "@/app/actions/crm/contacts"
 import { createInvoice, type CreateInvoicePayload } from "@/app/actions/sales/invoices"
 import { approvePayRun, generatePayRun } from "@/app/actions/payroll"
 import { createBudget, getBudgetsOverview } from "@/app/actions/finance/budgets"
-import { getRentalOverview } from "@/app/actions/rental"
-import { markOverdueRentals } from "@/lib/rental-overdue"
 import { actAs, createCustomer, createTestTenant } from "./helpers"
 import { unwrap } from "@/lib/action-result"
 
@@ -97,19 +95,5 @@ describe("L7 budgets and L8 proration", () => {
         const posted = Number(lines._sum.debit) - Number(lines._sum.credit)
         expect(posted).toBeGreaterThan(60000)
         expect(overview.budgets[0].totalActualAmount).toBe(posted)
-    })
-})
-
-describe("L11 rentals", () => {
-    it("the overview shows overdue without writing; the daily job saves it", async () => {
-        const { tenant, user } = await createTestTenant()
-        actAs(user)
-        const customer = await createCustomer(tenant.id)
-        const ag = await prisma.rentalAgreement.create({ data: { tenantId: tenant.id, contactId: customer.id, agreementNumber: `RA-${uid()}`, startDate: new Date(2026, 0, 1), endDate: new Date(2026, 0, 10), rentalRate: 10, totalRentalAmount: 100, status: "ACTIVE" } as never })
-        const overview = await getRentalOverview()
-        expect(overview.agreements.find((a) => a.id === ag.id)?.status).toBe("OVERDUE")
-        expect((await prisma.rentalAgreement.findUniqueOrThrow({ where: { id: ag.id } })).status).toBe("ACTIVE")
-        expect(await markOverdueRentals()).toBeGreaterThanOrEqual(1)
-        expect((await prisma.rentalAgreement.findUniqueOrThrow({ where: { id: ag.id } })).status).toBe("OVERDUE")
     })
 })

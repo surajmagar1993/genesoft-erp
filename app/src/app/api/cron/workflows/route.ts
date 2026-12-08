@@ -8,7 +8,6 @@ import { pruneSystemLogs, reportCaught } from "@/lib/error-reporting"
 import { expireLapsedPlans } from "@/lib/plan-expiry"
 import { applyDueSalaryRevisions } from "@/lib/salary"
 import { runDueRecurringPurchases } from "@/lib/recurring-purchases"
-import { markOverdueRentals } from "@/lib/rental-overdue"
 import { runDueRentalPeriods } from "@/lib/rental-schedule"
 
 export const dynamic = "force-dynamic"
@@ -39,7 +38,7 @@ const TIME_BUDGET_MS = (maxDuration - 45) * 1000
  *  2. paid plans that weren't renewed, and scheduled downgrades;
  *  3. time-based workflow triggers: INVOICE_OVERDUE (unpaid past its due date)
  *     and BILL_DUE (unpaid, due within 7 days or overdue), once per document;
- *  4. inbox sync (while the Emails module is on), overdue rentals, recurring bills and expenses,
+ *  4. inbox sync (while the Emails module is on), recurring bills and expenses,
  *     rentals' next-period drafts, log pruning.
  * One business's failure is reported and the rest carry on.
  */
@@ -190,13 +189,6 @@ export async function GET(req: Request) {
         }
     }
 
-    // 4b. Rentals past their end date
-    let rentalsOverdue = 0
-    try {
-        rentalsOverdue = await markOverdueRentals(now)
-    } catch (err) {
-        await failed(err, "overdue rentals")
-    }
 
     // 4b2. Salary revisions whose day has come become employees' current salary (payroll reads the history itself)
     let salariesUpdated = 0
@@ -250,7 +242,6 @@ export async function GET(req: Request) {
         mailSynced,
         mailFailed,
         logsPruned,
-        rentalsOverdue,
         rentalPeriodDrafts,
     })
 }

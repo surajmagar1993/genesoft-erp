@@ -4,8 +4,8 @@ import { RentalClient } from "./rental-client"
 export const dynamic = "force-dynamic"
 
 export const metadata = {
-    title: "Rental & Asset Leasing | Genesoft ERP",
-    description: "Manage asset availability, draft rental agreements, track active leases, process returns with damage inspection, and automate tax invoicing.",
+    title: "Rentals | Genesoft ERP",
+    description: "The units you rent out, their status and where they are.",
 }
 
 export default async function RentalPage() {

@@ -59,8 +59,8 @@ async function shiftStock(db: Db, tenantId: string, productId: string, warehouse
 
 /**
  * A rental asset made from an inventory item is one unit of it: while it is out on rent the unit
- * leaves stock, and it comes back when the asset is returned or the agreement cancelled.
- * Movements carry the reference (the agreement or rental invoice number that sent it out) and name
+ * leaves stock, and it comes back when the unit is returned or its rental invoice cancelled.
+ * Movements carry the reference (the rental invoice number that sent it out) and name
  * the asset, so each asset goes out and back once per reference however often this is called.
  */
 export async function moveRentalStock(

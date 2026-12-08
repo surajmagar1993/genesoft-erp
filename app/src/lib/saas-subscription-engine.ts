@@ -156,7 +156,7 @@ export const PLAN_TIERS: Record<PlanTier, PlanTierDefinition> = {
             "Everything in Growth Basic",
             "Up to 20 users",
             "Up to 10 warehouses with stock transfers",
-            "Rentals: agreements, deposits and returns",
+            "Rentals: invoices with serial numbers, deposits and returns",
             "HR, attendance and payroll",
             "Projects and timesheets",
             "Workflow automation",

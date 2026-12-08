@@ -2,7 +2,6 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 import { prisma } from "@/lib/prisma"
 import { getPortalProfile } from "@/app/actions/portal/portal"
 import { createWebForm, submitPublicForm } from "@/app/actions/crm/forms"
-import { processRentalReturn } from "@/app/actions/rental"
 import { submitLeaveRequest, updateLeaveStatus } from "@/app/actions/hr"
 import { updateWorkOrderStatus } from "@/app/actions/manufacturing"
 import { createAccount, updateAccount } from "@/app/actions/finance/accounts"
@@ -44,24 +43,6 @@ describe("M16 portal and web forms of suspended businesses", () => {
             const form = await createWebForm({ title: "Enquiry", type: "CONTACT" as never, fields: [{ id: "f1", name: "email", label: "Email", type: "email", required: true }] as never })
             expect((form as { error?: string }).error ?? null).toBeNull()
         }
-    })
-})
-
-describe("M14 rental returns", () => {
-    it("validates refunds and can't return the same asset twice", async () => {
-        const { tenant, user } = await createTestTenant()
-        actAs(user)
-        const customer = await createCustomer(tenant.id)
-        const asset = await prisma.rentalAsset.create({ data: { tenantId: tenant.id, assetCode: `A-${uid()}`, name: "Drill", category: "Tools", dailyRate: 100 } as never })
-        const ag = await prisma.rentalAgreement.create({
-            data: { tenantId: tenant.id, contactId: customer.id, agreementNumber: `RA-${uid()}`, startDate: new Date(), endDate: new Date(), rentalRate: 100, totalRentalAmount: 500, securityDeposit: 1000, status: "ACTIVE",
-                items: { create: [{ tenantId: tenant.id, assetId: asset.id, quantity: 1, rentalDays: 5, rate: 100, totalAmount: 500 }] } } as never,
-        })
-        const base = { agreementId: ag.id, assetId: asset.id, returnDate: "2026-10-10", condition: "GOOD" as never }
-        await expect(processRentalReturn({ ...base, depositRefunded: 1500 }).then(unwrap)).rejects.toThrow(/between 0 and the deposit/)
-        await expect(processRentalReturn({ ...base, damageFee: -5 }).then(unwrap)).rejects.toThrow(/negative/)
-        unwrap(await processRentalReturn({ ...base, depositRefunded: 1000 }))
-        await expect(processRentalReturn({ ...base, depositRefunded: 1000 }).then(unwrap)).rejects.toThrow(/already/)
     })
 })
 

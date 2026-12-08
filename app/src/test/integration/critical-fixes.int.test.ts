@@ -4,9 +4,7 @@ import { unwrap } from "@/lib/action-result"
 import { convertLeadToDeal, createLead, getLeadById, getLeads, updateLead } from "@/app/actions/crm/leads"
 import { createDeal, getDealById, getDeals, updateDealStage } from "@/app/actions/crm/deals"
 import { createProduct, getProductById, importProducts, updateProduct } from "@/app/actions/sales/products"
-import { convertAgreementToInvoice } from "@/app/actions/rental"
 import { convertChallanToInvoice } from "@/app/actions/sales/delivery-challan"
-import type { InvoiceItem } from "@prisma/client"
 import { actAs, createCustomer, createTestTenant } from "./helpers"
 
 describe("C1 leads", () => {
@@ -88,99 +86,6 @@ describe("C3 products", () => {
         expect(Number(cable.unitPrice)).toBe(199)
 
         expect((await createProduct({ type: "PRODUCT", name: "Bad", unit_price: -5 })).error).toMatch(/price/i)
-    })
-})
-
-describe("C4 rental → invoice", () => {
-    async function rental(tenantId: string, contactId: string) {
-        const asset = await prisma.rentalAsset.create({ data: { tenantId, assetCode: `A-${Math.random().toString(36).slice(2, 6)}`, name: "Generator", category: "Power", dailyRate: 1000 } as never })
-        return prisma.rentalAgreement.create({
-            data: {
-                tenantId, contactId, agreementNumber: `RA-${Math.random().toString(36).slice(2, 6)}`, startDate: new Date("2026-10-01"), endDate: new Date("2026-10-05"),
-                rentalRate: 1000, totalRentalAmount: 5000,
-                items: { create: [{ tenantId, assetId: asset.id, quantity: 1, rentalDays: 5, rate: 1000, totalAmount: 5000 }] },
-            } as never,
-        })
-    }
-
-    it("India: 18% split CGST/SGST in-state, normal number series, once only, on the customer statement", async () => {
-        const { tenant, user } = await createTestTenant()
-        actAs(user)
-        const customer = await createCustomer(tenant.id)
-        const ag = await rental(tenant.id, customer.id)
-        const inv = unwrap(await convertAgreementToInvoice(ag.id))
-        const full = await prisma.invoice.findUniqueOrThrow({ where: { id: inv.id }, include: { items: true } })
-        expect(full.invoiceNumber).toMatch(/^INV-\d{4}-\d{2}-0001$/)
-        expect(Number(full.subtotal)).toBe(5000)
-        expect(Number(full.total)).toBe(5900)
-        expect(full.items.every((i: InvoiceItem) => Number(i.cgstRate) === 9 && Number(i.sgstRate) === 9)).toBe(true)
-        expect(Number((await prisma.contact.findUniqueOrThrow({ where: { id: customer.id } })).balance)).toBe(5900)
-        await expect(convertAgreementToInvoice(ag.id).then(unwrap)).rejects.toThrow(/already/)
-    })
-
-    it("UAE: 5% VAT in AED (no Indian GST)", async () => {
-        const { tenant, user } = await createTestTenant({ country: "AE", currency: "AED" })
-        actAs(user)
-        const customer = await createCustomer(tenant.id)
-        const inv = unwrap(await convertAgreementToInvoice((await rental(tenant.id, customer.id)).id))
-        const full = await prisma.invoice.findUniqueOrThrow({ where: { id: inv.id }, include: { items: true } })
-        expect(full.currencyCode).toBe("AED")
-        expect(Number(full.total)).toBe(5250)
-        expect(Number(full.items[0].vatRate)).toBe(5)
-        expect(Number(full.items[0].cgstRate ?? 0)).toBe(0)
-    })
-
-    it("return fees: late and damage fees taxed like the rental, no Indian SAC outside India, journal and statement posted with it", async () => {
-        const { tenant, user } = await createTestTenant({ country: "AE", currency: "AED" })
-        actAs(user)
-        const customer = await createCustomer(tenant.id)
-        const ag = await rental(tenant.id, customer.id)
-        const assetId = (await prisma.rentalAgreementItem.findFirstOrThrow({ where: { agreementId: ag.id } })).assetId
-        await prisma.rentalReturn.create({ data: { tenantId: tenant.id, agreementId: ag.id, assetId, condition: "DAMAGED", lateFee: 1000, damageFee: 400 } as never })
-        const inv = unwrap(await convertAgreementToInvoice(ag.id))
-        const full = await prisma.invoice.findUniqueOrThrow({ where: { id: inv.id }, include: { items: true } })
-        expect(full.items.map((i: InvoiceItem) => [Number(i.unitPrice), Number(i.vatRate), i.hsnSacCode])).toEqual([[5000, 5, null], [1000, 5, null], [400, 5, null]])
-        expect(Number(full.total)).toBe(6400 + 320)
-        expect(await prisma.journalEntry.count({ where: { tenantId: tenant.id, sourceId: inv.id, status: "POSTED" } })).toBe(1)
-        expect(Number((await prisma.contact.findUniqueOrThrow({ where: { id: customer.id } })).balance)).toBe(6720)
-    })
-
-    // Every signup country (as in countries-tax.int.test.ts): rental, late and damage fees at the business's own rate, SAC codes only in India
-    it.each([
-        { country: "IN", currency: "INR", settings: { gstin: "27AAAAA0000A1Z5", state: "Maharashtra" }, rate: 18 },
-        { country: "AE", currency: "AED", settings: { trn: "100000000000003" }, rate: 5 },
-        { country: "SA", currency: "SAR", settings: { vat_number: "300000000000003" }, rate: 15 },
-        { country: "GB", currency: "GBP", settings: { vat_number: "GB123456789" }, rate: 20 },
-        { country: "US", currency: "USD", settings: { ein: "12-3456789", tax: { label: "Sales Tax", rates: [8.875], defaultRate: 8.875 } }, rate: 8.875 },
-        { country: "AU", currency: "AUD", settings: { abn: "51824753556" }, rate: 10 },
-        { country: "SG", currency: "SGD", settings: { tax_id: "M90312345A", tax: { label: "GST", rates: [9], defaultRate: 9 } }, rate: 9 },
-    ])("billing with return fees in $country ($currency, $rate%)", async (c) => {
-        const { tenant, user } = await createTestTenant({ country: c.country, currency: c.currency })
-        await prisma.tenant.update({ where: { id: tenant.id }, data: { settings: c.settings as never } })
-        actAs(user)
-        const customer = await createCustomer(tenant.id)
-        const ag = await rental(tenant.id, customer.id)
-        const assetId = (await prisma.rentalAgreementItem.findFirstOrThrow({ where: { agreementId: ag.id } })).assetId
-        await prisma.rentalReturn.create({ data: { tenantId: tenant.id, agreementId: ag.id, assetId, condition: "DAMAGED", lateFee: 1000, damageFee: 400 } as never })
-        const inv = unwrap(await convertAgreementToInvoice(ag.id))
-        const full = await prisma.invoice.findUniqueOrThrow({ where: { id: inv.id }, include: { items: true } })
-        const india = c.country === "IN"
-        const rateOf = (i: InvoiceItem) => (india ? Number(i.cgstRate ?? 0) + Number(i.sgstRate ?? 0) + Number(i.igstRate ?? 0) : Number(i.vatRate ?? 0))
-
-        expect(full.currencyCode).toBe(c.currency)
-        expect(full.items.map((i: InvoiceItem) => [Number(i.unitPrice), rateOf(i), i.hsnSacCode])).toEqual([
-            [5000, c.rate, india ? "9973" : null],
-            [1000, c.rate, india ? "9973" : null],
-            [400, c.rate, india ? "9973" : null],
-        ])
-        expect(Number(full.total)).toBe(Math.round(6400 * (1 + c.rate / 100) * 100) / 100)
-        if (!india) expect(full.items.every((i: InvoiceItem) => Number(i.cgstRate ?? 0) === 0 && Number(i.igstRate ?? 0) === 0)).toBe(true)
-
-        const journal = await prisma.journalEntry.findFirstOrThrow({ where: { tenantId: tenant.id, sourceId: inv.id, status: "POSTED" }, include: { lines: true } })
-        const sum = (k: "debit" | "credit") => Math.round(journal.lines.reduce((t, l) => t + Number(l[k]), 0) * 100) / 100
-        expect(sum("debit")).toBe(Number(full.total))
-        expect(sum("credit")).toBe(Number(full.total))
-        expect(Number((await prisma.contact.findUniqueOrThrow({ where: { id: customer.id } })).balance)).toBe(Number(full.total))
     })
 })
 
