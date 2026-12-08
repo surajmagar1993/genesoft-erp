@@ -210,6 +210,7 @@ describe("rental invoices", () => {
         const { tenant, customer } = await setup()
         expect(unwrapError(await createRentalAsset({ name: "Laptop", category: "IT", dailyRate: 1, serialNumber: "x-1" }))).toBe("")
         expect(unwrapError(await createRentalAsset({ name: "Laptop", category: "IT", dailyRate: 1, serialNumber: " X-1 " }))).toMatch(/Serial number X-1 is already on AST-/)
+        expect(unwrapError(await createRentalAsset({ name: "Laptop", category: "IT", dailyRate: 1, status: "RENTED" }))).toMatch(/can't start as Rented/)
         await saveRentalInvoice(tenant.id, { ...base(customer.id), issue: false, lines: [{ model: { modelNo: "LT-5" }, quantity: 1, rate: 1 }] })
         const used = await prisma.invoiceLineUnit.findFirstOrThrow({ where: { tenantId: tenant.id } })
         expect(unwrapError(await deleteRentalAsset(used.assetId))).toMatch(/Retired/)

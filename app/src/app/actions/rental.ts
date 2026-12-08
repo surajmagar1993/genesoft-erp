@@ -170,6 +170,8 @@ async function _createRentalAsset(input: CreateRentalAssetInput) {
     if (input.productId && !(await prisma.product.findFirst({ where: { id: input.productId, tenantId, type: "PRODUCT", isActive: true }, select: { id: true } }))) {
         throw new Error("Choose an active stock item (not a service)")
     }
+    // A unit goes out only through a rental invoice: one made "Rented" here would have no hire and could never come back
+    if (input.status === RentalAssetStatus.RENTED) throw new Error("A new unit can't start as Rented. Rent it on a rental invoice.")
 
     await assertSerialFree(tenantId, input.serialNumber)
 
