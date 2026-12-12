@@ -5,6 +5,8 @@ import { getCommunicationLogs } from "@/app/actions/crm/communications"
 import LeadDetailClient from "./LeadDetailClient"
 import { notFound } from "next/navigation"
 
+export const metadata = { title: "Lead | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 export default async function LeadDetailPage({ params }: { params: Promise<{ id: string }> }) {

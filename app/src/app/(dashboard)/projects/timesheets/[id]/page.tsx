@@ -1,6 +1,8 @@
 import { notFound, redirect } from "next/navigation"
 import { timesheetWeekOf } from "@/app/actions/timesheets"
 
+export const metadata = { title: "Timesheet | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 /** Approvals and notifications link to a timesheet by id: show its week */

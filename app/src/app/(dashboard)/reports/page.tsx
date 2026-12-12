@@ -10,6 +10,8 @@ import { formatCurrency, getCurrencySymbol } from "@/lib/utils"
 import { LocalDateTime } from "@/components/local-date-time"
 import { PARKED_MODULES_ENABLED } from "@/lib/features"
 
+export const metadata = { title: "Dashboard | Genesoft ERP" }
+
 interface Stat {
     title: string
     value: string

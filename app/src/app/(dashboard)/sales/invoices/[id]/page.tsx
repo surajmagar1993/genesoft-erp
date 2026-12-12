@@ -8,6 +8,8 @@ import { DocumentWorkspace } from "@/components/documents/document-workspace"
 import { loadInvoiceList, type ListParams } from "../invoice-list-data"
 import { RentalUnitsPanel } from "@/components/rentals/rental-units-panel"
 
+export const metadata = { title: "Invoice | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 interface Props {

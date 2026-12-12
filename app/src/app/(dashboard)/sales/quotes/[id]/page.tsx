@@ -7,6 +7,8 @@ import { QuoteListPane } from "../quote-list-pane"
 import { loadQuoteList } from "../quote-list-data"
 import QuoteDetailsClient from "./quote-details-client"
 
+export const metadata = { title: "Quote | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 interface Props {

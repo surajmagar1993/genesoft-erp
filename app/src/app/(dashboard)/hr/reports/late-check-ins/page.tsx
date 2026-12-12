@@ -5,6 +5,8 @@ import { lateCheckIns } from "@/lib/report-hr"
 import { ReportShell } from "@/components/reports/report-shell"
 import { DateFilter, ReportFilters } from "@/components/reports/report-filters"
 
+export const metadata = { title: "Late check-ins | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 export default async function LateCheckInsPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {

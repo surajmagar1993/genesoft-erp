@@ -6,6 +6,8 @@ import type { ListParams } from "../invoices/invoice-list-data"
 import { OrderListPane } from "./order-list-pane"
 import { loadOrderList } from "./order-list-data"
 
+export const metadata = { title: "Sales orders | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 export default async function OrdersPage({ searchParams }: { searchParams: Promise<ListParams> }) {

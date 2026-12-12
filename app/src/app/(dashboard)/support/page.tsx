@@ -81,6 +81,7 @@ export default function SupportPage() {
 
   return (
     <div className="flex h-[calc(100vh-4rem)] bg-slate-50/50">
+      <title>Support | Genesoft ERP</title>
       {/* Sidebar: Ticket List */}
       <div className="w-1/3 border-r bg-white flex flex-col">
         <div className="p-4 border-b flex justify-between items-center bg-white sticky top-0 z-10">

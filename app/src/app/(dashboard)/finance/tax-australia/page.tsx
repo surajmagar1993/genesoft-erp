@@ -3,6 +3,8 @@ import { getAustralianBasOverview } from "@/app/actions/finance/australia-tax"
 import { AustraliaTaxClient } from "./australia-tax-client"
 import { Loader2 } from "lucide-react"
 
+export const metadata = { title: "BAS | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 interface PageProps {

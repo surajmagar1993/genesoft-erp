@@ -5,6 +5,8 @@ import { ReportShell, type ReportColumn } from "@/components/reports/report-shel
 import { ReportFilters, SelectFilter } from "@/components/reports/report-filters"
 import { recentMonths } from "../months"
 
+export const metadata = { title: "Attendance register | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 /** Muster roll: everyone employed in the month, one mark per day, and the month's totals */

@@ -3,6 +3,8 @@ import { getProductById } from "@/app/actions/sales/products"
 import { notFound } from "next/navigation"
 import { EditProductClient } from "./edit-client"
 
+export const metadata = { title: "Edit item | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 interface EditProductPageProps {

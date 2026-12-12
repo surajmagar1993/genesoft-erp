@@ -9,6 +9,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
+import { ChoiceGroup } from "@/components/ui/choice-group"
 import {
     Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table"
@@ -199,27 +200,15 @@ export default function DealsClient({ initialDeals, total, page, pageSize }: Pro
             <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
                 <div className="relative max-w-sm w-full">
                     {isPending ? <Loader2 className="absolute left-2.5 top-2.5 h-4 w-4 animate-spin text-muted-foreground" /> : <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />}
-                    <Input placeholder="Search deals..." className="pl-8" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+                    <Input type="search" aria-label="Search deals" placeholder="Search deals" className="pl-8" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
                 </div>
-                <div className="flex flex-wrap gap-2">
-                    <Badge
-                        variant={filterStage === "all" ? "default" : "outline"}
-                        className="cursor-pointer px-3 py-1"
-                        onClick={() => { setFilterStage("all"); updateUrl({ stage: "all" }) }}
-                    >
-                        All
-                    </Badge>
-                    {stages.map((s) => (
-                        <Badge
-                            key={s.key}
-                            variant={filterStage === s.key ? "default" : "outline"}
-                            className="cursor-pointer px-3 py-1"
-                            onClick={() => { setFilterStage(s.key); updateUrl({ stage: s.key }) }}
-                        >
-                            {s.label}
-                        </Badge>
-                    ))}
-                </div>
+                <ChoiceGroup
+                    label="Stage"
+                    value={filterStage}
+                    options={[{ value: "all", label: "All" }, ...stages.map((s) => ({ value: s.key as string, label: s.label }))]}
+                    onChange={(v) => { setFilterStage(v); updateUrl({ stage: v }) }}
+                    itemClassName="h-7 rounded-full px-3 text-xs"
+                />
             </div>
 
             {/* VIEWS */}

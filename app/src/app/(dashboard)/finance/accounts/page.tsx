@@ -1,6 +1,8 @@
 import { getAccounts } from "@/app/actions/finance/accounts"
 import AccountsClient from "./AccountsClient"
 
+export const metadata = { title: "Chart of accounts | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 export default async function AccountsPage() {

@@ -5,6 +5,8 @@ import { getCommunicationLogs } from "@/app/actions/crm/communications"
 import DealDetailClient from "./DealDetailClient"
 import { notFound } from "next/navigation"
 
+export const metadata = { title: "Deal | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 export default async function DealDetailPage({ params }: { params: Promise<{ id: string }> | { id: string } }) {

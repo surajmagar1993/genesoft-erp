@@ -53,7 +53,8 @@ export function LeadForm({ initialData, mode }: LeadFormProps) {
 
     const handleSave = async () => {
         if (!form.title.trim()) {
-            toast.error("Lead title is required.")
+            document.getElementById("lead-title")?.focus()
+            toast.error("Enter a lead title")
             return
         }
 
@@ -118,8 +119,10 @@ export function LeadForm({ initialData, mode }: LeadFormProps) {
                 <CardContent className="pt-6 space-y-6">
                     <div className="space-y-4">
                         <div className="space-y-2">
-                            <Label>Lead title <span className="text-destructive">*</span></Label>
+                            <Label htmlFor="lead-title">Lead title <span className="text-destructive" aria-hidden="true">*</span></Label>
                             <Input
+                                id="lead-title"
+                                required
                                 value={form.title}
                                 onChange={(e) => update("title", e.target.value)}
                                 placeholder="Enter lead title"

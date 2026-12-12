@@ -3,6 +3,8 @@ import { getUsTaxOverview } from "@/app/actions/finance/us-tax"
 import { UsTaxClient } from "./us-tax-client"
 import { Loader2 } from "lucide-react"
 
+export const metadata = { title: "Sales tax | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 interface PageProps {

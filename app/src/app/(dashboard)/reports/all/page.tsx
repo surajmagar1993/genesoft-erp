@@ -4,6 +4,8 @@ import { getMyAccess } from "@/lib/get-tenant-id"
 import { atLeast } from "@/lib/access"
 import { REPORT_GROUPS } from "@/lib/report-catalog"
 
+export const metadata = { title: "All reports | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 /** Every report this member can open, by group (Phase 4) */

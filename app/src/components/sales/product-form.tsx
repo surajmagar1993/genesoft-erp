@@ -120,9 +120,9 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
                     <ArrowLeft className="h-5 w-5" />
                 </Button>
                 <div>
-                    <h2 className="text-3xl font-semibold tracking-tight">
+                    <h1 className="text-xl font-semibold tracking-tight">
                         {mode === "create" ? "New Product or Service" : "Edit Item"}
-                    </h2>
+                    </h1>
                     <p className="text-sm text-muted-foreground mt-1">
                         {mode === "create"
                             ? "Add a new product or service to your catalog"

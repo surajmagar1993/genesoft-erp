@@ -1,6 +1,8 @@
 import { getDeals, type DealStage } from "@/app/actions/crm/deals"
 import DealsClient from "./DealsClient"
 
+export const metadata = { title: "Deals | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 export default async function DealsPage({

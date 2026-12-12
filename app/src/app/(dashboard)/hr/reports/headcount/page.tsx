@@ -5,6 +5,8 @@ import { headcount } from "@/lib/report-hr"
 import { ReportShell } from "@/components/reports/report-shell"
 import { DateFilter, ReportFilters, SelectFilter } from "@/components/reports/report-filters"
 
+export const metadata = { title: "Headcount | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 export default async function HeadcountPage({ searchParams }: { searchParams: Promise<{ asOf?: string; by?: string }> }) {

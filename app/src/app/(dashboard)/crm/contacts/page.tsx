@@ -6,6 +6,8 @@ import type { ListParams } from "../../sales/invoices/invoice-list-data"
 import { CustomerListPane } from "./customer-list-pane"
 import { loadCustomerList } from "./customer-list-data"
 
+export const metadata = { title: "Customers | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 export default async function CustomersPage({ searchParams }: { searchParams: Promise<ListParams> }) {

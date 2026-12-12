@@ -19,6 +19,8 @@ import { resolveTaxRegime } from "@/lib/tax-jurisdiction"
 import { getMyActivityLog } from "@/app/actions/activity"
 import { ActivityLogTable } from "@/components/activity-log-table"
 
+export const metadata = { title: "Settings | Genesoft ERP" }
+
 const SETTINGS_TABS = ["organization", "taxation", "account", "billing", "team", "data", "activity"]
 
 export default async function SettingsPage({

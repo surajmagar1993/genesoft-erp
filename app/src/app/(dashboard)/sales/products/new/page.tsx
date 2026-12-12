@@ -39,5 +39,5 @@ export default function NewProductPage() {
         }
     }
 
-    return <ProductForm onSave={handleSave} />
+    return <><title>New item | Genesoft ERP</title><ProductForm onSave={handleSave} /></>
 }

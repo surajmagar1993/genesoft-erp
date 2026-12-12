@@ -3,6 +3,8 @@ import { notFound } from "next/navigation"
 import { getInvoiceById } from "@/app/actions/sales/invoices"
 import EditInvoiceClient from "./edit-invoice-client"
 
+export const metadata = { title: "Edit invoice | Genesoft ERP" }
+
 interface Props {
     params: Promise<{ id: string }>
 }

@@ -7,6 +7,8 @@ import { dayBook } from "@/lib/report-accounts"
 import { ReportShell } from "@/components/reports/report-shell"
 import { DateFilter, ReportFilters } from "@/components/reports/report-filters"
 
+export const metadata = { title: "Day book | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 /** Every posted journal line for a day (or up to about three months), with debits and credits */

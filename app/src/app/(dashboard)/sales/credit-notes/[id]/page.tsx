@@ -6,6 +6,8 @@ import { CreditNoteListPane } from "../credit-note-list-pane"
 import { loadCreditNoteList } from "../credit-note-list-data"
 import CreditNoteDetailsClient from "./credit-note-details-client"
 
+export const metadata = { title: "Credit note | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 /** One credit note, opened beside the list */

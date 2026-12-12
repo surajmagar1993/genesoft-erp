@@ -9,6 +9,8 @@ import type { TenantDB } from "@/app/actions/sales/invoices"
 import { InvoiceTemplateId } from "@/app/actions/sales/invoices"
 import { TemplatesClient } from "./templates-client"
 
+export const metadata = { title: "Invoice templates | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 export default async function InvoiceTemplatesPage() {

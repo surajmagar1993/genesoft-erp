@@ -6,6 +6,8 @@ import { expensesByCategory } from "@/lib/report-accounts"
 import { ReportShell } from "@/components/reports/report-shell"
 import { DateFilter, ReportFilters } from "@/components/reports/report-filters"
 
+export const metadata = { title: "Expenses by category | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 /** Approved and paid expenses per category for a period */

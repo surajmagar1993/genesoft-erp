@@ -7,6 +7,8 @@ import { OrderListPane } from "../order-list-pane"
 import { loadOrderList } from "../order-list-data"
 import OrderDetailsClient from "./order-details-client"
 
+export const metadata = { title: "Sales order | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 interface Props {

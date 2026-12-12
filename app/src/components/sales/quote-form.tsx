@@ -11,6 +11,7 @@ import { useUnsavedChanges } from "@/hooks/use-unsaved-changes"
 import { ArrowLeft, Plus, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 
+import { ChoiceGroup } from "@/components/ui/choice-group"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -173,9 +174,9 @@ export function QuoteForm({ initialData, onSave }: QuoteFormProps) {
                     <ArrowLeft className="h-5 w-5" />
                 </Button>
                 <div>
-                    <h2 className="text-3xl font-semibold tracking-tight">
+                    <h1 className="text-xl font-semibold tracking-tight">
                         {mode === "create" ? "New Quotation" : "Edit Quotation"}
-                    </h2>
+                    </h1>
                     <p className="text-sm text-muted-foreground mt-1">
                         {mode === "create"
                             ? "Create a new quotation for a customer"
@@ -223,22 +224,14 @@ export function QuoteForm({ initialData, onSave }: QuoteFormProps) {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label id="status-label">Status</Label>
-                                <div className="flex gap-2 flex-wrap" role="group" aria-labelledby="status-label">
-                                    {(["DRAFT", "SENT", "ACCEPTED", "REJECTED", "EXPIRED"] as const).map((s) => (
-                                        <Button
-                                            key={s}
-                                            type="button"
-                                            size="sm"
-                                            variant={form.status === s ? "default" : "outline"}
-                                            aria-pressed={form.status === s}
-                                            className="h-8 px-3 text-xs capitalize"
-                                            onClick={() => update("status", s)}
-                                        >
-                                            {s.toLowerCase()}
-                                        </Button>
-                                    ))}
-                                </div>
+                                <p className="text-sm font-medium leading-none">Status</p>
+                                <ChoiceGroup
+                                  label="Status"
+                                  value={form.status}
+                                  options={(["DRAFT", "SENT", "ACCEPTED", "REJECTED", "EXPIRED"] as const).map((s) => ({ value: s, label: s.toLowerCase() }))}
+                                  onChange={(s) => update("status", s)}
+                                  itemClassName="h-8 px-3 text-xs capitalize"
+                                />
                             </div>
                         </div>
 
@@ -421,22 +414,14 @@ export function QuoteForm({ initialData, onSave }: QuoteFormProps) {
                                 onChange={(e) => update("discount", Number(e.target.value))}
                                 className="flex-1"
                             />
-                            <div className="flex gap-1" role="group" aria-label="Discount type">
-                                {(["PERCENT", "FIXED"] as const).map((dt) => (
-                                    <Button
-                                        key={dt}
-                                        type="button"
-                                        size="sm"
-                                        variant={form.discountType === dt ? "default" : "outline"}
-                                        aria-pressed={form.discountType === dt}
-                                        aria-label={dt === "PERCENT" ? "Percent" : "Fixed amount"}
-                                        className="h-9 px-3"
-                                        onClick={() => update("discountType", dt)}
-                                    >
-                                        {dt === "PERCENT" ? "%" : getCurrencySymbol(regime?.currency || "INR")}
-                                    </Button>
-                                ))}
-                            </div>
+                            <ChoiceGroup
+                              label="Discount type"
+                              value={form.discountType}
+                              options={[{ value: "PERCENT", label: "%", ariaLabel: "Percent" }, { value: "FIXED", label: getCurrencySymbol(regime?.currency || "INR"), ariaLabel: "Fixed amount" }] as const}
+                              onChange={(dt) => update("discountType", dt)}
+                              className="gap-1 flex-nowrap"
+                              itemClassName="h-9 px-3"
+                            />
                         </div>
                     </div>
                     <dl className="space-y-2 text-sm">

@@ -5,6 +5,8 @@ import { isUuid } from "@/lib/utils"
 import { ContactForm } from "@/components/crm/contact-form"
 import { notFound } from "next/navigation"
 
+export const metadata = { title: "Edit customer | Genesoft ERP" }
+
 export default async function EditContactPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params
     if (!isUuid(id)) notFound()

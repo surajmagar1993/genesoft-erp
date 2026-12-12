@@ -7,6 +7,8 @@ import { ProductListPane } from "../product-list-pane"
 import { loadProductList } from "../product-list-data"
 import ProductDetailsClient from "./product-details-client"
 
+export const metadata = { title: "Item | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 /** One item, opened beside the item list */

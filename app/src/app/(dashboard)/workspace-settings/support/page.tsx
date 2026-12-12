@@ -61,6 +61,7 @@ export default function SupportAdminPage() {
 
   return (
     <div className="flex h-[calc(100vh-4rem)] bg-slate-50/50">
+      <title>Support | Genesoft ERP</title>
       <div className="w-1/3 border-r bg-white flex flex-col">
         <div className="p-4 border-b bg-indigo-900 text-white flex items-center justify-between">
           <div className="flex items-center gap-2">

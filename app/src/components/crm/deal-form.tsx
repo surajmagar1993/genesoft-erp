@@ -67,7 +67,8 @@ export function DealForm({ initialData, mode }: DealFormProps) {
 
     const handleSave = async () => {
         if (!form.title.trim()) {
-            toast.error("Deal title is required.")
+            document.getElementById("deal-title")?.focus()
+            toast.error("Enter a deal title")
             return
         }
 
@@ -132,8 +133,10 @@ export function DealForm({ initialData, mode }: DealFormProps) {
                 <CardContent className="pt-6 space-y-6">
                     <div className="space-y-4">
                         <div className="space-y-2">
-                            <Label>Deal title <span className="text-destructive">*</span></Label>
+                            <Label htmlFor="deal-title">Deal title <span className="text-destructive" aria-hidden="true">*</span></Label>
                             <Input
+                                id="deal-title"
+                                required
                                 value={form.title}
                                 onChange={(e) => update("title", e.target.value)}
                                 placeholder="Enter deal title"

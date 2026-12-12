@@ -16,6 +16,8 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 
+export const metadata = { title: "CRM | Genesoft ERP" }
+
 async function getCRMStats() {
   const supabase = await createClient();
 

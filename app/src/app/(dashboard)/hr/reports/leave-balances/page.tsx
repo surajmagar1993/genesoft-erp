@@ -3,6 +3,8 @@ import { businessToday } from "@/lib/attendance"
 import { leaveBalanceReport } from "@/lib/report-hr"
 import { ReportShell } from "@/components/reports/report-shell"
 
+export const metadata = { title: "Leave balances | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 export default async function LeaveBalanceReportPage() {

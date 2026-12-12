@@ -146,8 +146,10 @@ export default function LeadsClient({ initialLeads, total, page, pageSize }: Pro
                         ) : (
                             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                         )}
-                        <Input 
-                            placeholder="Search leads..." 
+                        <Input
+                            type="search"
+                            aria-label="Search leads"
+                            placeholder="Search leads"
                             className="pl-8" 
                             value={searchQuery} 
                             onChange={(e) => setSearchQuery(e.target.value)} 

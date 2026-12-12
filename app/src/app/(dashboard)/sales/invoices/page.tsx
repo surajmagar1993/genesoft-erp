@@ -8,6 +8,8 @@ import { loadInvoiceList, type ListParams } from "./invoice-list-data"
 import { getInvoiceDueSummary } from "@/app/actions/sales/invoices"
 import { formatMoney } from "./invoice-status"
 
+export const metadata = { title: "Invoices | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 export default async function InvoicesPage({ searchParams }: { searchParams: Promise<ListParams> }) {

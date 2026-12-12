@@ -115,6 +115,7 @@ export default function EditQuotePage() {
 
     return (
         <div className="p-6">
+            <title>Edit quote | Genesoft ERP</title>
             <QuoteForm initialData={initialData} onSave={handleSave} />
         </div>
     )

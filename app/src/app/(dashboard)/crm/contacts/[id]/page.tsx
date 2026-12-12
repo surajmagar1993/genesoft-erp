@@ -11,6 +11,8 @@ import { CustomerListPane } from "../customer-list-pane"
 import { loadCustomerList } from "../customer-list-data"
 import CustomerDetailsClient from "./customer-details-client"
 
+export const metadata = { title: "Customer | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 interface Props {

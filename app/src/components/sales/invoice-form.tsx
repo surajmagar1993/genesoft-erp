@@ -10,6 +10,7 @@ import { useState, useEffect, useMemo, useRef } from "react"
 import { useUnsavedChanges } from "@/hooks/use-unsaved-changes"
 import { ArrowLeft, Plus, Trash2, AlertCircle, ShieldCheck } from "lucide-react"
 
+import { ChoiceGroup } from "@/components/ui/choice-group"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -227,9 +228,11 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
   )
 
   // Choosing a customer fills their name, email, tax ID, place of supply and tax exemption
+  const [customerError, setCustomerError] = useState(false)
   const pickContact = (val: string) => {
     const selected = contacts?.find((c) => c.id === val)
     if (!selected) return
+    setCustomerError(false)
     const own = parseDefaultTerms(selected.payment_terms)
     setForm((prev) => {
       // The customer's own terms win; the business default never replaces a due date typed by hand
@@ -345,7 +348,10 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
   const handleSave = (send = false) => {
     if (saving) return
     if (!form.customerName.trim()) {
-      toast.error("Customer Name is required.")
+      // Mark the field and move focus to it, so a screen reader reads the error with it
+      setCustomerError(true)
+      document.getElementById(contacts?.length ? "contactId" : "customerName")?.focus()
+      toast.error("Choose a customer")
       return
     }
     if (form.lineItems.length === 0) {
@@ -366,9 +372,9 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <div>
-          <h2 className="text-3xl font-semibold tracking-tight">
+          <h1 className="text-xl font-semibold tracking-tight">
             {mode === "create" ? "New Invoice" : "Edit Invoice"}
-          </h2>
+          </h1>
           <p className="text-sm text-muted-foreground mt-1">
             {mode === "create"
               ? "Create a new tax invoice"
@@ -450,23 +456,15 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                 />
               </div>
               <div className="space-y-2">
-                <Label>Status</Label>
+                <p className="text-sm font-medium leading-none">Status</p>
                 {invoiceFormStatuses(form.type === "PROFORMA").includes(form.status) ? (
-                  <div className="flex gap-2 flex-wrap" role="group" aria-label="Status">
-                    {(invoiceFormStatuses(form.type === "PROFORMA") as InvoiceStatus[]).map((s) => (
-                      <Button
-                        key={s}
-                        type="button"
-                        size="sm"
-                        variant={form.status === s ? "default" : "outline"}
-                        aria-pressed={form.status === s}
-                        className="h-8 px-3 text-xs capitalize"
-                        onClick={() => update("status", s)}
-                      >
-                        {s.toLowerCase()}
-                      </Button>
-                    ))}
-                  </div>
+                  <ChoiceGroup
+                    label="Status"
+                    value={form.status}
+                    options={(invoiceFormStatuses(form.type === "PROFORMA") as InvoiceStatus[]).map((s) => ({ value: s, label: s.toLowerCase() }))}
+                    onChange={(s) => update("status", s)}
+                    itemClassName="h-8 px-3 text-xs capitalize"
+                  />
                 ) : (
                   // Paid, partially paid, overdue and cancelled come from payments and due dates
                   <p className="text-sm">
@@ -480,7 +478,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
             {/* Customer details */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="contactId">Customer *</Label>
+                <Label htmlFor={contacts?.length ? "contactId" : "customerName"}>Customer *</Label>
                 {contacts === undefined ? (
                   <p className="h-9 flex items-center text-sm text-muted-foreground">Loading customers…</p>
                 ) : contacts.length > 0 ? (
@@ -488,7 +486,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                     value={form.contactId}
                     onValueChange={pickContact}
                   >
-                    <SelectTrigger id="contactId">
+                    <SelectTrigger id="contactId" aria-required="true" aria-invalid={customerError} aria-describedby={customerError ? "customer-error" : undefined}>
                       <SelectValue placeholder="Select a customer" />
                     </SelectTrigger>
                     <SelectContent>
@@ -503,8 +501,11 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                   <div className="flex flex-col gap-1">
                     <Input
                       id="customerName"
+                      required
+                      aria-invalid={customerError}
+                      aria-describedby={customerError ? "customer-error" : undefined}
                       value={form.customerName}
-                      onChange={(e) => update("customerName", e.target.value)}
+                      onChange={(e) => { update("customerName", e.target.value); if (e.target.value.trim()) setCustomerError(false) }}
                       placeholder="Enter customer name"
                     />
                     <p className="text-xs text-amber-700 dark:text-amber-400">
@@ -512,6 +513,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                     </p>
                   </div>
                 )}
+                {customerError && <p id="customer-error" className="text-xs text-destructive">Choose a customer for this invoice</p>}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="customerEmail">Customer Email</Label>
@@ -1018,22 +1020,14 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                 onChange={(e) => update("discount", Number(e.target.value))}
                 className="flex-1"
               />
-              <div className="flex gap-1" role="group" aria-label="Discount type">
-                {(["PERCENT", "FIXED"] as const).map((dt) => (
-                  <Button
-                    key={dt}
-                    type="button"
-                    size="sm"
-                    variant={form.discountType === dt ? "default" : "outline"}
-                    aria-pressed={form.discountType === dt}
-                    aria-label={dt === "PERCENT" ? "Percent" : "Fixed amount"}
-                    className="h-9 px-3"
-                    onClick={() => update("discountType", dt)}
-                  >
-                    {dt === "PERCENT" ? "%" : getCurrencySymbol(regime.currency)}
-                  </Button>
-                ))}
-              </div>
+              <ChoiceGroup
+                label="Discount type"
+                value={form.discountType}
+                options={[{ value: "PERCENT", label: "%", ariaLabel: "Percent" }, { value: "FIXED", label: getCurrencySymbol(regime.currency), ariaLabel: "Fixed amount" }] as const}
+                onChange={(dt) => update("discountType", dt)}
+                className="gap-1 flex-nowrap"
+                itemClassName="h-9 px-3"
+              />
             </div>
           </div>
           <dl className="space-y-2 text-sm">

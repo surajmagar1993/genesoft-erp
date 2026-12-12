@@ -3,6 +3,8 @@ import { getKsaVatOverview } from "@/app/actions/finance/ksa-zatca"
 import { KsaVatClient } from "./ksa-vat-client"
 import { Loader2 } from "lucide-react"
 
+export const metadata = { title: "ZATCA VAT | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 interface PageProps {

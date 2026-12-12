@@ -4,6 +4,8 @@ import { turnover } from "@/lib/report-hr"
 import { ReportShell } from "@/components/reports/report-shell"
 import { ReportFilters, SelectFilter } from "@/components/reports/report-filters"
 
+export const metadata = { title: "Joiners and leavers | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 export default async function TurnoverPage({ searchParams }: { searchParams: Promise<{ year?: string }> }) {

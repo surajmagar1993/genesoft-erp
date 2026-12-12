@@ -12,7 +12,7 @@ import { isUuid } from "@/lib/utils"
 import { computeLineItemGst, getSupplyTypeForRegime } from "@/lib/gst-engine"
 
 export default function NewInvoicePage() {
-    return <NewInvoiceFormWrapper />
+    return <><title>New invoice | Genesoft ERP</title><NewInvoiceFormWrapper /></>
 }
 
 function NewInvoiceFormWrapper() {

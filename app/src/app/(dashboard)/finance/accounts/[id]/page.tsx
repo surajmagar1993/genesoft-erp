@@ -2,6 +2,8 @@ import { isUuid } from "@/lib/utils"
 import { notFound } from "next/navigation"
 import { redirect } from "next/navigation"
 
+export const metadata = { title: "Account | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 interface Props {

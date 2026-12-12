@@ -9,6 +9,8 @@ import type { ListParams } from "../../../invoices/invoice-list-data"
 import { loadRentalInvoiceList } from "../rental-list-data"
 import { RentalInvoiceListPane } from "../rental-list-pane"
 
+export const metadata = { title: "Rental invoice | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 /** One rental invoice, opened beside the rental invoice list */

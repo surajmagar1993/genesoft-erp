@@ -4,6 +4,8 @@ import { isYmd, parseAgeingStep } from "@/lib/ageing"
 import { openInvoicesAsOf } from "@/lib/report-receivables"
 import { AgeingReport } from "@/components/reports/ageing-report"
 
+export const metadata = { title: "Receivables ageing | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 /** AR ageing: what customers owe as of a day, by days past the due date */

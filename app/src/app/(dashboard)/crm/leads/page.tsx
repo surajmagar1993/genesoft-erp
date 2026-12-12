@@ -1,6 +1,8 @@
 import { getLeads, type LeadStatus } from "@/app/actions/crm/leads"
 import LeadsClient from "./LeadsClient"
 
+export const metadata = { title: "Leads | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 export default async function LeadsPage({

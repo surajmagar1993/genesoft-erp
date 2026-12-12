@@ -6,6 +6,8 @@ import { vendorBalances } from "@/lib/report-customer-balances"
 import { ReportShell } from "@/components/reports/report-shell"
 import { DateFilter, ReportFilters } from "@/components/reports/report-filters"
 
+export const metadata = { title: "Vendor balances | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 /** Per vendor for a period: billed, paid, credits from them, and what was still owed at the end */

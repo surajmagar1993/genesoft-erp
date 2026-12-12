@@ -1,6 +1,8 @@
 import { getTasks, type TaskStatus } from "@/app/actions/crm/tasks"
 import TasksClient from "./TasksClient"
 
+export const metadata = { title: "Tasks | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 export default async function TasksPage({ 

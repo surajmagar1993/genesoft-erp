@@ -3,6 +3,8 @@ import { getUkVatOverview } from "@/app/actions/finance/uk-vat"
 import { UkVatClient } from "./uk-vat-client"
 import { Loader2 } from "lucide-react"
 
+export const metadata = { title: "VAT return | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 interface PageProps {

@@ -6,6 +6,8 @@ import { customerBalances } from "@/lib/report-customer-balances"
 import { ReportShell } from "@/components/reports/report-shell"
 import { DateFilter, ReportFilters } from "@/components/reports/report-filters"
 
+export const metadata = { title: "Customer balances | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 type Search = Promise<{ from?: string; to?: string }>

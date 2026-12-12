@@ -4,6 +4,7 @@ import { PAYMENT_TERMS, paymentTermsName, type PaymentTerms } from "@/lib/paymen
 import { useUnsavedChanges } from "@/hooks/use-unsaved-changes"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import { ChoiceGroup } from "@/components/ui/choice-group"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -307,22 +308,14 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
 <h3 id="sec-basic" className="text-base font-semibold">1. Basic Info</h3>
                             {/* Customer Type */}
                             <div className="space-y-2">
-                                <Label>Customer type</Label>
-                                <div className="flex gap-2" role="group" aria-label="Customer type">
-                                    {(["INDIVIDUAL", "COMPANY"] as const).map((t) => (
-                                        <Button
-                                            key={t}
-                                            type="button"
-                                            size="sm"
-                                            variant={form.type === t ? "default" : "outline"}
-                                            aria-pressed={form.type === t}
-                                            className="rounded-full px-4"
-                                            onClick={() => update("type", t)}
-                                        >
-                                            {t === "INDIVIDUAL" ? "Individual" : "Business"}
-                                        </Button>
-                                    ))}
-                                </div>
+                                <p className="text-sm font-medium leading-none">Customer type</p>
+                                <ChoiceGroup
+                                    label="Customer type"
+                                    value={form.type}
+                                    options={[{ value: "INDIVIDUAL", label: "Individual" }, { value: "COMPANY", label: "Business" }]}
+                                    onChange={(t) => update("type", t)}
+                                    itemClassName="rounded-full px-4"
+                                />
                             </div>
 
                             {form.type === "COMPANY" ? (

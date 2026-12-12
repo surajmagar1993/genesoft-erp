@@ -6,6 +6,8 @@ import type { ListParams } from "../invoices/invoice-list-data"
 import { QuoteListPane } from "./quote-list-pane"
 import { loadQuoteList } from "./quote-list-data"
 
+export const metadata = { title: "Quotes | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 export default async function QuotesPage({ searchParams }: { searchParams: Promise<ListParams> }) {

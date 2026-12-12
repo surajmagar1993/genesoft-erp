@@ -229,9 +229,9 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight">
+          <h1 className="text-xl font-semibold tracking-tight">
             {mode === "create" ? "New vendor bill" : "Edit bill"}
-          </h2>
+          </h1>
           <p className="text-sm text-muted-foreground mt-1">
             Record cost of goods or services from your vendors.
           </p>

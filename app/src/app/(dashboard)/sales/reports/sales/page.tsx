@@ -6,6 +6,8 @@ import { groupSales, salesForPeriod } from "@/lib/report-sales"
 import { ReportShell, type ReportColumn } from "@/components/reports/report-shell"
 import { DateFilter, ReportFilters, SelectFilter } from "@/components/reports/report-filters"
 
+export const metadata = { title: "Sales report | Genesoft ERP" }
+
 export const dynamic = "force-dynamic"
 
 const GROUPS = { customer: "Customer", item: "Item", salesperson: "Salesperson" } as const
