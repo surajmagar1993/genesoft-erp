@@ -1304,7 +1304,10 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
 
                                 {selectedPayslip.slip.superAmount > 0 && (
                                     <div className="flex justify-between border rounded-lg p-2">
-                                        <span>Super guarantee paid by the employer ({selectedPayslip.slip.superRate}%, not deducted)</span>
+                                        <span>
+                                            Super guarantee paid by the employer ({selectedPayslip.slip.superRate}%, not deducted)
+                                            {selectedPayslip.slip.superAmount < Math.round((selectedPayslip.slip.totalGross - selectedPayslip.slip.unpaidLeaveDeduction) * selectedPayslip.slip.superRate) / 100 && " · capped at the maximum super contribution base"}
+                                        </span>
                                         <span className="tabular-nums">{formatMoney(selectedPayslip.slip.superAmount)}</span>
                                     </div>
                                 )}

@@ -37,7 +37,7 @@ describe("ABN (QA AU-006..008)", () => {
     })
 })
 
-import { auLeaveShare, hoursPerWeekProblem, isAuFdvLeave, paydaySuperDue, superFor, superGuaranteeRate, superStatus } from "@/lib/australia-payroll"
+import { auLeaveShare, cappedEarnings, hoursPerWeekProblem, isAuFdvLeave, superCapFor, paydaySuperDue, superFor, superGuaranteeRate, superStatus } from "@/lib/australia-payroll"
 
 describe("Australian super and leave rules (QA AU-024 to AU-028)", () => {
     it("super guarantee is 12% from 1 July 2025, in cents", () => {
@@ -46,6 +46,20 @@ describe("Australian super and leave rules (QA AU-024 to AU-028)", () => {
         expect(superFor(6000, 12)).toBe(720)
         expect(superFor(1234.56, 12)).toBe(148.15)
         expect(superFor(-5, 12)).toBe(0)
+    })
+
+    it("maximum super contribution base: yearly from July 2026, per quarter before", () => {
+        const fy = superCapFor(2026, 9)
+        expect(fy.base).toBe(270830)
+        expect(fy.months).toEqual([[2026, 7], [2026, 8], [2026, 9]])
+        expect(superCapFor(2027, 3).months).toHaveLength(9) // July 2026 to March 2027
+        const q = superCapFor(2026, 5)
+        expect(q.base).toBe(62500)
+        expect(q.months).toEqual([[2026, 4], [2026, 5]])
+        expect(superCapFor(2025, 3)).toEqual({ base: 65070, months: [[2025, 1], [2025, 2], [2025, 3]] })
+        expect(cappedEarnings(100000, 200000, 270830)).toBe(70830)
+        expect(cappedEarnings(100000, 300000, 270830)).toBe(0)
+        expect(cappedEarnings(5000, 0, 270830)).toBe(5000)
     })
 
     it("payday super is due 7 business days after payday, skipping weekends and holidays", () => {

@@ -24,8 +24,34 @@ export function superGuaranteeRate(day: string): number {
 
 /** Super on one payslip, in cents: the rate on the earnings actually paid (gross less unpaid leave) */
 export function superFor(qualifyingEarnings: number, rate: number): number {
-    // shortcut: no maximum super contribution base cap, add it when a business pays above it
     return Math.round(Math.max(0, qualifyingEarnings) * rate) / 100
+}
+
+/**
+ * Maximum super contribution base: super isn't due on an employee's earnings above it. From 1 July 2026 (payday
+ * super) it is a yearly amount per financial year (1 July to 30 June); before then it was per quarter.
+ * The months it covers are given as [year, month] from the first month to the pay month.
+ */
+export function superCapFor(periodYear: number, periodMonth: number): { base: number; months: [number, number][] } {
+    const fyStart = periodMonth >= 7 ? periodYear : periodYear - 1
+    // shortcut: years after 2026-27 use the 2026-27 base until the ATO publishes the indexed figure; add each year's here
+    const yearly: Record<number, number> = { 2026: 270830 }
+    const quarterly: Record<number, number> = { 2025: 62500, 2024: 65070, 2023: 62270, 2022: 60220 }
+    const first = fyStart >= 2026 ? [fyStart, 7] : [periodYear, periodMonth - ((periodMonth - 1) % 3)]
+    const base = fyStart >= 2026 ? yearly[fyStart] ?? yearly[2026] : quarterly[fyStart] ?? quarterly[2022]
+    const months: [number, number][] = []
+    let [y, m] = first
+    while (y < periodYear || (y === periodYear && m <= periodMonth)) {
+        months.push([y, m])
+        if (m === 12) [y, m] = [y + 1, 1]
+        else m++
+    }
+    return { base, months }
+}
+
+/** Earnings super is paid on this month: up to what's left of the base after earlier months in the same cap period */
+export function cappedEarnings(qualifyingEarnings: number, earlierInPeriod: number, base: number): number {
+    return Math.max(0, Math.min(qualifyingEarnings, base - Math.max(0, earlierInPeriod)))
 }
 
 /**

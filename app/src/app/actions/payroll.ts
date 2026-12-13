@@ -8,7 +8,7 @@ import { logTenantAudit } from "@/lib/tenant-audit"
 import { getTenantTaxContext } from "@/lib/tenant-tax"
 import { toActionResult, type ActionResult } from "@/lib/action-result"
 import { ESI_GROSS_LIMIT, getPfWageCeiling, pfWage } from "@/lib/payroll-rules"
-import { paydaySuperDue, superFor, superGuaranteeRate, superStatus, type SuperStatus } from "@/lib/australia-payroll"
+import { cappedEarnings, paydaySuperDue, superCapFor, superFor, superGuaranteeRate, superStatus, type SuperStatus } from "@/lib/australia-payroll"
 import { parseLeaveDate } from "@/lib/leave-days"
 import { workCalendar } from "@/lib/leave-types"
 import { getCurrentUser } from "@/lib/current-user"
@@ -530,6 +530,16 @@ async function _generatePayRun(
     const superRate = payrollRegime.countryCode === "AU" ? superGuaranteeRate(monthEnd) : 0
     // HRA, conveyance, medical, PF, ESI and Professional Tax are Indian: never applied elsewhere, whatever a structure holds
     const india = payrollRegime.mode === "IN_GST"
+    // Australia: earnings already counted towards the maximum super contribution base this year (quarter before July 2026)
+    const superCap = superRate ? superCapFor(periodYear, periodMonth) : null
+    const earlierEarnings = new Map<string, number>()
+    if (superCap && superCap.months.length > 1) {
+        const earlier = await prisma.payslip.findMany({
+            where: { tenantId, employeeId: { in: employees.map((e) => e.id) }, OR: superCap.months.slice(0, -1).map(([y, m]) => ({ periodYear: y, periodMonth: m })) },
+            select: { employeeId: true, totalGross: true, unpaidLeaveDeduction: true },
+        })
+        for (const p of earlier) earlierEarnings.set(p.employeeId, (earlierEarnings.get(p.employeeId) ?? 0) + Number(p.totalGross) - Number(p.unpaidLeaveDeduction))
+    }
     // The business's weekends and holidays over all these leaves, so a leave crossing month-end is split by working days
     // The month's weekends and holidays (marked absences on them aren't docked)
     const calendarAll = await workCalendar(tenantId, new Date(Date.UTC(periodYear, periodMonth - 1, 1)), new Date(Date.UTC(periodYear, periodMonth - 1, daysInMonth)))
@@ -659,7 +669,7 @@ async function _generatePayRun(
         const netSalary = Math.max(0, totalGross - totalDeductions)
 
         // Super on the earnings actually paid this month (gross less unpaid days), on top of pay
-        const superAmount = superRate ? superFor(totalGross - unpaidLeaveDeduction, superRate) : 0
+        const superAmount = superCap ? superFor(cappedEarnings(totalGross - unpaidLeaveDeduction, earlierEarnings.get(emp.id) ?? 0, superCap.base), superRate) : 0
 
         totalGrossAccum += totalGross
         totalDeductionsAccum += totalDeductions

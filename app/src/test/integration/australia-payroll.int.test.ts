@@ -45,6 +45,22 @@ describe("Australian payroll: super guarantee and payday super (QA AU-024, AU-02
         expect((await row("2420"))?.credit).toBe(720)
     })
 
+    it("super stops at the year's maximum contribution base ($270,830 in 2026-27)", async () => {
+        const { tenant, user } = await createTestTenant({ country: "AU", currency: "AUD" })
+        actAs(user)
+        const emp = await employee(tenant.id, { basicSalary: 100000 })
+        const supers: number[] = []
+        for (const [month, payDay] of [[7, "2026-07-31"], [8, "2026-08-31"], [9, "2026-09-30"], [10, "2026-10-30"]] as const) {
+            unwrap(await generatePayRun(month, 2026, payDay))
+            supers.push(Number((await prisma.payslip.findFirstOrThrow({ where: { employeeId: emp.id, periodMonth: month } })).superAmount))
+        }
+        // 100k + 100k, then 70,830 left of the base, then nothing
+        expect(supers).toEqual([12000, 12000, 8499.6, 0])
+        // Running a month again counts only the earlier months
+        unwrap(await generatePayRun(9, 2026, "2026-09-30"))
+        expect(Number((await prisma.payslip.findFirstOrThrow({ where: { employeeId: emp.id, periodMonth: 9 } })).superAmount)).toBe(8499.6)
+    })
+
     it("Indian payroll parts are never applied outside India, even from an old structure that holds them", async () => {
         const { tenant, user } = await createTestTenant({ country: "AU", currency: "AUD" })
         actAs(user)
