@@ -61,6 +61,14 @@ export function auLeaveShare(employmentType: string, hoursPerWeek: number | null
     return 1
 }
 
+/**
+ * Family and domestic violence leave (NES): 10 paid days each year for every employee, casuals and part-timers
+ * included, all available from the start (not built up, not reduced for a part year) and not carried over.
+ * Recognised by its leave type code.
+ */
+export const AU_FDV_LEAVE_CODE = "FDV"
+export const isAuFdvLeave = (code: string) => code.trim().toUpperCase() === AU_FDV_LEAVE_CODE
+
 /** A problem with the ordinary hours a week, or null. Part-time staff need them (more than 0, under 38). */
 export function hoursPerWeekProblem(employmentType: string, hours: number | null | undefined): string | null {
     if (hours === null || hours === undefined) return employmentType === "PART_TIME" ? "Enter the ordinary hours a week for a part-time employee" : null

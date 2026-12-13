@@ -37,7 +37,7 @@ describe("ABN (QA AU-006..008)", () => {
     })
 })
 
-import { auLeaveShare, hoursPerWeekProblem, paydaySuperDue, superFor, superGuaranteeRate, superStatus } from "@/lib/australia-payroll"
+import { auLeaveShare, hoursPerWeekProblem, isAuFdvLeave, paydaySuperDue, superFor, superGuaranteeRate, superStatus } from "@/lib/australia-payroll"
 
 describe("Australian super and leave rules (QA AU-024 to AU-028)", () => {
     it("super guarantee is 12% from 1 July 2025, in cents", () => {
@@ -62,6 +62,7 @@ describe("Australian super and leave rules (QA AU-024 to AU-028)", () => {
         expect(auLeaveShare("FULL_TIME", null)).toBe(1)
         expect(auLeaveShare("PART_TIME", 19)).toBe(0.5)
         expect(auLeaveShare("CASUAL", 20)).toBe(0)
+        expect([isAuFdvLeave(" fdv "), isAuFdvLeave("PCL")]).toEqual([true, false])
         expect(hoursPerWeekProblem("PART_TIME", null)).toMatch(/part-time/)
         expect(hoursPerWeekProblem("PART_TIME", 38)).toMatch(/under 38/)
         expect(hoursPerWeekProblem("PART_TIME", 22.5)).toBeNull()

@@ -1,4 +1,4 @@
-import { auLeaveShare } from "@/lib/australia-payroll"
+import { AU_FDV_LEAVE_CODE, auLeaveShare, isAuFdvLeave } from "@/lib/australia-payroll"
 import type { LeavePolicy } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import { countLeaveDays, leaveBalance, leaveYearOf, leaveYearRange, legacyTypeFor, parseLeaveDate, type WorkCalendar } from "@/lib/leave-days"
@@ -52,6 +52,8 @@ export function suggestedLeaveTypes(countryCode: string | null | undefined): { n
         return [
             { name: "Annual leave", code: "AL", isPaid: true, yearlyDays: 20, accrual: "MONTHLY", carryForwardDays: 366 },
             { name: "Personal/carer's leave", code: "PCL", isPaid: true, yearlyDays: 10, accrual: "MONTHLY", carryForwardDays: 366 },
+            // All 10 days from the start of each year, for everyone (casuals too), not carried over
+            { name: "Family and domestic violence leave", code: AU_FDV_LEAVE_CODE, isPaid: true, yearlyDays: 10 },
             unpaid,
         ]
     }
@@ -199,7 +201,9 @@ export async function leaveBalancesFor(
         balances.set(emp.id, types.map((t) => {
             const taken = leaves.filter((l) => l.employeeId === emp.id && l.leaveTypeId === t.id).map((l) => ({ year: leaveYearOf(l.startDate, startMonth), status: l.status, days: Number(l.days) }))
             const adj = adjustments.filter((x) => x.employeeId === emp.id && x.leaveTypeId === t.id).map((x) => ({ year: x.leaveYear, days: Number(x.days) }))
-            const f = leaveBalance({ yearlyDays: Number(t.yearlyDays) * (t.isPaid ? share : 1), accrual: t.accrual, carryForwardDays: Number(t.carryForwardDays) }, year, { startMonth, joined: emp.joiningDate, today, trackedFrom: leaveYearOf(t.createdAt, startMonth), taken, adjustments: adj })
+            // Australia's family and domestic violence leave: the full allowance for everyone, including in the year they join
+            const fdv = australia && isAuFdvLeave(t.code)
+            const f = leaveBalance({ yearlyDays: Number(t.yearlyDays) * (t.isPaid && !fdv ? share : 1), accrual: t.accrual, carryForwardDays: Number(t.carryForwardDays) }, year, { startMonth, joined: fdv ? null : emp.joiningDate, today, trackedFrom: leaveYearOf(t.createdAt, startMonth), taken, adjustments: adj })
             // A count-down only for paid types that give days (by allowance or by hand)
             const counts = withAllowances && t.isPaid && (Number(t.yearlyDays) > 0 || adj.length > 0 || f.carried > 0)
             const total = counts ? Math.max(0, f.carried + f.given + f.adjusted) : null

@@ -79,16 +79,22 @@ describe("Australian leave (QA AU-026 to AU-028)", () => {
         actAs(user)
         unwrap(await addSuggestedLeaveTypes())
         const types = await prisma.leavePolicy.findMany({ where: { tenantId: tenant.id }, orderBy: { sortOrder: "asc" } })
-        expect(types.map((t) => [t.code, Number(t.yearlyDays), t.accrual])).toEqual([["AL", 20, "MONTHLY"], ["PCL", 10, "MONTHLY"], ["LOP", 0, "YEARLY"]])
+        expect(types.map((t) => [t.code, Number(t.yearlyDays), t.accrual])).toEqual([["AL", 20, "MONTHLY"], ["PCL", 10, "MONTHLY"], ["FDV", 10, "YEARLY"], ["LOP", 0, "YEARLY"]])
 
         const ft = await employee(tenant.id)
         const pt = await employee(tenant.id, { employmentType: "PART_TIME", hoursPerWeek: 19 })
         const casual = await employee(tenant.id, { employmentType: "CASUAL" })
         const { balances } = await leaveBalancesFor(tenant.id, [ft.id, pt.id, casual.id], { year: 2025, startMonth: 1, policies: true })
         const given = (id: string) => balances.get(id)!.filter((b) => b.isPaid).map((b) => [b.code, b.given])
-        expect(given(ft.id)).toEqual([["AL", 20], ["PCL", 10]])
-        expect(given(pt.id)).toEqual([["AL", 10], ["PCL", 5]])
-        expect(given(casual.id)).toEqual([["AL", 0], ["PCL", 0]])
+        // Family and domestic violence leave: the full 10 days for everyone, casuals included, not carried over
+        expect(given(ft.id)).toEqual([["AL", 20], ["PCL", 10], ["FDV", 10]])
+        expect(given(pt.id)).toEqual([["AL", 10], ["PCL", 5], ["FDV", 10]])
+        expect(given(casual.id)).toEqual([["AL", 0], ["PCL", 0], ["FDV", 10]])
+        expect(Number(types.find((t) => t.code === "FDV")!.carryForwardDays)).toBe(0)
+        // Someone who joined in October still has all 10 days that year (annual leave is part-year)
+        const joiner = await employee(tenant.id, { joiningDate: new Date(Date.UTC(2025, 9, 1)) })
+        const late = (await leaveBalancesFor(tenant.id, [joiner.id], { year: 2025, startMonth: 1, policies: true })).balances.get(joiner.id)!
+        expect(late.filter((b) => b.isPaid).map((b) => [b.code, b.given])).toEqual([["AL", 5], ["PCL", 2.5], ["FDV", 10]])
 
         // A part-timer needs their hours
         const res = await createEmployee({ firstName: "Pat", email: `p-${uid()}@example.test`, employmentType: "PART_TIME" })
