@@ -287,6 +287,8 @@ function visibleNavigation({ access, accessLoaded, planModules, countryCode, mul
                 if (item.href === "/sales/eway-bills") {
                     return countryCode === "IN" || multiJurisdiction
                 }
+                // Delivery challans are an Indian document (owner decision 2026-12-13)
+                if (item.href === "/sales/delivery-challans") return getTaxJurisdiction(countryCode).mode === "IN_GST"
                 return true
             })
             return { ...group, items }

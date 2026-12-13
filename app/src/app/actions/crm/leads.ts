@@ -301,6 +301,7 @@ async function _convertLeadToDeal(leadId: string) {
         contactId,
         title: `Deal: ${lead.title}`,
         value: 0,
+        currency: currencyCode,
         stage: "QUALIFICATION",
         notes: `Converted from lead: ${lead.title}. ${lead.notes || ""}`,
       }

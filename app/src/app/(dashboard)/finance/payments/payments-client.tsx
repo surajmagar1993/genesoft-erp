@@ -2,6 +2,7 @@
 
 import { confirmAction } from "@/components/confirm-dialog"
 import { useState, useTransition } from "react"
+import { useTaxRegime } from "@/hooks/use-tax-regime"
 import { useRouter } from "next/navigation"
 import { Search, Trash2, CreditCard, Banknote, Calendar, Receipt } from "lucide-react"
 
@@ -37,6 +38,7 @@ interface Props {
 
 export default function PaymentsClient({ initialPayments }: Props) {
     const router = useRouter()
+    const { formatMoney } = useTaxRegime()
     const [payments, setPayments] = useState<PaymentDB[]>(initialPayments)
     const [searchQuery, setSearchQuery] = useState("")
     const [isPending, startTransition] = useTransition()
@@ -93,7 +95,7 @@ export default function PaymentsClient({ initialPayments }: Props) {
                             <Banknote className="h-4 w-4 text-muted-foreground" />
                             <p className="text-xs text-muted-foreground font-medium">Total inbound</p>
                         </div>
-                        <p className="text-2xl font-semibold mt-1 text-emerald-700 dark:text-emerald-400">{formatCurrency(totalInbound)}</p>
+                        <p className="text-2xl font-semibold mt-1 text-emerald-700 dark:text-emerald-400">{formatMoney(totalInbound)}</p>
                     </CardContent>
                 </Card>
                 <Card className="bg-orange-500/5 border-orange-500/20">
@@ -102,7 +104,7 @@ export default function PaymentsClient({ initialPayments }: Props) {
                             <Banknote className="h-4 w-4 text-muted-foreground" />
                             <p className="text-xs text-muted-foreground font-medium">Total outbound</p>
                         </div>
-                        <p className="text-2xl font-semibold mt-1 text-orange-700 dark:text-orange-400">{formatCurrency(totalOutbound)}</p>
+                        <p className="text-2xl font-semibold mt-1 text-orange-700 dark:text-orange-400">{formatMoney(totalOutbound)}</p>
                     </CardContent>
                 </Card>
                 <Card>
@@ -112,7 +114,7 @@ export default function PaymentsClient({ initialPayments }: Props) {
                             <p className="text-xs text-muted-foreground font-medium">Net Cash Flow (MoM)</p>
                         </div>
                         <p className={`text-2xl font-semibold mt-1 ${thisMonthPayments >= 0 ? 'text-blue-700 dark:text-blue-400' : 'text-destructive'}`}>
-                            {formatCurrency(thisMonthPayments)}
+                            {formatMoney(thisMonthPayments)}
                         </p>
                     </CardContent>
                 </Card>

@@ -71,6 +71,7 @@ import { PurchaseOrderStatus } from "@prisma/client"
 import { RequireRole } from "@/components/auth/role-context"
 import { unwrap } from "@/lib/action-result"
 import { PARKED_MODULES_ENABLED } from "@/lib/features"
+import { useTaxRegime } from "@/hooks/use-tax-regime"
 
 interface PurchaseClientProps {
     initialData: PurchaseOverviewData
@@ -79,6 +80,10 @@ interface PurchaseClientProps {
 
 export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps) {
     const router = useRouter()
+    // Tax ID and item code names follow the business's country (GSTIN and HSN are Indian); unchanged until it is known
+    const { regime, formatMoney } = useTaxRegime()
+    const taxIdLabel = regime && regime.mode !== "IN_GST" ? regime.taxIdLabel : "GSTIN"
+    const codeLabel = regime && regime.mode !== "IN_GST" ? "Code" : "HSN"
     const [isPending, startTransition] = useTransition()
     const [activeTab, setActiveTab] = useState<"orders" | "vendors" | "receipts">(initialTab ?? "orders")
 
@@ -429,7 +434,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-semibold">
-                            {formatCurrency(initialData.telemetry.totalProcurementSpend)}
+                            {formatMoney(initialData.telemetry.totalProcurementSpend)}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
                             Committed across active & completed orders
@@ -920,7 +925,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                     <div className="relative w-full sm:w-64">
                                         <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                                         <Input
-                                            placeholder="Search suppliers by name, GSTIN..."
+                                            placeholder={`Search suppliers by name, ${taxIdLabel}...`}
                                             value={vendorSearchQuery}
                                             onChange={(e) => setVendorSearchQuery(e.target.value)}
                                             className="pl-8"
@@ -962,7 +967,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                                 <TableHead>Supplier name</TableHead>
                                                 <TableHead>Contact information</TableHead>
                                                 <TableHead>Location</TableHead>
-                                                <TableHead>GSTIN / tax ID</TableHead>
+                                                <TableHead>{taxIdLabel === "GSTIN" ? "GSTIN / tax ID" : taxIdLabel}</TableHead>
                                                 <TableHead className="text-center">Total pOs</TableHead>
                                                 <TableHead className="text-right">Payable balance</TableHead>
                                                 <TableHead className="text-right">Actions</TableHead>
@@ -1023,7 +1028,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                                                     : "text-muted-foreground"
                                                             }
                                                         >
-                                                            {formatCurrency(vendor.balance)}
+                                                            {formatMoney(vendor.balance)}
                                                         </span>
                                                     </TableCell>
                                                     <TableCell className="text-right">
@@ -1138,7 +1143,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                 <Label htmlFor="receive-notes">Challan / delivery remarks</Label>
                                 <Textarea
                                     id="receive-notes"
-                                    placeholder="Enter delivery challan number, batch tracking remarks, or inspector notes..."
+                                    placeholder={regime && regime.mode !== "IN_GST" ? "Enter delivery note number, batch tracking remarks, or inspector notes..." : "Enter delivery challan number, batch tracking remarks, or inspector notes..."}
                                     value={receiveNotes}
                                     onChange={(e) => setReceiveNotes(e.target.value)}
                                     rows={2}
@@ -1299,7 +1304,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                     )}
                                     {selectedPO.vendorGstin && (
                                         <div className="text-xs font-mono mt-1">
-                                            GSTIN: {selectedPO.vendorGstin}
+                                            {taxIdLabel}: {selectedPO.vendorGstin}
                                         </div>
                                     )}
                                 </div>
@@ -1365,7 +1370,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                                         )}
                                                         {item.hsnSacCode && (
                                                             <div className="text-xs text-muted-foreground">
-                                                                HSN: {item.hsnSacCode}
+                                                                {codeLabel}: {item.hsnSacCode}
                                                             </div>
                                                         )}
                                                     </TableCell>

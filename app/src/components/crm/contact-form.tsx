@@ -129,6 +129,10 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
     // anything already chosen on the form is kept
     const { regime } = useTaxRegime()
     const [defaultsApplied, setDefaultsApplied] = useState(mode !== "create")
+    // Exemption reasons follow the business's own country: SEZ (and its LUT wording) is Indian
+    const businessInIndia = regime ? regime.mode === "IN_GST" : form.countryCode === "IN"
+    const exemptionReasons = businessInIndia ? TAX_EXEMPTION_REASONS : TAX_EXEMPTION_REASONS.filter((r) => r.id !== "SEZ_DEVELOPER")
+    const exemptionReason = exemptionReasons.some((r) => r.id === form.taxExemptionReason) ? form.taxExemptionReason : exemptionReasons[0].id
     if (!defaultsApplied && regime) {
         setDefaultsApplied(true)
         const home = COUNTRIES.find((c) => c.code === regime.countryCode)
@@ -227,7 +231,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
             ein: form.ein || null,
             tax_number: form.countryCode === "AU" ? (form.taxNumber?.trim() || null) : undefined,
             is_tax_exempt: form.isTaxExempt,
-            tax_exemption_reason: form.isTaxExempt ? form.taxExemptionReason : null,
+            tax_exemption_reason: form.isTaxExempt ? exemptionReason : null,
             tax_exemption_certificate: form.isTaxExempt ? form.taxExemptionCertificate : null,
             credit_limit: form.creditLimit ? parseFloat(form.creditLimit) : null,
             balance: 0,
@@ -555,7 +559,9 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                                             {form.isTaxExempt && <Badge variant="secondary" className="bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200">Exempt (0.00%)</Badge>}
                                         </div>
                                         <p className="text-xs text-muted-foreground">
-                                            Enable if this customer is statutorily exempt from GST / VAT (e.g., SEZ Developer, Government Body, or Export).
+                                            {businessInIndia
+                                                ? "Enable if this customer is statutorily exempt from GST / VAT (e.g., SEZ Developer, Government Body, or Export)."
+                                                : "Enable if this customer doesn't pay tax on what you sell them (e.g., a government body, a charity or an export)."}
                                         </p>
                                     </div>
                                     <Switch
@@ -570,14 +576,14 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                                         <div className="space-y-2">
                                             <Label htmlFor="taxExemptionReason">Exemption category / reason</Label>
                                             <Select
-                                                value={form.taxExemptionReason}
+                                                value={exemptionReason}
                                                 onValueChange={(v) => update("taxExemptionReason", v)}
                                             >
                                                 <SelectTrigger id="taxExemptionReason" className="bg-background">
                                                     <SelectValue placeholder="Select exemption reason" />
                                                 </SelectTrigger>
                                                 <SelectContent>
-                                                    {TAX_EXEMPTION_REASONS.map((r) => (
+                                                    {exemptionReasons.map((r) => (
                                                         <SelectItem key={r.id} value={r.id}>
                                                             {r.label}
                                                         </SelectItem>
@@ -587,13 +593,13 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                                         </div>
 
                                         <div className="space-y-2">
-                                            <Label htmlFor="taxExemptionCertificate">Certificate / LUT / registration ref</Label>
+                                            <Label htmlFor="taxExemptionCertificate">{businessInIndia ? "Certificate / LUT / registration ref" : "Certificate / registration ref"}</Label>
                                             <Input
                                                 id="taxExemptionCertificate"
                                                 className="bg-background"
                                                 value={form.taxExemptionCertificate}
                                                 onChange={(e) => update("taxExemptionCertificate", e.target.value)}
-                                                placeholder="Enter certificate, LUT or registration reference"
+                                                placeholder={businessInIndia ? "Enter certificate, LUT or registration reference" : "Enter certificate or registration reference"}
                                             />
                                         </div>
                                         <p className="col-span-2 text-xs text-emerald-800 dark:text-emerald-300">

@@ -417,7 +417,7 @@ export function QuoteForm({ initialData, onSave }: QuoteFormProps) {
                             <ChoiceGroup
                               label="Discount type"
                               value={form.discountType}
-                              options={[{ value: "PERCENT", label: "%", ariaLabel: "Percent" }, { value: "FIXED", label: getCurrencySymbol(regime?.currency || "INR"), ariaLabel: "Fixed amount" }] as const}
+                              options={[{ value: "PERCENT", label: "%", ariaLabel: "Percent" }, { value: "FIXED", label: regime?.currency ? getCurrencySymbol(regime.currency) : "Amt", ariaLabel: "Fixed amount" }] as const}
                               onChange={(dt) => update("discountType", dt)}
                               className="gap-1 flex-nowrap"
                               itemClassName="h-9 px-3"

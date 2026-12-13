@@ -87,7 +87,7 @@ export function TemplateCompact({ invoice }: TemplateProps) {
                                 <div className="flex justify-between text-[10px] text-slate-500">
                                     <span>
                                         {li.qty} x {formatCurrency(li.unit_price, invoice.currency_code)}
-                                        {li.hsn_sac && ` [HSN:${li.hsn_sac}]`}
+                                        {li.hsn_sac && (isSingle ? ` [Code: ${li.hsn_sac}]` : ` [HSN:${li.hsn_sac}]`)}
                                     </span>
                                     <span>{taxLabel} {li.is_exempt ? "0%" : `${li.cgst_percent + li.sgst_percent + li.igst_percent + (li.vat_percent || 0) || li.tax_percent}%`}</span>
                                 </div>

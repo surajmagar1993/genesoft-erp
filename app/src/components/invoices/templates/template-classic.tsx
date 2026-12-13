@@ -92,7 +92,7 @@ function IndiaLayout({ invoice, d }: { invoice: InvoiceDB; d: StandardInvoiceDat
                     <tr className={`border-b ${B}`}>
                         <th rowSpan={2} className={`w-6 border-r ${B} px-1 align-bottom text-left`}>#</th>
                         <th rowSpan={2} className={`border-r ${B} px-1.5 align-bottom text-left`}>Item &amp; Description</th>
-                        {showHsn && <th rowSpan={2} className={`w-16 border-r ${B} px-1 align-bottom text-left`}>HSN<br />/SAC</th>}
+                        {showHsn && <th rowSpan={2} className={`w-16 border-r ${B} px-1 align-bottom text-left`}>{d.isIndia ? <>HSN<br />/SAC</> : "Code"}</th>}
                         <th rowSpan={2} className={`w-16 border-r ${B} px-1 align-bottom text-right`}>Qty</th>
                         <th rowSpan={2} className={`w-20 border-r ${B} px-1 align-bottom text-right`}>Rate</th>
                         {taxCols.map((c) => <th key={c.key} colSpan={2} className={`border-r ${B} px-1 py-1 text-center`}>{c.label}</th>)}

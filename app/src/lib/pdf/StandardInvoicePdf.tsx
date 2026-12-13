@@ -79,7 +79,7 @@ function IndiaPdf({ invoice, d, logo }: { invoice: InvoiceDB; d: StandardInvoice
     const cols: Col[] = [
         { w: "4%", label: "#", cell: (l) => String(l.n) },
         { w: `${itemW}%`, label: "Item & Description", cell: () => "" },
-        ...(hasHsn ? [{ w: two ? "9%" : "10%", label: "HSN\n/SAC", cell: (l: StandardLine) => l.hsn }] : []),
+        ...(hasHsn ? [{ w: two ? "9%" : "10%", label: d.isIndia ? "HSN\n/SAC" : "Code", cell: (l: StandardLine) => l.hsn }] : []),
         { w: two ? "8%" : "9%", label: "Qty", align: "right", cell: (l) => `${fmtAmount(l.qty, cur)}${l.unit ? `\n${l.unit}` : ""}` },
         { w: two ? "10%" : "11%", label: "Rate", align: "right", cell: (l) => fmtAmount(l.rate, cur) },
         ...tax.flatMap((t) => [

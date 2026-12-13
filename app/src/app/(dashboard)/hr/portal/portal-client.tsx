@@ -66,6 +66,8 @@ interface PortalClientProps {
 
 export function PortalClient({ initialData, files = null }: PortalClientProps) {
     const { formatMoney, regime: moneyRegime } = useTaxRegime()
+    // Indian payroll parts show in India, or anywhere a payslip actually has an amount in them
+    const india = moneyRegime?.mode === "IN_GST"
     const appLocale = moneyRegime?.locale
     const [data, setData] = useState<EmployeePortalData>(initialData)
     const showFiles = !!files && (files.manager || data.employee.id === files.ownId)
@@ -944,10 +946,10 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                             <span className="text-muted-foreground">Basic salary</span>
                                             <span className="font-mono font-medium">{formatMoney(Number(selectedPayslip.basicSalary))}</span>
                                         </div>
-                                        <div className="flex justify-between">
+                                        {(india || Number(selectedPayslip.hra) > 0) && <div className="flex justify-between">
                                             <span className="text-muted-foreground">House Rent (HRA)</span>
                                             <span className="font-mono font-medium">{formatMoney(Number(selectedPayslip.hra))}</span>
-                                        </div>
+                                        </div>}
                                         <div className="flex justify-between">
                                             <span className="text-muted-foreground">Special allowance</span>
                                             <span className="font-mono font-medium">{formatMoney(Number(selectedPayslip.specialAllowance))}</span>
@@ -962,23 +964,23 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                 {/* Deductions */}
                                 <div className="p-3 border rounded-lg space-y-2">
                                     <p className="font-semibold text-rose-700 dark:text-rose-400 text-xs border-b pb-1">
-                                        Statutory deductions
+                                        {india ? "Statutory deductions" : "Deductions"}
                                     </p>
                                     <div className="space-y-1.5 text-xs">
-                                        <div className="flex justify-between">
+                                        {(india || Number(selectedPayslip.pfEmployee) > 0) && <div className="flex justify-between">
                                             <span className="text-muted-foreground">Provident Fund (PF)</span>
                                             <span className="font-mono font-medium">{formatMoney(Number(selectedPayslip.pfEmployee))}</span>
-                                        </div>
-                                        <div className="flex justify-between">
+                                        </div>}
+                                        {(india || Number(selectedPayslip.esiEmployee) > 0) && <div className="flex justify-between">
                                             <span className="text-muted-foreground">Employee ESI</span>
                                             <span className="font-mono font-medium">{formatMoney(Number(selectedPayslip.esiEmployee))}</span>
-                                        </div>
-                                        <div className="flex justify-between">
+                                        </div>}
+                                        {(india || Number(selectedPayslip.professionalTax) > 0) && <div className="flex justify-between">
                                             <span className="text-muted-foreground">Professional tax</span>
                                             <span className="font-mono font-medium">{formatMoney(Number(selectedPayslip.professionalTax))}</span>
-                                        </div>
+                                        </div>}
                                         <div className="flex justify-between">
-                                            <span className="text-muted-foreground">Income Tax (TDS)</span>
+                                            <span className="text-muted-foreground">{india ? "Income Tax (TDS)" : "Income tax withheld"}</span>
                                             <span className="font-mono font-medium">{formatMoney(Number(selectedPayslip.tdsDeduction))}</span>
                                         </div>
                                         <div className="pt-2 border-t flex justify-between font-semibold text-rose-700 dark:text-rose-400">

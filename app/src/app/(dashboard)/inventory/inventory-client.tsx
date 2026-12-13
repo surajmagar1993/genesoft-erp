@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { unwrap } from "@/lib/action-result"
 import { useState, useTransition, useEffect } from "react"
+import { useTaxRegime } from "@/hooks/use-tax-regime"
 import { useRouter } from "next/navigation"
 import { 
     Warehouse as WarehouseIcon, 
@@ -75,7 +76,7 @@ import {
 } from "@/app/actions/inventory"
 import { BatchSerialOverviewData } from "@/app/actions/batch-serial"
 import { BatchSerialTab } from "@/components/inventory/batch-serial-tab"
-import { formatCurrency, errorMessage } from "@/lib/utils"
+import { errorMessage } from "@/lib/utils"
 import { StockMovementType } from "@prisma/client"
 import { RequireRole } from "@/components/auth/role-context"
 import { PARKED_INVENTORY_TAB, PARKED_MODULES_ENABLED } from "@/lib/features"
@@ -90,6 +91,7 @@ interface InventoryClientProps {
 }
 
 export function InventoryClient({ initialData, initialReportsData, initialBatchSerialData, initialTab }: InventoryClientProps) {
+    const { formatMoney } = useTaxRegime()
     const router = useRouter()
     const [, startTransition] = useTransition()
     // ?tab=batch-serial falls back to stock levels while Batch & serial is switched off
@@ -566,7 +568,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-semibold tracking-tight">
-                            {formatCurrency(initialData.telemetry.totalValuation)}
+                            {formatMoney(initialData.telemetry.totalValuation)}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
                             <TrendingUp className="h-3 w-3 text-muted-foreground" />
@@ -817,10 +819,10 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                                 <div className="text-xs text-muted-foreground">Reorder at: {product.reorderPoint}</div>
                                             </TableCell>
                                             <TableCell className="text-right tabular-nums text-xs">
-                                                {formatCurrency(product.unitPrice)}
+                                                {formatMoney(product.unitPrice)}
                                             </TableCell>
                                             <TableCell className="text-right tabular-nums text-xs font-semibold">
-                                                {formatCurrency(product.totalValue)}
+                                                {formatMoney(product.totalValue)}
                                             </TableCell>
                                             <TableCell className="text-center">
                                                 {product.status === "IN_STOCK" && (
@@ -1124,10 +1126,10 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                                     +{deficit} {p.unit}
                                                 </TableCell>
                                                 <TableCell className="text-right tabular-nums text-xs">
-                                                    {formatCurrency(p.unitPrice)}
+                                                    {formatMoney(p.unitPrice)}
                                                 </TableCell>
                                                 <TableCell className="text-right tabular-nums text-xs font-semibold">
-                                                    {formatCurrency(estCost)}
+                                                    {formatMoney(estCost)}
                                                 </TableCell>
                                                 <TableCell className="text-right">
                                                     <Button 
@@ -1346,7 +1348,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                                     {product.stockQty.toLocaleString()} {product.unit}
                                                 </TableCell>
                                                 <TableCell className="text-right tabular-nums text-xs">
-                                                    {formatCurrency(product.unitPrice)}
+                                                    {formatMoney(product.unitPrice)}
                                                 </TableCell>
                                                 <TableCell className="text-right">
                                                     <div className="flex items-center justify-end gap-1.5">
@@ -1467,7 +1469,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                             </CardHeader>
                             <CardContent>
                                 <div className="text-2xl font-semibold tracking-tight">
-                                    {formatCurrency(reportsData.kpis.totalAssetCostValue)}
+                                    {formatMoney(reportsData.kpis.totalAssetCostValue)}
                                 </div>
                                 <p className="text-xs text-muted-foreground mt-1">
                                     Total purchase/cost basis across all facilities
@@ -1486,7 +1488,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                             </CardHeader>
                             <CardContent>
                                 <div className="text-2xl font-semibold tracking-tight">
-                                    {formatCurrency(reportsData.kpis.totalRetailValue)}
+                                    {formatMoney(reportsData.kpis.totalRetailValue)}
                                 </div>
                                 <p className="text-xs text-muted-foreground mt-1">
                                     Projected selling value of available on-hand stock
@@ -1506,7 +1508,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                             <CardContent>
                                 <div className="flex items-baseline gap-2">
                                     <span className="text-2xl font-semibold tracking-tight">
-                                        {formatCurrency(reportsData.kpis.potentialGrossProfit)}
+                                        {formatMoney(reportsData.kpis.potentialGrossProfit)}
                                     </span>
                                     <Badge variant="outline" className="text-xs font-semibold">
                                         {reportsData.kpis.grossMarginPercent}%
@@ -1696,20 +1698,20 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                                     {item.stockQty.toLocaleString()} {item.unit}
                                                 </TableCell>
                                                 <TableCell className="text-right tabular-nums text-xs text-muted-foreground">
-                                                    {formatCurrency(item.costPrice)}
+                                                    {formatMoney(item.costPrice)}
                                                 </TableCell>
                                                 <TableCell className="text-right tabular-nums text-xs font-semibold">
-                                                    {formatCurrency(item.totalCostValue)}
+                                                    {formatMoney(item.totalCostValue)}
                                                 </TableCell>
                                                 <TableCell className="text-right tabular-nums text-xs text-muted-foreground">
-                                                    {formatCurrency(item.sellingPrice)}
+                                                    {formatMoney(item.sellingPrice)}
                                                 </TableCell>
                                                 <TableCell className="text-right tabular-nums text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                                                    {formatCurrency(item.totalRetailValue)}
+                                                    {formatMoney(item.totalRetailValue)}
                                                 </TableCell>
                                                 <TableCell className="text-right tabular-nums text-xs">
                                                     <div className="font-semibold">
-                                                        {formatCurrency(item.potentialMarginAmount)}
+                                                        {formatMoney(item.potentialMarginAmount)}
                                                     </div>
                                                     <div className="text-xs text-muted-foreground">
                                                         {item.potentialMarginPercent}%

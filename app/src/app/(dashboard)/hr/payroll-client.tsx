@@ -77,6 +77,8 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
             else toast.error(res.error)
         })
     const { formatMoney } = useTaxRegime()
+    // HRA, conveyance, medical, PF, ESI and Professional Tax are Indian payroll parts
+    const india = initialData.isIndia
     const router = useRouter()
     const [isPending, startTransition] = useTransition()
     const [activeTab, setActiveTab] = useState<"payruns" | "slips" | "structures">("payruns")
@@ -685,14 +687,17 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                             </div>
                             <Button
                                 size="sm"
-                                onClick={() => setIsStructureModalOpen(true)}
+                                onClick={() => {
+                                    if (!india) { setStructBasicPct("100"); setStructSpecialPct("0") }
+                                    setIsStructureModalOpen(true)
+                                }}
                                 className="h-8 text-xs bg-emerald-700 hover:bg-emerald-800 text-white"
                             >
                                 <Plus className="h-3.5 w-3.5 mr-1" />
                                 New structure
                             </Button>
                         </CardHeader>
-                        <div className="flex flex-wrap items-end gap-2 border-t px-6 py-3 text-xs">
+                        {india && <div className="flex flex-wrap items-end gap-2 border-t px-6 py-3 text-xs">
                             <div className="space-y-1">
                                 <Label htmlFor="pf-ceiling" className="text-xs">PF wage ceiling</Label>
                                 <Input id="pf-ceiling" type="number" min={0} step="1" value={pfCeiling} onChange={(e) => setPfCeiling(e.target.value)} className="h-8 w-32 text-xs" />
@@ -701,7 +706,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                             <p className="text-muted-foreground max-w-md">
                                 PF (employee and employer) is worked out on basic pay up to this amount. The statutory ceiling is 15,000; enter 0 to use full basic pay.
                             </p>
-                        </div>
+                        </div>}
                         <CardContent className="p-0">
                             <div className="overflow-x-auto">
                                 <Table>
@@ -709,12 +714,14 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                                         <TableRow className="text-xs bg-muted/30">
                                             <TableHead>Code & name</TableHead>
                                             <TableHead className="text-center">Basic %</TableHead>
-                                            <TableHead className="text-center">HRA %</TableHead>
+                                            {india && <TableHead className="text-center">HRA %</TableHead>}
                                             <TableHead className="text-center">Special %</TableHead>
+                                            {india && <>
                                             <TableHead className="text-center">Conveyance / med</TableHead>
                                             <TableHead className="text-center">PF rate</TableHead>
                                             <TableHead className="text-center">ESI rate</TableHead>
                                             <TableHead className="text-center">Prof. tax</TableHead>
+                                            </>}
                                             <TableHead className="text-center">Staff count</TableHead>
                                             <TableHead className="text-center">Status</TableHead>
                                         </TableRow>
@@ -722,7 +729,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                                     <TableBody>
                                         {initialData.salaryStructures.length === 0 ? (
                                             <TableRow>
-                                                <TableCell colSpan={10} className="text-center py-8 text-muted-foreground text-xs">
+                                                <TableCell colSpan={india ? 10 : 5} className="text-center py-8 text-muted-foreground text-xs">
                                                     No salary structures configured yet. Click &quot;New Structure&quot; to create your first template.
                                                 </TableCell>
                                             </TableRow>
@@ -736,12 +743,13 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                                                     <TableCell className="text-center tabular-nums font-medium">
                                                         {struct.basicPercentage}%
                                                     </TableCell>
-                                                    <TableCell className="text-center tabular-nums">
+                                                    {india && <TableCell className="text-center tabular-nums">
                                                         {struct.hraPercentage}%
-                                                    </TableCell>
+                                                    </TableCell>}
                                                     <TableCell className="text-center tabular-nums">
                                                         {struct.specialAllowancePct}%
                                                     </TableCell>
+                                                    {india && <>
                                                     <TableCell className="text-center tabular-nums text-muted-foreground">
                                                         {formatMoney(Number(struct.conveyanceMonthly))} / {formatMoney(Number(struct.medicalMonthly))}
                                                     </TableCell>
@@ -754,6 +762,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                                                     <TableCell className="text-center tabular-nums">
                                                         {formatMoney(Number(struct.professionalTax))}
                                                     </TableCell>
+                                                    </>}
                                                     <TableCell className="text-center">
                                                         <Badge variant="secondary" className="font-mono text-xs">
                                                             {struct.employeeCount || 0}
@@ -1001,7 +1010,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                                         className="text-xs font-mono"
                                     />
                                 </div>
-                                <div className="space-y-1.5">
+                                {india && <div className="space-y-1.5">
                                     <Label className="text-xs font-medium">HRA % *</Label>
                                     <Input aria-label="HRA %"
                                         type="number"
@@ -1011,7 +1020,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                                         required
                                         className="text-xs font-mono"
                                     />
-                                </div>
+                                </div>}
                                 <div className="space-y-1.5">
                                     <Label className="text-xs font-medium">Special Allowance %</Label>
                                     <Input aria-label="Special Allowance %"
@@ -1026,7 +1035,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                             </div>
                         </div>
 
-                        <div className="border-t pt-3 space-y-3">
+                        {india && <div className="border-t pt-3 space-y-3">
                             <h4 className="text-xs font-semibold text-muted-foreground">
                                 Statutory deductions configuration
                             </h4>
@@ -1064,7 +1073,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                                     />
                                 </div>
                             </div>
-                        </div>
+                        </div>}
 
                         <DialogFooter className="pt-2">
                             <Button
@@ -1162,18 +1171,18 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                                                 <span>Basic salary</span>
                                                 <span className="tabular-nums">{formatMoney(selectedPayslip.slip.basicSalary)}</span>
                                             </div>
-                                            <div className="flex justify-between py-1">
+                                            {(india || selectedPayslip.slip.hra > 0) && <div className="flex justify-between py-1">
                                                 <span>House Rent Allowance (HRA)</span>
                                                 <span className="tabular-nums">{formatMoney(selectedPayslip.slip.hra)}</span>
-                                            </div>
-                                            <div className="flex justify-between py-1">
+                                            </div>}
+                                            {(india || selectedPayslip.slip.conveyance > 0) && <div className="flex justify-between py-1">
                                                 <span>Conveyance allowance</span>
                                                 <span className="tabular-nums">{formatMoney(selectedPayslip.slip.conveyance)}</span>
-                                            </div>
-                                            <div className="flex justify-between py-1">
+                                            </div>}
+                                            {(india || selectedPayslip.slip.medical > 0) && <div className="flex justify-between py-1">
                                                 <span>Medical allowance</span>
                                                 <span className="tabular-nums">{formatMoney(selectedPayslip.slip.medical)}</span>
-                                            </div>
+                                            </div>}
                                             <div className="flex justify-between py-1">
                                                 <span>Special allowance</span>
                                                 <span className="tabular-nums">{formatMoney(selectedPayslip.slip.specialAllowance)}</span>
@@ -1188,23 +1197,23 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                                     {/* Deductions */}
                                     <div className="border rounded-lg overflow-hidden">
                                         <div className="bg-red-50 dark:bg-red-950/40 p-2 font-semibold text-red-800 dark:text-red-300 border-b">
-                                            Statutory deductions
+                                            {india ? "Statutory deductions" : "Deductions"}
                                         </div>
                                         <div className="divide-y p-2 space-y-1.5">
-                                            <div className="flex justify-between py-1">
+                                            {(india || selectedPayslip.slip.pfEmployee > 0) && <div className="flex justify-between py-1">
                                                 <span>Provident Fund (PF)</span>
                                                 <span className="tabular-nums text-red-700 dark:text-red-400">-{formatMoney(selectedPayslip.slip.pfEmployee)}</span>
-                                            </div>
-                                            <div className="flex justify-between py-1">
+                                            </div>}
+                                            {(india || selectedPayslip.slip.esiEmployee > 0) && <div className="flex justify-between py-1">
                                                 <span>Employee State Insurance (ESI)</span>
                                                 <span className="tabular-nums text-red-700 dark:text-red-400">-{formatMoney(selectedPayslip.slip.esiEmployee)}</span>
-                                            </div>
-                                            <div className="flex justify-between py-1">
+                                            </div>}
+                                            {(india || selectedPayslip.slip.professionalTax > 0) && <div className="flex justify-between py-1">
                                                 <span>Professional Tax (PT)</span>
                                                 <span className="tabular-nums text-red-700 dark:text-red-400">-{formatMoney(selectedPayslip.slip.professionalTax)}</span>
-                                            </div>
+                                            </div>}
                                             <div className="flex justify-between py-1">
-                                                <span>TDS (Income Tax)</span>
+                                                <span>{india ? "TDS (Income Tax)" : "Income tax withheld"}</span>
                                                 <span className="tabular-nums text-red-700 dark:text-red-400">-{formatMoney(selectedPayslip.slip.tdsDeduction)}</span>
                                             </div>
                                             {selectedPayslip.slip.unpaidLeaveDeduction > 0 && (

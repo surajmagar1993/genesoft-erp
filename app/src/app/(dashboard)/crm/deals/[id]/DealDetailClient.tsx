@@ -16,7 +16,6 @@ import {
 import { toast } from "sonner"
 import type { Deal, DealStage, DealContactRow, DealCompanyRow } from "@/app/actions/crm/deals"
 import { updateDealStage, deleteDeal } from "@/app/actions/crm/deals"
-import { formatCurrency } from "@/lib/utils"
 import EntityTasks from "@/components/crm/EntityTasks"
 import EntityCommunications from "@/components/crm/EntityCommunications"
 import type { Task } from "@/app/actions/crm/tasks"
@@ -65,7 +64,7 @@ interface Props {
 }
 
 export default function DealDetailClient({ deal: initialDeal, contact, company, initialTasks, initialLogs }: Props) {
-    const { regime: moneyRegime } = useTaxRegime()
+    const { regime: moneyRegime, formatMoney } = useTaxRegime()
     const appLocale = moneyRegime?.locale
   const router = useRouter()
   const [deal, setDeal] = useState<Deal>(initialDeal)
@@ -127,7 +126,7 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
                 {currentStageInfo.label}
               </Badge>
               <span className="text-xl font-semibold text-primary ml-1">
-                {formatCurrency(dealValue)}
+                {formatMoney(dealValue)}
               </span>
             </div>
             <p className="text-sm text-muted-foreground mt-0.5">
@@ -239,7 +238,7 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs text-muted-foreground font-medium">Deal value</p>
-                <p className="text-2xl font-semibold mt-1 text-primary">{formatCurrency(dealValue)}</p>
+                <p className="text-2xl font-semibold mt-1 text-primary">{formatMoney(dealValue)}</p>
               </div>
               <DollarSign className="h-5 w-5 text-muted-foreground" />
             </div>
@@ -263,7 +262,7 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs text-muted-foreground font-medium">Weighted forecast</p>
-                <p className="text-2xl font-semibold mt-1 text-emerald-700 dark:text-emerald-400">{formatCurrency(weightedValue)}</p>
+                <p className="text-2xl font-semibold mt-1 text-emerald-700 dark:text-emerald-400">{formatMoney(weightedValue)}</p>
               </div>
               <Briefcase className="h-5 w-5 text-muted-foreground" />
             </div>

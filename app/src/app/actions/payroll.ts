@@ -117,6 +117,8 @@ export interface PayrollOverviewData {
     salaryStructures: SalaryStructureRecord[]
     /** PF is worked out on basic up to this amount (0 = full basic) */
     pfWageCeiling: number
+    /** Indian payroll parts (HRA, conveyance, medical, PF, ESI, Professional Tax) are shown only in India */
+    isIndia: boolean
     activeEmployees: {
         id: string
         displayName: string
@@ -296,6 +298,7 @@ export async function getPayrollOverview(month?: number, year?: number): Promise
         recentPayslips,
         salaryStructures,
         pfWageCeiling: await getPfWageCeiling(tenantId),
+        isIndia: (await getTenantTaxContext(tenantId)).regime.mode === "IN_GST",
         activeEmployees: (employeesRaw).map((e) => ({
             id: e.id,
             displayName: e.displayName,
@@ -330,6 +333,10 @@ export async function createSalaryStructure(data: {
 }) {
     const tenantId = await getTenantManagerId(MODULE)
     const defaults = await salaryDefaults(tenantId)
+    // HRA, conveyance, medical, PF, ESI and Professional Tax are Indian: outside India they stay at zero, whatever the form sent
+    if ((await getTenantTaxContext(tenantId)).regime.mode !== "IN_GST") {
+        data = { ...data, hraPercentage: undefined, conveyanceMonthly: undefined, medicalMonthly: undefined, pfEmployeeRate: undefined, pfEmployerRate: undefined, esiEmployeeRate: undefined, esiEmployerRate: undefined, professionalTax: undefined }
+    }
 
     const structure = await prisma.salaryStructure.create({
         data: {
