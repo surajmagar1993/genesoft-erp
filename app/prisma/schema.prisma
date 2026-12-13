@@ -1496,6 +1496,8 @@ model Employee {
   exitDate       DateTime?      @map("exit_date")
   status         EmployeeStatus @default(ACTIVE)
   employmentType EmploymentType @default(FULL_TIME) @map("employment_type")
+  /// Ordinary hours a week (Australia: part-time leave accrues by these over 38); null = not recorded
+  hoursPerWeek   Decimal?       @map("hours_per_week") @db.Decimal(4, 1)
 
   departmentId      String? @map("department_id") @db.Uuid
   designationId     String? @map("designation_id") @db.Uuid
@@ -1808,6 +1810,8 @@ enum EmploymentType {
   PART_TIME
   CONTRACT
   INTERN
+  /// Australia: no paid annual or personal leave
+  CASUAL
 }
 
 enum AttendanceStatus {
@@ -3029,6 +3033,8 @@ model PayrollRun {
   approvedAt   DateTime? @map("approved_at")
   approvedById String?   @map("approved_by_id") @db.Uuid
   paidAt       DateTime? @map("paid_at")
+  /// Australia: the day the super funds received this run's super guarantee (calendar day at UTC midnight)
+  superReceivedOn DateTime? @map("super_received_on")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -3079,6 +3085,10 @@ model Payslip {
 
   // Net payable
   netSalary Decimal @default(0.0) @map("net_salary") @db.Decimal(12, 2)
+
+  // Australia: employer super guarantee, paid on top of pay (not a deduction)
+  superRate   Decimal @default(0) @map("super_rate") @db.Decimal(5, 2)
+  superAmount Decimal @default(0) @map("super_amount") @db.Decimal(12, 2)
 
   // Employee Bank Snapshot
   bankName          String?   @map("bank_name")

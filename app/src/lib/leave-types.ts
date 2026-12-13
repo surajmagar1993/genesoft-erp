@@ -1,3 +1,4 @@
+import { auLeaveShare } from "@/lib/australia-payroll"
 import type { LeavePolicy } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import { countLeaveDays, leaveBalance, leaveYearOf, leaveYearRange, legacyTypeFor, parseLeaveDate, type WorkCalendar } from "@/lib/leave-days"
@@ -41,10 +42,19 @@ export const toLeaveTypeRow = (t: LeavePolicy, used = 0): LeaveTypeRow => ({
 
 /**
  * Starter leave types a business may add with one click (names only: allowances are the business's
- * own decision, so they start at 0 and are filled in on the leave type page).
+ * own decision, so they start at 0 and are filled in on the leave type page). Australia starts at the
+ * National Employment Standards minimums, built up each month and kept from year to year.
  */
-export function suggestedLeaveTypes(countryCode: string | null | undefined): { name: string; code: string; isPaid: boolean }[] {
+export function suggestedLeaveTypes(countryCode: string | null | undefined): { name: string; code: string; isPaid: boolean; yearlyDays?: number; accrual?: "MONTHLY"; carryForwardDays?: number }[] {
     const unpaid = { name: "Unpaid leave", code: "LOP", isPaid: false }
+    if (countryCode === "AU") {
+        // NES: unused annual and personal leave carries over (366, the most the leave type form takes, i.e. no practical limit)
+        return [
+            { name: "Annual leave", code: "AL", isPaid: true, yearlyDays: 20, accrual: "MONTHLY", carryForwardDays: 366 },
+            { name: "Personal/carer's leave", code: "PCL", isPaid: true, yearlyDays: 10, accrual: "MONTHLY", carryForwardDays: 366 },
+            unpaid,
+        ]
+    }
     if (countryCode === "IN") {
         return [{ name: "Casual leave", code: "CL", isPaid: true }, { name: "Sick leave", code: "SL", isPaid: true }, { name: "Earned leave", code: "EL", isPaid: true }, { ...unpaid, name: "Loss of pay" }]
     }
@@ -171,7 +181,7 @@ export async function leaveBalancesFor(
     const year = opts.year ?? leaveYearOf(today, startMonth)
     const [types, employees, leaves, adjustments] = await Promise.all([
         prisma.leavePolicy.findMany({ where: { tenantId, isActive: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
-        prisma.employee.findMany({ where: { tenantId, id: { in: employeeIds } }, select: { id: true, joiningDate: true } }),
+        prisma.employee.findMany({ where: { tenantId, id: { in: employeeIds } }, select: { id: true, joiningDate: true, employmentType: true, hoursPerWeek: true } }),
         // Up to the end of this leave year; earlier years feed carry forward
         prisma.leave.findMany({
             where: { tenantId, employeeId: { in: employeeIds }, leaveTypeId: { not: null }, status: { in: ["APPROVED", "PENDING"] }, startDate: { gte: leaveYearRange(year - 10, startMonth).start, lt: leaveYearRange(year, startMonth).end } },
@@ -181,12 +191,15 @@ export async function leaveBalancesFor(
             ? prisma.leaveAdjustment.findMany({ where: { tenantId, employeeId: { in: employeeIds }, leaveYear: { gte: year - 10, lte: year } }, select: { employeeId: true, leaveTypeId: true, leaveYear: true, days: true } })
             : Promise.resolve([]),
     ])
+    // Australia only: part-time staff accrue by ordinary hours over 38, casuals get no paid leave allowance
+    const australia = (await prisma.tenant.findUnique({ where: { id: tenantId }, select: { countryCode: true } }))?.countryCode === "AU"
     const balances = new Map<string, LeaveBalance[]>()
     for (const emp of employees) {
+        const share = australia ? auLeaveShare(emp.employmentType, emp.hoursPerWeek === null ? null : Number(emp.hoursPerWeek)) : 1
         balances.set(emp.id, types.map((t) => {
             const taken = leaves.filter((l) => l.employeeId === emp.id && l.leaveTypeId === t.id).map((l) => ({ year: leaveYearOf(l.startDate, startMonth), status: l.status, days: Number(l.days) }))
             const adj = adjustments.filter((x) => x.employeeId === emp.id && x.leaveTypeId === t.id).map((x) => ({ year: x.leaveYear, days: Number(x.days) }))
-            const f = leaveBalance({ yearlyDays: Number(t.yearlyDays), accrual: t.accrual, carryForwardDays: Number(t.carryForwardDays) }, year, { startMonth, joined: emp.joiningDate, today, trackedFrom: leaveYearOf(t.createdAt, startMonth), taken, adjustments: adj })
+            const f = leaveBalance({ yearlyDays: Number(t.yearlyDays) * (t.isPaid ? share : 1), accrual: t.accrual, carryForwardDays: Number(t.carryForwardDays) }, year, { startMonth, joined: emp.joiningDate, today, trackedFrom: leaveYearOf(t.createdAt, startMonth), taken, adjustments: adj })
             // A count-down only for paid types that give days (by allowance or by hand)
             const counts = withAllowances && t.isPaid && (Number(t.yearlyDays) > 0 || adj.length > 0 || f.carried > 0)
             const total = counts ? Math.max(0, f.carried + f.given + f.adjusted) : null

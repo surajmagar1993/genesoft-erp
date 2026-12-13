@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
+import { getTaxJurisdiction } from "@/lib/tax-jurisdiction"
 
 type Db = Prisma.TransactionClient | typeof prisma
 
@@ -39,17 +40,22 @@ export function employerContribution(slip: { basicSalary: number; totalGross: nu
     return { pf, esi, total: pf + esi }
 }
 
-/** Employer PF+ESI for a whole pay run, from its payslips and each employee's salary structure. */
+/** Employer cost for a whole pay run: PF+ESI from its payslips and each employee's salary structure, plus the
+ * Australian super guarantee saved on each payslip (0 elsewhere). */
 export async function payRunEmployerCost(tenantId: string, payrollRunId: string, db: Db = prisma): Promise<number> {
+    // Employer PF and ESI are Indian: elsewhere only the super saved on the payslips (Australia) counts
+    const tenant = await db.tenant.findUnique({ where: { id: tenantId }, select: { countryCode: true } })
+    const india = getTaxJurisdiction(tenant?.countryCode).mode === "IN_GST"
     const ceiling = await getPfWageCeiling(tenantId, db)
     const slips = await db.payslip.findMany({
         where: { tenantId, payrollRunId },
-        select: { basicSalary: true, totalGross: true, employee: { select: { salaryStructure: { select: { pfEmployerRate: true, esiEmployerRate: true } } } } },
+        select: { basicSalary: true, totalGross: true, superAmount: true, employee: { select: { salaryStructure: { select: { pfEmployerRate: true, esiEmployerRate: true } } } } },
     })
     const fallback = await db.salaryStructure.findFirst({ where: { tenantId, isActive: true }, select: { pfEmployerRate: true, esiEmployerRate: true } })
     return slips.reduce((sum, s) => {
         const r = s.employee?.salaryStructure ?? fallback
-        if (!r) return sum
+        sum += Number(s.superAmount)
+        if (!r || !india) return sum
         return sum + employerContribution({ basicSalary: Number(s.basicSalary), totalGross: Number(s.totalGross) }, { pfEmployerRate: Number(r.pfEmployerRate), esiEmployerRate: Number(r.esiEmployerRate) }, ceiling).total
     }, 0)
 }

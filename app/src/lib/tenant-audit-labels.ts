@@ -118,5 +118,6 @@ export const TENANT_ACTION_LABEL: Record<string, string> = {
     LEDGER_REBUILT: "Ledger rebuilt",
     PAYROLL_RUN_APPROVED: "Payroll approved",
     PAYROLL_RUN_PAID: "Payroll paid",
+    PAYROLL_SUPER_RECEIVED: "Super received by funds recorded",
     PAYROLL_RUN_DELETED: "Draft payroll deleted",
 }

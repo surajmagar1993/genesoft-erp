@@ -8,6 +8,8 @@ import { logTenantAudit } from "@/lib/tenant-audit"
 import { getTenantTaxContext } from "@/lib/tenant-tax"
 import { toActionResult, type ActionResult } from "@/lib/action-result"
 import { ESI_GROSS_LIMIT, getPfWageCeiling, pfWage } from "@/lib/payroll-rules"
+import { paydaySuperDue, superFor, superGuaranteeRate, superStatus, type SuperStatus } from "@/lib/australia-payroll"
+import { parseLeaveDate } from "@/lib/leave-days"
 import { workCalendar } from "@/lib/leave-types"
 import { getCurrentUser } from "@/lib/current-user"
 import { businessToday } from "@/lib/attendance"
@@ -64,6 +66,11 @@ export interface PayrollRunRecord {
     approvedAt: Date | null
     paidAt: Date | null
     createdAt: Date
+    /** Australia: the run's employer super, the day the funds must have it (payday super) and when they did */
+    superTotal: number
+    superDueOn: string | null
+    superReceivedOn: string | null
+    superStatus: SuperStatus
 }
 
 export interface PayslipRecord {
@@ -97,6 +104,9 @@ export interface PayslipRecord {
     otherDeductions: number
     totalDeductions: number
     netSalary: number
+    /** Australia: employer super guarantee on this payslip (not deducted from pay) */
+    superRate: number
+    superAmount: number
     bankName: string | null
     bankAccountNumber: string | null
     bankIfsc: string | null
@@ -119,6 +129,8 @@ export interface PayrollOverviewData {
     pfWageCeiling: number
     /** Indian payroll parts (HRA, conveyance, medical, PF, ESI, Professional Tax) are shown only in India */
     isIndia: boolean
+    /** Super guarantee and payday super are shown only in Australia */
+    isAustralia: boolean
     activeEmployees: {
         id: string
         displayName: string
@@ -197,8 +209,26 @@ export async function getPayrollOverview(month?: number, year?: number): Promise
         })
     ])
 
+    // Australia: each run's super, due 7 business days after payday (Monday to Friday, not the business's holidays)
+    const regime = (await getTenantTaxContext(tenantId)).regime
+    const isAustralia = regime.countryCode === "AU"
+    const superTotals = new Map<string, number>()
+    let holidays = new Set<string>()
+    if (isAustralia && payRunsRaw.length) {
+        const sums = await prisma.payslip.groupBy({ by: ["payrollRunId"], where: { tenantId, payrollRunId: { in: payRunsRaw.map((r) => r.id) } }, _sum: { superAmount: true } })
+        for (const x of sums) superTotals.set(x.payrollRunId, Number(x._sum.superAmount ?? 0))
+        const first = new Date(Math.min(...payRunsRaw.map((r) => r.payDate.getTime())))
+        const last = new Date(Math.max(...payRunsRaw.map((r) => r.payDate.getTime())) + 30 * 86_400_000)
+        holidays = new Set((await prisma.holiday.findMany({ where: { tenantId, isOptional: false, date: { gte: first, lte: last } }, select: { date: true } })).map((h) => h.date.toISOString().slice(0, 10)))
+    }
+    const { today } = await businessToday(tenantId)
+
     // Format pay runs
-    const payRuns: PayrollRunRecord[] = (payRunsRaw).map((r) => ({
+    const payRuns: PayrollRunRecord[] = (payRunsRaw).map((r) => {
+        const superTotal = superTotals.get(r.id) ?? 0
+        const superDueOn = isAustralia ? paydaySuperDue(r.payDate.toISOString().slice(0, 10), holidays) : null
+        const superReceivedOn = r.superReceivedOn ? r.superReceivedOn.toISOString().slice(0, 10) : null
+        return {
         id: r.id,
         runNumber: r.runNumber,
         periodMonth: r.periodMonth,
@@ -213,9 +243,13 @@ export async function getPayrollOverview(month?: number, year?: number): Promise
         paymentReference: r.paymentReference,
         notes: r.notes,
         approvedAt: r.approvedAt,
+        superTotal,
+        superDueOn,
+        superReceivedOn,
+        superStatus: superDueOn ? superStatus(superTotal, superDueOn, superReceivedOn, today) : "NONE",
         paidAt: r.paidAt,
         createdAt: r.createdAt
-    }))
+    }})
 
     // Format structures
     const salaryStructures: SalaryStructureRecord[] = (structuresRaw).map((s) => ({
@@ -271,6 +305,8 @@ export async function getPayrollOverview(month?: number, year?: number): Promise
         otherDeductions: Number(p.otherDeductions),
         totalDeductions: Number(p.totalDeductions),
         netSalary: Number(p.netSalary),
+        superRate: Number(p.superRate),
+        superAmount: Number(p.superAmount),
         bankName: p.bankName,
         bankAccountNumber: p.bankAccountNumber,
         bankIfsc: p.bankIfsc,
@@ -298,7 +334,8 @@ export async function getPayrollOverview(month?: number, year?: number): Promise
         recentPayslips,
         salaryStructures,
         pfWageCeiling: await getPfWageCeiling(tenantId),
-        isIndia: (await getTenantTaxContext(tenantId)).regime.mode === "IN_GST",
+        isIndia: regime.mode === "IN_GST",
+        isAustralia,
         activeEmployees: (employeesRaw).map((e) => ({
             id: e.id,
             displayName: e.displayName,
@@ -488,6 +525,11 @@ async function _generatePayRun(
     }
 
     const pfCeiling = await getPfWageCeiling(tenantId)
+    // Australia only: the employer's super guarantee on each payslip, at the rate for the month
+    const payrollRegime = (await getTenantTaxContext(tenantId)).regime
+    const superRate = payrollRegime.countryCode === "AU" ? superGuaranteeRate(monthEnd) : 0
+    // HRA, conveyance, medical, PF, ESI and Professional Tax are Indian: never applied elsewhere, whatever a structure holds
+    const india = payrollRegime.mode === "IN_GST"
     // The business's weekends and holidays over all these leaves, so a leave crossing month-end is split by working days
     // The month's weekends and holidays (marked absences on them aren't docked)
     const calendarAll = await workCalendar(tenantId, new Date(Date.UTC(periodYear, periodMonth - 1, 1)), new Date(Date.UTC(periodYear, periodMonth - 1, daysInMonth)))
@@ -597,24 +639,27 @@ async function _generatePayRun(
 
         // Earnings
         const basicSalary = Math.round(monthlyCtc * (Number(structure.basicPercentage) / 100))
-        const hra = Math.round(monthlyCtc * (Number(structure.hraPercentage) / 100))
-        const conveyance = Number(structure.conveyanceMonthly)
-        const medical = Number(structure.medicalMonthly)
+        const hra = india ? Math.round(monthlyCtc * (Number(structure.hraPercentage) / 100)) : 0
+        const conveyance = india ? Number(structure.conveyanceMonthly) : 0
+        const medical = india ? Number(structure.medicalMonthly) : 0
         const specialAllowance = Math.max(0, Math.round(monthlyCtc - (basicSalary + hra + conveyance + medical)))
         const bonus = 0
         const totalGross = basicSalary + hra + conveyance + medical + specialAllowance + bonus
 
         // Deductions
         // PF on basic up to the PF wage ceiling (Settings; 0 = full basic)
-        const pfEmployee = Math.round(pfWage(basicSalary, pfCeiling) * (Number(structure.pfEmployeeRate) / 100))
+        const pfEmployee = !india ? 0 : Math.round(pfWage(basicSalary, pfCeiling) * (Number(structure.pfEmployeeRate) / 100))
         // ESI applicable if gross <= 21,000 INR
-        const esiEmployee = totalGross <= ESI_GROSS_LIMIT ? Math.round(totalGross * (Number(structure.esiEmployeeRate) / 100)) : 0
-        const professionalTax = Number(structure.professionalTax)
+        const esiEmployee = india && totalGross <= ESI_GROSS_LIMIT ? Math.round(totalGross * (Number(structure.esiEmployeeRate) / 100)) : 0
+        const professionalTax = india ? Number(structure.professionalTax) : 0
         const tdsDeduction = Math.round(totalGross * (Number(structure.tdsPercentage) / 100))
         const otherDeductions = 0
 
         const totalDeductions = pfEmployee + esiEmployee + professionalTax + tdsDeduction + unpaidLeaveDeduction + otherDeductions
         const netSalary = Math.max(0, totalGross - totalDeductions)
+
+        // Super on the earnings actually paid this month (gross less unpaid days), on top of pay
+        const superAmount = superRate ? superFor(totalGross - unpaidLeaveDeduction, superRate) : 0
 
         totalGrossAccum += totalGross
         totalDeductionsAccum += totalDeductions
@@ -650,6 +695,8 @@ async function _generatePayRun(
             otherDeductions,
             totalDeductions,
             netSalary,
+            superRate,
+            superAmount,
             bankName: bank.bankName || null,
             bankAccountNumber: bank.accountNumber || null,
             bankIfsc: bank.ifscRoutingCode || null,
@@ -864,7 +911,9 @@ export async function getPayslipDetails(payslipId: string) {
             unpaidLeaveDeduction: Number(slip.unpaidLeaveDeduction),
             otherDeductions: Number(slip.otherDeductions),
             totalDeductions: Number(slip.totalDeductions),
-            netSalary: Number(slip.netSalary)
+            netSalary: Number(slip.netSalary),
+            superRate: Number(slip.superRate),
+            superAmount: Number(slip.superAmount)
         },
         company: {
             name: tenant?.name || "",
@@ -872,6 +921,36 @@ export async function getPayslipDetails(payslipId: string) {
             currency: tenant?.currencyCode || "INR"
         }
     }
+}
+
+/**
+ * Australia: records the day the super funds received a pay run's super guarantee (payday super), or clears it
+ * (null). Posts the payment from the bank to the Superannuation Payable account on that day.
+ */
+async function _recordSuperReceived(payRunId: string, receivedOn: string | null) {
+    const tenantId = await getTenantManagerId(MODULE)
+    if ((await getTenantTaxContext(tenantId)).regime.countryCode !== "AU") throw new Error("Super is recorded for businesses in Australia only")
+    const run = await prisma.payrollRun.findFirst({ where: { id: payRunId, tenantId }, select: { id: true, runNumber: true, status: true, payDate: true, superReceivedOn: true } })
+    if (!run) throw new Error("Payroll run not found")
+    if (run.status !== "APPROVED" && run.status !== "PAID") throw new Error("Approve the pay run before recording its super")
+    const day = receivedOn ? parseLeaveDate(receivedOn) : null
+    if (receivedOn && !day) throw new Error("Choose a valid date")
+    if (day) {
+        const { today } = await businessToday(tenantId)
+        if (receivedOn! > today) throw new Error("The date the funds received the super can't be in the future")
+        if (day < run.payDate) throw new Error("The funds can't receive the super before payday")
+    }
+    // The journal moves to the new day: both days must be open
+    await assertOpenPeriod(tenantId, day, run.superReceivedOn)
+    await prisma.payrollRun.updateMany({ where: { id: run.id, tenantId }, data: { superReceivedOn: day } })
+    await postToLedger(tenantId, { kind: "payrollRun", id: run.id })
+    revalidatePath("/hr")
+    await logTenantAudit(tenantId, "PAYROLL_SUPER_RECEIVED", { target: { type: "PAYROLL_RUN", id: run.id }, metadata: { runNumber: run.runNumber, receivedOn } })
+    return { success: true }
+}
+
+export async function recordSuperReceived(...args: Parameters<typeof _recordSuperReceived>) {
+    return toActionResult(() => _recordSuperReceived(...args))
 }
 
 /** Workspace admins set the PF wage ceiling (0 = PF on full basic). */

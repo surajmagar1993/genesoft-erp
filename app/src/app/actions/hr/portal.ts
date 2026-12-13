@@ -109,6 +109,9 @@ export interface PortalPayslipRecord {
     tdsDeduction: number
     totalDeductions: number
     netSalary: number
+    /** Australia: employer super on top of pay */
+    superRate: number
+    superAmount: number
     paymentDate: Date | null
     paymentMethod: string | null
 }
@@ -314,6 +317,8 @@ export async function getEmployeePortalData(overrideEmployeeId?: string): Promis
             tdsDeduction: Number(p.tdsDeduction),
             totalDeductions: Number(p.totalDeductions),
             netSalary: Number(p.netSalary),
+            superRate: Number(p.superRate),
+            superAmount: Number(p.superAmount),
             paymentDate: p.paymentDate,
             paymentMethod: p.paymentMethod
         }))

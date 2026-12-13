@@ -990,6 +990,12 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                     </div>
                                 </div>
                             </div>
+                            {Number(selectedPayslip.superAmount) > 0 && (
+                                <div className="p-3 border rounded-lg flex justify-between text-xs">
+                                    <span className="text-muted-foreground">Super paid by your employer ({Number(selectedPayslip.superRate)}%, not deducted)</span>
+                                    <span className="font-mono font-medium">{formatMoney(Number(selectedPayslip.superAmount))}</span>
+                                </div>
+                            )}
 
                             {/* Net Take-Home Callout */}
                             <div className="p-4 rounded-lg bg-primary/10 border border-primary/30 flex justify-between items-baseline">

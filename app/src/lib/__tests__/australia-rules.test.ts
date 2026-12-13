@@ -36,3 +36,36 @@ describe("ABN (QA AU-006..008)", () => {
         expect(abnProblem("01824753556")).toMatch(/isn't valid/)
     })
 })
+
+import { auLeaveShare, hoursPerWeekProblem, paydaySuperDue, superFor, superGuaranteeRate, superStatus } from "@/lib/australia-payroll"
+
+describe("Australian super and leave rules (QA AU-024 to AU-028)", () => {
+    it("super guarantee is 12% from 1 July 2025, in cents", () => {
+        expect(superGuaranteeRate("2026-07-31")).toBe(12)
+        expect(superGuaranteeRate("2025-06-30")).toBe(11.5)
+        expect(superFor(6000, 12)).toBe(720)
+        expect(superFor(1234.56, 12)).toBe(148.15)
+        expect(superFor(-5, 12)).toBe(0)
+    })
+
+    it("payday super is due 7 business days after payday, skipping weekends and holidays", () => {
+        expect(paydaySuperDue("2026-07-31")).toBe("2026-08-11") // Friday payday
+        expect(paydaySuperDue("2026-07-31", new Set(["2026-08-03"]))).toBe("2026-08-12")
+        expect(superStatus(720, "2026-08-11", null, "2026-08-11")).toBe("DUE")
+        expect(superStatus(720, "2026-08-11", null, "2026-08-12")).toBe("OVERDUE")
+        expect(superStatus(720, "2026-08-11", "2026-08-11", "2026-09-01")).toBe("ON_TIME")
+        expect(superStatus(720, "2026-08-11", "2026-08-12", "2026-09-01")).toBe("LATE")
+        expect(superStatus(0, "2026-08-11", null, "2026-09-01")).toBe("NONE")
+    })
+
+    it("leave accrues pro rata to 38 hours for part time, not at all for casuals", () => {
+        expect(auLeaveShare("FULL_TIME", null)).toBe(1)
+        expect(auLeaveShare("PART_TIME", 19)).toBe(0.5)
+        expect(auLeaveShare("CASUAL", 20)).toBe(0)
+        expect(hoursPerWeekProblem("PART_TIME", null)).toMatch(/part-time/)
+        expect(hoursPerWeekProblem("PART_TIME", 38)).toMatch(/under 38/)
+        expect(hoursPerWeekProblem("PART_TIME", 22.5)).toBeNull()
+        expect(hoursPerWeekProblem("FULL_TIME", null)).toBeNull()
+        expect(hoursPerWeekProblem("CASUAL", 0)).toMatch(/more than 0/)
+    })
+})

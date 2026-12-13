@@ -57,7 +57,8 @@ import {
     deletePayRun,
     createSalaryStructure,
     getPayslipDetails,
-    updatePfWageCeiling
+    updatePfWageCeiling,
+    recordSuperReceived
 } from "@/app/actions/payroll"
 import { RequireRole } from "@/components/auth/role-context"
 import { unwrap } from "@/lib/action-result"
@@ -79,6 +80,29 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
     const { formatMoney } = useTaxRegime()
     // HRA, conveyance, medical, PF, ESI and Professional Tax are Indian payroll parts
     const india = initialData.isIndia
+    // Australia: employer super on each payslip and payday super (funds must have it 7 business days after payday)
+    const australia = initialData.isAustralia
+    const [superRun, setSuperRun] = useState<PayrollRunRecord | null>(null)
+    const [superDate, setSuperDate] = useState("")
+    const day = (d: string) => format(new Date(`${d}T00:00:00`), "dd MMM yyyy")
+    const superText = (r: PayrollRunRecord) =>
+        r.superStatus === "ON_TIME" ? `Received ${day(r.superReceivedOn!)}, on time`
+            : r.superStatus === "LATE" ? `Received ${day(r.superReceivedOn!)}, late (due ${day(r.superDueOn!)})`
+            : r.superStatus === "OVERDUE" ? `Overdue: due ${day(r.superDueOn!)}`
+            : r.superStatus === "DUE" ? `Due by ${day(r.superDueOn!)}` : "—"
+    const saveSuper = (receivedOn: string | null) => {
+        if (!superRun) return
+        startTransition(async () => {
+            try {
+                unwrap(await recordSuperReceived(superRun.id, receivedOn))
+                toast.success(receivedOn ? `Super for ${superRun.runNumber} recorded` : `Super date cleared for ${superRun.runNumber}`)
+                setSuperRun(null)
+                router.refresh()
+            } catch (err) {
+                toast.error(errorMessage(err) || "Couldn't record the super")
+            }
+        })
+    }
     const router = useRouter()
     const [isPending, startTransition] = useTransition()
     const [activeTab, setActiveTab] = useState<"payruns" | "slips" | "structures">("payruns")
@@ -414,6 +438,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                                             <TableHead className="text-right">Total gross</TableHead>
                                             <TableHead className="text-right">Deductions</TableHead>
                                             <TableHead className="text-right">Net payout</TableHead>
+                                            {australia && <TableHead>Super guarantee</TableHead>}
                                             <TableHead className="text-center">Status</TableHead>
                                             <TableHead className="text-right">Actions</TableHead>
                                         </TableRow>
@@ -421,7 +446,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                                     <TableBody>
                                         {initialData.payRuns.length === 0 ? (
                                             <TableRow>
-                                                <TableCell colSpan={9} className="text-center py-8 text-muted-foreground text-xs">
+                                                <TableCell colSpan={australia ? 10 : 9} className="text-center py-8 text-muted-foreground text-xs">
                                                     No pay runs yet. Use Run monthly payroll to make the first one.
                                                 </TableCell>
                                             </TableRow>
@@ -451,6 +476,12 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                                                     <TableCell className="text-right tabular-nums font-semibold text-foreground">
                                                         {formatMoney(run.totalNetPay)}
                                                     </TableCell>
+                                                    {australia && (
+                                                        <TableCell>
+                                                            <div className="tabular-nums">{formatMoney(run.superTotal)}</div>
+                                                            <div className={run.superStatus === "OVERDUE" || run.superStatus === "LATE" ? "text-red-700 dark:text-red-400" : "text-muted-foreground"}>{superText(run)}</div>
+                                                        </TableCell>
+                                                    )}
                                                     <TableCell className="text-center">
                                                         {run.status === "DRAFT" && (
                                                             <Badge variant="outline" className="border-amber-400 text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/20 text-xs">
@@ -509,6 +540,20 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                                                                 </Button>
                                                             )}
 
+                                                            {australia && run.superTotal > 0 && (run.status === "APPROVED" || run.status === "PAID") && (
+                                                                <RequireRole min="MANAGER"><Button
+                                                                    size="sm"
+                                                                    variant="outline"
+                                                                    onClick={() => {
+                                                                        setSuperRun(run)
+                                                                        setSuperDate(run.superReceivedOn ?? format(new Date(), "yyyy-MM-dd"))
+                                                                    }}
+                                                                    disabled={isPending}
+                                                                    className="h-7 px-2 text-xs"
+                                                                >
+                                                                    {run.superReceivedOn ? "Change super date" : "Record super"}
+                                                                </Button></RequireRole>
+                                                            )}
                                                             <Button
                                                                 size="sm"
                                                                 variant="ghost"
@@ -887,6 +932,33 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
             </Dialog>
 
             {/* --- MODAL 2: DISBURSE / RECORD PAYMENT --- */}
+            {australia && (
+                <Dialog open={!!superRun} onOpenChange={(open) => { if (!open) setSuperRun(null) }}>
+                    <DialogContent className="sm:max-w-[440px]">
+                        <DialogHeader>
+                            <DialogTitle>Super received by the funds</DialogTitle>
+                            <DialogDescription className="text-xs">
+                                {superRun && <>{formatMoney(superRun.superTotal)} for {superRun.runNumber}. Under payday super the funds must receive it by {day(superRun.superDueOn!)} (7 business days after payday).</>}
+                            </DialogDescription>
+                        </DialogHeader>
+                        <form onSubmit={(e) => { e.preventDefault(); saveSuper(superDate) }} className="space-y-4">
+                            <div className="space-y-1.5">
+                                <Label htmlFor="super-received-on">Date the funds received it</Label>
+                                <Input id="super-received-on" type="date" value={superDate} max={format(new Date(), "yyyy-MM-dd")} onChange={(e) => setSuperDate(e.target.value)} required />
+                                <p className="text-xs text-muted-foreground">Books the payment from the bank to Superannuation Payable on this day.</p>
+                            </div>
+                            <DialogFooter className="flex-wrap gap-2">
+                                {superRun?.superReceivedOn && (
+                                    <Button type="button" variant="ghost" onClick={() => saveSuper(null)} disabled={isPending}>Clear date</Button>
+                                )}
+                                <Button type="button" variant="outline" onClick={() => setSuperRun(null)} disabled={isPending}>Cancel</Button>
+                                <Button type="submit" disabled={isPending || !superDate}>Save</Button>
+                            </DialogFooter>
+                        </form>
+                    </DialogContent>
+                </Dialog>
+            )}
+
             <Dialog open={isDisburseModalOpen} onOpenChange={setIsDisburseModalOpen}>
                 <DialogContent className="sm:max-w-[440px]">
                     <DialogHeader>
@@ -1229,6 +1301,13 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                                         </div>
                                     </div>
                                 </div>
+
+                                {selectedPayslip.slip.superAmount > 0 && (
+                                    <div className="flex justify-between border rounded-lg p-2">
+                                        <span>Super guarantee paid by the employer ({selectedPayslip.slip.superRate}%, not deducted)</span>
+                                        <span className="tabular-nums">{formatMoney(selectedPayslip.slip.superAmount)}</span>
+                                    </div>
+                                )}
 
                                 {/* Net Payable Banner */}
                                 <div className="p-4 bg-emerald-700 text-white rounded-lg flex flex-col sm:flex-row items-center justify-between gap-2 shadow-sm">

@@ -12,6 +12,7 @@ import { unwrap } from "@/lib/action-result"
 import { errorMessage } from "@/lib/utils"
 import { useTaxRegime } from "@/hooks/use-tax-regime"
 import { searchCountries } from "@/lib/country-search"
+import { hoursPerWeekProblem } from "@/lib/australia-payroll"
 import { AutoSuggestInput } from "@/components/ui/auto-suggest-input"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -37,9 +38,12 @@ export function EmployeeForm({
     const router = useRouter()
     const { regime } = useTaxRegime()
     const editing = !!employee
+    // Casual and ordinary hours are Australian (leave accrues by hours; casuals get no paid leave)
+    const australia = regime?.countryCode === "AU"
     const address = (employee?.address || {}) as { country?: string; state?: string; city?: string }
     const emergency = (employee?.emergencyContact || {}) as { name?: string; phone?: string }
     const [saving, setSaving] = useState(false)
+    const [hoursError, setHoursError] = useState<string | null>(null)
     const [f, setF] = useState({
         firstName: employee?.firstName ?? "",
         lastName: employee?.lastName ?? "",
@@ -50,6 +54,7 @@ export function EmployeeForm({
         status: (employee?.status ?? "ACTIVE") as EmployeeStatus,
         exitDate: employee?.exitDate ? new Date(employee.exitDate).toISOString().slice(0, 10) : "",
         employmentType: (employee?.employmentType ?? "FULL_TIME") as EmploymentType,
+        hoursPerWeek: employee?.hoursPerWeek != null ? String(employee.hoursPerWeek) : "",
         departmentId: employee?.departmentId ?? "",
         designationId: employee?.designationId ?? "",
         managerId: employee?.managerId ?? "",
@@ -73,6 +78,12 @@ export function EmployeeForm({
         e.preventDefault()
         if (!f.firstName.trim()) return toast.error("Enter the first name")
         if (!f.email.trim()) return toast.error("Enter the work email")
+        const hoursProblem = australia ? hoursPerWeekProblem(f.employmentType, f.hoursPerWeek.trim() ? Number(f.hoursPerWeek) : null) : null
+        setHoursError(hoursProblem)
+        if (hoursProblem) {
+            document.getElementById("emp-hours")?.focus()
+            return toast.error(hoursProblem)
+        }
         setSaving(true)
         try {
             const shared = {
@@ -85,6 +96,7 @@ export function EmployeeForm({
                 // Asked for (and kept) only while the person has left
                 exitDate: f.status === "RESIGNED" || f.status === "TERMINATED" ? f.exitDate || undefined : undefined,
                 employmentType: f.employmentType,
+                ...(australia ? { hoursPerWeek: f.hoursPerWeek.trim() ? Number(f.hoursPerWeek) : null } : {}),
                 country: f.country.trim() || undefined,
                 state: f.state.trim() || undefined,
                 city: f.city.trim() || undefined,
@@ -231,9 +243,20 @@ export function EmployeeForm({
                                     <SelectItem value="PART_TIME">Part time</SelectItem>
                                     <SelectItem value="CONTRACT">Contract</SelectItem>
                                     <SelectItem value="INTERN">Intern</SelectItem>
+                                    {(australia || f.employmentType === "CASUAL") && <SelectItem value="CASUAL">Casual</SelectItem>}
                                 </SelectContent>
                             </Select>
                         </div>
+                        {australia && (
+                            <div className="space-y-1.5">
+                                <Label htmlFor="emp-hours">Ordinary hours a week{f.employmentType === "PART_TIME" ? " *" : ""}</Label>
+                                <Input id="emp-hours" type="number" inputMode="decimal" min="0.5" max="80" step="0.5" value={f.hoursPerWeek} onChange={(e) => set({ hoursPerWeek: e.target.value })} aria-describedby={hoursError ? "emp-hours-error emp-hours-hint" : "emp-hours-hint"} aria-invalid={hoursError ? true : undefined} required={f.employmentType === "PART_TIME"} />
+                                {hoursError && <p id="emp-hours-error" className="text-xs text-destructive">{hoursError}</p>}
+                                <p id="emp-hours-hint" className="text-xs text-muted-foreground">
+                                    {f.employmentType === "CASUAL" ? "Casuals don't accrue paid annual or personal leave." : f.employmentType === "PART_TIME" ? "Annual and personal leave accrue pro rata to 38 hours." : "Full time is 38 hours a week."}
+                                </p>
+                            </div>
+                        )}
                         <div className="space-y-1.5">
                             <Label htmlFor="emp-status">Status</Label>
                             <Select value={f.status} onValueChange={(v) => set({ status: v as EmployeeStatus })}>

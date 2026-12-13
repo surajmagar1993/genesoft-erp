@@ -37,7 +37,7 @@ export type LedgerRole =
     | "OPENING_EQUITY" | "RETAINED_EARNINGS"
     | "SALES" | "SALES_RETURNS"
     | "COGS" | "PURCHASES" | "SALARIES" | "EMPLOYER_CONTRIBUTIONS"
-    | "DEPOSITS_HELD"
+    | "DEPOSITS_HELD" | "SUPER_PAYABLE" | "SUPER_EXPENSE"
 
 interface RoleSpec {
     type: AccountType
@@ -70,6 +70,8 @@ const ROLES: Record<LedgerRole, RoleSpec> = {
         type: "LIABILITY", codes: ["2410"],
         create: { code: "2410", name: () => "Payroll Deductions Payable", description: "PF, ESI, professional tax and tax withheld from pay" },
     },
+    // Australia: employer super guarantee owed to the employees' funds until they receive it (payday super)
+    SUPER_PAYABLE: { type: "LIABILITY", codes: ["2420"], create: { code: "2420", name: () => "Superannuation Payable", description: "Employer super guarantee owed to employees' super funds" } },
     DEPOSITS_HELD: {
         type: "LIABILITY", codes: ["2600"], nameMatch: /deposit/i,
         create: { code: "2600", name: () => "Security Deposits Held", description: "Rental deposits owed back to customers until refunded or kept" },
@@ -82,6 +84,7 @@ const ROLES: Record<LedgerRole, RoleSpec> = {
     PURCHASES: { type: "EXPENSE", codes: ["5150"], create: { code: "5150", name: () => "Purchases (Bills)", description: "Services and other purchases on supplier bills" } },
     SALARIES: { type: "EXPENSE", codes: ["5200"], create: { code: "5200", name: () => "Salaries & Wages", description: "Staff pay" } },
     EMPLOYER_CONTRIBUTIONS: { type: "EXPENSE", codes: ["5210"], create: { code: "5210", name: () => "Employer PF & ESI", description: "Employer's share of PF and ESI" } },
+    SUPER_EXPENSE: { type: "EXPENSE", codes: ["5220"], create: { code: "5220", name: () => "Superannuation Expense", description: "Employer super guarantee (Australia)" } },
 }
 
 type Tx = Prisma.TransactionClient
@@ -609,14 +612,15 @@ async function draftFor(tx: Tx, tenantId: string, src: LedgerSource): Promise<{ 
             const run = await tx.payrollRun.findFirst({
                 where: { id: src.id, tenantId },
                 select: {
-                    runNumber: true, status: true, periodYear: true, periodMonth: true, payDate: true, paidAt: true, totalGross: true, totalDeductions: true, totalNetPay: true,
-                    payslips: { select: { totalGross: true, unpaidLeaveDeduction: true, netSalary: true, totalDeductions: true } },
+                    runNumber: true, status: true, periodYear: true, periodMonth: true, payDate: true, paidAt: true, totalGross: true, totalDeductions: true, totalNetPay: true, superReceivedOn: true,
+                    payslips: { select: { totalGross: true, unpaidLeaveDeduction: true, netSalary: true, totalDeductions: true, superAmount: true } },
                 },
             })
             const accrualId = `payroll:${src.id}`
             const paidId = `payroll-paid:${src.id}`
+            const superId = `payroll-super:${src.id}`
             if (!run || !LIVE_PAYROLL.includes(run.status)) {
-                return [{ sourceType: "PAYROLL", sourceId: accrualId, draft: null }, { sourceType: "PAYROLL", sourceId: paidId, draft: null }]
+                return [{ sourceType: "PAYROLL", sourceId: accrualId, draft: null }, { sourceType: "PAYROLL", sourceId: paidId, draft: null }, { sourceType: "PAYROLL", sourceId: superId, draft: null }]
             }
             type Slip = { totalGross: unknown; unpaidLeaveDeduction: unknown; netSalary: unknown; totalDeductions: unknown }
             const slips: Slip[] = run.payslips
@@ -627,6 +631,8 @@ async function draftFor(tx: Tx, tenantId: string, src: LedgerSource): Promise<{ 
             const withheld = gross - unpaid - netPay
             const periodEnd = new Date(Date.UTC(run.periodYear, run.periodMonth, 0, 12))
             const employerCost = await payRunEmployerCost(tenantId, src.id, tx)
+            // Australian super guarantee (0 elsewhere): part of the employer cost, owed to the funds on its own account
+            const superDue = run.payslips.reduce((s, p) => s + n(p.superAmount), 0)
             const out: { sourceType: "PAYROLL"; sourceId: string; draft: DraftJournal | null }[] = [{
                 sourceType: "PAYROLL",
                 sourceId: accrualId,
@@ -640,8 +646,10 @@ async function draftFor(tx: Tx, tenantId: string, src: LedgerSource): Promise<{ 
                         { role: "SALARY_PAYABLE", credit: netPay },
                         { role: "PAYROLL_DEDUCTIONS", credit: withheld },
                         // Employer PF/ESI: a company cost, owed with the employee deductions
-                        { role: "EMPLOYER_CONTRIBUTIONS", debit: employerCost },
-                        { role: "PAYROLL_DEDUCTIONS", credit: employerCost },
+                        { role: "EMPLOYER_CONTRIBUTIONS", debit: employerCost - superDue },
+                        { role: "PAYROLL_DEDUCTIONS", credit: employerCost - superDue },
+                        { role: "SUPER_EXPENSE", debit: superDue },
+                        { role: "SUPER_PAYABLE", credit: superDue },
                     ],
                 },
             }]
@@ -655,6 +663,20 @@ async function draftFor(tx: Tx, tenantId: string, src: LedgerSource): Promise<{ 
                           narration: `Salaries paid for ${run.runNumber}`,
                           currencyCode: tenant.currencyCode,
                           lines: [{ role: "SALARY_PAYABLE", debit: netPay }, { role: "BANK", credit: netPay }],
+                      }
+                    : null,
+            })
+            // The super paid to the funds, on the day they received it
+            out.push({
+                sourceType: "PAYROLL",
+                sourceId: superId,
+                draft: run.superReceivedOn && superDue > 0
+                    ? {
+                          date: new Date(run.superReceivedOn.getTime() + 12 * 3_600_000),
+                          reference: run.runNumber,
+                          narration: `Super paid to funds for ${run.runNumber}`,
+                          currencyCode: tenant.currencyCode,
+                          lines: [{ role: "SUPER_PAYABLE", debit: superDue }, { role: "BANK", credit: superDue }],
                       }
                     : null,
             })
@@ -722,7 +744,7 @@ export async function rebuildLedger(tenantId: string): Promise<{ documents: numb
     })
     const known = new Set(sources.map((s) => s.id))
     for (const o of orphans) {
-        const rawId = (o.sourceId || "").replace(/^(credit-note-refund|credit-note|vendor-credit-refund|vendor-credit|rental-deposit|payroll-paid|payroll):/, "")
+        const rawId = (o.sourceId || "").replace(/^(credit-note-refund|credit-note|vendor-credit-refund|vendor-credit|rental-deposit|payroll-paid|payroll-super|payroll):/, "")
         if (rawId && !known.has(rawId)) {
             const kind = o.sourceId?.startsWith("rental-deposit:") ? "rentalDeposit"
                 : o.sourceId?.startsWith("vendor-credit-refund:") ? "vendorCreditRefund"

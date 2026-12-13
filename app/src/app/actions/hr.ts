@@ -10,6 +10,8 @@ import { nextSequence } from "@/lib/sequence"
 import { assertCanActForEmployee } from "@/lib/employee-access"
 import { createLeaveRequest } from "@/lib/leave-types"
 import { parseLeaveDate } from "@/lib/leave-days"
+import { getTenantTaxContext } from "@/lib/tenant-tax"
+import { hoursPerWeekProblem } from "@/lib/australia-payroll"
 import { businessToday, runningBreak, workedHours } from "@/lib/attendance"
 import { shiftFor } from "@/lib/shifts"
 import { shiftMarks } from "@/lib/shift-rules"
@@ -69,6 +71,7 @@ export interface EmployeeRecord {
     exitDate: Date | null
     status: EmployeeStatus
     employmentType: EmploymentType
+    hoursPerWeek: number | null
     departmentId: string | null
     departmentName?: string | null
     designationId: string | null
@@ -144,6 +147,8 @@ export interface CreateEmployeeInput {
     /** Last working day (YYYY-MM-DD), needed when the status is Resigned or Terminated */
     exitDate?: string
     employmentType?: EmploymentType
+    /** Australia: ordinary hours a week (needed for part time) */
+    hoursPerWeek?: number | null
     departmentId?: string
     designationId?: string
     managerId?: string
@@ -166,6 +171,8 @@ export interface UpdateEmployeeInput {
     /** Last working day (YYYY-MM-DD), needed when the status is Resigned or Terminated */
     exitDate?: string
     employmentType?: EmploymentType
+    /** Australia: ordinary hours a week (needed for part time); null clears it */
+    hoursPerWeek?: number | null
     /** null clears it */
     departmentId?: string | null
     designationId?: string | null
@@ -290,6 +297,7 @@ export async function getHROverview(selectedDateStr?: string): Promise<HROvervie
         exitDate: e.exitDate,
         status: e.status,
         employmentType: e.employmentType,
+        hoursPerWeek: e.hoursPerWeek === null ? null : Number(e.hoursPerWeek),
         departmentId: e.departmentId,
         departmentName: e.department?.name || null,
         designationId: e.designationId,
@@ -444,6 +452,23 @@ export async function getHROverview(selectedDateStr?: string): Promise<HROvervie
 
 const hasLeft = (s: string | null | undefined) => s === "RESIGNED" || s === "TERMINATED"
 
+const EMPLOYMENT_TYPES = ["FULL_TIME", "PART_TIME", "CONTRACT", "INTERN", "CASUAL"]
+/**
+ * Employment type and ordinary hours to save. Casual and the hours are Australian (leave accrual): other
+ * countries can't pick Casual and keep no hours.
+ */
+async function employmentFor(tenantId: string, type: string, hours: number | null | undefined): Promise<number | null> {
+    if (!EMPLOYMENT_TYPES.includes(type)) throw new Error("Choose an employment type")
+    const australia = (await getTenantTaxContext(tenantId)).regime.countryCode === "AU"
+    if (!australia) {
+        if (type === "CASUAL") throw new Error("Choose an employment type")
+        return null
+    }
+    const problem = hoursPerWeekProblem(type, hours)
+    if (problem) throw new Error(problem)
+    return hours ?? null
+}
+
 /**
  * The last working day to save: required when someone is newly set to Resigned or Terminated, kept for
  * people who already left (older records may have none), cleared when they are active again.
@@ -480,6 +505,7 @@ async function _createEmployee(data: CreateEmployeeInput) {
         ? `${data.firstName.trim()} ${data.lastName.trim()}`
         : data.firstName.trim()
 
+    const hoursPerWeek = await employmentFor(tenantId, data.employmentType || "FULL_TIME", data.hoursPerWeek)
     // One joining date for the record and the last-working-day check (none given = today)
     const { today } = await businessToday(tenantId)
     const joiningDate = parseLeaveDate(data.joiningDate ?? "") ?? dayDate(today)
@@ -502,6 +528,7 @@ async function _createEmployee(data: CreateEmployeeInput) {
             status: data.status || "ACTIVE",
             exitDate: exitDateFor(data.status || "ACTIVE", data.exitDate, null, true, joiningDate),
             employmentType: data.employmentType || "FULL_TIME",
+            hoursPerWeek,
             departmentId: data.departmentId || null,
             designationId: data.designationId || null,
             managerId: data.managerId || null,
@@ -564,6 +591,10 @@ async function _updateEmployee(employeeId: string, data: UpdateEmployeeInput) {
     }
     const exitDate = exitDateFor(data.status ?? existing.status, data.exitDate, existing.exitDate, data.status !== undefined && !hasLeft(existing.status), data.joiningDate ? parseLeaveDate(data.joiningDate) : existing.joiningDate)
     const existingEmergency = (existing.emergencyContact || {}) as { name?: string; phone?: string }
+    // Checked together whenever either changes (a part-timer needs their hours)
+    const hoursPerWeek = data.employmentType !== undefined || data.hoursPerWeek !== undefined
+        ? await employmentFor(tenantId, data.employmentType ?? existing.employmentType, data.hoursPerWeek !== undefined ? data.hoursPerWeek : existing.hoursPerWeek === null ? null : Number(existing.hoursPerWeek))
+        : undefined
 
     const firstName = data.firstName !== undefined ? data.firstName.trim() : existing.firstName
     const lastName = data.lastName !== undefined ? data.lastName.trim() : existing.lastName
@@ -588,6 +619,7 @@ async function _updateEmployee(employeeId: string, data: UpdateEmployeeInput) {
             status: data.status,
             exitDate,
             employmentType: data.employmentType,
+            hoursPerWeek,
             departmentId: data.departmentId === null ? null : data.departmentId,
             designationId: data.designationId === null ? null : data.designationId,
             managerId: data.managerId === null ? null : data.managerId,
