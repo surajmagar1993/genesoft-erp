@@ -255,6 +255,11 @@ export function resolveTaxRegime(
   }
 }
 
+/** Export to Tally is for Indian businesses only (Tally is Indian accounting software; owner decision 2026-12-13) */
+export function tallyExportAvailable(country?: string | null): boolean {
+  return getTaxJurisdiction(country).mode === "IN_GST"
+}
+
 /**
  * Checks if a specific finance tax route is applicable to the tenant.
  */

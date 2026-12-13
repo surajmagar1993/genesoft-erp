@@ -10,7 +10,8 @@ import { getTenantDefaults } from "@/lib/tenant-defaults"
 import { errorMessage } from "@/lib/utils";
 import type { Prisma } from "@prisma/client"
 import type { AddressJson } from "@/lib/json-types"
-import { phoneProblem, postcodeProblem } from "@/lib/phone"
+import { normalizePhone, phoneProblem, postcodeProblem } from "@/lib/phone"
+import { abnProblem, formatAbn } from "@/lib/australia-tax-engine"
 import { COUNTRIES } from "@/lib/constants/countries"
 
 /** Module access checked by the tenant helpers (src/lib/access.ts) */
@@ -204,6 +205,14 @@ function contactInputProblem(formData: Partial<Omit<Contact, "id" | "created_at"
   // One address: name@domain.tld, no spaces, a single @
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "Enter one valid email address (name@example.com)."
   return phoneProblem(formData.phone) || phoneProblem(formData.mobile) || postcodeProblem(address.zip ?? address.pincode ?? address.postalCode, country)
+    || (formData.country_code === "AU" ? abnProblem(formData.tax_number) : null)
+}
+
+/** The customer's tax number: an Australian customer's ABN is checked and saved as "51 824 753 556" */
+function taxNumberOf(formData: { tax_number?: string | null; country_code?: string | null }): string | null | undefined {
+  if (formData.tax_number === undefined) return undefined
+  const value = formData.tax_number?.trim() || null
+  return value && formData.country_code === "AU" ? formatAbn(value) : value
 }
 
 export async function createContact(
@@ -246,8 +255,8 @@ export async function createContact(
         lastName: formData.last_name || null,
         companyName: formData.company_name || null,
         email: formData.email || null,
-        phone: formData.phone || null,
-        mobile: formData.mobile || null,
+        phone: normalizePhone(formData.phone) || null,
+        mobile: normalizePhone(formData.mobile) || null,
         website: formData.website || null,
         customerGroup: formData.customer_group || "retail",
         paymentTerms: parseDefaultTerms(formData.payment_terms),
@@ -264,6 +273,7 @@ export async function createContact(
         vatNumberKsa: formData.vat_number_ksa || null,
         crNumber: formData.cr_number || null,
         ein: formData.ein || null,
+        taxNumber: taxNumberOf(formData) ?? null,
         isTaxExempt: Boolean(formData.is_tax_exempt),
         taxExemptionReason: formData.tax_exemption_reason || null,
         taxExemptionCertificate: formData.tax_exemption_certificate || null,
@@ -323,8 +333,8 @@ export async function updateContact(
         lastName: formData.last_name,
         companyName: formData.company_name,
         email: formData.email,
-        phone: formData.phone,
-        mobile: formData.mobile,
+        phone: normalizePhone(formData.phone),
+        mobile: normalizePhone(formData.mobile),
         website: formData.website,
         customerGroup: formData.customer_group,
         // Blank = back to the business default; left out = unchanged
@@ -342,6 +352,7 @@ export async function updateContact(
         vatNumberKsa: formData.vat_number_ksa,
         crNumber: formData.cr_number,
         ein: formData.ein,
+        taxNumber: taxNumberOf(formData),
         isTaxExempt: formData.is_tax_exempt !== undefined ? Boolean(formData.is_tax_exempt) : undefined,
         taxExemptionReason: formData.tax_exemption_reason,
         taxExemptionCertificate: formData.tax_exemption_certificate,

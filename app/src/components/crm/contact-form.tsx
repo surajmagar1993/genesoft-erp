@@ -19,6 +19,7 @@ import { Switch } from "@/components/ui/switch"
 import { AutoSuggestInput } from "@/components/ui/auto-suggest-input"
 import { DialCodeSelect } from "@/components/dial-code-select"
 import { phoneProblem, postcodeProblem } from "@/lib/phone"
+import { abnProblem } from "@/lib/australia-tax-engine"
 import { placeForPin } from "@/lib/pin-fill"
 import { searchCountries } from "@/lib/country-search"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -50,6 +51,8 @@ export interface ContactFormData {
     trn: string
     tradeLicense: string
     vatNumberKsa: string
+    /** Tax number for countries without their own field above: an Australian customer's ABN */
+    taxNumber?: string
     crNumber: string
     ein: string
     currencyCode: string
@@ -140,6 +143,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
     }
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [saveError, setSaveError] = useState<string | null>(null)
+    const [taxNumberError, setTaxNumberError] = useState<string | null>(null)
 
     const update = (key: keyof ContactFormData, value: string) =>
         setForm((prev) => ({ ...prev, [key]: value }))
@@ -187,6 +191,14 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
             setIsSubmitting(false)
             return
         }
+        const abnError = form.countryCode === "AU" ? abnProblem(form.taxNumber) : null
+        if (abnError) {
+            setTaxNumberError(abnError)
+            document.getElementById("taxNumber")?.focus()
+            toast.error(abnError)
+            setIsSubmitting(false)
+            return
+        }
 
         const payload = {
             display_name: computedDisplayName,
@@ -213,6 +225,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
             vat_number_ksa: form.vatNumberKsa || null,
             cr_number: form.crNumber || null,
             ein: form.ein || null,
+            tax_number: form.countryCode === "AU" ? (form.taxNumber?.trim() || null) : undefined,
             is_tax_exempt: form.isTaxExempt,
             tax_exemption_reason: form.isTaxExempt ? form.taxExemptionReason : null,
             tax_exemption_certificate: form.isTaxExempt ? form.taxExemptionCertificate : null,
@@ -507,7 +520,26 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                                     </>
                                 )}
 
-                                {form.countryCode !== "IN" && form.countryCode !== "AE" && form.countryCode !== "SA" && form.countryCode !== "US" && (
+                                {form.countryCode === "AU" && (
+                                    <div className="space-y-2">
+                                        <Label htmlFor="taxNumber">ABN</Label>
+                                        <Input
+                                            id="taxNumber"
+                                            value={form.taxNumber ?? ""}
+                                            onChange={(e) => { update("taxNumber", e.target.value); setTaxNumberError(null) }}
+                                            placeholder="Enter 11-digit ABN"
+                                            inputMode="numeric"
+                                            className="font-mono"
+                                            aria-invalid={taxNumberError ? true : undefined}
+                                            aria-describedby={taxNumberError ? "taxNumber-error" : "taxNumber-hint"}
+                                        />
+                                        {taxNumberError
+                                            ? <p id="taxNumber-error" className="text-xs text-destructive">{taxNumberError}</p>
+                                            : <p id="taxNumber-hint" className="text-xs text-muted-foreground">Checked with the ATO&apos;s ABN rule when you save.</p>}
+                                    </div>
+                                )}
+
+                                {form.countryCode !== "IN" && form.countryCode !== "AE" && form.countryCode !== "SA" && form.countryCode !== "US" && form.countryCode !== "AU" && (
                                     <div className="col-span-2 text-sm text-muted-foreground p-4 bg-muted/50 rounded-lg text-center">
                                         Generic tax validation applies for this region. Please add notes for specific IDs.
                                     </div>

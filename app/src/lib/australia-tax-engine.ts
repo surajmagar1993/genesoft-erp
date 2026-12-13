@@ -436,3 +436,19 @@ export function formatAustralianBasCsv(report: AustralianBasReport): string {
 
   return lines.join("\n")
 }
+
+/** For forms: null when the ABN is empty or valid, else a message to show (Australian businesses only) */
+export function abnProblem(value?: string | null): string | null {
+  const v = (value ?? "").trim()
+  if (!v) return null
+  const clean = v.replace(/[\s-]/g, "")
+  if (!/^\d+$/.test(clean)) return "An ABN has digits only."
+  if (clean.length !== 11) return `An ABN has 11 digits (this one has ${clean.length}).`
+  return validateAustralianAbn(clean).isValid ? null : "This ABN isn't valid. Check it on ABN Lookup (abr.business.gov.au)."
+}
+
+/** A valid ABN in the usual "51 824 753 556" form; anything else is returned as typed */
+export function formatAbn(value?: string | null): string {
+  const r = validateAustralianAbn(value)
+  return r.isValid ? r.formattedAbn : (value ?? "").trim()
+}

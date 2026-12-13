@@ -27,7 +27,7 @@ import { recordContactTransaction } from "@/lib/contact-ledger"
 import { mapPrismaInvoiceToDB } from "@/lib/invoice-mapper"
 import { syncLedgerIn } from "@/lib/ledger"
 import { syncInvoiceStock } from "@/lib/stock"
-import { nextInvoiceNumber } from "@/lib/invoice-number"
+import { auNumberForInvoiceDate, nextInvoiceNumber } from "@/lib/invoice-number"
 import { planLimitError } from "@/lib/plan-limits"
 import { assertCreditLimit } from "@/lib/credit-limit"
 import { issueRentalInvoice } from "@/lib/rental-invoices"
@@ -419,11 +419,16 @@ export async function createInvoice(
     const resolved = resolveInvoiceStatus({ requested: payload.status, isProforma: payload.type === "PROFORMA" })
     if ("error" in resolved) return { id: null, error: resolved.error }
     payload = { ...payload, status: resolved.status as InvoiceStatus }
-    const numberWasGiven = Boolean(payload.invoice_number?.trim())
+    // Australia: an automatic number from another financial year than the invoice date is redone for that date
+    const auNumber = payload.invoice_number?.trim()
+      ? await auNumberForInvoiceDate(tenantId, payload.type === "PROFORMA" ? "PROFORMA" : "TAX_INVOICE", payload.invoice_number, payload.invoice_date)
+      : null
+    if (auNumber) payload = { ...payload, invoice_number: auNumber }
+    const numberWasGiven = Boolean(payload.invoice_number?.trim()) && !auNumber
 
     // No number given: the next one in the business's sequence (never a made-up one)
     if (!payload.invoice_number?.trim()) {
-      payload = { ...payload, invoice_number: await nextInvoiceNumber(tenantId, payload.type === "PROFORMA" ? "PROFORMA" : "TAX_INVOICE") }
+      payload = { ...payload, invoice_number: await nextInvoiceNumber(tenantId, payload.type === "PROFORMA" ? "PROFORMA" : "TAX_INVOICE", new Date(), payload.invoice_date || undefined) }
     }
     if (payload.contact_id && !(await prisma.contact.count({ where: { id: payload.contact_id, tenantId } }))) {
       return { id: null, error: "Customer not found" }
@@ -575,7 +580,7 @@ export async function createInvoice(
         if ((err as { code?: unknown }).code !== "P2002") throw err
         if (numberWasGiven) return { id: null, error: `Invoice number ${payload.invoice_number} is already used. Choose another number.` }
         if (attempt >= 4) throw err
-        payload = { ...payload, invoice_number: await nextInvoiceNumber(tenantId, isProforma ? "PROFORMA" : "TAX_INVOICE") }
+        payload = { ...payload, invoice_number: await nextInvoiceNumber(tenantId, isProforma ? "PROFORMA" : "TAX_INVOICE", new Date(), payload.invoice_date || undefined) }
       }
     }
 

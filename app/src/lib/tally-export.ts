@@ -93,6 +93,7 @@ export async function buildTallyExport(tenantId: string, from: string, to: strin
         prisma.tallyLedgerName.findMany({ where: { tenantId }, select: { sourceId: true, name: true }, orderBy: { createdAt: "asc" } }),
     ])
     const india = tax.regime.mode === "IN_GST"
+    if (!india) throw new Error("Export to Tally is available for businesses in India only.")
 
     const accountById = new Map(accounts.map((a) => [a.id, a]))
     // A bank account's ledger: an asset is a bank, a liability (credit card, overdraft) an overdraft in Tally

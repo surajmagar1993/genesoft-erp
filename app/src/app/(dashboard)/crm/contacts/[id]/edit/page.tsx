@@ -59,6 +59,7 @@ export default async function EditContactPage({ params }: { params: Promise<{ id
         vatNumberKsa: data.vat_number_ksa ?? "",
         crNumber: data.cr_number ?? "",
         ein: data.ein ?? "",
+        taxNumber: data.tax_number ?? "",
         creditLimit: String(data.credit_limit ?? ""),
         billingStreet: billingAdd.street ?? "",
         billingCity: billingAdd.city ?? "",

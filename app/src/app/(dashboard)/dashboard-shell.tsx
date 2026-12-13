@@ -95,7 +95,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { NotificationsDropdown } from '@/components/notifications-dropdown'
 import Script from "next/script"
-import { getTaxJurisdiction, isTaxRouteApplicable } from "@/lib/tax-jurisdiction"
+import { getTaxJurisdiction, isTaxRouteApplicable, tallyExportAvailable } from "@/lib/tax-jurisdiction"
 import { COMPLIANCE_MODULES_ENABLED, isComplianceRoute, PARKED_MODULES_ENABLED, isParkedRoute } from "@/lib/features"
 import { getAnnouncement } from "@/app/actions/announcement"
 
@@ -274,6 +274,7 @@ function visibleNavigation({ access, accessLoaded, planModules, countryCode, mul
         }
         if (group.label === "Finance") {
             const items = group.items.filter((item) => {
+                if (item.href === "/finance/tally") return tallyExportAvailable(countryCode)
                 if (STATUTORY_TAX_ROUTES.includes(item.href)) {
                     return isTaxRouteApplicable(item.href, countryCode, multiJurisdiction)
                 }

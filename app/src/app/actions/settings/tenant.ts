@@ -1,5 +1,6 @@
 "use server"
 
+import { abnProblem, formatAbn } from "@/lib/australia-tax-engine"
 import { patchTenantSettings } from "@/lib/tenant-settings-lock"
 import { fromRow, toRow } from "@/lib/pg-row"
 import { prisma } from "@/lib/prisma"
@@ -94,6 +95,16 @@ export async function updateTenantSettings(data: Partial<TenantSettings>): Promi
 
     if (!tenantId) {
       return { success: false, error: "Authentication required or tenant not identified." }
+    }
+
+    // An Australian business's ABN is checked and saved as "51 824 753 556"; other countries' tax IDs are kept as typed
+    if (data.gstin?.trim()) {
+      const country = data.country_code ?? (await prisma.tenant.findUnique({ where: { id: tenantId }, select: { countryCode: true } }))?.countryCode
+      if (country === "AU") {
+        const problem = abnProblem(data.gstin)
+        if (problem) return { success: false, error: problem }
+        data = { ...data, gstin: formatAbn(data.gstin) }
+      }
     }
 
     const payload: Record<string, unknown> = {}

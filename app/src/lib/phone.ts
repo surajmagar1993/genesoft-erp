@@ -1,4 +1,4 @@
-import { isPossiblePhoneNumber } from "libphonenumber-js"
+import { isPossiblePhoneNumber, parsePhoneNumberFromString } from "libphonenumber-js"
 import { postcodeValidator, postcodeValidatorExistsForCountry } from "postcode-validator"
 
 /**
@@ -22,4 +22,16 @@ export function postcodeProblem(postcode: string | null | undefined, countryCode
     const country = (countryCode ?? "").trim().toUpperCase()
     if (!value || country.length !== 2 || !postcodeValidatorExistsForCountry(country)) return null
     return postcodeValidator(value, country) ? null : `${value} isn't a valid ${country === "IN" ? "PIN code" : "postcode"} for this country.`
+}
+
+/**
+ * Australian numbers (+61) are saved without the domestic 0 that people often
+ * type after the country code: "+61 0491 570 006" → "+61 491 570 006",
+ * "+61 (03) 5550 1234" → "+61 3 5550 1234". Every other country is kept exactly as typed.
+ */
+export function normalizePhone(phone: string | null | undefined): string | null | undefined {
+    const value = (phone ?? "").trim()
+    if (!value.startsWith("+61")) return phone
+    const parsed = parsePhoneNumberFromString(value)
+    return parsed && parsed.countryCallingCode === "61" && parsed.isPossible() ? parsed.formatInternational() : phone
 }

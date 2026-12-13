@@ -34,11 +34,14 @@ import {
   computeInvoiceGstSummary,
   invoiceDiscountFraction,
   isValidGstin,
+  roundMoney,
   TAX_EXEMPTION_REASONS,
 } from "@/lib/gst-engine"
 import type { DocumentProduct } from "@/app/actions/sales/products"
 import type { Contact } from "@/app/actions/crm/contacts"
 import { toast } from "sonner"
+import { abnProblem } from "@/lib/australia-tax-engine"
+import { Switch } from "@/components/ui/switch"
 
 /* ── Types ─────────────────────────────────────────────────────────────────── */
 export interface InvoiceLineItem {
@@ -172,6 +175,8 @@ export interface InvoiceTaxRegime {
   /** Defaults for new invoices, from Settings */
   supplierState?: string
   supplierTaxId?: string
+  /** The business's country (AU: ABNs are checked) */
+  countryCode?: string
   /** From Sales → Invoices → Templates */
   defaultNotes?: string
   defaultTerms?: string
@@ -282,9 +287,11 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
   )
 
   /* ── GSTIN validation ────────────────────────────────────────────────────── */
-  // Only Indian GSTINs have a fixed format to check
-  const supplierGstinValid = !isIndia || isValidGstin(form.supplierGstin)
-  const customerGstinValid = !isIndia || isValidGstin(form.customerGstin)
+  // Indian GSTINs and Australian ABNs have a fixed format to check; other countries' IDs are kept as typed
+  const isAustralia = regime.countryCode === "AU"
+  const taxIdValid = (v: string) => (isIndia ? isValidGstin(v) : isAustralia ? !abnProblem(v) : true)
+  const supplierGstinValid = taxIdValid(form.supplierGstin)
+  const customerGstinValid = taxIdValid(form.customerGstin)
 
   /* ── Line Item CRUD ──────────────────────────────────────────────────────── */
   const addLineItem = () => {
@@ -317,11 +324,23 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
     update("lineItems", form.lineItems.filter((li) => li.id !== id))
   }
 
+  /* ── Australia: prices typed with GST included ───────────────────────────── */
+  // The form keeps what was typed; the saved unit price is before GST, so totals, PDF and books work as for any invoice.
+  // shortcut: unit prices are kept to the cent, so a line of several units can end 1 cent off the typed total (the summary shows the real one); store prices to 4 decimals if that matters.
+  const [pricesIncludeTax, setPricesIncludeTax] = useState(false)
+  const netLineItems = useMemo(
+    () =>
+      isAustralia && pricesIncludeTax
+        ? form.lineItems.map((li) => ({ ...li, unitPrice: roundMoney(li.unitPrice / (1 + (form.isTaxExempt ? 0 : li.gstRate) / 100)) }))
+        : form.lineItems,
+    [isAustralia, pricesIncludeTax, form.lineItems, form.isTaxExempt]
+  )
+
   /* ── Totals (with GST & Tax Exemption) ─────────────────────────────────── */
   const gstSummary = useMemo(
     () =>
       computeInvoiceGstSummary(
-        form.lineItems.map((li) => ({
+        netLineItems.map((li) => ({
           qty: li.qty,
           unitPrice: li.unitPrice,
           discount: li.discount,
@@ -338,7 +357,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
           taxExemptionCertificate: form.taxExemptionCertificate,
         }
       ),
-    [form.lineItems, supplyType, form.discount, form.discountType, form.isTaxExempt, form.taxExemptionReason, form.taxExemptionCertificate]
+    [netLineItems, supplyType, form.discount, form.discountType, form.isTaxExempt, form.taxExemptionReason, form.taxExemptionCertificate]
   )
 
   const [saving, setSaving] = useState(false)
@@ -360,7 +379,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
     }
     setSaving(true)
     // Buttons stay off after a successful save, while the page moves to the saved document
-        onSave({ ...form }, { send }).then((ok) => { if (!ok) setSaving(false) }, () => setSaving(false))
+        onSave({ ...form, lineItems: netLineItems }, { send }).then((ok) => { if (!ok) setSaving(false) }, () => setSaving(false))
   }
 
   const sendHint = form.customerEmail.trim() ? undefined : "Add the customer's email to send"
@@ -636,6 +655,9 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                   {form.supplierGstin && !supplierGstinValid && (
                     <p className="text-xs text-red-700 dark:text-red-400">Invalid {regime.taxIdLabel} format</p>
                   )}
+                  {isAustralia && form.type !== "PROFORMA" && !form.supplierGstin.trim() && (
+                    <p className="text-xs text-red-700 dark:text-red-400">An Australian tax invoice must show your ABN. Add it here or in Settings → Company profile.</p>
+                  )}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="customerGstin">Customer {regime.taxIdLabel}</Label>
@@ -732,6 +754,15 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                 <Plus className="h-4 w-4 mr-1" /> Add Item
               </Button>
             </div>
+            {isAustralia && (
+              <div className="flex items-center gap-2">
+                <Switch id="pricesIncludeTax" checked={pricesIncludeTax} onCheckedChange={setPricesIncludeTax} aria-describedby="pricesIncludeTax-hint" />
+                <Label htmlFor="pricesIncludeTax">Prices include {taxLabel}</Label>
+                <span id="pricesIncludeTax-hint" className="text-xs text-muted-foreground">
+                  {pricesIncludeTax ? `Type each unit price with ${taxLabel}; the invoice shows it before ${taxLabel} plus the ${taxLabel}.` : `Unit prices are before ${taxLabel}.`}
+                </span>
+              </div>
+            )}
 
             {form.lineItems.length === 0 ? (
               <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-10 text-center">
@@ -744,13 +775,13 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
               </div>
             ) : (
               <div className="space-y-3">
-                {form.lineItems.map((item) => {
+                {form.lineItems.map((item, index) => {
                   const gst = computeLineItemGst(
                     item.qty,
-                    item.unitPrice,
+                    netLineItems[index].unitPrice,
                     form.isTaxExempt ? 0 : item.gstRate,
                     supplyType,
-                    invoiceDiscountFraction(form.lineItems, form.discount, form.discountType),
+                    invoiceDiscountFraction(netLineItems, form.discount, form.discountType),
                     item.discount,
                     item.discountType
                   )
@@ -824,7 +855,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                           />
                         </div>
                         <div className="space-y-1">
-                          <Label htmlFor={`price-${item.id}`} className="text-xs text-muted-foreground">Unit price</Label>
+                          <Label htmlFor={`price-${item.id}`} className="text-xs text-muted-foreground">{isAustralia && pricesIncludeTax ? `Unit price incl. ${taxLabel}` : "Unit price"}</Label>
                           <Input
                             id={`price-${item.id}`}
                             type="number"
