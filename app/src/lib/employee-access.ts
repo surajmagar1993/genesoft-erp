@@ -1,11 +1,21 @@
 import { prisma } from "@/lib/prisma"
 import { createClient } from "@/lib/supabase/server"
-import { hasModuleAccess } from "@/lib/get-tenant-id"
+import { getTenantManagerId, hasModuleAccess } from "@/lib/get-tenant-id"
+import { unstable_rethrow } from "next/navigation"
 import { fireWorkflowEvent } from "@/lib/workflow-engine"
 
 /** Who may act for any employee (not only themselves): HR edit access or more. */
 export async function canActForAnyEmployee(): Promise<boolean> {
     return hasModuleAccess("hr", "EDIT")
+}
+
+/**
+ * Who may see other people's pay (salary, payslips): managers with Full HR or Full Payroll access. Everyone sees
+ * their own in My Space.
+ */
+export async function canSeeOthersPay(): Promise<boolean> {
+    const manages = (module: "hr" | "payroll") => getTenantManagerId(module).then(() => true, (err) => { unstable_rethrow(err); return false })
+    return (await manages("hr")) || (await manages("payroll"))
 }
 
 /**

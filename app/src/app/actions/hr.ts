@@ -7,7 +7,7 @@ import { getTenantDefaults } from "@/lib/tenant-defaults"
 import { prisma } from "@/lib/prisma"
 import { tenantTimeZone, zonedDateTime } from "@/lib/timezone"
 import { nextSequence } from "@/lib/sequence"
-import { assertCanActForEmployee } from "@/lib/employee-access"
+import { assertCanActForEmployee, canSeeOthersPay } from "@/lib/employee-access"
 import { createLeaveRequest } from "@/lib/leave-types"
 import { parseLeaveDate } from "@/lib/leave-days"
 import { getTenantTaxContext } from "@/lib/tenant-tax"
@@ -78,9 +78,9 @@ export interface EmployeeRecord {
     designationTitle?: string | null
     managerId: string | null
     managerName?: string | null
+    /** Only for managers with Full HR or Full Payroll access (others get null) */
     basicSalary: number | null
     currencyCode: string
-    bankDetails: Record<string, unknown> | null
     address: AddressJson
     emergencyContact: Record<string, unknown> | null
     createdAt: Date
@@ -261,6 +261,8 @@ async function autoSeedHRIfEmpty(tenantId: string) {
  */
 export async function getHROverview(selectedDateStr?: string): Promise<HROverviewData> {
     const tenantId = await getTenantId(MODULE)
+    // Salaries go to the browser only for those who may see other people's pay
+    const seePay = await canSeeOthersPay()
 
     // 1. Ensure tenant has starter departments
     if (isDemoSeedEnabled()) await autoSeedHRIfEmpty(tenantId)
@@ -304,9 +306,8 @@ export async function getHROverview(selectedDateStr?: string): Promise<HROvervie
         designationTitle: e.designation?.title || null,
         managerId: e.managerId,
         managerName: e.manager?.displayName || null,
-        basicSalary: e.basicSalary ? Number(e.basicSalary) : null,
+        basicSalary: seePay && e.basicSalary ? Number(e.basicSalary) : null,
         currencyCode: e.currencyCode,
-        bankDetails: e.bankDetails as Record<string, unknown> | null,
         address: e.address as AddressJson,
         emergencyContact: e.emergencyContact as Record<string, unknown> | null,
         createdAt: e.createdAt

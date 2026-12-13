@@ -3,7 +3,7 @@
 import { getTenantDefaults } from "@/lib/tenant-defaults"
 import { prisma } from "@/lib/prisma"
 import { getTenantId, getTenantManagerId } from "@/lib/get-tenant-id"
-import { canActForAnyEmployee, assertCanActForEmployee, findOwnEmployeeId } from "@/lib/employee-access"
+import { canActForAnyEmployee, canSeeOthersPay, assertCanActForEmployee, findOwnEmployeeId } from "@/lib/employee-access"
 import { compOffLeaveType, createLeaveRequest, employeeLeaveBalances, hasLeavePolicies, workCalendar, type LeaveBalance } from "@/lib/leave-types"
 import { actionErrorMessage } from "@/lib/safe-action"
 import { createClient } from "@/lib/supabase/server"
@@ -40,9 +40,9 @@ export interface EmployeeProfileRecord {
     designationId: string | null
     designationTitle: string | null
     managerName: string | null
+    /** Own pay, or someone else's for managers with Full HR or Full Payroll access; otherwise null */
     basicSalary: number | null
     currencyCode: string
-    bankDetails: Prisma.JsonValue
     emergencyContact: Prisma.JsonValue
 }
 
@@ -244,6 +244,9 @@ export async function getEmployeePortalData(overrideEmployeeId?: string): Promis
         }
 
         const employeeId = targetEmployee.id
+        // Someone else's pay (salary, payslips) only for those allowed to see it; HR editors still act for them otherwise
+        const own = ownEmployeeId ?? (await findOwnEmployeeId(tenantId))
+        const seePay = employeeId === own || (await canSeeOthersPay())
 
         // 1. Today's Attendance (the business's calendar day)
         const { row: todayRecord } = await todayRow(tenantId, employeeId)
@@ -294,7 +297,7 @@ export async function getEmployeePortalData(overrideEmployeeId?: string): Promis
 
         // 4. Payslips
         const rawPayslips = await prisma.payslip.findMany({
-            where: { tenantId, employeeId },
+            where: { tenantId, employeeId, ...(seePay ? {} : { id: { in: [] } }) },
             orderBy: [{ periodYear: "desc" }, { periodMonth: "desc" }],
             take: 12
         })
@@ -360,9 +363,8 @@ export async function getEmployeePortalData(overrideEmployeeId?: string): Promis
             designationId: targetEmployee.designationId,
             designationTitle: targetEmployee.designation?.title || null,
             managerName: targetEmployee.manager?.displayName || null,
-            basicSalary: targetEmployee.basicSalary ? Number(targetEmployee.basicSalary) : null,
+            basicSalary: seePay && targetEmployee.basicSalary ? Number(targetEmployee.basicSalary) : null,
             currencyCode: targetEmployee.currencyCode || (await getTenantDefaults(tenantId)).currencyCode,
-            bankDetails: targetEmployee.bankDetails,
             emergencyContact: targetEmployee.emergencyContact
         }
 
