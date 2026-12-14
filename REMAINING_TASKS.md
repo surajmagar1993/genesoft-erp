@@ -174,6 +174,11 @@ These are marked done above but are simulated or not enforced. The UI now says s
 ---
 
 ## 📋 Open items (review 2026-11-13)
+**Australia QA (2026-12-13/14, all pushed, CI green):** ABN, +61 phones, AU invoice numbers, "Prices include GST"; India-only parts behind the India check; super guarantee + payday super (migration 34), NES leave, FDV leave, super contribution cap; AU-029 (other people's pay only for Full HR / Full Payroll managers, bank details not sent to HR or My Space).
+- [ ] AU-029 live check as a staff member: admin side checked on genesoftdev 2026-12-15 (salary shown to admin, no bank details in the HR data); the staff view needs a staff login in the AU workspace (invite with HR Edit, owner confirms the email).
+- [ ] Payroll screen payslips still carry the full `bankAccountNumber` to the browser (screen shows the last 4; only Full Payroll managers load it). Mask on the server if wanted.
+- [ ] Super contribution cap: add each new financial year's indexed figure to `superCapFor` (`australia-payroll.ts`; 2026-27 = $270,830).
+
 **Fixed 2026-12-01 (from Phase 4):** an expense marked paid later now posts its journal on the expense's own date (was the day it was marked paid), so the Day book, P&L and Expenses by category agree; the Tax Summary now uses the business's calendar days and converts other currencies at each document's locked rate (expenses at today's rate; no rate = left out and counted on screen). Checked: the live database has no expenses, so no old INR-default rows to correct; the INR sample expenses exist only with `ENABLE_DEMO_SEED`.
 
 **Also fixed 2026-12-01 (review of the above):** marking an expense paid locks its row (a double click posts one journal); the Tax Summary counts only expenses in the books (an approved one is posted when paid), and its This month / Last month / quarter / year buttons follow the business's calendar; a stored exchange rate of 0 counts as missing; expense journals are numbered by their own year.
