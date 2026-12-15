@@ -1217,7 +1217,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                                     </div>
                                     <div>
                                         <span className="text-xs text-muted-foreground block font-semibold">Account #</span>
-                                        <span className="font-mono">{selectedPayslip.slip.bankAccountNumber ? `••••${selectedPayslip.slip.bankAccountNumber.slice(-4)}` : "—"}</span>
+                                        <span className="font-mono">{selectedPayslip.slip.bankAccountNumber || "—"}</span>
                                     </div>
                                     <div>
                                         <span className="text-xs text-muted-foreground block font-semibold">Days worked</span>

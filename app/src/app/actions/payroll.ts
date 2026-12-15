@@ -308,7 +308,8 @@ export async function getPayrollOverview(month?: number, year?: number): Promise
         superRate: Number(p.superRate),
         superAmount: Number(p.superAmount),
         bankName: p.bankName,
-        bankAccountNumber: p.bankAccountNumber,
+        // only the last 4 digits reach the browser (the payslip shows no more)
+        bankAccountNumber: p.bankAccountNumber ? `••••${p.bankAccountNumber.slice(-4)}` : null,
         bankIfsc: p.bankIfsc,
         paymentDate: p.paymentDate,
         paymentMethod: p.paymentMethod,
