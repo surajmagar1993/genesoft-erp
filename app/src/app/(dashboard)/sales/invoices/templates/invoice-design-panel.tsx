@@ -58,7 +58,7 @@ export function InvoiceDesignPanel({ design, onChange, templateColor, canEdit }:
     return (
         <Card className="border shadow-xs">
             <CardHeader className="p-4 border-b bg-muted/30">
-                <CardTitle className="text-base font-bold flex items-center gap-2">
+                <CardTitle className="text-base font-semibold flex items-center gap-2">
                     <SlidersHorizontal className="h-4 w-4 text-primary" /> Customise
                 </CardTitle>
                 <CardDescription className="text-xs">
@@ -96,7 +96,7 @@ export function InvoiceDesignPanel({ design, onChange, templateColor, canEdit }:
                                 {design.accentColor || "Template colour"}
                             </label>
                             {design.accentColor && (
-                                <Button type="button" variant="ghost" size="sm" className="h-7 text-xs gap-1" onClick={() => set({ accentColor: null })}>
+                                <Button type="button" variant="ghost" size="sm" className="gap-1" onClick={() => set({ accentColor: null })}>
                                     <RotateCcw className="h-3 w-3" /> Use template colour
                                 </Button>
                             )}

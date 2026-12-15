@@ -76,7 +76,7 @@ export function InvoiceListPane({ invoices, total, page, pageSize, selectedId }:
             searchPlaceholder="Search number or customer"
             newHref="/sales/invoices/new"
             headerActions={
-                <Button asChild variant="outline" size="icon" className="h-9 w-9" aria-label="Invoice templates">
+                <Button asChild variant="outline" size="icon" aria-label="Invoice templates">
                     <Link href="/sales/invoices/templates"><Palette className="h-4 w-4" aria-hidden="true" /></Link>
                 </Button>
             }

@@ -132,11 +132,11 @@ export function AttachmentsCard({ kind, docId }: { kind: AttachmentKind; docId: 
                                     Send with email
                                 </label>
                             )}
-                            <Button size="icon" variant="ghost" className="h-8 w-8" disabled={busy} onClick={() => open(row)} aria-label={`Download ${row.name}`}>
+                            <Button size="icon-sm" variant="ghost" disabled={busy} onClick={() => open(row)} aria-label={`Download ${row.name}`}>
                                 <Download className="h-4 w-4" aria-hidden="true" />
                             </Button>
                             {canDelete && (
-                                <Button size="icon" variant="ghost" className="h-8 w-8" disabled={busy} onClick={() => remove(row)} aria-label={`Delete ${row.name}`}>
+                                <Button size="icon-sm" variant="ghost" disabled={busy} onClick={() => remove(row)} aria-label={`Delete ${row.name}`}>
                                     <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
                                 </Button>
                             )}

@@ -216,10 +216,10 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
                         </div>
 
                         {/* Barcode & QR Code Section */}
-                        <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 space-y-3">
+                        <div className="p-4 rounded-xl border border-border bg-muted space-y-3">
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                 <div>
-                                    <Label htmlFor="barcode" className="font-semibold flex items-center gap-1.5 text-slate-900 dark:text-slate-100">
+                                    <Label htmlFor="barcode" className="font-semibold flex items-center gap-1.5 text-foreground">
                                         <BarcodeIcon className="h-4 w-4 text-muted-foreground" />
                                         Barcode / EAN / UPC
                                     </Label>
@@ -232,7 +232,7 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
                                         type="button"
                                         variant="outline"
                                         size="sm"
-                                        className="h-7 text-xs gap-1"
+                                        className="gap-1"
                                         onClick={generateBarcode}
                                     >
                                         <Sparkles className="h-3 w-3" />
@@ -268,10 +268,10 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
                                         value={form.barcode || ""}
                                         onChange={(e) => update("barcode", e.target.value)}
                                         placeholder="Enter barcode or click Auto-Generate"
-                                        className="font-mono text-sm bg-white dark:bg-slate-800"
+                                        className="font-mono text-sm bg-card"
                                     />
                                 </div>
-                                <div className="flex items-center justify-center p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 min-h-[56px]">
+                                <div className="flex items-center justify-center p-2 rounded-lg bg-card border border-border min-h-[56px]">
                                     <BarcodeDisplay
                                         value={form.barcode || form.sku || "SAMPLE-CODE"}
                                         type={previewBarcodeType}

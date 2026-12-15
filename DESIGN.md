@@ -204,7 +204,7 @@ Destructive buttons use `variant="destructive"` (`bg-destructive`). Document lis
 
 ## Typography
 
-One family: **Inter** (`font-sans`, loaded in `app/layout.tsx`). Monospace (`font-mono`) only for document numbers such as INV-2026-0042.
+One family: **Inter** (`font-sans`, loaded in `app/layout.tsx`). Monospace (`font-mono`) only for identifiers: document numbers (INV-2026-0042), codes (SKU, HSN/SAC, price list code, vehicle number) and serial numbers. Never for amounts, percentages or text: those use `tabular-nums`.
 
 | Role | Classes | Size (px) | Use |
 |---|---|---|---|
@@ -348,7 +348,7 @@ Native `<dialog>`, `max-w-lg` (512px) by default, 24px padding, title `text-lg f
 - `text-[NNpx]` or anything below `text-xs`.
 - Hand-set heights on buttons (`h-7`, `h-10`…), or padding overrides on cards.
 - Gradients, glows, blur, coloured icon tiles, looping pulse/ping, `transition-all`, hover zoom, emoji or "!" in messages.
-- `font-mono` for anything except document numbers.
+- `font-mono` for anything but identifiers (document numbers, codes, serials).
 - More than one orange (`default`) button in the same area.
 
 ## The public website
@@ -360,4 +360,4 @@ genesoftinfotech.com (`app/src/app/(marketing)`) keeps its own warmer look and i
 
 ## Moving existing screens to this file
 
-Written 2026-12-15 after a scan of 494 app files: about 4,700 Tailwind palette colours, 471 bold/black weights, 73 custom pixel font sizes, 107 hand-set button heights, 160 raw `<button>`s, card padding overrides and 757 `font-mono` uses. Screens are moved module by module (Sales, Finance, Purchase & inventory, HR, CRM, Projects, Settings, Super Admin); each module is checked in the browser in light and dark before and after. New code follows this file from today.
+Written 2026-12-15 after a scan of 494 app files: about 4,700 Tailwind palette colours, 471 bold/black weights, 73 custom pixel font sizes, 107 hand-set button heights, 160 raw `<button>`s, card padding overrides and 757 `font-mono` uses. Screens are moved module by module with `app/scripts/design-sweep.mjs` (dry run by default, `--write` to apply, `--check` for its self-test; leaves printed documents alone) plus a hand pass on what it lists, (Sales, Finance, Purchase & inventory, HR, CRM, Projects, Settings, Super Admin); each module is checked in the browser in light and dark before and after. New code follows this file from today.

@@ -98,7 +98,7 @@ export default function ProductDetailsClient({ detail, isIndia, taxLabel, listQu
                     </div>
                     <div>
                         <dt className="text-xs text-muted-foreground">Stock on hand</dt>
-                        <dd className={cn("text-base font-semibold tabular-nums", goods && level === "OUT_OF_STOCK" && "text-red-700 dark:text-red-400", goods && level === "LOW_STOCK" && "text-amber-700 dark:text-amber-400")}>
+                        <dd className={cn("text-base font-semibold tabular-nums", goods && level === "OUT_OF_STOCK" && "text-danger", goods && level === "LOW_STOCK" && "text-warning")}>
                             {goods ? `${qty} ${p.unit || ""}` : <span className="text-sm font-normal text-muted-foreground">Not tracked (service)</span>}
                         </dd>
                     </div>

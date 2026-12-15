@@ -185,7 +185,7 @@ export function NewCreditNoteForm({ lookups, regime, initialContactId, initialIn
                                         </label>
                                         {l.restock ? (
                                             <Select value={l.warehouseId} onValueChange={(v) => setLine(l.key, { warehouseId: v })}>
-                                                <SelectTrigger className="h-9 w-48" aria-label={`Warehouse for item ${n + 1}`}><SelectValue /></SelectTrigger>
+                                                <SelectTrigger className="w-48" aria-label={`Warehouse for item ${n + 1}`}><SelectValue /></SelectTrigger>
                                                 <SelectContent>{lookups.warehouses.map((w) => <SelectItem key={w.id} value={w.id}>{w.name}</SelectItem>)}</SelectContent>
                                             </Select>
                                         ) : null}

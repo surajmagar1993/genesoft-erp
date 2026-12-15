@@ -115,7 +115,7 @@ export function InvoiceTemplateDialog({
                                 variant="outline"
                                 size="sm"
                                 onClick={handlePrint}
-                                className="h-8 text-xs gap-1.5"
+                                className="gap-1.5"
                             >
                                 <Printer className="h-3.5 w-3.5" /> Print
                             </Button>
@@ -123,7 +123,7 @@ export function InvoiceTemplateDialog({
                                 variant="outline"
                                 size="sm"
                                 onClick={handleDownloadPdf}
-                                className="h-8 text-xs gap-1.5"
+                                className="gap-1.5"
                             >
                                 <Download className="h-3.5 w-3.5" /> PDF
                             </Button>
@@ -191,7 +191,6 @@ export function InvoiceTemplateDialog({
                             variant="ghost"
                             size="sm"
                             onClick={() => onOpenChange(false)}
-                            className="text-xs h-8"
                         >
                             Cancel
                         </Button>
@@ -200,7 +199,6 @@ export function InvoiceTemplateDialog({
                             size="sm"
                             disabled={isPending}
                             onClick={handleSaveInvoiceDefault}
-                            className="text-xs h-8"
                             title="Use this layout for this invoice only; new invoices keep the default"
                         >
                             This Invoice Only
@@ -209,7 +207,7 @@ export function InvoiceTemplateDialog({
                             size="sm"
                             disabled={isPending}
                             onClick={handleUseForAll}
-                            className="text-xs h-8 gap-1.5"
+                            className="gap-1.5"
                             title="Use this layout for this invoice and every new invoice"
                         >
                             <Check className="h-3.5 w-3.5" /> Use for All Invoices

@@ -157,7 +157,7 @@ export function DocumentListPane(props: Props) {
             <h1 className="sr-only">{title}</h1>
             <div className="flex items-center justify-between gap-2">
                 <Select value={view} onValueChange={(v) => setParam("view", v === views[0]?.key ? "" : v)}>
-                    <SelectTrigger aria-label={`${title}: view`} className="h-9 w-auto gap-1 border-none px-1 text-lg font-semibold shadow-none hover:bg-muted/60">
+                    <SelectTrigger aria-label={`${title}: view`} className="w-auto gap-1 border-none px-1 text-lg font-semibold shadow-none hover:bg-muted/60">
                         {/* Label given directly: Radix leaves SelectValue blank until its options mount */}
                         <SelectValue>{views.find((v) => v.key === view)?.label ?? views[0]?.label}</SelectValue>
                     </SelectTrigger>
@@ -168,7 +168,7 @@ export function DocumentListPane(props: Props) {
                 <div className="flex gap-1.5">
                     {headerActions}
                     {newHref && (
-                        <Button asChild size="sm" className="h-9">
+                        <Button asChild>
                             <Link href={newHref}><Plus className="mr-1 h-4 w-4" aria-hidden="true" /> New</Link>
                         </Button>
                     )}
@@ -183,7 +183,7 @@ export function DocumentListPane(props: Props) {
                 <div className={cn("grid gap-2", filters.length > 1 && "grid-cols-2")}>
                     {filters.map((f) => (
                         <Select key={f.key} value={searchParams.get(f.key) ?? ""} onValueChange={(v) => setParam(f.key, v)}>
-                            <SelectTrigger aria-label={f.label} className="h-9 w-full"><SelectValue placeholder={f.allLabel} /></SelectTrigger>
+                            <SelectTrigger aria-label={f.label} className="w-full"><SelectValue placeholder={f.allLabel} /></SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="all">{f.allLabel}</SelectItem>
                                 {f.options.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
@@ -200,11 +200,11 @@ export function DocumentListPane(props: Props) {
             {chosen.length > 0 && (
                 <div role="group" aria-label={`Actions for ${chosen.length} selected`} className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/60 px-2.5 py-2 text-sm">
                     <span className="font-medium">{chosen.length} selected</span>
-                    <Button size="sm" variant="outline" className="h-8" onClick={exportCsv}><Download className="mr-1 h-3.5 w-3.5" aria-hidden="true" /> Export CSV</Button>
+                    <Button size="sm" variant="outline" onClick={exportCsv}><Download className="mr-1 h-3.5 w-3.5" aria-hidden="true" /> Export CSV</Button>
                     {bulkActions.map((a) => (
-                        <Button key={a.key} size="sm" variant={a.destructive ? "destructive" : "outline"} className="h-8" disabled={busy} onClick={() => runBulk(a)}>{a.label}</Button>
+                        <Button key={a.key} size="sm" variant={a.destructive ? "destructive" : "outline"} disabled={busy} onClick={() => runBulk(a)}>{a.label}</Button>
                     ))}
-                    <Button size="sm" variant="ghost" className="ml-auto h-8 px-2" onClick={() => setPicked(new Set())} aria-label="Clear selection"><X className="h-4 w-4" aria-hidden="true" /></Button>
+                    <Button size="sm" variant="ghost" className="ml-auto px-2" onClick={() => setPicked(new Set())} aria-label="Clear selection"><X className="h-4 w-4" aria-hidden="true" /></Button>
                 </div>
             )}
 
@@ -213,7 +213,7 @@ export function DocumentListPane(props: Props) {
                     <p className="p-6 text-center text-sm text-muted-foreground">Nothing matches.</p>
                 ) : (
                     <>
-                        <label className="flex min-h-8 cursor-pointer items-center gap-2 border-b bg-muted/60 px-3 py-1.5 text-xs font-semibold  text-muted-foreground pointer-coarse:min-h-11">
+                        <label className="flex min-h-8 cursor-pointer items-center gap-2 border-b bg-muted/60 px-3 py-1.5 text-xs font-semibold text-muted-foreground pointer-coarse:min-h-11">
                             <input type="checkbox" className="h-4 w-4 accent-[var(--primary)]" checked={allPicked} onChange={() => setPicked(allPicked ? new Set() : new Set(rows.map((r) => r.id)))} />
                             Select all on this page
                         </label>
@@ -232,8 +232,8 @@ export function DocumentListPane(props: Props) {
                                             className={cn("block min-w-0 flex-1 px-3 py-2.5 transition-colors hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-none", selected && "hover:bg-transparent")}
                                         >
                                             <div className="flex items-center justify-between gap-2">
-                                                <span className="truncate text-[13px] font-semibold">{r.title}</span>
-                                                <span className="shrink-0 text-[13px] font-semibold tabular-nums">{r.amount}</span>
+                                                <span className="truncate text-sm font-semibold">{r.title}</span>
+                                                <span className="shrink-0 text-sm font-semibold tabular-nums">{r.amount}</span>
                                             </div>
                                             <div className="mt-0.5 flex items-center justify-between gap-2 text-xs">
                                                 <span className="truncate text-muted-foreground">{r.subtitle}</span>

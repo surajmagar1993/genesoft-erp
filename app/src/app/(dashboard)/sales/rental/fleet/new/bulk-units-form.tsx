@@ -116,7 +116,7 @@ export function BulkUnitsForm({ items }: { items: Item[] }) {
                         <Label htmlFor="bulk-file" className="text-sm font-normal text-muted-foreground">Or add them from a text or CSV file</Label>
                         <Input id="bulk-file" type="file" accept=".txt,.csv,text/plain,text/csv" className="w-auto" onChange={readFile} />
                     </div>
-                    <p id="bulk-count" aria-live="polite" className={tooMany || list.repeated.length ? "text-sm text-red-700 dark:text-red-400" : "text-sm text-muted-foreground"}>
+                    <p id="bulk-count" aria-live="polite" className={tooMany || list.repeated.length ? "text-sm text-danger" : "text-sm text-muted-foreground"}>
                         {list.serials.length} serial number{list.serials.length === 1 ? "" : "s"}
                         {list.repeated.length ? `. Listed twice: ${list.repeated.slice(0, 5).join(", ")}` : ""}
                         {tooMany ? `. ${item!.name} has room for ${item!.room}` : ""}

@@ -240,7 +240,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                                 <h2 className="text-2xl font-semibold tracking-tight">{invoice.invoice_number}</h2>
                                 <Badge variant={status.variant}>{status.label}</Badge>
                                 {invoice.type === "PROFORMA" && (
-                                    <Badge variant="outline" className="border-amber-500/50 text-amber-700 dark:text-amber-400">Proforma</Badge>
+                                    <Badge variant="outline" className="border-warning/50 text-warning">Proforma</Badge>
                                 )}
                                 {isRental && <Badge variant="outline">{invoice.kind === "RENTAL_CHARGES" ? "Rental charges" : "Rental"}</Badge>}
                             </div>
@@ -309,9 +309,9 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                 {/* Amounts at a glance */}
                 <dl className="grid grid-cols-2 gap-3 border-t pt-3 text-sm sm:grid-cols-4">
                     <div><dt className="text-xs text-muted-foreground">Total</dt><dd className="text-base font-semibold tabular-nums">{money(totalInvoiceAmount)}</dd></div>
-                    <div><dt className="text-xs text-muted-foreground">Paid</dt><dd className="text-base font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">{money(totalPaid)}</dd></div>
-                    <div><dt className="text-xs text-muted-foreground">Balance due</dt><dd className={`text-base font-semibold tabular-nums ${balanceDue > 0 ? "text-orange-700 dark:text-orange-400" : ""}`}>{money(balanceDue)}</dd></div>
-                    <div><dt className="text-xs text-muted-foreground">Due date</dt><dd className={`text-base font-semibold ${isOverdue ? "text-red-700 dark:text-red-400" : ""}`}>{formatDate(invoice.valid_until)}{isOverdue && <span className="ml-1 text-xs font-medium">(overdue)</span>}</dd></div>
+                    <div><dt className="text-xs text-muted-foreground">Paid</dt><dd className="text-base font-semibold tabular-nums text-success">{money(totalPaid)}</dd></div>
+                    <div><dt className="text-xs text-muted-foreground">Balance due</dt><dd className={`text-base font-semibold tabular-nums ${balanceDue > 0 ? "text-warning" : ""}`}>{money(balanceDue)}</dd></div>
+                    <div><dt className="text-xs text-muted-foreground">Due date</dt><dd className={`text-base font-semibold ${isOverdue ? "text-danger" : ""}`}>{formatDate(invoice.valid_until)}{isOverdue && <span className="ml-1 text-xs font-medium">(overdue)</span>}</dd></div>
                 </dl>
                 {invoice.salesperson_name && <p className="text-xs text-muted-foreground">Salesperson: <span className="font-medium text-foreground">{invoice.salesperson_name}</span></p>}
             </div>
@@ -339,17 +339,17 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
 
             {/* Rule 138 E-Way Bill Requirement Notice */}
             {COMPLIANCE_MODULES_ENABLED && invoice.currency_code === "INR" && invoice.type === "TAX_INVOICE" && totalInvoiceAmount >= 50000 && !ewayBillNo && (
-                <div className="p-3 rounded-lg border border-amber-500/30 bg-amber-500/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-amber-800 dark:text-amber-300">
+                <div className="p-3 rounded-lg border border-warning/30 bg-warning-tint flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-warning">
                     <div className="flex items-center gap-2">
                         <Truck className="h-4 w-4 shrink-0" />
                         <span><strong>Rule 138 Notice:</strong> Consignment value exceeds ₹50,000. Statutory Indian E-Way Bill is required before movement of goods.</span>
                     </div>
-                    <Button size="sm" variant="outline" className="h-7 text-xs shrink-0" onClick={() => router.push("/sales/eway-bills")}>Create E-Way Bill</Button>
+                    <Button size="sm" variant="outline" className="shrink-0" onClick={() => router.push("/sales/eway-bills")}>Create E-Way Bill</Button>
                 </div>
             )}
 
             {Boolean(invoice.is_tax_exempt) && (
-                <div className="p-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 flex items-center gap-2 text-xs text-emerald-800 dark:text-emerald-300">
+                <div className="p-3 rounded-lg border border-success/30 bg-success-tint flex items-center gap-2 text-xs text-success">
                     <ShieldCheck className="h-4 w-4 shrink-0" />
                     <span>
                         <strong>Tax exempt:</strong> supplied at 0% tax under{" "}
@@ -389,12 +389,11 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                                     {p.reference && <p className="truncate text-xs text-muted-foreground">Ref: {p.reference}</p>}
                                 </div>
                                 <div className="flex items-center gap-1">
-                                    <span className="font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">{money(Number(p.amount))}</span>
+                                    <span className="font-semibold tabular-nums text-success">{money(Number(p.amount))}</span>
                                     <RequireRole min="MANAGER">
                                         <Button
                                             variant="ghost"
-                                            size="icon"
-                                            className="h-8 w-8"
+ size="icon-sm"
                                             disabled={isPending}
                                             aria-label={`Delete payment of ${money(Number(p.amount))}`}
                                             onClick={async () => {
@@ -508,7 +507,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                 <DialogContent className="sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <MessageSquare className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
+                            <MessageSquare className="h-5 w-5 text-success" />
                             Share Invoice via WhatsApp
                         </DialogTitle>
                     </DialogHeader>
@@ -542,7 +541,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
 
                         <div className="p-3 bg-muted/40 rounded-lg border space-y-1">
                             <span className="font-semibold text-muted-foreground text-xs">Message Preview:</span>
-                            <p className="text-xs text-foreground bg-[#d9fdd3] text-emerald-950 dark:bg-emerald-900/60 dark:text-emerald-100 p-2.5 rounded-lg whitespace-pre-wrap">
+                            <p className="text-xs text-foreground bg-success-tint p-2.5 rounded-lg whitespace-pre-wrap">
                                 {whatsAppTemplate === "INVOICE_DISPATCH"
                                     ? `Hello ${invoice.customer_name}, your invoice ${invoice.invoice_number} for ${invoice.currency_code || "INR"} ${totalInvoiceAmount.toFixed(2)} is ready. Due Date: ${formatDate(invoice.valid_until)}. View & pay online. Thank you!`
                                     : `Dear ${invoice.customer_name}, a reminder that invoice ${invoice.invoice_number} for ${invoice.currency_code || "INR"} ${totalInvoiceAmount.toFixed(2)} was due on ${formatDate(invoice.valid_until)}. Please settle the balance.`}
@@ -574,7 +573,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                                 size="sm"
                                 onClick={handleSendWhatsApp}
                                 disabled={isSendingWhatsApp || !whatsAppPhone}
-                                className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs gap-1"
+                                className="bg-success hover:bg-success/90 text-background font-semibold text-xs gap-1"
                             >
                                 {isSendingWhatsApp && <Loader2 className="h-3 w-3 animate-spin" />}
                                 Send WhatsApp

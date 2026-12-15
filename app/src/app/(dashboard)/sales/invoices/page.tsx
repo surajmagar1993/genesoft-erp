@@ -22,11 +22,11 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
                 <dl className="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
                     <div>
                         <dt className="text-xs text-muted-foreground">Overdue</dt>
-                        <dd className={cn("text-base font-semibold tabular-nums", (due.overdue ?? 0) > 0 && "text-red-700 dark:text-red-400")}>{show(due.overdue)}</dd>
+                        <dd className={cn("text-base font-semibold tabular-nums", (due.overdue ?? 0) > 0 && "text-danger")}>{show(due.overdue)}</dd>
                     </div>
                     <div>
                         <dt className="text-xs text-muted-foreground">Due today</dt>
-                        <dd className={cn("text-base font-semibold tabular-nums", (due.dueToday ?? 0) > 0 && "text-amber-700 dark:text-amber-400")}>{show(due.dueToday)}</dd>
+                        <dd className={cn("text-base font-semibold tabular-nums", (due.dueToday ?? 0) > 0 && "text-warning")}>{show(due.dueToday)}</dd>
                     </div>
                     <div>
                         <dt className="text-xs text-muted-foreground">Due within 30 days</dt>

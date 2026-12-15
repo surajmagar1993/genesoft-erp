@@ -191,7 +191,7 @@ export function ReturnForm({ units, today, currency, locale, presetCustomerId }:
                                                             <div className="whitespace-nowrap">{label}</div>
                                                             <div className="text-xs text-muted-foreground">{u.name}</div>
                                                         </TableCell>
-                                                        <TableCell className={cn("whitespace-nowrap tabular-nums", late && "text-red-700 dark:text-red-400")}>{day(u.paidUntil)}{late ? " (late)" : ""}</TableCell>
+                                                        <TableCell className={cn("whitespace-nowrap tabular-nums", late && "text-danger")}>{day(u.paidUntil)}{late ? " (late)" : ""}</TableCell>
                                                         <TableCell>
                                                             <Select value={r.condition} onValueChange={(v) => set(u.assetId, { condition: v as Condition })} disabled={!r.ticked}>
                                                                 <SelectTrigger className="w-44" aria-label={`Condition of ${label}`}><SelectValue /></SelectTrigger>

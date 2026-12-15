@@ -94,7 +94,7 @@ export default async function UnitsOnRentPage({ searchParams }: { searchParams: 
                                         <TableCell className="whitespace-nowrap">{u.serialNumber ? `S/N ${u.serialNumber}` : u.assetCode}</TableCell>
                                         <TableCell>{u.name}</TableCell>
                                         <TableCell className="whitespace-nowrap tabular-nums">{day(u.outDate)}</TableCell>
-                                        <TableCell className={cn("whitespace-nowrap tabular-nums", s === "overdue" && "text-red-700 dark:text-red-400", s === "due" && "text-amber-700 dark:text-amber-400")}>
+                                        <TableCell className={cn("whitespace-nowrap tabular-nums", s === "overdue" && "text-danger", s === "due" && "text-warning")}>
                                             {day(u.paidUntil)}{s === "overdue" ? " (overdue)" : s === "due" ? " (due back soon)" : ""}
                                         </TableCell>
                                         <TableCell className="whitespace-nowrap">

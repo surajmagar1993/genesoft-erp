@@ -146,7 +146,7 @@ export default function OrderDetailsClient({ order, invoice, listQuery }: { orde
                     <div><dt className="text-xs text-muted-foreground">Order date</dt><dd className="text-base font-semibold">{formatDocDate(order.invoice_date)}</dd></div>
                     <div>
                         <dt className="text-xs text-muted-foreground">Expected date</dt>
-                        <dd className={cn("text-base font-semibold", late > 0 && "text-amber-700 dark:text-amber-400")}>
+                        <dd className={cn("text-base font-semibold", late > 0 && "text-warning")}>
                             {formatDocDate(order.valid_until)}{late > 0 ? <span className="ml-1 text-xs font-medium">({late} day{late === 1 ? "" : "s"} late)</span> : null}
                         </dd>
                     </div>

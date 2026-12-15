@@ -359,7 +359,6 @@ export function QuoteForm({ initialData, onSave }: QuoteFormProps) {
                                             <Button
                                                 variant="ghost"
                                                 size="icon"
-                                                className="h-9 w-9"
                                                 onClick={() => removeLineItem(item.id)}
                                                 aria-label={`Remove ${item.productName || "item"}`}
                                             >
@@ -428,7 +427,7 @@ export function QuoteForm({ initialData, onSave }: QuoteFormProps) {
                         <div className="flex justify-between"><dt className="text-muted-foreground">Items</dt><dd>{form.lineItems.length}</dd></div>
                         <div className="flex justify-between"><dt className="text-muted-foreground">Subtotal</dt><dd>{formatCurrency(subtotal)}</dd></div>
                         {discountAmount > 0 && (
-                            <div className="flex justify-between text-green-700 dark:text-green-400"><dt>Discount</dt><dd>-{formatCurrency(discountAmount)}</dd></div>
+                            <div className="flex justify-between text-success"><dt>Discount</dt><dd>-{formatCurrency(discountAmount)}</dd></div>
                         )}
                         <div className="flex justify-between"><dt className="text-muted-foreground">{taxLabel}</dt><dd>{formatCurrency(totalTax)}</dd></div>
                         <div className="flex justify-between border-t pt-2 text-base font-semibold"><dt>Grand Total</dt><dd>{formatCurrency(grandTotal)}</dd></div>

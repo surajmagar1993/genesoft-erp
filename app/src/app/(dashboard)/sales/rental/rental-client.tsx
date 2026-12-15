@@ -190,11 +190,11 @@ export function RentalClient({ initialData }: RentalClientProps) {
     const getAssetStatusBadge = (status: RentalAssetStatus) => {
         switch (status) {
             case RentalAssetStatus.AVAILABLE:
-                return <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800">Available</Badge>
+                return <Badge className="bg-success-tint text-success border-success/30">Available</Badge>
             case RentalAssetStatus.RENTED:
                 return <Badge variant="secondary" className="">Rented out</Badge>
             case RentalAssetStatus.MAINTENANCE:
-                return <Badge className="bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800">Maintenance</Badge>
+                return <Badge className="bg-warning-tint text-warning border-warning/30">Maintenance</Badge>
             default:
                 return <Badge variant="secondary">{status}</Badge>
         }
@@ -203,11 +203,11 @@ export function RentalClient({ initialData }: RentalClientProps) {
     const getConditionBadge = (condition: AssetCondition) => {
         switch (condition) {
             case AssetCondition.EXCELLENT:
-                return <Badge variant="outline" className="text-emerald-700 dark:text-emerald-400 border-emerald-300">Excellent</Badge>
+                return <Badge variant="outline" className="text-success border-success/30">Excellent</Badge>
             case AssetCondition.GOOD:
                 return <Badge variant="outline" className="">Good</Badge>
             case AssetCondition.FAIR:
-                return <Badge variant="outline" className="text-amber-700 dark:text-amber-400 border-amber-300">Fair</Badge>
+                return <Badge variant="outline" className="text-warning border-warning/30">Fair</Badge>
             case AssetCondition.DAMAGED:
                 return <Badge variant="destructive">Damaged</Badge>
             case AssetCondition.UNDER_MAINTENANCE:
@@ -372,9 +372,9 @@ export function RentalClient({ initialData }: RentalClientProps) {
                                                 <TableCell className="text-right">
                                                     <div className="flex items-center justify-end gap-1">
                                                         <Button
-                                                            size="icon"
+ size="icon-sm"
                                                             variant="ghost"
-                                                            className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                                                            className="text-muted-foreground hover:text-foreground"
                                                             onClick={() => {
                                                                 setSelectedAssetForEdit(asset)
                                                                 setIsEditAssetOpen(true)
@@ -383,9 +383,9 @@ export function RentalClient({ initialData }: RentalClientProps) {
                                                             <Pencil className="h-3.5 w-3.5" />
                                                         </Button>
                                                         <RequireRole min="MANAGER"><Button
-                                                            size="icon"
+ size="icon-sm"
                                                             variant="ghost"
-                                                            className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                                                            className="text-muted-foreground hover:text-destructive"
                                                             disabled={asset.status === RentalAssetStatus.RENTED}
                                                             onClick={() => handleDeleteAsset(asset.id)}
                                                          aria-label="Delete">

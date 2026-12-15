@@ -10,7 +10,7 @@ import {
     Plus,
     Search,
     Printer,
-    DollarSign,
+    Banknote,
     MoreHorizontal,
     Trash2,
     Loader2
@@ -136,10 +136,10 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
     const statusConfig: Record<ChallanStatus, { label: string; color: string; bg: string }> = {
         DRAFT: { label: "Draft", color: "text-muted-foreground", bg: "bg-muted border-border" },
         ISSUED: { label: "Issued", color: "", bg: "" },
-        IN_TRANSIT: { label: "In transit", color: "text-amber-700 dark:text-amber-400", bg: "bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-900" },
-        DELIVERED: { label: "Delivered", color: "text-emerald-700 dark:text-emerald-400", bg: "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900" },
+        IN_TRANSIT: { label: "In transit", color: "text-warning", bg: "bg-warning-tint border-warning/30" },
+        DELIVERED: { label: "Delivered", color: "text-success", bg: "bg-success-tint border-success/30" },
         RETURNED: { label: "Returned", color: "", bg: "" },
-        CANCELLED: { label: "Cancelled", color: "text-rose-700 dark:text-rose-400", bg: "bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900" },
+        CANCELLED: { label: "Cancelled", color: "text-danger", bg: "bg-danger-tint border-danger/30" },
         CONVERTED_TO_INVOICE: { label: "Invoiced", color: "", bg: "" }
     }
 
@@ -393,7 +393,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <Card className="shadow-sm">
                     <CardHeader className="p-4 pb-2 flex flex-row items-center justify-between space-y-0">
-                        <CardTitle className="text-xs font-semibold text-muted-foreground">
+                        <CardTitle className="text-sm font-medium text-muted-foreground">
                             Total challans
                         </CardTitle>
                         <FileText className="h-4 w-4 text-muted-foreground" />
@@ -410,13 +410,13 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
 
                 <Card className="shadow-sm">
                     <CardHeader className="p-4 pb-2 flex flex-row items-center justify-between space-y-0">
-                        <CardTitle className="text-xs font-semibold text-muted-foreground">
+                        <CardTitle className="text-sm font-medium text-muted-foreground">
                             In transit
                         </CardTitle>
                         <Navigation className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent className="p-4 pt-0">
-                        <div className="text-2xl font-semibold text-amber-700 dark:text-amber-400">
+                        <div className="text-2xl font-semibold text-warning">
                             {initialData.stats.inTransitCount}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -427,13 +427,13 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
 
                 <Card className="shadow-sm">
                     <CardHeader className="p-4 pb-2 flex flex-row items-center justify-between space-y-0">
-                        <CardTitle className="text-xs font-semibold text-muted-foreground">
+                        <CardTitle className="text-sm font-medium text-muted-foreground">
                             Delivered
                         </CardTitle>
                         <CheckCircle2 className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent className="p-4 pt-0">
-                        <div className="text-2xl font-semibold text-emerald-700 dark:text-emerald-400">
+                        <div className="text-2xl font-semibold text-success">
                             {initialData.stats.deliveredCount}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -444,10 +444,10 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
 
                 <Card className="shadow-sm">
                     <CardHeader className="p-4 pb-2 flex flex-row items-center justify-between space-y-0">
-                        <CardTitle className="text-xs font-semibold text-muted-foreground">
+                        <CardTitle className="text-sm font-medium text-muted-foreground">
                             Total dispatched
                         </CardTitle>
-                        <DollarSign className="h-4 w-4 text-muted-foreground" />
+                        <Banknote className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent className="p-4 pt-0">
                         <div className="text-2xl font-semibold text-foreground">
@@ -468,13 +468,13 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                         placeholder="Search challan, recipient, vehicle..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-9 bg-background h-9 text-sm"
+                        className="pl-9 bg-background text-sm"
                     />
                 </div>
 
                 <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap">
                     <Select value={reasonFilter} onValueChange={setReasonFilter}>
-                        <SelectTrigger aria-label="Filter by reason" className="h-9 text-xs w-[170px] bg-background">
+                        <SelectTrigger aria-label="Filter by reason" className="w-[170px] bg-background">
                             <SelectValue placeholder="All reasons" />
                         </SelectTrigger>
                         <SelectContent>
@@ -489,7 +489,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                     </Select>
 
                     <Select value={statusFilter} onValueChange={setStatusFilter}>
-                        <SelectTrigger aria-label="Filter by status" className="h-9 text-xs w-[140px] bg-background">
+                        <SelectTrigger aria-label="Filter by status" className="w-[140px] bg-background">
                             <SelectValue placeholder="All statuses" />
                         </SelectTrigger>
                         <SelectContent>
@@ -594,7 +594,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                                                     variant="outline"
                                                     size="sm"
                                                     onClick={() => openPrintModal(challan)}
-                                                    className="h-8 text-xs gap-1"
+                                                    className="gap-1"
                                                 >
                                                     <Printer className="h-3.5 w-3.5" />
                                                     Print
@@ -602,7 +602,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
 
                                                 <DropdownMenu>
                                                     <DropdownMenuTrigger asChild>
-                                                        <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="More actions">
+                                                        <Button variant="ghost" size="icon-sm" aria-label="More actions">
                                                             <MoreHorizontal className="h-4 w-4" />
                                                         </Button>
                                                     </DropdownMenuTrigger>
@@ -635,7 +635,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                                                         {challan.status !== "CANCELLED" && challan.status !== "CONVERTED_TO_INVOICE" && (
                                                             <DropdownMenuItem
                                                                 onClick={() => openStatusModal(challan, ChallanStatus.CANCELLED)}
-                                                                className="text-rose-700 dark:text-rose-400"
+                                                                className="text-danger"
                                                             >
                                                                 Cancel challan
                                                             </DropdownMenuItem>
@@ -670,7 +670,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">Consignee Contact (Optional)</Label>
                                 <Select value={contactId} onValueChange={handleSelectContact}>
-                                    <SelectTrigger aria-label="Consignee Contact (Optional)" className="h-9 text-xs">
+                                    <SelectTrigger aria-label="Consignee Contact (Optional)">
                                         <SelectValue placeholder="Pick saved contact" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -689,7 +689,6 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                                     placeholder="Recipient company or individual"
                                     value={recipientName}
                                     onChange={(e) => setRecipientName(e.target.value)}
-                                    className="h-9 text-xs"
                                 />
                             </div>
 
@@ -699,14 +698,14 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                                     placeholder="Enter tax number"
                                     value={recipientGstin}
                                     onChange={(e) => setRecipientGstin(e.target.value.toUpperCase())}
-                                    className="h-9 text-xs font-mono"
+                                    className="font-mono"
                                 />
                             </div>
 
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">Reason for moving the goods *</Label>
                                 <Select value={reason} onValueChange={(v) => setReason(v as ChallanReason)}>
-                                    <SelectTrigger aria-label="Reason for moving the goods" className="h-9 text-xs">
+                                    <SelectTrigger aria-label="Reason for moving the goods">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -723,7 +722,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">Source warehouse</Label>
                                 <Select value={sourceWarehouseId} onValueChange={setSourceWarehouseId}>
-                                    <SelectTrigger aria-label="Source warehouse" className="h-9 text-xs">
+                                    <SelectTrigger aria-label="Source warehouse">
                                         <SelectValue placeholder="Default depot" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -739,7 +738,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">Copy from Confirmed Sales Order</Label>
                                 <Select value={selectedSalesOrderId} onValueChange={handleSelectSalesOrder}>
-                                    <SelectTrigger aria-label="Copy from Confirmed Sales Order" className="h-9 text-xs">
+                                    <SelectTrigger aria-label="Copy from Confirmed Sales Order">
                                         <SelectValue placeholder="Select sales order" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -758,7 +757,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">Transport mode</Label>
                                 <Select value={transportMode} onValueChange={(v) => setTransportMode(v as TransportMode)}>
-                                    <SelectTrigger aria-label="Transport mode" className="h-9 text-xs">
+                                    <SelectTrigger aria-label="Transport mode">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -776,7 +775,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                                     placeholder="MH-12-AB-1234"
                                     value={vehicleNumber}
                                     onChange={(e) => setVehicleNumber(e.target.value.toUpperCase())}
-                                    className="h-9 text-xs font-mono font-medium"
+                                    className="font-mono font-medium"
                                 />
                             </div>
 
@@ -786,7 +785,6 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                                     placeholder="Enter transporter name"
                                     value={transporterName}
                                     onChange={(e) => setTransporterName(e.target.value)}
-                                    className="h-9 text-xs"
                                 />
                             </div>
 
@@ -796,7 +794,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                                     placeholder="Enter LR number"
                                     value={lrNumber}
                                     onChange={(e) => setLrNumber(e.target.value)}
-                                    className="h-9 text-xs font-mono"
+                                    className="font-mono"
                                 />
                             </div>
 
@@ -805,7 +803,6 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                                 <Input aria-label="Dispatch Address (Ship-From)"
                                     value={dispatchAddressText}
                                     onChange={(e) => setDispatchAddressText(e.target.value)}
-                                    className="h-9 text-xs"
                                 />
                             </div>
 
@@ -815,7 +812,6 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                                     placeholder="Complete consignee delivery destination"
                                     value={deliveryAddressText}
                                     onChange={(e) => setDeliveryAddressText(e.target.value)}
-                                    className="h-9 text-xs"
                                 />
                             </div>
                         </div>
@@ -831,7 +827,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                                     variant="outline"
                                     size="sm"
                                     onClick={handleAddItemRow}
-                                    className="h-7 text-xs gap-1"
+                                    className="gap-1"
                                 >
                                     <Plus className="h-3.5 w-3.5" />
                                     Add item
@@ -860,7 +856,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                                                     <TableCell>
                                                         <div className="space-y-1">
                                                             <Select onValueChange={(pId) => handleSelectProduct(index, pId)}>
-                                                                <SelectTrigger aria-label="Pick from catalog" className="h-7 text-xs">
+                                                                <SelectTrigger size="sm" aria-label="Pick from catalog">
                                                                     <SelectValue placeholder="Pick from catalog..." />
                                                                 </SelectTrigger>
                                                                 <SelectContent>
@@ -875,7 +871,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                                                                 placeholder="Item name / description"
                                                                 value={item.productName}
                                                                 onChange={(e) => handleItemChange(index, "productName", e.target.value)}
-                                                                className="h-7 text-xs"
+                                                                className="h-8"
                                                             />
                                                         </div>
                                                     </TableCell>
@@ -884,7 +880,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                                                             placeholder="8471"
                                                             value={item.hsnCode || ""}
                                                             onChange={(e) => handleItemChange(index, "hsnCode", e.target.value)}
-                                                            className="h-7 text-xs font-mono"
+                                                            className="font-mono h-8"
                                                         />
                                                     </TableCell>
                                                     <TableCell>
@@ -893,14 +889,14 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                                                             min={1}
                                                             value={item.quantity}
                                                             onChange={(e) => handleItemChange(index, "quantity", Number(e.target.value))}
-                                                            className="h-7 text-xs"
+                                                            className="h-8"
                                                         />
                                                     </TableCell>
                                                     <TableCell>
                                                         <Input
                                                             value={item.unit || "PCS"}
                                                             onChange={(e) => handleItemChange(index, "unit", e.target.value)}
-                                                            className="h-7 text-xs"
+                                                            className="h-8"
                                                         />
                                                     </TableCell>
                                                     <TableCell>
@@ -908,7 +904,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                                                             type="number"
                                                             value={item.unitPrice}
                                                             onChange={(e) => handleItemChange(index, "unitPrice", Number(e.target.value))}
-                                                            className="h-7 text-xs font-mono"
+                                                            className="font-mono h-8"
                                                         />
                                                     </TableCell>
                                                     <TableCell>
@@ -916,7 +912,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                                                             value={String(item.taxRate ?? defaultRate)}
                                                             onValueChange={(v) => handleItemChange(index, "taxRate", Number(v))}
                                                         >
-                                                            <SelectTrigger className="h-7 text-xs">
+                                                            <SelectTrigger size="sm">
                                                                 <SelectValue />
                                                             </SelectTrigger>
                                                             <SelectContent>
@@ -1001,7 +997,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                         <div className="space-y-1">
                             <Label className="text-xs font-semibold">Select new status</Label>
                             <Select value={targetStatus} onValueChange={(v) => setTargetStatus(v as ChallanStatus)}>
-                                <SelectTrigger aria-label="Select new status" className="h-9 text-xs">
+                                <SelectTrigger aria-label="Select new status">
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1084,7 +1080,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                             </DialogTitle>
                             <div className="flex items-center gap-2">
                                 <Select value={printCopyType} onValueChange={(v) => setPrintCopyType(v as typeof printCopyType)}>
-                                    <SelectTrigger aria-label="Original for consignee" className="h-8 text-xs w-48">
+                                    <SelectTrigger size="sm" aria-label="Original for consignee" className="w-48">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -1093,7 +1089,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                                         <SelectItem value="CONSIGNOR">Triplicate for consignor</SelectItem>
                                     </SelectContent>
                                 </Select>
-                                <Button size="sm" onClick={() => window.print()} className="gap-1.5 h-8">
+                                <Button size="sm" onClick={() => window.print()} className="gap-1.5">
                                     <Printer className="h-3.5 w-3.5" />
                                     Print
                                 </Button>
@@ -1103,17 +1099,17 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
 
                     {/* PRINTABLE SLIP CONTENT */}
                     {selectedChallan && (
-                        <div className="p-6 bg-white text-black border rounded-lg shadow-sm print:border-0 print:shadow-none space-y-4 font-sans text-xs">
+                        <div className="light p-6 bg-card text-foreground border rounded-lg shadow-sm print:border-0 print:shadow-none space-y-4 font-sans text-xs">
                             {/* Header Banner */}
                             <div className="border-b pb-4 text-center relative">
-                                <div className="absolute right-0 top-0 border px-2 py-0.5 rounded text-xs font-semibold bg-gray-50">
+                                <div className="absolute right-0 top-0 border px-2 py-0.5 rounded text-xs font-semibold bg-muted">
                                     {printCopyType === "CONSIGNEE" ? "Original for Consignee" : printCopyType === "TRANSPORTER" ? "Duplicate for Transporter" : "Triplicate for Consignor"}
                                 </div>
                                 <h2 className="text-lg font-semibold">
                                     DELIVERY CHALLAN
                                 </h2>
                                 {isIndia && (
-                                    <p className="text-xs text-gray-600">
+                                    <p className="text-xs text-muted-foreground">
                                         (Issued under Rule 55 of the Central Goods and Services Tax Rules, 2017)
                                     </p>
                                 )}
@@ -1122,14 +1118,14 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                             {/* Metadata Grid */}
                             <div className="grid grid-cols-2 gap-4 border p-3 rounded text-xs">
                                 <div>
-                                    <span className="font-semibold text-gray-500 uppercase text-xs block">Challan Details:</span>
+                                    <span className="font-semibold text-muted-foreground text-xs block">Challan Details:</span>
                                     <div><strong>Challan No:</strong> <span className="font-mono font-semibold">{selectedChallan.challanNumber}</span></div>
                                     <div><strong>Challan Date:</strong> {format(new Date(selectedChallan.challanDate), "dd/MM/yyyy")}</div>
                                     <div><strong>Purpose of Transport:</strong> <span className="font-semibold text-primary">{reasonLabels[selectedChallan.reason]}</span></div>
                                     <div><strong>Place of Supply:</strong> {selectedChallan.placeOfSupply || "State-wide"}</div>
                                 </div>
                                 <div>
-                                    <span className="font-semibold text-gray-500 uppercase text-xs block">Transport Details:</span>
+                                    <span className="font-semibold text-muted-foreground text-xs block">Transport Details:</span>
                                     <div><strong>Mode:</strong> {selectedChallan.transportMode}</div>
                                     <div><strong>Vehicle Number:</strong> <span className="font-mono font-semibold">{selectedChallan.vehicleNumber || "N/A"}</span></div>
                                     <div><strong>Transporter:</strong> {selectedChallan.transporterName || "Direct / Self"}</div>
@@ -1140,15 +1136,15 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                             {/* Addresses Grid */}
                             <div className="grid grid-cols-2 gap-4 border p-3 rounded text-xs">
                                 <div>
-                                    <span className="font-semibold text-gray-500 uppercase text-xs block">Dispatch From (Consignor):</span>
+                                    <span className="font-semibold text-muted-foreground text-xs block">Dispatch From (Consignor):</span>
                                     <div className="font-semibold text-sm">{initialData.supplier.name}</div>
-                                    <div className="text-gray-600 mt-0.5">{String(selectedChallan.dispatchAddress?.address || "") || initialData.supplier.address}</div>
+                                    <div className="text-muted-foreground mt-0.5">{String(selectedChallan.dispatchAddress?.address || "") || initialData.supplier.address}</div>
                                     {initialData.supplier.taxId && <div className="mt-1"><strong>{initialData.supplier.taxIdLabel}:</strong> {initialData.supplier.taxId}</div>}
                                 </div>
                                 <div>
-                                    <span className="font-semibold text-gray-500 uppercase text-xs block">Deliver To (Consignee):</span>
+                                    <span className="font-semibold text-muted-foreground text-xs block">Deliver To (Consignee):</span>
                                     <div className="font-semibold text-sm">{selectedChallan.recipientName}</div>
-                                    <div className="text-gray-600 mt-0.5">{String(selectedChallan.deliveryAddress?.address || "")}</div>
+                                    <div className="text-muted-foreground mt-0.5">{String(selectedChallan.deliveryAddress?.address || "")}</div>
                                     <div className="mt-1"><strong>{regime?.taxIdLabel || "Tax ID"}:</strong> {selectedChallan.recipientGstin || "Unregistered / Consumer"}</div>
                                     {selectedChallan.recipientPhone && <div><strong>Phone:</strong> {selectedChallan.recipientPhone}</div>}
                                 </div>
@@ -1158,7 +1154,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                             <div className="border rounded overflow-hidden">
                                 <table className="w-full text-left border-collapse text-xs">
                                     <thead>
-                                        <tr className="bg-gray-100 border-b">
+                                        <tr className="bg-muted border-b">
                                             <th className="p-2 border-r w-8 text-center">#</th>
                                             <th className="p-2 border-r">Description of goods</th>
                                             <th className="p-2 border-r w-20">{isIndia ? "HSN/SAC" : "Item code"}</th>
@@ -1184,7 +1180,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                                                 <td className="p-2 text-right tabular-nums font-semibold">{formatCurrency(item.totalAmount)}</td>
                                             </tr>
                                         ))}
-                                        <tr className="bg-gray-50 font-semibold border-t">
+                                        <tr className="bg-muted font-semibold border-t">
                                             <td colSpan={3} className="p-2 text-right border-r">TOTAL:</td>
                                             <td className="p-2 text-right border-r tabular-nums">{selectedChallan.totalQuantity}</td>
                                             <td className="p-2 border-r"></td>
@@ -1198,9 +1194,9 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                             </div>
 
                             {/* Statutory Rule 55 Declaration */}
-                            <div className="border p-2.5 rounded bg-gray-50 text-xs space-y-1">
-                                <span className="font-semibold uppercase text-gray-700 block">{isIndia ? "Statutory Rule 55 Declaration:" : "Declaration:"}</span>
-                                <p className="text-gray-600">
+                            <div className="border p-2.5 rounded bg-muted text-xs space-y-1">
+                                <span className="font-semibold text-foreground block">{isIndia ? "Statutory Rule 55 Declaration:" : "Declaration:"}</span>
+                                <p className="text-muted-foreground">
                                     Certified that the particulars given above are true and correct. The goods described above are being transported for the purpose of <strong>{reasonLabels[selectedChallan.reason]}</strong>{isIndia ? " in accordance with the provisions of Rule 55 of the CGST Rules, 2017" : ""} and not as an outright sale at the time of removal.
                                 </p>
                             </div>
@@ -1209,11 +1205,11 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                             <div className="grid grid-cols-2 gap-8 pt-8 text-xs">
                                 <div className="border-t pt-2 text-center">
                                     <p className="font-semibold">Receiver&apos;s / consignee&apos;s signature</p>
-                                    <p className="text-xs text-gray-500">(Received goods in good condition)</p>
+                                    <p className="text-xs text-muted-foreground">(Received goods in good condition)</p>
                                 </div>
                                 <div className="border-t pt-2 text-center">
                                     <p className="font-semibold">For {initialData.supplier.name}</p>
-                                    <p className="text-xs text-gray-500">Authorized signatory</p>
+                                    <p className="text-xs text-muted-foreground">Authorized signatory</p>
                                 </div>
                             </div>
                         </div>

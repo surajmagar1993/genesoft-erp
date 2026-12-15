@@ -129,7 +129,7 @@ export default function QuoteDetailsClient({ quote, listQuery }: { quote: Invoic
                     <div><dt className="text-xs text-muted-foreground">Quote date</dt><dd className="text-base font-semibold">{formatDocDate(quote.invoice_date)}</dd></div>
                     <div>
                         <dt className="text-xs text-muted-foreground">Valid until</dt>
-                        <dd className={cn("text-base font-semibold", late && "text-amber-700 dark:text-amber-400")}>{formatDocDate(quote.valid_until)}{late > 0 && <span className="ml-1 text-xs font-medium">(ended)</span>}</dd>
+                        <dd className={cn("text-base font-semibold", late && "text-warning")}>{formatDocDate(quote.valid_until)}{late > 0 && <span className="ml-1 text-xs font-medium">(ended)</span>}</dd>
                     </div>
                     <div><dt className="text-xs text-muted-foreground">Reference</dt><dd className="text-base font-semibold">{quote.reference || "—"}</dd></div>
                 </dl>

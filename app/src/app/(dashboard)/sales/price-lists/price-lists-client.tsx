@@ -376,12 +376,12 @@ export default function PriceListsClient({
                 </Card>
 
                 {/* KPI 3: Average Discount */}
-                <Card className="border-border/60 shadow-sm hover:border-emerald-300 dark:hover:border-emerald-800 transition-colors">
+                <Card className="border-border/60 shadow-sm transition-colors">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Avg tier discount
                         </CardTitle>
-                        <div className="p-2 rounded-lg bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400">
+                        <div className="p-2 rounded-lg text-muted-foreground">
                             <TrendingDown className="h-4 w-4" />
                         </div>
                     </CardHeader>
@@ -396,12 +396,12 @@ export default function PriceListsClient({
                 </Card>
 
                 {/* KPI 4: Mapped Customers */}
-                <Card className="border-border/60 shadow-sm hover:border-amber-300 dark:hover:border-amber-800 transition-colors">
+                <Card className="border-border/60 shadow-sm transition-colors">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Assigned accounts
                         </CardTitle>
-                        <div className="p-2 rounded-lg bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400">
+                        <div className="p-2 rounded-lg text-muted-foreground">
                             <Users className="h-4 w-4" />
                         </div>
                     </CardHeader>
@@ -421,11 +421,11 @@ export default function PriceListsClient({
                 <TabsList className="bg-muted/50 p-1 border">
                     <TabsTrigger value="directory" className="gap-2">
                         <Tag className="h-4 w-4" />
-                        Rate Cards Directory ({priceLists.length})
+                        Price lists ({priceLists.length})
                     </TabsTrigger>
                     <TabsTrigger value="matrix" className="gap-2">
                         <Layers className="h-4 w-4" />
-                        Item Pricing Matrix ({products.length} Products)
+                        Item prices ({products.length})
                     </TabsTrigger>
                     <TabsTrigger value="tiers" className="gap-2">
                         <Percent className="h-4 w-4" />
@@ -521,7 +521,7 @@ export default function PriceListsClient({
                                                     {pl.targetGroup || "ALL"}
                                                 </Badge>
                                             </td>
-                                            <td className="py-3.5 px-4 text-center font-mono font-semibold text-emerald-700 dark:text-emerald-400">
+                                            <td className="py-3.5 px-4 text-center font-mono font-semibold text-success">
                                                 {pl.defaultDiscount > 0 ? `${pl.defaultDiscount}%` : "—"}
                                             </td>
                                             <td className="py-3.5 px-4 text-center font-medium">
@@ -532,7 +532,7 @@ export default function PriceListsClient({
                                             </td>
                                             <td className="py-3.5 px-4 text-center">
                                                 {pl.isActive ? (
-                                                    <Badge className="bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-300">
+                                                    <Badge className="bg-success-tint text-success border-success/30">
                                                         Active
                                                     </Badge>
                                                 ) : (
@@ -552,7 +552,7 @@ export default function PriceListsClient({
                                                         })
                                                         setIsCreateItemOverrideOpen(true)
                                                     }}
-                                                    className="h-8 px-2 text-xs"
+                                                    className="px-2"
                                                 >
                                                     <Plus className="h-3.5 w-3.5 mr-1" />
                                                     Add item
@@ -561,7 +561,7 @@ export default function PriceListsClient({
                                                     variant="ghost"
                                                     size="sm"
                                                     onClick={() => handleDeletePriceList(pl.id, pl.name)}
-                                                    className="h-8 px-2 text-xs text-muted-foreground hover:text-destructive"
+                                                    className="px-2 text-muted-foreground hover:text-destructive"
                                                  aria-label="Delete">
                                                     <Trash2 className="h-3.5 w-3.5" />
                                                 </Button></RequireRole>
@@ -642,7 +642,7 @@ export default function PriceListsClient({
                                                                 {priceInfo.discountPercent > 0 && (
                                                                     <Badge
                                                                         variant="outline"
-                                                                        className="text-xs text-emerald-700 dark:text-emerald-400 border-emerald-300 font-mono"
+                                                                        className="text-xs text-success border-success/30 font-mono"
                                                                     >
                                                                         -{priceInfo.discountPercent}%
                                                                     </Badge>
@@ -726,7 +726,7 @@ export default function PriceListsClient({
                                                         {formatMoney(it.effectiveUnitPrice)}
                                                     </div>
                                                     {it.discountPercent !== null && (
-                                                        <span className="text-xs text-emerald-700 dark:text-emerald-400 font-mono block">
+                                                        <span className="text-xs text-success font-mono block">
                                                             {it.discountPercent}% off
                                                         </span>
                                                     )}
@@ -806,7 +806,6 @@ export default function PriceListsClient({
                                         min="1"
                                         value={simQuantity}
                                         onChange={(e) => setSimQuantity(e.target.value)}
-                                        className="h-9 text-xs"
                                         placeholder="Enter quantity"
                                     />
                                 </div>
@@ -816,7 +815,7 @@ export default function PriceListsClient({
                                     <Button
                                         onClick={handleRunSimulation}
                                         disabled={isCalculating}
-                                        className="w-full gap-1.5 h-9"
+                                        className="w-full gap-1.5"
                                     >
                                         <Sparkles className="h-4 w-4" />
                                         {isCalculating ? "Evaluating..." : "Resolve Price"}
@@ -865,11 +864,11 @@ export default function PriceListsClient({
                                                 {formatMoney(simResult.totalAmount)}
                                             </span>
                                         </div>
-                                        <div className="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800">
-                                            <span className="text-xs text-emerald-700 dark:text-emerald-400 font-medium block">
+                                        <div className="p-3 rounded-lg bg-success-tint border border-success/30">
+                                            <span className="text-xs text-success font-medium block">
                                                 Total customer savings
                                             </span>
-                                            <span className="text-xl tabular-nums font-semibold text-emerald-700 dark:text-emerald-300">
+                                            <span className="text-xl tabular-nums font-semibold text-success">
                                                 {formatMoney(simResult.totalSavings)} ({simResult.discountPercent}%)
                                             </span>
                                         </div>

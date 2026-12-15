@@ -406,8 +406,8 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
             variant="outline"
             className={
               supplyType === "intra"
-                ? "ml-auto border-blue-500 text-blue-700 dark:text-blue-400"
-                : "ml-auto border-orange-500 text-orange-700 dark:text-orange-400"
+                ? "ml-auto border-info/60 text-info"
+                : "ml-auto border-warning/60 text-warning"
             }
           >
             {supplyType === "intra" ? "Intra-State · CGST + SGST" : "Inter-State · IGST"}
@@ -442,7 +442,6 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                       update("invoiceNumber", form.invoiceNumber.replace(/^PI-/, "INV-"))
                     }
                   }}
-                  className="text-xs h-8"
                 >
                   Tax Invoice (INV-)
                 </Button>
@@ -456,7 +455,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                       update("invoiceNumber", form.invoiceNumber.replace(/^INV-/, "PI-"))
                     }
                   }}
-                  className="text-xs h-8 border-amber-500/40 text-amber-700 dark:text-amber-400"
+                  className="border-warning/40 text-warning"
                 >
                   Proforma Invoice (PI-)
                 </Button>
@@ -527,7 +526,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                       onChange={(e) => { update("customerName", e.target.value); if (e.target.value.trim()) setCustomerError(false) }}
                       placeholder="Enter customer name"
                     />
-                    <p className="text-xs text-amber-700 dark:text-amber-400">
+                    <p className="text-xs text-warning">
                       You have no customers yet. <Link href="/crm/contacts/new" className="underline">Add a customer</Link> first, then come back to create the invoice.
                     </p>
                   </div>
@@ -549,14 +548,14 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
 
             {/* Tax Exemption Alert Banner */}
             {form.isTaxExempt && (
-              <div className="p-3 bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-300/80 rounded-lg flex items-start gap-2.5 text-xs text-emerald-900 dark:text-emerald-300 animate-in fade-in-50">
-                <ShieldCheck className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
+              <div className="p-3 bg-success-tint border border-success/80 rounded-lg flex items-start gap-2.5 text-xs text-success animate-in fade-in-50">
+                <ShieldCheck className="h-4 w-4 text-success shrink-0 mt-0.5" />
                 <div className="space-y-0.5 flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-emerald-800 dark:text-emerald-300">Statutory Tax Exemption Applied</span>
-                    <Badge variant="outline" className="bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-300 text-xs py-0">0.00% Tax</Badge>
+                    <span className="font-semibold text-success">Statutory Tax Exemption Applied</span>
+                    <Badge variant="outline" className="bg-success-tint text-success border-success/30 text-xs py-0">0.00% Tax</Badge>
                   </div>
-                  <p className="text-emerald-700 dark:text-emerald-300">
+                  <p className="text-success">
                     Customer is tax exempt ({TAX_EXEMPTION_REASONS.find(r => r.id === form.taxExemptionReason)?.label || form.taxExemptionReason || "Statutory Exemption"})
                     {form.taxExemptionCertificate && <span className="font-mono ml-1 font-medium">[{form.taxExemptionCertificate}]</span>}.
                     {taxLabel} is automatically zeroed.
@@ -644,19 +643,19 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                       placeholder={`Enter your ${regime.taxIdLabel}`}
                       className={
                         form.supplierGstin && !supplierGstinValid
-                          ? "border-red-500 pr-9"
+                          ? "border-danger/60 pr-9"
                           : ""
                       }
                     />
                     {form.supplierGstin && !supplierGstinValid && (
-                      <AlertCircle className="absolute right-2.5 top-2.5 h-4 w-4 text-red-700 dark:text-red-400" />
+                      <AlertCircle className="absolute right-2.5 top-2.5 h-4 w-4 text-danger" />
                     )}
                   </div>
                   {form.supplierGstin && !supplierGstinValid && (
-                    <p className="text-xs text-red-700 dark:text-red-400">Invalid {regime.taxIdLabel} format</p>
+                    <p className="text-xs text-danger">Invalid {regime.taxIdLabel} format</p>
                   )}
                   {isAustralia && form.type !== "PROFORMA" && !form.supplierGstin.trim() && (
-                    <p className="text-xs text-red-700 dark:text-red-400">An Australian tax invoice must show your ABN. Add it here or in Settings → Company profile.</p>
+                    <p className="text-xs text-danger">An Australian tax invoice must show your ABN. Add it here or in Settings → Company profile.</p>
                   )}
                 </div>
                 <div className="space-y-2">
@@ -671,16 +670,16 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                       placeholder={`Enter customer ${regime.taxIdLabel}`}
                       className={
                         form.customerGstin && !customerGstinValid
-                          ? "border-red-500 pr-9"
+                          ? "border-danger/60 pr-9"
                           : ""
                       }
                     />
                     {form.customerGstin && !customerGstinValid && (
-                      <AlertCircle className="absolute right-2.5 top-2.5 h-4 w-4 text-red-700 dark:text-red-400" />
+                      <AlertCircle className="absolute right-2.5 top-2.5 h-4 w-4 text-danger" />
                     )}
                   </div>
                   {form.customerGstin && !customerGstinValid && (
-                    <p className="text-xs text-red-700 dark:text-red-400">Invalid {regime.taxIdLabel} format</p>
+                    <p className="text-xs text-danger">Invalid {regime.taxIdLabel} format</p>
                   )}
                 </div>
               </div>
@@ -732,8 +731,8 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                 <div
                   className={`rounded-md px-3 py-2 text-xs font-medium ${
                     supplyType === "intra"
-                      ? "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300"
-                      : "bg-orange-50 text-orange-700 dark:bg-orange-950 dark:text-orange-300"
+                      ? "bg-info-tint text-info "
+                      : "bg-warning-tint text-warning "
                   }`}
                 >
                   {supplyType === "intra"
@@ -879,7 +878,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                             value={String(item.gstRate)}
                             onValueChange={(v) => updateLineItem(item.id, "gstRate", Number(v) as GstRate)}
                           >
-                            <SelectTrigger id={`tax-${item.id}`} className="text-sm h-9 w-full">
+                            <SelectTrigger id={`tax-${item.id}`} className="text-sm w-full">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -899,7 +898,6 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="h-9 w-9"
                             onClick={() => removeLineItem(item.id)}
                             aria-label={`Remove ${item.productName || "item"}`}
                           >
@@ -965,7 +963,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="text-xs h-7 px-2.5"
+                      className="px-2.5"
                       onClick={() => update("termsAndConditions", preset.text)}
                     >
                       {preset.label}
@@ -1065,7 +1063,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
             <div className="flex justify-between"><dt className="text-muted-foreground">Items</dt><dd>{form.lineItems.length}</dd></div>
             <div className="flex justify-between"><dt className="text-muted-foreground">Subtotal</dt><dd>{formatCurrency(gstSummary.subtotal)}</dd></div>
             {gstSummary.discountAmount > 0 && (
-              <div className="flex justify-between text-green-700 dark:text-green-400"><dt>Discount</dt><dd>-{formatCurrency(gstSummary.discountAmount)}</dd></div>
+              <div className="flex justify-between text-success"><dt>Discount</dt><dd>-{formatCurrency(gstSummary.discountAmount)}</dd></div>
             )}
             {supplyType === "single" ? (
               <div className="flex justify-between"><dt className="text-muted-foreground">{taxLabel}</dt><dd>{formatCurrency(gstSummary.vatTotal)}</dd></div>

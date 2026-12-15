@@ -82,13 +82,13 @@ export function TemplatesClient({ defaultTemplate: initialDefault, initialDesign
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                     <Link href="/sales/invoices">
-                        <Button variant="outline" size="icon" className="h-9 w-9" aria-label="Back">
+                        <Button variant="outline" size="icon" aria-label="Back">
                             <ArrowLeft className="h-4 w-4" />
                         </Button>
                     </Link>
                     <div>
                         <div className="flex items-center gap-2">
-                            <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
+                            <h1 className="text-xl font-semibold text-foreground flex items-center gap-2">
                                 <Palette className="h-6 w-6 text-primary" /> Invoice Template Gallery
                             </h1>
                             <Badge variant="outline" className="text-xs">
@@ -103,7 +103,7 @@ export function TemplatesClient({ defaultTemplate: initialDefault, initialDesign
 
                 <div className="flex items-center gap-2">
                     <Link href="/sales/invoices/new">
-                        <Button size="sm" className="h-9 text-xs">
+                        <Button>
                             <FileText className="mr-1.5 h-4 w-4" /> New Invoice
                         </Button>
                     </Link>
@@ -137,7 +137,7 @@ export function TemplatesClient({ defaultTemplate: initialDefault, initialDesign
                                     </div>
                                     <div className="flex flex-col items-end gap-1">
                                         {isDefault && (
-                                            <Badge className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs h-4 px-1.5">
+                                            <Badge className="bg-success hover:bg-success/90 text-background text-xs h-4 px-1.5">
                                                 Default
                                             </Badge>
                                         )}
@@ -146,7 +146,7 @@ export function TemplatesClient({ defaultTemplate: initialDefault, initialDesign
                                         </Badge>
                                     </div>
                                 </div>
-                                <CardTitle className="text-sm font-bold text-foreground">
+                                <CardTitle className="text-sm font-semibold text-foreground">
                                     {meta.name}
                                 </CardTitle>
                                 <CardDescription className="text-xs line-clamp-1 font-medium text-primary">
@@ -167,7 +167,7 @@ export function TemplatesClient({ defaultTemplate: initialDefault, initialDesign
                                     <Button
                                         variant={isSelected ? "default" : "outline"}
                                         size="sm"
-                                        className="w-full text-xs h-7 gap-1"
+                                        className="w-full gap-1"
                                         onClick={(e) => {
                                             e.stopPropagation()
                                             setPreviewTemplate(key)
@@ -181,7 +181,7 @@ export function TemplatesClient({ defaultTemplate: initialDefault, initialDesign
                                             variant="ghost"
                                             size="sm"
                                             disabled={isPending}
-                                            className="w-full h-7 px-2 text-xs hover:bg-primary/10 hover:text-primary"
+                                            className="w-full px-2 hover:bg-primary/10 hover:text-primary"
                                             onClick={(e) => {
                                                 e.stopPropagation()
                                                 handleSetDefault(key)
@@ -210,11 +210,11 @@ export function TemplatesClient({ defaultTemplate: initialDefault, initialDesign
                 <CardHeader className="p-4 border-b bg-muted/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
                         <div className="flex items-center gap-2">
-                            <CardTitle className="text-base font-bold">
+                            <CardTitle className="text-base font-semibold">
                                 Live Preview: {INVOICE_TEMPLATES[previewTemplate].name}
                             </CardTitle>
                             {currentDefault === previewTemplate && (
-                                <Badge className="bg-emerald-700 text-white text-xs">
+                                <Badge className="bg-success text-background text-xs">
                                     Active Default
                                 </Badge>
                             )}
@@ -230,7 +230,7 @@ export function TemplatesClient({ defaultTemplate: initialDefault, initialDesign
                                 size="sm"
                                 disabled={isPending}
                                 onClick={() => handleSetDefault(previewTemplate)}
-                                className="h-8 text-xs gap-1.5"
+                                className="gap-1.5"
                             >
                                 <Check className="h-3.5 w-3.5" /> Make This Org Default
                             </Button>
@@ -239,7 +239,6 @@ export function TemplatesClient({ defaultTemplate: initialDefault, initialDesign
                             variant="outline"
                             size="sm"
                             onClick={() => window.print()}
-                            className="h-8 text-xs"
                         >
                             Test Print
                         </Button>
