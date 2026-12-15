@@ -4,6 +4,7 @@ import { getAnnouncement } from "@/app/actions/announcement"
 import { getCurrentUser } from "@/lib/current-user"
 import { prisma } from "@/lib/prisma"
 import { isOwnStorageUrl } from "@/lib/storage"
+import { resolveTaxRegime } from "@/lib/tax-jurisdiction"
 import { DashboardShell } from "./dashboard-shell"
 
 export const dynamic = "force-dynamic"
@@ -24,6 +25,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
         ? await prisma.user.findUnique({ where: { id: authUser.id }, select: { fullName: true, email: true } })
         : null
 
+    // Same rule as getTenantTaxContext, so the first paint matches what the screens load later
+    const regime = resolveTaxRegime(settings?.country_code, settings?.settings as { tax?: never } | undefined, settings?.currency_code)
+
     return (
         <DashboardShell
             initial={{
@@ -31,6 +35,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
                 access,
                 planModules,
                 countryCode: settings?.country_code || "",
+                currency: settings?.currency_code || regime.currencyCode,
+                locale: regime.locale,
                 multiJurisdiction: !!settings?.settings?.enable_multijurisdiction,
                 tenantName: settings?.name || "",
                 // Only a logo uploaded to our own storage (never a typed URL)

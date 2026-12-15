@@ -80,6 +80,12 @@ const CATEGORY_OPTIONS = [
     "Miscellaneous",
 ]
 
+const METHOD_LABEL: Record<string, string> = {
+    CASH: "Cash", BANK_TRANSFER: "Bank transfer", CREDIT_CARD: "Credit card", DEBIT_CARD: "Debit card",
+    UPI: "UPI", CHEQUE: "Cheque", STRIPE: "Stripe", PAYPAL: "PayPal", OTHER: "Other",
+}
+const methodLabel = (method?: string | null) => (method && METHOD_LABEL[method]) || method || "Bank transfer"
+
 export default function ExpensesClient({
     initialStats,
     initialExpenses,
@@ -667,7 +673,7 @@ export default function ExpensesClient({
                                                         {exp.accountName}
                                                     </div>
                                                     <div className="text-xs text-muted-foreground mt-0.5">
-                                                        Via {exp.paymentMethod?.replace("_", " ") || "Bank"}{" "}
+                                                        Via {methodLabel(exp.paymentMethod)}{" "}
                                                         {exp.paymentReference ? `(${exp.paymentReference})` : ""}
                                                     </div>
                                                 </td>
@@ -1634,7 +1640,7 @@ export default function ExpensesClient({
                                 <div>
                                     <span className="text-muted-foreground block">Method & ref</span>
                                     <span className="font-medium text-foreground">
-                                        {selectedExpense.paymentMethod || "Bank"} (
+                                        {methodLabel(selectedExpense.paymentMethod)} (
                                         {selectedExpense.paymentReference || "N/A"})
                                     </span>
                                 </div>

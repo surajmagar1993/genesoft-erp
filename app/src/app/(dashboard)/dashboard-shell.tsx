@@ -5,6 +5,7 @@ import { useState, useEffect, useRef } from "react"
 import { LogoutMenuItem } from '@/components/auth/logout-button'
 import { SidebarSection, useSidebarSections } from '@/components/sidebar-section'
 import { RoleProvider } from "@/components/auth/role-context"
+import { MoneyFormatProvider } from "@/hooks/use-tax-regime"
 import { SkipLink } from "@/components/skip-link"
 import { IdleWatcher } from "@/components/auth/idle-watcher"
 import { getMyAccess } from "@/lib/get-tenant-id"
@@ -241,6 +242,9 @@ export interface ShellInitial {
     planModules: Record<string, boolean>
     /** The business's country ("" until they set one) */
     countryCode: string
+    /** The business's currency and number format, so money shows its symbol on first paint */
+    currency: string
+    locale: string
     multiJurisdiction: boolean
     tenantName: string
     tenantLogoUrl: string
@@ -648,7 +652,9 @@ export function DashboardShell({
                         </div>
                     )}
                     <RoleProvider role={role} access={access}>
-                        {children}
+                        <MoneyFormatProvider currency={initial.currency} locale={initial.locale}>
+                            {children}
+                        </MoneyFormatProvider>
                     </RoleProvider>
                 </div>
             </SidebarInset>
