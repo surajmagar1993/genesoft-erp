@@ -60,10 +60,10 @@ export default function SupportAdminPage() {
   }
 
   return (
-    <div className="flex h-[calc(100vh-4rem)] bg-slate-50/50">
+    <div className="flex h-[calc(100vh-4rem)] bg-muted">
       <title>Support | Genesoft ERP</title>
-      <div className="w-1/3 border-r bg-white flex flex-col">
-        <div className="p-4 border-b bg-indigo-900 text-white flex items-center justify-between">
+      <div className="w-1/3 border-r bg-card flex flex-col">
+        <div className="p-4 border-b bg-info text-background flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ShieldAlert className="w-5 h-5" />
             <h1 className="font-semibold text-lg">Admin Console</h1>
@@ -73,24 +73,24 @@ export default function SupportAdminPage() {
 
         <ScrollArea className="flex-1">
           {isLoading ? (
-             <div className="p-8 text-center text-slate-400">Loading tickets...</div>
+             <div className="p-8 text-center text-muted-foreground">Loading tickets...</div>
           ) : tickets.length === 0 ? (
-            <div className="p-8 text-center text-slate-400">No support tickets found</div>
+            <div className="p-8 text-center text-muted-foreground">No support tickets found</div>
           ) : (
             <div className="divide-y">
               {tickets.map((ticket) => (
                 <div
                   key={ticket.id}
                   onClick={() => setSelectedTicket(ticket)}
-                  className={`p-4 cursor-pointer transition-colors hover:bg-slate-50 ${
-                    selectedTicket?.id === ticket.id ? "bg-slate-50 border-l-4 border-indigo-600" : ""
+                  className={`p-4 cursor-pointer transition-colors hover:bg-muted ${
+                    selectedTicket?.id === ticket.id ? "bg-muted border-l-4 border-info/60" : ""
                   }`}
                 >
                   <div className="flex justify-between items-start mb-1">
                     <h3 className="font-medium text-sm truncate">{ticket.subject}</h3>
-                    {ticket.status === "OPEN" && <Badge className="bg-red-500">Urgent</Badge>}
+                    {ticket.status === "OPEN" && <Badge className="bg-danger">Urgent</Badge>}
                   </div>
-                  <div className="flex items-center justify-between text-xs text-slate-500">
+                  <div className="flex items-center justify-between text-xs text-muted-foreground">
                     <span className="flex items-center gap-1">
                       <Globe className="w-3 h-3" />
                       {ticket.tenantId.split("-")[0]}...
@@ -107,17 +107,17 @@ export default function SupportAdminPage() {
         </ScrollArea>
       </div>
 
-      <div className="flex-1 flex flex-col bg-slate-100/30">
+      <div className="flex-1 flex flex-col bg-muted">
         {selectedTicket ? (
           <>
-            <div className="p-4 border-b bg-white flex justify-between items-center">
+            <div className="p-4 border-b bg-card flex justify-between items-center">
               <div className="flex items-center gap-3">
-                 <div className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center">
-                    <User className="text-slate-500 w-5 h-5" />
+                 <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
+                    <User className="text-muted-foreground w-5 h-5" />
                  </div>
                  <div>
                     <h2 className="font-semibold text-lg leading-tight">{selectedTicket.subject}</h2>
-                    <p className="text-xs text-slate-500">Tenant: {selectedTicket.tenantId} • Status: {selectedTicket.status}</p>
+                    <p className="text-xs text-muted-foreground">Tenant: {selectedTicket.tenantId} • Status: {selectedTicket.status}</p>
                  </div>
               </div>
               <div className="flex gap-2">
@@ -132,7 +132,7 @@ export default function SupportAdminPage() {
                 {selectedTicket.messages?.map((msg) => (
                   <div key={msg.id} className={`flex ${msg.isFromAdmin ? "justify-end" : "justify-start"}`}>
                     <div className={`max-w-[75%] rounded-2xl p-5 ${
-                      msg.isFromAdmin ? "bg-indigo-900 text-white rounded-tr-none" : "bg-white border text-slate-800 shadow-sm rounded-tl-none"
+                      msg.isFromAdmin ? "bg-info text-background rounded-tr-none" : "bg-card border text-foreground shadow-sm rounded-tl-none"
                     }`}>
                       <div className="flex items-center justify-between gap-4 mb-2 opacity-60 text-xs font-semibold">
                          <span>{msg.isFromAdmin ? "Me (Admin)" : "Customer"}</span>
@@ -145,17 +145,17 @@ export default function SupportAdminPage() {
               </div>
             </ScrollArea>
 
-            <div className="p-6 bg-white border-t border-slate-200">
+            <div className="p-6 bg-card border-t border-border">
                <div className="max-w-4xl mx-auto space-y-4">
                   <Textarea 
                     placeholder="Send an official response to the customer..." 
-                    className="min-h-[100px] border-slate-200 shadow-sm focus:border-indigo-400 focus:ring-indigo-100"
+                    className="min-h-[100px] border-border shadow-sm focus:border-info/60 focus:ring-info/30"
                     value={adminReply}
                     onChange={(e) => setAdminReply(e.target.value)}
                   />
-                  <div className="flex justify-between items-center text-sm text-slate-500">
+                  <div className="flex justify-between items-center text-sm text-muted-foreground">
                      <p>Customer will receive an in-app notification.</p>
-                     <Button className="bg-indigo-900 hover:bg-black text-white px-8" onClick={handleAdminReply} disabled={!adminReply}>
+                     <Button className="bg-info hover:bg-black text-background px-8" onClick={handleAdminReply} disabled={!adminReply}>
                         <Send className="w-4 h-4 mr-2" /> Send Official Reply
                      </Button>
                   </div>
@@ -163,7 +163,7 @@ export default function SupportAdminPage() {
             </div>
           </>
         ) : (
-          <div className="flex-1 flex flex-col items-center justify-center text-slate-300">
+          <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground">
              <MessageSquare className="w-20 h-20 opacity-10 mb-4" />
              <p className="text-lg font-medium opacity-50">Select a support request to address</p>
           </div>

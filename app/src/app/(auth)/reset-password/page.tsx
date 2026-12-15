@@ -56,17 +56,17 @@ export default async function ResetPasswordPage({ searchParams }: ResetPasswordP
             <PasswordInput id="confirmPassword" name="confirmPassword" required minLength={8} autoComplete="new-password" className="h-10" />
           </div>
           <p className="text-xs text-muted-foreground">At least 8 characters.</p>
-          <Button type="submit" className="w-full h-10 font-medium">
+          <Button size="lg" type="submit" className="w-full font-medium">
             Update password
           </Button>
         </form>
       ) : (
-        <Button className="w-full h-10" asChild>
+        <Button size="lg" className="w-full" asChild>
           <Link href="/forgot-password">Send a new reset link</Link>
         </Button>
       )}
 
-      <Button variant="ghost" className="w-full h-10" asChild>
+      <Button size="lg" variant="ghost" className="w-full" asChild>
         <Link href="/login">
           <ArrowLeft className="mr-2 h-4 w-4" />
           Back to sign in

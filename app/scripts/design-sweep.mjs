@@ -82,6 +82,7 @@ function sweepText(src) {
       else if (size === "sm" && (has("h-8") || has("h-7"))) drop.push("h-8", "h-7", "text-xs")
       else if (size === "sm" && has("h-9")) { next = "default"; drop.push("h-9", "text-xs") }
       else if (size === "default" && has("h-9")) drop.push("h-9")
+      else if (size === "default" && has("h-10") && !list.some(c => /^w-\d/.test(c) && c !== "w-full")) { next = "lg"; drop.push("h-10") }
       else return tag
     } else if (name === "SelectTrigger") {
       if (has("h-9")) drop.push("h-9", "text-xs")
@@ -151,6 +152,7 @@ function sweepText(src) {
   // card titles are never below 14px (stat card titles: text-sm font-medium)
   s = s.replace(/<CardTitle className="([^"]*)"/g, (m, cls) => /(?<![\w-])text-xs(?![\w-])/.test(cls) ? (changed++, `<CardTitle className="${cls.replace(/(?<![\w-])text-xs(?![\w-])/, "text-sm")}"`) : m)
   // money icons follow the business currency: no dollar sign
+  if (/import\s*\{[^}]*\bDollarSign\b[^}]*\}\s*from "lucide-react"/.test(s)) s = s.replace(/(?<![\w.])DollarSign\b(?=\s*[,}\s/>])(?![^\n]*from "lucide-react")/g, () => (changed++, "Banknote"))
   s = s.replace(/<DollarSign\b/g, () => (changed++, "<Banknote")).replace(/import\s*\{[^}]*\}\s*from "lucide-react"/, imp => imp.includes("Banknote") ? imp.replace(/\bDollarSign,\s*/, "") : imp.replace(/\bDollarSign\b/, "Banknote"))
   // drop removed classes with the space before them (or after, at the start of a string)
   s = s.replace(/([ \t]*)\u0000([ \t]*)/g, (m, a, b) => (a && b ? " " : ""))
@@ -229,6 +231,8 @@ if (process.argv.includes("--check")) {
   eq(b('<Card className="p-0">\n  <CardContent className="p-4">'), '<Card className="p-0">\n  <CardContent className="p-4">')
   eq(b('<Card>\n  <CardContent className="p-4 space-y-2">'), '<Card>\n  <CardContent className="space-y-2">')
   eq(b('<Card>\n  <CardContent className="pt-4 pb-3">'), '<Card>\n  <CardContent>')
+  eq(b('import { Plus, DollarSign } from "lucide-react"\nconst m = { icon: DollarSign }'), 'import { Plus, Banknote } from "lucide-react"\nconst m = { icon: Banknote }')
+  eq(b('<Button type="submit" className="w-full h-10">'), '<Button size="lg" type="submit" className="w-full">')
   eq(b('<Button size="sm" className="gap-2 text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90">'), '<Button size="sm" className="gap-2">')
   eq(b('<TabsTrigger value="a" className="text-xs font-semibold">'), '<TabsTrigger value="a">')
   eq(b('<Card>\n  <CardContent className="pt-2 border-t">'), '<Card>\n  <CardContent className="pt-2 border-t">')

@@ -127,19 +127,19 @@ function formatDate(iso: string) {
 
 function statusColor(status: string) {
   const map: Record<string, string> = {
-    PAID: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400",
-    SENT: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400",
-    VIEWED: "bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-400",
-    PARTIALLY_PAID: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400",
-    OVERDUE: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400",
-    DRAFT: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400",
-    CANCELLED: "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-500",
-    OPEN: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400",
-    IN_PROGRESS: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400",
-    RESOLVED: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400",
-    CLOSED: "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-500",
+    PAID: "bg-success-tint text-success ",
+    SENT: "bg-info-tint text-info ",
+    VIEWED: "bg-info-tint text-info ",
+    PARTIALLY_PAID: "bg-warning-tint text-warning ",
+    OVERDUE: "bg-danger-tint text-danger ",
+    DRAFT: "bg-muted text-muted-foreground ",
+    CANCELLED: "bg-muted text-muted-foreground ",
+    OPEN: "bg-info-tint text-info ",
+    IN_PROGRESS: "bg-warning-tint text-warning ",
+    RESOLVED: "bg-success-tint text-success ",
+    CLOSED: "bg-muted text-muted-foreground ",
   }
-  return map[status] || "bg-slate-100 text-slate-600"
+  return map[status] || "bg-muted text-muted-foreground"
 }
 
 type Tab = "overview" | "invoices" | "payments" | "statement" | "support"
@@ -271,33 +271,33 @@ export function PortalClient({
   return (
     <>
       {/* ── Header ── */}
-      <header className="sticky top-0 z-50 backdrop-blur-xl bg-white/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800">
+      <header className="sticky top-0 z-50 backdrop-blur-xl bg-white/80 border-b border-border">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
             {tenantLogoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element -- logo from our own storage; next/image would need remotePatterns
-              <img src={tenantLogoUrl} alt={tenantName} className="h-8 w-8 rounded-lg object-contain bg-white dark:bg-slate-800 p-0.5" />
+              <img src={tenantLogoUrl} alt={tenantName} className="h-8 w-8 rounded-lg object-contain bg-card p-0.5" />
             ) : (
-              <div className="h-8 w-8 rounded-lg bg-slate-900 dark:bg-slate-700 flex items-center justify-center text-white font-semibold text-sm">
+              <div className="h-8 w-8 rounded-lg bg-muted flex items-center justify-center text-foreground font-semibold text-sm">
                 {tenantName.charAt(0)}
               </div>
             )}
             <div>
-              <h1 className="text-sm font-semibold text-slate-900 dark:text-white">{tenantName}</h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Customer Portal</p>
+              <h1 className="text-sm font-semibold text-foreground dark:text-white">{tenantName}</h1>
+              <p className="text-xs text-muted-foreground">Customer Portal</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-slate-900 dark:text-white font-semibold text-xs">
+            <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center text-foreground dark:text-white font-semibold text-xs">
               {contactName.charAt(0).toUpperCase()}
             </div>
-            <span className="text-sm font-medium text-slate-700 dark:text-slate-300 hidden sm:inline">{contactName}</span>
+            <span className="text-sm font-medium text-foreground hidden sm:inline">{contactName}</span>
           </div>
         </div>
       </header>
 
       {/* ── Tab Navigation ── */}
-      <nav className="sticky top-[57px] z-40 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+      <nav className="sticky top-[57px] z-40 bg-card border-b border-border">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex gap-1 overflow-x-auto scrollbar-hide">
           {tabs.map((tab) => (
             <button
@@ -305,8 +305,8 @@ export function PortalClient({
               onClick={() => handleTabChange(tab.id)}
               className={`flex items-center gap-2 px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition duration-200 ${
                 activeTab === tab.id
-                  ? "border-indigo-500 text-indigo-600 dark:text-indigo-400"
-                  : "border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+                  ? "border-info/60 text-info"
+                  : "border-transparent text-muted-foreground hover:text-foreground "
               }`}
             >
               {tab.icon}
@@ -320,7 +320,7 @@ export function PortalClient({
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
         {loading ? (
           <div className="flex items-center justify-center py-20">
-            <div className="w-8 h-8 border-4 border-indigo-200 border-t-indigo-500 rounded-full animate-spin" />
+            <div className="w-8 h-8 border-4 border-info/30 border-t-info/60 rounded-full animate-spin" />
           </div>
         ) : (
           <>
@@ -359,8 +359,8 @@ export function PortalClient({
       </main>
 
       {/* ── Footer ── */}
-      <footer className="border-t border-slate-200 dark:border-slate-800 mt-12">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 text-center text-xs text-slate-400 dark:text-slate-600">
+      <footer className="border-t border-border mt-12">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 text-center text-xs text-muted-foreground">
           Powered by {tenantName} • Customer Portal
         </div>
       </footer>
@@ -384,49 +384,49 @@ function OverviewTab({
   const cards = [
     { label: "Outstanding balance", value: formatCurrency(data.outstandingBalance, currency), tone: "" },
     { label: "Invoices", value: data.totalInvoices.toString(), tone: "" },
-    { label: "Overdue invoices", value: data.overdueInvoices.toString(), tone: data.overdueInvoices > 0 ? "text-red-600 dark:text-red-400" : "" },
+    { label: "Overdue invoices", value: data.overdueInvoices.toString(), tone: data.overdueInvoices > 0 ? "text-danger" : "" },
     { label: "Open tickets", value: data.openTickets.toString(), tone: "" },
   ]
 
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">Account overview</h2>
-        <p className="text-slate-500 dark:text-slate-400 mt-1">{data.profile.displayName}</p>
+        <h2 className="text-2xl font-semibold text-foreground dark:text-white">Account overview</h2>
+        <p className="text-muted-foreground mt-1">{data.profile.displayName}</p>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {cards.map((card) => (
-          <div key={card.label} className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-            <p className="text-sm text-slate-500 dark:text-slate-400">{card.label}</p>
-            <p className={`mt-2 text-2xl font-semibold tabular-nums ${card.tone || "text-slate-900 dark:text-white"}`}>{card.value}</p>
+          <div key={card.label} className="rounded-2xl border border-border bg-card p-5 ">
+            <p className="text-sm text-muted-foreground">{card.label}</p>
+            <p className={`mt-2 text-2xl font-semibold tabular-nums ${card.tone || "text-foreground dark:text-white"}`}>{card.value}</p>
           </div>
         ))}
       </div>
 
       {/* Recent Invoices */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
-        <div className="flex items-center justify-between p-5 border-b border-slate-100 dark:border-slate-800">
-          <h3 className="font-semibold text-slate-900 dark:text-white">Recent Invoices</h3>
-          <button onClick={() => onNavigate("invoices")} className="text-sm text-indigo-500 hover:text-indigo-600 font-medium">
+      <div className="rounded-2xl border border-border bg-card overflow-hidden">
+        <div className="flex items-center justify-between p-5 border-b border-border">
+          <h3 className="font-semibold text-foreground dark:text-white">Recent Invoices</h3>
+          <button onClick={() => onNavigate("invoices")} className="text-sm text-info hover:text-info font-medium">
             View all →
           </button>
         </div>
         {data.recentInvoices.length === 0 ? (
-          <div className="p-8 text-center text-slate-400">No invoices yet</div>
+          <div className="p-8 text-center text-muted-foreground">No invoices yet</div>
         ) : (
-          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+          <div className="divide-y divide-border">
             {data.recentInvoices.map((inv) => (
-              <div key={inv.id} className="flex items-center justify-between p-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+              <div key={inv.id} className="flex items-center justify-between p-4 hover:bg-muted transition-colors">
                 <div>
-                  <p className="font-medium text-sm text-slate-900 dark:text-white">{inv.invoiceNumber}</p>
-                  <p className="text-xs text-slate-500 mt-0.5">{formatDate(inv.invoiceDate)}</p>
+                  <p className="font-medium text-sm text-foreground dark:text-white">{inv.invoiceNumber}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{formatDate(inv.invoiceDate)}</p>
                 </div>
                 <div className="text-right flex items-center gap-3">
                   <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${statusColor(inv.status)}`}>
                     {inv.status.replace(/_/g, " ")}
                   </span>
-                  <span className="font-semibold text-sm text-slate-900 dark:text-white">
+                  <span className="font-semibold text-sm text-foreground dark:text-white">
                     {formatCurrency(inv.total, inv.currencyCode)}
                   </span>
                 </div>
@@ -437,25 +437,25 @@ function OverviewTab({
       </div>
 
       {/* Recent Payments */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
-        <div className="flex items-center justify-between p-5 border-b border-slate-100 dark:border-slate-800">
-          <h3 className="font-semibold text-slate-900 dark:text-white">Recent Payments</h3>
-          <button onClick={() => onNavigate("payments")} className="text-sm text-indigo-500 hover:text-indigo-600 font-medium">
+      <div className="rounded-2xl border border-border bg-card overflow-hidden">
+        <div className="flex items-center justify-between p-5 border-b border-border">
+          <h3 className="font-semibold text-foreground dark:text-white">Recent Payments</h3>
+          <button onClick={() => onNavigate("payments")} className="text-sm text-info hover:text-info font-medium">
             View all →
           </button>
         </div>
         {data.recentPayments.length === 0 ? (
-          <div className="p-8 text-center text-slate-400">No payments recorded</div>
+          <div className="p-8 text-center text-muted-foreground">No payments recorded</div>
         ) : (
-          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+          <div className="divide-y divide-border">
             {data.recentPayments.map((p) => (
-              <div key={p.id} className="flex items-center justify-between p-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+              <div key={p.id} className="flex items-center justify-between p-4 hover:bg-muted transition-colors">
                 <div>
-                  <p className="font-medium text-sm text-slate-900 dark:text-white">{formatCurrency(p.amount, p.currencyCode)}</p>
-                  <p className="text-xs text-slate-500 mt-0.5">{p.paymentMethod.replace(/_/g, " ")} • {formatDate(p.paymentDate)}</p>
+                  <p className="font-medium text-sm text-foreground dark:text-white">{formatCurrency(p.amount, p.currencyCode)}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{p.paymentMethod.replace(/_/g, " ")} • {formatDate(p.paymentDate)}</p>
                 </div>
                 {p.invoiceNumber && (
-                  <span className="text-xs text-slate-400">→ {p.invoiceNumber}</span>
+                  <span className="text-xs text-muted-foreground">→ {p.invoiceNumber}</span>
                 )}
               </div>
             ))}
@@ -483,8 +483,8 @@ function InvoicesTab({ invoices, token }: {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">Invoices</h2>
-        <span className="text-sm text-slate-500">{invoices.length} total</span>
+        <h2 className="text-xl font-semibold text-foreground dark:text-white">Invoices</h2>
+        <span className="text-sm text-muted-foreground">{invoices.length} total</span>
       </div>
 
       {/* Filters */}
@@ -495,8 +495,8 @@ function InvoicesTab({ invoices, token }: {
             onClick={() => setFilter(s)}
             className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition ${
               filter === s
-                ? "bg-indigo-500 text-white shadow-sm"
-                : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"
+                ? "bg-info text-background shadow-sm"
+                : "bg-muted text-muted-foreground hover:bg-muted"
             }`}
           >
             {s.replace(/_/g, " ")}
@@ -506,7 +506,7 @@ function InvoicesTab({ invoices, token }: {
 
       {/* Invoice List */}
       {filtered.length === 0 ? (
-        <div className="text-center py-16 text-slate-400">
+        <div className="text-center py-16 text-muted-foreground">
           <IconFileText className="w-12 h-12 mx-auto mb-3 opacity-30" />
           <p>No invoices found</p>
         </div>
@@ -515,32 +515,32 @@ function InvoicesTab({ invoices, token }: {
           {filtered.map((inv) => (
             <div
               key={inv.id}
-              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 hover:shadow-md transition duration-200"
+              className="rounded-xl border border-border bg-card p-4 hover:shadow-md transition duration-200"
             >
               <div className="flex items-start justify-between">
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="font-semibold text-sm text-slate-900 dark:text-white">{inv.invoiceNumber}</h3>
+                    <h3 className="font-semibold text-sm text-foreground dark:text-white">{inv.invoiceNumber}</h3>
                     <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusColor(inv.status)}`}>
                       {inv.status.replace(/_/g, " ")}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-500 mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     Issued {formatDate(inv.invoiceDate)}
                     {inv.dueDate && ` • Due ${formatDate(inv.dueDate)}`}
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="font-semibold text-slate-900 dark:text-white">{formatCurrency(inv.total, inv.currencyCode)}</p>
+                  <p className="font-semibold text-foreground dark:text-white">{formatCurrency(inv.total, inv.currencyCode)}</p>
                   {inv.balanceDue > 0 && inv.status !== "PAID" && (
-                    <p className="text-xs text-red-500 mt-0.5">
+                    <p className="text-xs text-danger mt-0.5">
                       Due: {formatCurrency(inv.balanceDue, inv.currencyCode)}
                     </p>
                   )}
                 </div>
               </div>
-              <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-                <div className="flex gap-4 text-xs text-slate-500">
+              <div className="flex items-center justify-between mt-3 pt-3 border-t border-border">
+                <div className="flex gap-4 text-xs text-muted-foreground">
                   <span>Subtotal: {formatCurrency(inv.subtotal, inv.currencyCode)}</span>
                   <span>Tax: {formatCurrency(inv.taxAmount, inv.currencyCode)}</span>
                 </div>
@@ -549,7 +549,7 @@ function InvoicesTab({ invoices, token }: {
                     href={`/api/portal/invoice/${inv.id}?token=${token}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 text-xs font-medium text-indigo-500 hover:text-indigo-600 transition-colors"
+                    className="flex items-center gap-1.5 text-xs font-medium text-info hover:text-info transition-colors"
                   >
                     <IconDownload className="w-3.5 h-3.5" />
                     Download PDF
@@ -575,38 +575,38 @@ function PaymentsTab({ payments }: {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">Payment History</h2>
-        <span className="text-sm text-slate-500">{payments.length} payments</span>
+        <h2 className="text-xl font-semibold text-foreground dark:text-white">Payment History</h2>
+        <span className="text-sm text-muted-foreground">{payments.length} payments</span>
       </div>
 
       {payments.length === 0 ? (
-        <div className="text-center py-16 text-slate-400">
+        <div className="text-center py-16 text-muted-foreground">
           <IconCreditCard className="w-12 h-12 mx-auto mb-3 opacity-30" />
           <p>No payments recorded</p>
         </div>
       ) : (
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+        <div className="rounded-2xl border border-border bg-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
-                  <th className="text-left px-4 py-3 text-xs font-medium text-slate-500">Date</th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-slate-500">Amount</th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-slate-500">Method</th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-slate-500">Reference</th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-slate-500">Invoice</th>
+                <tr className="border-b border-border bg-muted">
+                  <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground">Date</th>
+                  <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground">Amount</th>
+                  <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground">Method</th>
+                  <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground">Reference</th>
+                  <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground">Invoice</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-border">
                 {payments.map((p) => (
-                  <tr key={p.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                    <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{formatDate(p.paymentDate)}</td>
-                    <td className="px-4 py-3 font-semibold text-emerald-600 dark:text-emerald-400">
+                  <tr key={p.id} className="hover:bg-muted transition-colors">
+                    <td className="px-4 py-3 text-muted-foreground">{formatDate(p.paymentDate)}</td>
+                    <td className="px-4 py-3 font-semibold text-success">
                       {formatCurrency(p.amount, p.currencyCode)}
                     </td>
-                    <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{p.paymentMethod.replace(/_/g, " ")}</td>
-                    <td className="px-4 py-3 text-slate-500">{p.reference || "—"}</td>
-                    <td className="px-4 py-3 text-slate-500">{p.invoiceNumber || "—"}</td>
+                    <td className="px-4 py-3 text-muted-foreground">{p.paymentMethod.replace(/_/g, " ")}</td>
+                    <td className="px-4 py-3 text-muted-foreground">{p.reference || "—"}</td>
+                    <td className="px-4 py-3 text-muted-foreground">{p.invoiceNumber || "—"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -634,10 +634,10 @@ function StatementTab({
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">Account Statement</h2>
+        <h2 className="text-xl font-semibold text-foreground dark:text-white">Account Statement</h2>
         <div className="text-right">
-          <p className="text-xs text-slate-500">Closing Balance</p>
-          <p className={`text-lg font-semibold ${closingBalance > 0 ? "text-red-500" : "text-emerald-500"}`}>
+          <p className="text-xs text-muted-foreground">Closing Balance</p>
+          <p className={`text-lg font-semibold ${closingBalance > 0 ? "text-danger" : "text-success"}`}>
             {formatCurrency(Math.abs(closingBalance), currency)}
             <span className="text-xs font-normal ml-1">{closingBalance > 0 ? "DR" : closingBalance < 0 ? "CR" : ""}</span>
           </p>
@@ -645,46 +645,46 @@ function StatementTab({
       </div>
 
       {entries.length === 0 ? (
-        <div className="text-center py-16 text-slate-400">
+        <div className="text-center py-16 text-muted-foreground">
           <IconBookOpen className="w-12 h-12 mx-auto mb-3 opacity-30" />
           <p>No transactions found</p>
         </div>
       ) : (
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+        <div className="rounded-2xl border border-border bg-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
-                  <th className="text-left px-4 py-3 text-xs font-medium text-slate-500">Date</th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-slate-500">Description</th>
-                  <th className="text-right px-4 py-3 text-xs font-medium text-slate-500">Debit</th>
-                  <th className="text-right px-4 py-3 text-xs font-medium text-slate-500">Credit</th>
-                  <th className="text-right px-4 py-3 text-xs font-medium text-slate-500">Balance</th>
+                <tr className="border-b border-border bg-muted">
+                  <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground">Date</th>
+                  <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground">Description</th>
+                  <th className="text-right px-4 py-3 text-xs font-medium text-muted-foreground">Debit</th>
+                  <th className="text-right px-4 py-3 text-xs font-medium text-muted-foreground">Credit</th>
+                  <th className="text-right px-4 py-3 text-xs font-medium text-muted-foreground">Balance</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-border">
                 {entries.map((e) => (
-                  <tr key={e.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                    <td className="px-4 py-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">{formatDate(e.date)}</td>
-                    <td className="px-4 py-3 text-slate-900 dark:text-white">
+                  <tr key={e.id} className="hover:bg-muted transition-colors">
+                    <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">{formatDate(e.date)}</td>
+                    <td className="px-4 py-3 text-foreground dark:text-white">
                       <div className="flex items-center gap-2">
                         <span
                           className={`w-2 h-2 rounded-full ${
-                            e.type === "INVOICE" ? "bg-blue-500" : e.type === "PAYMENT" ? "bg-emerald-500" : "bg-amber-500"
+                            e.type === "INVOICE" ? "bg-info" : e.type === "PAYMENT" ? "bg-success" : "bg-warning"
                           }`}
                         />
                         {e.description}
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-right text-red-500 font-medium">
+                    <td className="px-4 py-3 text-right text-danger font-medium">
                       {e.debit > 0 ? formatCurrency(e.debit, currency) : ""}
                     </td>
-                    <td className="px-4 py-3 text-right text-emerald-500 font-medium">
+                    <td className="px-4 py-3 text-right text-success font-medium">
                       {e.credit > 0 ? formatCurrency(e.credit, currency) : ""}
                     </td>
-                    <td className="px-4 py-3 text-right font-semibold text-slate-900 dark:text-white">
+                    <td className="px-4 py-3 text-right font-semibold text-foreground dark:text-white">
                       {formatCurrency(Math.abs(e.runningBalance), currency)}
-                      <span className="text-xs font-normal text-slate-400 ml-1">
+                      <span className="text-xs font-normal text-muted-foreground ml-1">
                         {e.runningBalance > 0 ? "DR" : e.runningBalance < 0 ? "CR" : ""}
                       </span>
                     </td>
@@ -715,10 +715,10 @@ function SupportTab({
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">Support Tickets</h2>
+        <h2 className="text-xl font-semibold text-foreground dark:text-white">Support Tickets</h2>
         <button
           onClick={onNew}
-          className="flex items-center gap-2 bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-medium transition-colors shadow-sm"
+          className="flex items-center gap-2 bg-info hover:bg-info/90 text-background px-4 py-2 rounded-xl text-sm font-medium transition-colors shadow-sm"
         >
           <IconPlus className="w-4 h-4" />
           New Ticket
@@ -726,7 +726,7 @@ function SupportTab({
       </div>
 
       {tickets.length === 0 ? (
-        <div className="text-center py-16 text-slate-400">
+        <div className="text-center py-16 text-muted-foreground">
           <IconHeadphones className="w-12 h-12 mx-auto mb-3 opacity-30" />
           <p>No support tickets</p>
           <p className="text-xs mt-1">Create a new ticket if you need help</p>
@@ -737,23 +737,23 @@ function SupportTab({
             <button
               key={t.id}
               onClick={() => onOpen(t.id)}
-              className="w-full text-left rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 hover:shadow-md transition duration-200"
+              className="w-full text-left rounded-xl border border-border bg-card p-4 hover:shadow-md transition duration-200"
             >
               <div className="flex items-start justify-between">
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="font-semibold text-sm text-slate-900 dark:text-white">{t.subject}</h3>
+                    <h3 className="font-semibold text-sm text-foreground dark:text-white">{t.subject}</h3>
                     <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusColor(t.status)}`}>
                       {t.status.replace(/_/g, " ")}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-500 mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     {t.category.charAt(0).toUpperCase() + t.category.slice(1)} • {formatDate(t.createdAt)} • {t.messageCount} messages
                   </p>
                 </div>
               </div>
               {t.lastMessage && (
-                <p className="text-xs text-slate-400 mt-2 line-clamp-1">{t.lastMessage}</p>
+                <p className="text-xs text-muted-foreground mt-2 line-clamp-1">{t.lastMessage}</p>
               )}
             </button>
           ))}
@@ -788,26 +788,26 @@ function NewTicketForm({
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div className="flex items-center gap-3">
-        <button onClick={onCancel} className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-          <IconArrowLeft className="w-4 h-4 text-slate-500" />
+        <button onClick={onCancel} className="p-2 rounded-lg hover:bg-muted transition-colors">
+          <IconArrowLeft className="w-4 h-4 text-muted-foreground" />
         </button>
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">New Support Ticket</h2>
+        <h2 className="text-xl font-semibold text-foreground dark:text-white">New Support Ticket</h2>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5">
+      <div className="rounded-2xl border border-border bg-card p-6 space-y-5">
         <div>
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Subject</label>
+          <label className="block text-sm font-medium text-foreground mb-1.5">Subject</label>
           <input
             type="text"
             value={data.subject}
             onChange={(e) => onChange({ ...data, subject: e.target.value })}
             placeholder="Briefly describe your issue..."
-            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition"
+            className="w-full px-4 py-2.5 rounded-xl border border-border bg-muted text-foreground dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-info/60 focus:border-transparent transition"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Category</label>
+          <label className="block text-sm font-medium text-foreground mb-1.5">Category</label>
           <div className="flex flex-wrap gap-2">
             {categories.map((cat) => (
               <button
@@ -815,8 +815,8 @@ function NewTicketForm({
                 onClick={() => onChange({ ...data, category: cat.value })}
                 className={`px-3 py-1.5 rounded-full text-xs font-medium transition ${
                   data.category === cat.value
-                    ? "bg-indigo-500 text-white shadow-sm"
-                    : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"
+                    ? "bg-info text-background shadow-sm"
+                    : "bg-muted text-muted-foreground hover:bg-muted"
                 }`}
               >
                 {cat.label}
@@ -826,24 +826,24 @@ function NewTicketForm({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Message</label>
+          <label className="block text-sm font-medium text-foreground mb-1.5">Message</label>
           <textarea
             value={data.message}
             onChange={(e) => onChange({ ...data, message: e.target.value })}
             placeholder="Describe your issue in detail..."
             rows={5}
-            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition resize-none"
+            className="w-full px-4 py-2.5 rounded-xl border border-border bg-muted text-foreground dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-info/60 focus:border-transparent transition resize-none"
           />
         </div>
 
         <div className="flex justify-end gap-3">
-          <button onClick={onCancel} className="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition-colors">
+          <button onClick={onCancel} className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground dark:hover:text-white transition-colors">
             Cancel
           </button>
           <button
             onClick={onSubmit}
             disabled={!data.subject.trim() || !data.message.trim()}
-            className="flex items-center gap-2 bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed text-white px-5 py-2 rounded-xl text-sm font-medium transition-colors shadow-sm"
+            className="flex items-center gap-2 bg-info hover:bg-info/90 disabled:opacity-50 disabled:cursor-not-allowed text-background px-5 py-2 rounded-xl text-sm font-medium transition-colors shadow-sm"
           >
             <IconSend className="w-3.5 h-3.5" />
             Submit Ticket
@@ -874,17 +874,17 @@ function TicketDetailView({
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div className="flex items-center gap-3">
-        <button onClick={onBack} className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-          <IconArrowLeft className="w-4 h-4 text-slate-500" />
+        <button onClick={onBack} className="p-2 rounded-lg hover:bg-muted transition-colors">
+          <IconArrowLeft className="w-4 h-4 text-muted-foreground" />
         </button>
         <div className="flex-1">
           <div className="flex items-center gap-2">
-            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{ticket.subject}</h2>
+            <h2 className="text-lg font-semibold text-foreground dark:text-white">{ticket.subject}</h2>
             <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusColor(ticket.status)}`}>
               {ticket.status.replace(/_/g, " ")}
             </span>
           </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted-foreground">
             {ticket.category.charAt(0).toUpperCase() + ticket.category.slice(1)} • Opened {formatDate(ticket.createdAt)}
           </p>
         </div>
@@ -900,15 +900,15 @@ function TicketDetailView({
             <div
               className={`max-w-[80%] rounded-2xl px-4 py-3 ${
                 msg.isFromCustomer
-                  ? "bg-indigo-500 text-white rounded-br-md"
-                  : "bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white rounded-bl-md"
+                  ? "bg-info text-background rounded-br-md"
+                  : "bg-muted text-foreground dark:text-white rounded-bl-md"
               }`}
             >
-              <p className={`text-xs font-medium mb-1 ${msg.isFromCustomer ? "text-indigo-100" : "text-slate-500"}`}>
+              <p className={`text-xs font-medium mb-1 ${msg.isFromCustomer ? "text-info" : "text-muted-foreground"}`}>
                 {msg.senderName}
               </p>
               <p className="text-sm whitespace-pre-wrap">{msg.content}</p>
-              <p className={`text-xs mt-2 ${msg.isFromCustomer ? "text-indigo-200" : "text-slate-400"}`}>
+              <p className={`text-xs mt-2 ${msg.isFromCustomer ? "text-info" : "text-muted-foreground"}`}>
                 {formatDate(msg.createdAt)}
               </p>
             </div>
@@ -924,12 +924,12 @@ function TicketDetailView({
             onChange={(e) => onReplyChange(e.target.value)}
             placeholder="Type your reply..."
             rows={2}
-            className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition resize-none"
+            className="flex-1 px-4 py-2.5 rounded-xl border border-border bg-card text-foreground dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-info/60 focus:border-transparent transition resize-none"
           />
           <button
             onClick={onSend}
             disabled={!reply.trim()}
-            className="p-3 bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl transition-colors shadow-sm"
+            className="p-3 bg-info hover:bg-info/90 disabled:opacity-50 disabled:cursor-not-allowed text-background rounded-xl transition-colors shadow-sm"
           >
             <IconSend className="w-4 h-4" />
           </button>

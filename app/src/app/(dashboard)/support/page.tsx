@@ -72,21 +72,21 @@ export default function SupportPage() {
 
   const getStatusBadge = (status: TicketStatus) => {
     switch (status) {
-      case "OPEN": return <Badge variant="outline" className="bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200">Open</Badge>
-      case "IN_PROGRESS": return <Badge variant="outline" className="bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200">In Progress</Badge>
-      case "RESOLVED": return <Badge variant="outline" className="bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-300 border-green-200">Resolved</Badge>
+      case "OPEN": return <Badge variant="outline" className="bg-info-tint text-info border-info/30">Open</Badge>
+      case "IN_PROGRESS": return <Badge variant="outline" className="bg-warning-tint text-warning border-warning/30">In Progress</Badge>
+      case "RESOLVED": return <Badge variant="outline" className="bg-success-tint text-success border-success/30">Resolved</Badge>
       case "CLOSED": return <Badge variant="secondary">Closed</Badge>
     }
   }
 
   return (
-    <div className="flex h-[calc(100vh-4rem)] bg-slate-50/50">
+    <div className="flex h-[calc(100vh-4rem)] bg-muted">
       <title>Support | Genesoft ERP</title>
       {/* Sidebar: Ticket List */}
-      <div className="w-1/3 border-r bg-white flex flex-col">
-        <div className="p-4 border-b flex justify-between items-center bg-white sticky top-0 z-10">
+      <div className="w-1/3 border-r bg-card flex flex-col">
+        <div className="p-4 border-b flex justify-between items-center bg-card sticky top-0 z-10">
           <div className="flex items-center gap-2">
-            <LifeBuoy className="w-5 h-5 text-indigo-700 dark:text-indigo-400" />
+            <LifeBuoy className="w-5 h-5 text-info" />
             <h1 className="font-semibold text-lg">Support Portal</h1>
           </div>
           <Button size="icon" variant="ghost" onClick={() => setShowNewDialog(true)} aria-label="Add">
@@ -96,7 +96,7 @@ export default function SupportPage() {
 
         <ScrollArea className="flex-1">
           {tickets.length === 0 ? (
-            <div className="p-8 text-center text-slate-500">
+            <div className="p-8 text-center text-muted-foreground">
                <MessageSquare className="w-12 h-12 mx-auto mb-3 opacity-20" />
                <p>No active tickets</p>
                <Button variant="link" onClick={() => setShowNewDialog(true)}>Raise a concern</Button>
@@ -107,23 +107,23 @@ export default function SupportPage() {
                 <div
                   key={ticket.id}
                   onClick={() => setSelectedTicket(ticket)}
-                  className={`p-4 cursor-pointer transition-colors hover:bg-slate-50 ${
-                    selectedTicket?.id === ticket.id ? "bg-slate-50 border-l-2 border-indigo-600" : ""
+                  className={`p-4 cursor-pointer transition-colors hover:bg-muted ${
+                    selectedTicket?.id === ticket.id ? "bg-muted border-l-2 border-info/60" : ""
                   }`}
                 >
                   <div className="flex justify-between items-start mb-1">
                     <h3 className="font-medium truncate pr-2">{ticket.subject}</h3>
                     {getStatusBadge(ticket.status)}
                   </div>
-                  <div className="flex items-center gap-3 text-xs text-slate-500">
+                  <div className="flex items-center gap-3 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1">
                       <Clock className="w-3 h-3" />
                       {formatDistanceToNow(new Date(ticket.updatedAt))} ago
                     </span>
                     <span>•</span>
                     <span className={`font-semibold ${
-                      ticket.priority === "URGENT" ? "text-red-700 dark:text-red-400" : 
-                      ticket.priority === "HIGH" ? "text-amber-700 dark:text-amber-400" : "text-slate-400"
+                      ticket.priority === "URGENT" ? "text-danger" : 
+                      ticket.priority === "HIGH" ? "text-warning" : "text-muted-foreground"
                     }`}>
                       {ticket.priority}
                     </span>
@@ -136,17 +136,17 @@ export default function SupportPage() {
       </div>
 
       {/* Main Content: Chat View */}
-      <div className="flex-1 flex flex-col relative bg-slate-50/30">
+      <div className="flex-1 flex flex-col relative bg-muted">
         {selectedTicket ? (
           <>
             {/* Header */}
-            <div className="p-4 border-b bg-white flex justify-between items-center shadow-sm">
+            <div className="p-4 border-b bg-card flex justify-between items-center shadow-sm">
               <div>
                 <h2 className="font-semibold text-lg">{selectedTicket.subject}</h2>
-                <p className="text-xs text-slate-500">Ticket ID: {selectedTicket.id}</p>
+                <p className="text-xs text-muted-foreground">Ticket ID: {selectedTicket.id}</p>
               </div>
               <div className="flex items-center gap-2">
-                {selectedTicket.status === "RESOLVED" && <Badge className="bg-green-100 dark:bg-green-950/40 text-green-700 dark:text-green-300 hover:bg-green-100 border-none"><CheckCircle2 className="w-3 h-3 mr-1" /> Solution found</Badge>}
+                {selectedTicket.status === "RESOLVED" && <Badge className="bg-success-tint text-success hover:bg-success-tint border-none"><CheckCircle2 className="w-3 h-3 mr-1" /> Solution found</Badge>}
               </div>
             </div>
 
@@ -160,8 +160,8 @@ export default function SupportPage() {
                   >
                     <div className={`max-w-[80%] rounded-2xl p-4 shadow-sm ${
                       msg.isFromAdmin 
-                        ? "bg-white border rounded-tl-none" 
-                        : "bg-indigo-600 text-white rounded-tr-none"
+                        ? "bg-card border rounded-tl-none" 
+                        : "bg-info text-background rounded-tr-none"
                     }`}>
                       <div className="flex items-center gap-2 mb-1">
                         <span className="text-xs font-semibold opacity-70">
@@ -180,7 +180,7 @@ export default function SupportPage() {
 
             {/* Input */}
             <div className="absolute bottom-0 left-0 right-0 p-4 bg-transparent">
-              <div className="max-w-3xl mx-auto flex gap-2 items-end bg-white p-2 rounded-2xl shadow-xl border border-slate-200">
+              <div className="max-w-3xl mx-auto flex gap-2 items-end bg-card p-2 rounded-2xl shadow-xl border border-border">
                 <Textarea
                   placeholder="Type your reply..."
                   className="min-h-[50px] border-none focus-visible:ring-0 resize-none"
@@ -193,18 +193,18 @@ export default function SupportPage() {
                     }
                   }}
                 />
-                <Button size="icon" className="h-10 w-10 shrink-0 rounded-xl bg-indigo-600 hover:bg-indigo-700" onClick={handleSendMessage} disabled={!newMessage} aria-label="Send">
+                <Button size="icon" className="shrink-0" onClick={handleSendMessage} disabled={!newMessage} aria-label="Send">
                   <Send className="w-4 h-4" />
                 </Button>
               </div>
             </div>
           </>
         ) : (
-          <div className="flex-1 flex flex-col items-center justify-center text-slate-400">
+          <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground">
              <div className="relative mb-4">
                 <LifeBuoy className="w-16 h-16 opacity-10" />
                 <div className="absolute inset-0 flex items-center justify-center">
-                    <MessageSquare className="w-6 h-6 text-indigo-200" />
+                    <MessageSquare className="w-6 h-6 text-info" />
                 </div>
              </div>
              <p className="text-sm">Select a ticket to view messages</p>
@@ -233,7 +233,7 @@ export default function SupportPage() {
                              variant={priority === p ? "default" : "outline"} 
                              size="sm" 
                              onClick={() => setPriority(p)}
-                             className={priority === p ? (p === "URGENT" ? "bg-red-600" : "bg-indigo-600") : ""}
+                             className={priority === p ? (p === "URGENT" ? "bg-danger" : "bg-info") : ""}
                            >
                               {p}
                            </Button>
@@ -246,7 +246,7 @@ export default function SupportPage() {
                    </div>
                    <div className="flex justify-end gap-3 pt-4">
                       <Button variant="ghost" onClick={() => setShowNewDialog(false)}>Cancel</Button>
-                      <Button className="bg-indigo-600 hover:bg-indigo-700" onClick={handleCreateTicket} disabled={isSubmitting}>
+                      <Button className="bg-info hover:bg-info/90" onClick={handleCreateTicket} disabled={isSubmitting}>
                          {isSubmitting ? "Creating..." : "Submit Ticket"}
                       </Button>
                    </div>

@@ -38,7 +38,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         </Alert>
       )}
       {message && (
-        <Alert className="border-green-500/50 bg-green-500/10 text-green-600 dark:text-green-400">
+        <Alert className="border-success/50 bg-success-tint text-success">
           <CheckCircle2 className="h-4 w-4" />
           <AlertDescription>{decodeURIComponent(message)}</AlertDescription>
         </Alert>
@@ -97,7 +97,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         </div>
       </div>
 
-      <Button variant="outline" className="w-full h-10" asChild>
+      <Button size="lg" variant="outline" className="w-full" asChild>
         <Link href="/register">Create an account</Link>
       </Button>
     </div>

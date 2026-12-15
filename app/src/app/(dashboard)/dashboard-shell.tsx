@@ -28,7 +28,7 @@ import {
     Truck,
     PackageCheck,
     Factory,
-    DollarSign,
+    Banknote,
     UserCog,
     FolderKanban,
     Home,
@@ -162,7 +162,7 @@ const navigation = [
             { name: "KSA VAT & ZATCA", href: "/finance/vat-ksa", icon: ShieldCheck },
             { name: "Australia BAS (GST)", href: "/finance/tax-australia", icon: Landmark },
             { name: "UK VAT (MTD)", href: "/finance/vat-uk", icon: FileSpreadsheet },
-            { name: "US Sales Tax & 1099", href: "/finance/tax-us", icon: DollarSign },
+            { name: "US Sales Tax & 1099", href: "/finance/tax-us", icon: Banknote },
             { name: "Tax summary", href: "/finance/tax-summary", icon: Percent },
             { name: "Reports", href: "/finance/reports", icon: BarChart3 },
             { name: "Export to Tally", href: "/finance/tally", icon: FileDown },
@@ -333,7 +333,7 @@ function AppSidebar({ access, accessLoaded, planModules, countryCode, multiJuris
                             <Link href="/reports" className="flex items-center gap-2">
                                 {tenantLogoUrl ? (
                                     // Wide logos keep their shape (40px tall, up to 104px wide) on a white plate so dark logos read in dark mode; a 32px square when collapsed
-                                    <div className="flex h-[40px] max-w-[104px] shrink-0 items-center justify-center rounded-md bg-white px-1 group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:max-w-8 group-data-[collapsible=icon]:px-0.5">
+                                    <div className="flex h-[40px] max-w-[104px] shrink-0 items-center justify-center rounded-md bg-card px-1 group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:max-w-8 group-data-[collapsible=icon]:px-0.5">
                                         {/* eslint-disable-next-line @next/next/no-img-element -- tenant's own storage file, any size/ratio */}
                                         <img src={tenantLogoUrl} alt={tenantName || "Business logo"} className="h-[36px] w-auto max-w-full object-contain group-data-[collapsible=icon]:h-7" />
                                     </div>
@@ -625,9 +625,9 @@ export function DashboardShell({
                 {/* *:w-full: a page wrapper centred with mx-auto would otherwise shrink to its content's width in this column and run off a phone screen */}
                 <div className="flex-1 flex flex-col min-w-0 overflow-x-clip p-3 sm:p-4 md:p-6 w-full *:w-full">
                     {bannerMessage && (
-                        <div role="status" className="mb-4 p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-900 dark:text-amber-300 text-sm font-medium flex items-start justify-between gap-3 shadow-sm animate-in fade-in">
+                        <div role="status" className="mb-4 p-3 rounded-lg bg-warning-tint border border-warning/20 text-warning text-sm font-medium flex items-start justify-between gap-3 shadow-sm animate-in fade-in">
                             <div className="flex items-start gap-2 min-w-0">
-                                <Megaphone className="h-4 w-4 mt-0.5 text-amber-700 dark:text-amber-400 shrink-0" aria-hidden="true" />
+                                <Megaphone className="h-4 w-4 mt-0.5 text-warning shrink-0" aria-hidden="true" />
                                 <span className="whitespace-pre-line break-words">{bannerMessage}</span>
                             </div>
                             <button

@@ -27,7 +27,7 @@ interface ChartProps {
 
 export function RevenueChart({ data, currencySymbol = "" }: ChartProps) {
     return (
-        <Card className="shadow-sm border-none ring-1 ring-slate-200 dark:ring-slate-800">
+        <Card className="shadow-sm border-none ring-1 ring-border">
             <CardHeader>
                 <CardTitle className="text-lg">Sales</CardTitle>
                 <CardDescription>Invoices issued each month, last 6 months</CardDescription>
@@ -82,7 +82,7 @@ export function RevenueChart({ data, currencySymbol = "" }: ChartProps) {
 
 export function LeadsChart({ data }: ChartProps) {
     return (
-        <Card className="shadow-sm border-none ring-1 ring-slate-200 dark:ring-slate-800">
+        <Card className="shadow-sm border-none ring-1 ring-border">
             <CardHeader>
                 <CardTitle className="text-lg">New leads</CardTitle>
                 <CardDescription>Leads added each month, last 6 months</CardDescription>

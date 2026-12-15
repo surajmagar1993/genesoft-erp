@@ -78,7 +78,7 @@ export default async function DashboardPage() {
                                     <CardTitle className="text-sm font-medium text-muted-foreground">{stat.title}</CardTitle>
                                 </CardHeader>
                                 <CardContent>
-                                    <div className={`text-2xl font-semibold tabular-nums ${stat.tone === "warning" ? "text-amber-700 dark:text-amber-400" : ""}`}>{stat.value}</div>
+                                    <div className={`text-2xl font-semibold tabular-nums ${stat.tone === "warning" ? "text-warning" : ""}`}>{stat.value}</div>
                                     <p className="text-xs text-muted-foreground mt-1">{stat.detail}</p>
                                 </CardContent>
                             </Card>
@@ -143,7 +143,7 @@ export default async function DashboardPage() {
                                     <li key={`${activity.href}-${i}`} className="flex items-start gap-3">
                                         <span
                                             aria-hidden="true"
-                                            className={`mt-1.5 h-2 w-2 rounded-full shrink-0 ${activity.type === "lead" ? "bg-amber-500" : activity.type === "payment" ? "bg-emerald-500" : "bg-primary"}`}
+                                            className={`mt-1.5 h-2 w-2 rounded-full shrink-0 ${activity.type === "lead" ? "bg-warning" : activity.type === "payment" ? "bg-success" : "bg-primary"}`}
                                         />
                                         <div className="min-w-0">
                                             <Link href={activity.href} className="text-sm font-medium hover:underline break-words">

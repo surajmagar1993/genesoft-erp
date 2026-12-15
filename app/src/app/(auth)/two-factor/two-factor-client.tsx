@@ -85,7 +85,7 @@ export function TwoFactorClient({ next }: { next: string }) {
     return (
         <div className="space-y-6">
             <div className="space-y-2 text-center">
-                <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground">
                     <ShieldCheck className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <h1 className="text-2xl font-semibold">
@@ -116,7 +116,7 @@ export function TwoFactorClient({ next }: { next: string }) {
                 <ol className="space-y-3 text-sm">
                     <li>1. In your authenticator app, add an account and scan this code.</li>
                     <li className="flex justify-center">
-                        <Image src={stage.qr} alt="QR code for your authenticator app" width={176} height={176} unoptimized className="rounded-md border bg-white p-2" />
+                        <Image src={stage.qr} alt="QR code for your authenticator app" width={176} height={176} unoptimized className="rounded-md border bg-card p-2" />
                     </li>
                     <li>
                         Can&apos;t scan? Enter this key instead:
@@ -150,7 +150,7 @@ export function TwoFactorClient({ next }: { next: string }) {
                             className="h-10 text-center font-mono tracking-[0.3em]"
                         />
                     </div>
-                    <Button type="submit" className="h-10 w-full" disabled={busy}>
+                    <Button size="lg" type="submit" className="w-full" disabled={busy}>
                         {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
                         {stage.kind === "setup" ? "Turn on and continue" : "Verify"}
                     </Button>

@@ -45,14 +45,14 @@ export function ModulePlaceholder({
                         
                         <CardHeader className="space-y-4">
                             <div className="flex items-center gap-3">
-                                <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform duration-300">
+                                <div className="h-12 w-12 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300 text-muted-foreground">
                                     <Icon className="h-6 w-6" />
                                 </div>
                                 <div>
-                                    <Badge variant="outline" className="text-xs uppercase font-bold tracking-widest border-primary/20 bg-primary/5 text-primary mb-1">
+                                    <Badge variant="outline" className="text-xs text-primary border-primary/40 mb-1">
                                         Roadmap Phase {phase}
                                     </Badge>
-                                    <CardTitle className="text-2xl font-bold tracking-tight">{title} Module</CardTitle>
+                                    <CardTitle className="text-2xl font-semibold tracking-tight">{title} Module</CardTitle>
                                 </div>
                             </div>
                             <CardDescription className="text-base text-muted-foreground leading-relaxed pt-2">
@@ -60,10 +60,10 @@ export function ModulePlaceholder({
                             </CardDescription>
                         </CardHeader>
 
-                        <CardContent className="space-y-6 pt-2">
+                        <CardContent className="space-y-6">
                             {/* Development Progress */}
                             <div className="space-y-2">
-                                <div className="flex justify-between text-sm font-bold tracking-tight">
+                                <div className="flex justify-between text-sm font-semibold tracking-tight">
                                     <span className="text-muted-foreground">Development Progress</span>
                                     <span className="text-primary">{progress}%</span>
                                 </div>
@@ -77,11 +77,11 @@ export function ModulePlaceholder({
 
                             {/* Actions */}
                             <div className="flex flex-col sm:flex-row gap-3 pt-4">
-                                <Button className="gap-2 font-semibold shadow-lg hover:shadow-primary/20 transition-all">
+                                <Button className="gap-2 shadow-lg hover:shadow-primary/20 transition-all">
                                     <Send className="h-4 w-4" />
                                     Request Early Access
                                 </Button>
-                                <Button variant="outline" className="border-primary/10 hover:bg-primary/5 hover:text-primary transition-colors font-semibold" asChild>
+                                <Button variant="outline" className="border-primary/10 hover:bg-primary/5 hover:text-primary transition-colors" asChild>
                                     <Link href="/settings">
                                         Configure Module Settings
                                     </Link>
@@ -92,14 +92,14 @@ export function ModulePlaceholder({
 
                     {/* Features List */}
                     <div className="md:col-span-2 space-y-4">
-                        <h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground pl-1">
+                        <h3 className="text-sm font-semibold text-muted-foreground">
                             Planned Features
                         </h3>
                         <div className="space-y-3">
                             {features.map((feature, idx) => (
                                 <div 
                                     key={idx} 
-                                    className="p-4 rounded-xl border border-primary/5 bg-card/30 backdrop-blur-sm hover:border-primary/20 hover:bg-card/50 transition-all duration-300"
+                                    className="p-4 rounded-xl border border-primary/5 bg-card/30 backdrop-blur-sm hover:bg-card/50 transition-all duration-300"
                                 >
                                     <h4 className="font-semibold text-sm text-foreground mb-1">
                                         {feature.title}

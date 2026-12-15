@@ -32,7 +32,7 @@ export default async function JoinPage({ searchParams }: JoinPageProps) {
           <AlertCircle className="h-4 w-4" />
           <AlertDescription>{invite.error}</AlertDescription>
         </Alert>
-        <Button variant="outline" className="w-full h-10" asChild>
+        <Button size="lg" variant="outline" className="w-full" asChild>
           <Link href="/login">Go to sign in</Link>
         </Button>
       </div>

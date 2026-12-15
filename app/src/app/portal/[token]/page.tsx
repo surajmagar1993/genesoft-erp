@@ -59,8 +59,8 @@ export default async function PortalPage({ params }: PortalPageProps) {
   if (isPortalLinkExpired(contact.portalTokenIssuedAt)) {
     const reach = [contact.tenant.email, contact.tenant.phone].filter(Boolean).join(" or ")
     return (
-      <main className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-4 font-sans antialiased">
-        <div className="w-full max-w-md rounded-xl border bg-white dark:bg-slate-900 p-6 text-center shadow-sm">
+      <main className="min-h-screen bg-muted flex items-center justify-center p-4 font-sans antialiased">
+        <div className="w-full max-w-md rounded-xl border bg-card p-6 text-center shadow-sm">
           <h1 className="text-lg font-semibold">This link has expired</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             For your security, account links from {contact.tenant.name} work for 30 days. Ask {contact.tenant.name} to send you a new one{reach ? ` (${reach})` : ""}.
@@ -71,7 +71,7 @@ export default async function PortalPage({ params }: PortalPageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 font-sans antialiased">
+    <div className="min-h-screen bg-muted font-sans antialiased">
       <PortalClient
         token={token}
         contactName={contact.displayName}

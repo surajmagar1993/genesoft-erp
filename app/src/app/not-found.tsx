@@ -9,8 +9,8 @@ export const metadata = {
 
 export default function NotFound() {
     return (
-        <div className="light flex min-h-screen flex-col bg-white text-slate-900 [color-scheme:light]">
-            <header className="border-b border-slate-200">
+        <div className="light flex min-h-screen flex-col bg-card text-foreground [color-scheme:light]">
+            <header className="border-b border-border">
                 <div className="mx-auto flex h-16 w-full max-w-[1600px] items-center px-4 sm:px-6 lg:px-10 xl:px-16 md:h-[72px]">
                     <Link href="/" aria-label="Genesoft Infotech home">
                         <BrandLogo on="light" className="h-9 md:h-11" />
@@ -21,16 +21,16 @@ export default function NotFound() {
                 <div className="max-w-md text-center">
                     <p className="text-sm font-semibold text-primary">404</p>
                     <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">Page not found</h1>
-                    <p className="mt-3 text-slate-600">The page you were looking for doesn&apos;t exist or has moved.</p>
+                    <p className="mt-3 text-muted-foreground">The page you were looking for doesn&apos;t exist or has moved.</p>
                     <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                         <Button asChild>
                             <Link href="/">Go to the homepage</Link>
                         </Button>
-                        <Button asChild variant="outline" className="border-slate-300 bg-white text-slate-800 hover:bg-slate-50">
+                        <Button asChild variant="outline" className="border-border bg-card text-foreground hover:bg-muted">
                             <Link href="/login">Sign in</Link>
                         </Button>
                     </div>
-                    <p className="mt-8 text-sm text-slate-500">
+                    <p className="mt-8 text-sm text-muted-foreground">
                         Need help? <Link href="/contact" className="text-primary hover:underline">Contact us</Link> ·{" "}
                         <Link href="/sitemap" className="text-primary hover:underline">All pages</Link> ·{" "}
                         <Link href="/privacy" className="text-primary hover:underline">Privacy Policy</Link>

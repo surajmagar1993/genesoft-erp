@@ -25,7 +25,7 @@ export function AgeingReport({ kind, asOf, step, view, data }: {
             <SelectFilter name="view" label="Show" value={view} options={[{ value: "summary", label: `By ${words.party.toLowerCase()}` }, { value: "details", label: `Each ${words.docs}` }]} />
         </ReportFilters>
     )
-    const note = unconverted > 0 ? <p role="status" className="text-sm text-amber-800 dark:text-amber-300">{unconverted} foreign-currency {words.docs}{unconverted > 1 ? "s were" : " was"} left out: no exchange rate was found.</p> : null
+    const note = unconverted > 0 ? <p role="status" className="text-sm text-warning">{unconverted} foreign-currency {words.docs}{unconverted > 1 ? "s were" : " was"} left out: no exchange rate was found.</p> : null
     const common = { description: `What ${words.who} on ${asOf}, by days past the due date, in ${base}. Issued ${words.docs}s only, after payments.`, filters, note, currency: base, empty: words.none }
 
     if (view === "summary") {

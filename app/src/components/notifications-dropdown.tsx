@@ -61,7 +61,7 @@ export function NotificationsDropdown() {
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-9 w-9 relative" aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : "Notifications"}>
+                <Button variant="ghost" size="icon" className="relative" aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : "Notifications"}>
                     <Bell className="h-4 w-4" />
                     {unreadCount > 0 && (
                         <Badge
@@ -119,7 +119,7 @@ export function NotificationsDropdown() {
                 </div>
                 {notifications.length > 0 && (
                     <div className="p-2 border-t mt-1">
-                        <Button variant="ghost" size="sm" className="w-full text-xs h-8 text-muted-foreground" asChild>
+                        <Button variant="ghost" size="sm" className="w-full text-muted-foreground" asChild>
                             <Link href="/settings/notifications">
                                 View all notifications
                             </Link>

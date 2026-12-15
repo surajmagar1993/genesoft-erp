@@ -40,7 +40,7 @@ export default async function ForgotPasswordPage({
         </Alert>
       )}
       {message && (
-        <Alert className="border-green-500/50 bg-green-500/10 text-green-600 dark:text-green-400">
+        <Alert className="border-success/50 bg-success-tint text-success">
           <CheckCircle2 className="h-4 w-4" />
           <AlertDescription>{decodeURIComponent(message)}</AlertDescription>
         </Alert>
@@ -61,13 +61,13 @@ export default async function ForgotPasswordPage({
             />
           </div>
 
-          <Button type="submit" className="w-full h-10 font-medium">
+          <Button size="lg" type="submit" className="w-full font-medium">
             Send reset link
           </Button>
         </form>
       )}
 
-      <Button variant="ghost" className="w-full h-10" asChild>
+      <Button size="lg" variant="ghost" className="w-full" asChild>
         <Link href="/login">
           <ArrowLeft className="mr-2 h-4 w-4" />
           Back to sign in
