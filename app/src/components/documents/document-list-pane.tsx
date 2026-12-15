@@ -13,6 +13,7 @@ import { ListPager } from "@/components/list-pager"
 import { confirmAction } from "@/components/confirm-dialog"
 import { unwrap, type ActionResult } from "@/lib/action-result"
 import { cn } from "@/lib/utils"
+import { useRole, type MinRole } from "@/components/auth/role-context"
 
 /** One row of a document list */
 export interface DocRow {
@@ -48,6 +49,8 @@ export interface BulkAction {
     run: (ids: string[]) => Promise<ActionResult<BulkResult>>
     confirm?: string
     destructive?: boolean
+    /** Lowest role that sees the button (the server checks too); default MANAGER for destructive actions, else USER */
+    minRole?: MinRole
 }
 
 interface Props {
@@ -79,6 +82,7 @@ interface Props {
  */
 export function DocumentListPane(props: Props) {
     const { title, itemLabel, basePath, rows, total, page, pageSize, selectedId, views, filters = [], searchLabel, searchPlaceholder, newHref, headerActions, csvName, bulkActions = [], viewReplaces = [] } = props
+    const { can } = useRole()
     const router = useRouter()
     const pathname = usePathname()
     const searchParams = useSearchParams()
@@ -201,7 +205,7 @@ export function DocumentListPane(props: Props) {
                 <div role="group" aria-label={`Actions for ${chosen.length} selected`} className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/60 px-2.5 py-2 text-sm">
                     <span className="font-medium">{chosen.length} selected</span>
                     <Button size="sm" variant="outline" onClick={exportCsv}><Download className="mr-1 h-3.5 w-3.5" aria-hidden="true" /> Export CSV</Button>
-                    {bulkActions.map((a) => (
+                    {bulkActions.filter((a) => can(a.minRole ?? (a.destructive ? "MANAGER" : "USER"))).map((a) => (
                         <Button key={a.key} size="sm" variant={a.destructive ? "destructive" : "outline"} disabled={busy} onClick={() => runBulk(a)}>{a.label}</Button>
                     ))}
                     <Button size="sm" variant="ghost" className="ml-auto px-2" onClick={() => setPicked(new Set())} aria-label="Clear selection"><X className="h-4 w-4" aria-hidden="true" /></Button>

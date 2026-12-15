@@ -5,11 +5,18 @@
 import { NextResponse } from "next/server"
 import { getOrderView } from "@/app/actions/sales/orders"
 import { renderInvoicePdf } from "@/lib/pdf/renderInvoicePdf"
+import { getTenantId } from "@/lib/get-tenant-id"
 
 export const dynamic = "force-dynamic"
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
+  // No Sales access (or signed out): say so, not a server error
+  try {
+    await getTenantId("sales")
+  } catch {
+    return NextResponse.json({ error: "You don't have access to this document" }, { status: 403 })
+  }
   const order = await getOrderView(id)
   if (!order) return NextResponse.json({ error: "Sales order not found" }, { status: 404 })
 
