@@ -273,13 +273,13 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
   // …and the item once the catalog has loaded
   const presetLineDone = useRef(false)
   useEffect(() => {
-    if (presetLineDone.current || initialData || !presetLine || !products.length || !form.lineItems[0]) return
+    if (presetLineDone.current || initialData || !presetLine || !products.length) return
     presetLineDone.current = true
     const p = products.find((x) => x.id === presetLine.productId)
     if (!p) return
     const rate = (regime.standardRates.includes(p.taxRate) ? p.taxRate : regime.defaultRate) as GstRate
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one prefill when the catalog (loaded after mount) arrives
-    setForm((f) => ({ ...f, lineItems: [{ ...f.lineItems[0], productId: p.id, productName: p.name, unitPrice: p.unitPrice, hsnSac: p.hsnSacCode, gstRate: rate, qty: 1, serialNumbers: presetLine.serial ? [presetLine.serial] : [] }, ...f.lineItems.slice(1)] }))
+    setForm((f) => ({ ...f, lineItems: [{ ...(f.lineItems[0] ?? { ...emptyLineItem, id: "preset-line" }), productId: p.id, productName: p.name, unitPrice: p.unitPrice, hsnSac: p.hsnSacCode, gstRate: rate, qty: 1, serialNumbers: presetLine.serial ? [presetLine.serial] : [] }, ...f.lineItems.slice(1)] }))
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once when the catalog arrives
   }, [products, presetLine, initialData])
 

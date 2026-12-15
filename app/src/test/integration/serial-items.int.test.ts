@@ -7,6 +7,7 @@ import { createProduct, getProductsForDocuments, updateProduct } from "@/app/act
 import { createInvoice, deleteInvoice, getInvoiceById, updateInvoice, type CreateInvoicePayload } from "@/app/actions/sales/invoices"
 import { createCreditNote, voidCreditNote } from "@/app/actions/sales/credit-notes"
 import { saveRentalInvoice, receiveRentalUnits } from "@/lib/rental-invoices"
+import { mergeModelGroup, modelGroups } from "@/lib/merge-model-items"
 import { actAs, createCustomer, createTestTenant } from "./helpers"
 
 const failure = (r: unknown) => { try { unwrap(r as never); return "" } catch (e) { return e instanceof Error ? e.message : String(e) } }
@@ -236,5 +237,33 @@ describe("serial items", () => {
         expect(await status()).toMatchObject({ L2: "ALLOCATED" })
         expect((await prisma.rentalAsset.findUniqueOrThrow({ where: { id: l2.id } })).status).toBe("RENTED")
         expect(await prisma.rentalHire.findFirstOrThrow({ where: { assetId: l2.id } })).toMatchObject({ returnedAt: null, returnNotes: null })
+    })
+
+    it("merging one item per serial into one item with serial numbers keeps rentals, invoices and history", async () => {
+        const { tenant, main } = await setup()
+        const customer = await createCustomer(tenant.id)
+        const mk = async (serialNo: string, stock: number) => {
+            const p = await prisma.product.create({ data: { tenantId: tenant.id, name: "ThinkPad E14", modelNo: "TP-E14", serialNo, stockQty: stock } })
+            if (stock) await prisma.warehouseStock.create({ data: { tenantId: tenant.id, warehouseId: main.id, productId: p.id, quantity: stock } })
+            return p
+        }
+        const a = await mk("PF1", 1), b = await mk("PF2", 0), c = await mk("PF3", 0)
+        // PF2 is on rent (its unit), PF3 was sold on an invoice
+        await prisma.rentalAsset.create({ data: { tenantId: tenant.id, assetCode: "AST-1", name: "ThinkPad", category: "Laptops", serialNumber: "PF2", dailyRate: 1, productId: b.id, status: "RENTED" } })
+        const inv = await prisma.invoice.create({ data: { tenantId: tenant.id, contactId: customer.id, invoiceNumber: "INV-OLD-1", status: "SENT", billTo: {}, invoiceDate: new Date(), dueDate: new Date(), subtotal: 1, taxAmount: 0, total: 1, items: { create: [{ productId: c.id, description: "ThinkPad", quantity: 1, unitPrice: 1, lineTotal: 1 }] } } })
+        await prisma.product.create({ data: { tenantId: tenant.id, name: "Other", modelNo: "SOLO", serialNo: "X1", stockQty: 1 } })
+
+        const groups = await modelGroups(prisma, tenant.id)
+        expect(groups.map((g) => [g.modelNo, g.items.length, g.problem])).toEqual([["TP-E14", 3, null]])
+        const r = await prisma.$transaction((tx) => mergeModelGroup(tx, tenant.id, groups[0]))
+        expect(r).toEqual({ keptId: a.id, stock: 1 })
+
+        expect(await prisma.product.count({ where: { tenantId: tenant.id, modelNo: "TP-E14" } })).toBe(1)
+        const serials = Object.fromEntries((await prisma.productSerial.findMany({ where: { productId: a.id } })).map((s) => [s.serialNumber, s.status]))
+        expect(serials).toEqual({ PF1: "AVAILABLE", PF2: "ALLOCATED", PF3: "SOLD" })
+        expect((await prisma.rentalAsset.findFirstOrThrow({ where: { assetCode: "AST-1", tenantId: tenant.id } })).productId).toBe(a.id)
+        expect((await prisma.invoiceItem.findFirstOrThrow({ where: { invoiceId: inv.id } })).productId).toBe(a.id)
+        expect(await stockOf(a.id)).toEqual({ total: 1, byWarehouse: { [main.id]: 1 } })
+        expect(await modelGroups(prisma, tenant.id)).toEqual([])
     })
 })
