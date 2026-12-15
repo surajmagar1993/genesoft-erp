@@ -213,8 +213,8 @@ export default function ReportsClient({
             <CardHeader className="px-6 py-4">
               <CardTitle className="text-base">Revenue and costs by month, {selectedYear}</CardTitle>
               <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-muted-foreground">
-                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" aria-hidden="true" /> Revenue</span>
-                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-rose-400" aria-hidden="true" /> Costs</span>
+                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-success" aria-hidden="true" /> Revenue</span>
+                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-danger" aria-hidden="true" /> Costs</span>
               </div>
             </CardHeader>
             <div className="divide-y">
@@ -222,8 +222,8 @@ export default function ReportsClient({
                 <div key={m.month} className="grid grid-cols-[3rem_1fr_auto] items-center gap-4 px-6 py-2.5">
                   <span className="text-sm text-muted-foreground">{m.month}</span>
                   <div className="space-y-1" aria-label={`Revenue ${fmt(m.revenue)}, costs ${fmt(m.expenses)}`}>
-                    <div className="h-2 rounded-sm bg-emerald-500" style={{ width: `${m.revenue > 0 ? Math.max(1, (m.revenue / maxMonthly) * 100) : 0}%` }} />
-                    <div className="h-2 rounded-sm bg-rose-400" style={{ width: `${m.expenses > 0 ? Math.max(1, (m.expenses / maxMonthly) * 100) : 0}%` }} />
+                    <div className="h-2 rounded-sm bg-success" style={{ width: `${m.revenue > 0 ? Math.max(1, (m.revenue / maxMonthly) * 100) : 0}%` }} />
+                    <div className="h-2 rounded-sm bg-danger" style={{ width: `${m.expenses > 0 ? Math.max(1, (m.expenses / maxMonthly) * 100) : 0}%` }} />
                   </div>
                   <span className={`text-right text-sm tabular-nums ${m.profit < 0 ? "text-destructive" : m.profit === 0 ? "text-muted-foreground" : ""}`}>
                     {m.profit < 0 ? less(m.profit) : fmt(m.profit)}

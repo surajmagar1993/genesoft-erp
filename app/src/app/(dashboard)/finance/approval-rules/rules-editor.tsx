@@ -63,7 +63,7 @@ export function RulesEditor({ rules, users, currency }: { rules: ApprovalRuleRow
                                         <span className="min-w-40 font-medium tabular-nums">{doc === "TIMESHEET" ? "Every timesheet" : `From ${currency ? formatCurrency(r.minAmount, currency) : r.minAmount}`}</span>
                                         <span className="min-w-0 flex-1">{r.steps.map((s, i) => `${i + 1}. ${label(s)}`).join(" → ")}</span>
                                         <Button size="sm" variant="ghost" disabled={busy} onClick={() => setForm({ id: r.id, docType: r.docType, minAmount: String(r.minAmount), steps: r.steps.map((s) => ({ approver: s.approver, userId: s.userId ?? "" })) })}>Edit</Button>
-                                        <Button size="icon" variant="ghost" className="h-8 w-8" disabled={busy} onClick={() => remove(r)} aria-label={`Delete the ${docLabel.toLowerCase()} rule from ${r.minAmount}`}><Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" /></Button>
+                                        <Button size="icon-sm" variant="ghost" disabled={busy} onClick={() => remove(r)} aria-label={`Delete the ${docLabel.toLowerCase()} rule from ${r.minAmount}`}><Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" /></Button>
                                     </li>
                                 ))}
                             </ul>
@@ -93,7 +93,7 @@ export function RulesEditor({ rules, users, currency }: { rules: ApprovalRuleRow
                                                 </select>
                                             </div>
                                         )}
-                                        {form.steps.length > 1 && <Button type="button" size="icon" variant="ghost" className="h-9 w-9" onClick={() => setForm({ ...form, steps: form.steps.filter((_, j) => j !== i) })} aria-label={`Remove level ${i + 1}`}><X className="h-4 w-4" /></Button>}
+                                        {form.steps.length > 1 && <Button type="button" size="icon" variant="ghost" onClick={() => setForm({ ...form, steps: form.steps.filter((_, j) => j !== i) })} aria-label={`Remove level ${i + 1}`}><X className="h-4 w-4" /></Button>}
                                     </div>
                                 ))}
                                 <div className="flex flex-wrap gap-2">

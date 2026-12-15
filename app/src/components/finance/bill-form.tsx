@@ -451,11 +451,11 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
                 </div>
 
                 {tdsEnabled && (
-                  <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 space-y-3">
+                  <div className="p-3 rounded-lg bg-warning-tint border border-warning/20 space-y-3">
                     <div className="space-y-1.5">
                       <Label className="text-xs text-muted-foreground">TDS section *</Label>
                       <Select value={tdsSection} onValueChange={setTdsSection}>
-                        <SelectTrigger aria-label="TDS section" className="h-8 text-xs bg-background">
+                        <SelectTrigger size="sm" aria-label="TDS section" className="bg-background">
                           <SelectValue placeholder="Select section" />
                         </SelectTrigger>
                         <SelectContent>
@@ -477,7 +477,7 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
                           </span>
                         </div>}
                         {tdsCalc?.is206AAPenaltyApplied && (
-                          <div className="flex items-start gap-1.5 text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 p-1.5 rounded text-xs">
+                          <div className="flex items-start gap-1.5 text-warning bg-warning-tint p-1.5 rounded text-xs">
                             <AlertTriangle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
                             <span>
                               Sec 206AA: Missing/invalid PAN triggers 20% penalty TDS rate.
@@ -488,20 +488,20 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
                     )}
 
                     {tdsCalc && (
-                      <div className="space-y-1 pt-1 border-t border-amber-500/20 text-xs">
+                      <div className="space-y-1 pt-1 border-t border-warning/20 text-xs">
                         <div className="flex justify-between">
                           <span className="text-muted-foreground">Applied Rate:</span>
-                          <span className="font-semibold text-amber-700 dark:text-amber-400">{tdsCalc.appliedRate}%</span>
+                          <span className="font-semibold text-warning">{tdsCalc.appliedRate}%</span>
                         </div>
                         <div className="flex justify-between font-medium">
                           <span className="text-muted-foreground">TDS Deducted:</span>
-                          <span className="text-amber-700 dark:text-amber-400">
+                          <span className="text-warning">
                             - {formatMoney(tdsCalc.tdsAmount)}
                           </span>
                         </div>
-                        <div className="flex justify-between font-semibold pt-1 border-t border-amber-500/20 text-foreground">
+                        <div className="flex justify-between font-semibold pt-1 border-t border-warning/20 text-foreground">
                           <span>Net Payable to Vendor:</span>
-                          <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
+                          <span className="text-success font-semibold">
                             {formatMoney(
                               Math.max(0, totals.grandTotal - tdsCalc.tdsAmount)
                             )}

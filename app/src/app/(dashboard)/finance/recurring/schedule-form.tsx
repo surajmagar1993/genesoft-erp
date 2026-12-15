@@ -117,7 +117,7 @@ export function ScheduleForm({ lookups, value }: { lookups: RecurringPurchaseLoo
                             <div className="grid gap-1"><Label htmlFor={`rq-${l.key}`} className="text-xs">Qty</Label><Input id={`rq-${l.key}`} type="number" min="0.01" step="0.01" required value={l.quantity} onChange={(e) => setLine(l.key, { quantity: e.target.value })} /></div>
                             <div className="grid gap-1"><Label htmlFor={`rr-${l.key}`} className="text-xs">Rate</Label><Input id={`rr-${l.key}`} type="number" min="0" step="0.01" required value={l.unitPrice} onChange={(e) => setLine(l.key, { unitPrice: e.target.value })} /></div>
                             <div className="grid gap-1"><Label htmlFor={`rt-${l.key}`} className="text-xs">Tax %</Label><Input id={`rt-${l.key}`} type="number" min="0" max="100" step="0.01" value={l.taxPercent} onChange={(e) => setLine(l.key, { taxPercent: e.target.value })} /></div>
-                            <Button type="button" size="icon" variant="ghost" className="h-9 w-9" disabled={lines.length === 1} onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))} aria-label={`Remove line ${i + 1}`}><X className="h-4 w-4" /></Button>
+                            <Button type="button" size="icon" variant="ghost" disabled={lines.length === 1} onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))} aria-label={`Remove line ${i + 1}`}><X className="h-4 w-4" /></Button>
                         </div>
                     ))}
                     <Button type="button" size="sm" variant="outline" onClick={() => setLines((ls) => [...ls, { key: ++seq, description: "", quantity: "1", unitPrice: "", taxPercent: "0" }])}><Plus className="mr-1.5 h-4 w-4" aria-hidden="true" /> Add line</Button>

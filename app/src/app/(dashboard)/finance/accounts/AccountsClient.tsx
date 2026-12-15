@@ -1,5 +1,6 @@
 "use client"
 
+import { ChoiceGroup } from "@/components/ui/choice-group"
 import { useTaxRegime } from "@/hooks/use-tax-regime"
 import { localeForCurrency } from "@/lib/utils"
 import { useState, useTransition, useEffect } from "react"
@@ -59,12 +60,12 @@ function flattenTree(nodes: Account[], depth = 0): Account[] {
   return result
 }
 
-const TYPE_CONFIG: Record<AccountType, { label: string; color: string; icon: React.ReactNode }> = {
-  ASSET: { label: "Asset", color: "bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200", icon: <Wallet className="h-3.5 w-3.5" /> },
-  LIABILITY: { label: "Liability", color: "bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border-red-200", icon: <TrendingDown className="h-3.5 w-3.5" /> },
-  EQUITY: { label: "Equity", color: "bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border-purple-200", icon: <Scale className="h-3.5 w-3.5" /> },
-  REVENUE: { label: "Revenue", color: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200", icon: <TrendingUp className="h-3.5 w-3.5" /> },
-  EXPENSE: { label: "Expense", color: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200", icon: <Landmark className="h-3.5 w-3.5" /> },
+const TYPE_CONFIG: Record<AccountType, { label: string; icon: React.ReactNode }> = {
+  ASSET: { label: "Asset", icon: <Wallet className="h-3.5 w-3.5" /> },
+  LIABILITY: { label: "Liability", icon: <TrendingDown className="h-3.5 w-3.5" /> },
+  EQUITY: { label: "Equity", icon: <Scale className="h-3.5 w-3.5" /> },
+  REVENUE: { label: "Revenue", icon: <TrendingUp className="h-3.5 w-3.5" /> },
+  EXPENSE: { label: "Expense", icon: <Landmark className="h-3.5 w-3.5" /> },
 }
 
 function formatCurrency(amount: number, currency: string) {
@@ -185,10 +186,10 @@ export default function AccountsClient({ initialAccounts }: Props) {
           { label: "Total expenses", value: totalExpenses, icon: <Landmark className="h-5 w-5 text-muted-foreground" /> },
         ].map((stat, i) => (
           <Card key={i} className="shadow-sm">
-            <CardContent className="p-4">
+            <CardContent>
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs text-muted-foreground font-medium">{stat.label}</p>
+                  <p className="text-sm text-muted-foreground font-medium">{stat.label}</p>
                   <p className="text-2xl font-semibold mt-1 tabular-nums">{formatCurrency(stat.value, baseCurrency)}</p>
                 </div>
                 {stat.icon}
@@ -200,7 +201,7 @@ export default function AccountsClient({ initialAccounts }: Props) {
 
       {/* Toolbar */}
       <Card className="shadow-sm">
-        <CardContent className="p-4">
+        <CardContent>
           <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
             <div className="relative flex-1 max-w-sm">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -212,21 +213,13 @@ export default function AccountsClient({ initialAccounts }: Props) {
               />
             </div>
             <div className="flex items-center gap-2 max-w-full min-w-0">
-              <div className="flex border rounded-lg overflow-x-auto shadow-sm max-w-full">
-                {(["all", "ASSET", "LIABILITY", "EQUITY", "REVENUE", "EXPENSE"] as const).map(type => (
-                  <button
-                    key={type}
-                    onClick={() => setFilterType(type)}
-                    className={`px-3 py-1.5 text-xs font-medium transition-colors ${
-                      filterType === type
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-background hover:bg-muted text-muted-foreground"
-                    }`}
-                  >
-                    {type === "all" ? "All" : TYPE_CONFIG[type].label}
-                  </button>
-                ))}
-              </div>
+              <ChoiceGroup
+                label="Account type"
+                value={filterType}
+                options={(["all", "ASSET", "LIABILITY", "EQUITY", "REVENUE", "EXPENSE"] as const).map(type => ({ value: type, label: type === "all" ? "All" : TYPE_CONFIG[type].label }))}
+                onChange={setFilterType}
+                className="overflow-x-auto max-w-full"
+              />
               <Button variant="ghost" size="sm" onClick={expandAll}>
                 <Layers className="h-4 w-4 mr-1" /> Expand
               </Button>
@@ -305,23 +298,23 @@ export default function AccountsClient({ initialAccounts }: Props) {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Badge variant="outline" className={`text-xs h-5 px-1.5 ${config.color}`}>
+                        <Badge variant="outline" className="text-muted-foreground">
                           {config.icon}
-                          <span className="ml-1">{config.label}</span>
+                          {config.label}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right tabular-nums text-sm">
                         {!account.is_group && formatCurrency(Number(account.balance), account.currency_code || baseCurrency)}
                       </TableCell>
                       <TableCell>
-                        <Badge variant={account.is_active ? "default" : "secondary"} className="text-xs h-5">
+                        <Badge variant="outline" className={account.is_active ? "text-success border-success/40" : "text-muted-foreground"}>
                           {account.is_active ? "Active" : "Inactive"}
                         </Badge>
                       </TableCell>
                       <TableCell>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="More actions">
+                            <Button variant="ghost" size="icon-sm" aria-label="More actions">
                               {deletingId === account.id
                                 ? <Loader2 className="h-4 w-4 animate-spin" />
                                 : <MoreHorizontal className="h-4 w-4" />}

@@ -68,8 +68,8 @@ export function BankingClient({ data }: { data: BankingPage }) {
                         options={data.accounts.map((a) => ({ value: a.id, label: `${a.accountName} · ${a.bankName} ••${a.accountNumber.slice(-4)}` }))} />
                 ) : <p className="text-sm text-muted-foreground">Add your bank account to start.</p>}
                 <div className="flex flex-wrap gap-2">
-                    {data.account && <Button size="sm" variant="outline" className="h-9" onClick={() => setModal({ kind: "account", id: data.account!.id })}>Edit account</Button>}
-                    <Button size="sm" variant="outline" className="h-9" onClick={() => setModal({ kind: "account", id: null })}><Plus className="mr-1.5 h-4 w-4" aria-hidden="true" /> Add bank account</Button>
+                    {data.account && <Button variant="outline" onClick={() => setModal({ kind: "account", id: data.account!.id })}>Edit account</Button>}
+                    <Button variant="outline" onClick={() => setModal({ kind: "account", id: null })}><Plus className="mr-1.5 h-4 w-4" aria-hidden="true" /> Add bank account</Button>
                 </div>
             </div>
 
@@ -93,19 +93,19 @@ export function BankingClient({ data }: { data: BankingPage }) {
                         <Figure label="Opening balance" value={money(s.opening)} />
                         <Figure label="Lines in this statement" value={money(s.linesTotal)} />
                         <Figure label="Closing balance" value={money(s.closing)} />
-                        <Figure label="Difference" value={money(s.difference)} tone={s.difference ? "text-red-700 dark:text-red-400" : "text-emerald-700 dark:text-emerald-400"}
+                        <Figure label="Difference" value={money(s.difference)} tone={s.difference ? "text-danger" : "text-success"}
                             note={s.difference ? "The lines don't add up to the closing balance: a line may be missing from the file" : "The lines add up"} />
                         <Figure label={`Books on ${day(s.end)}`} value={money(s.ledgerBalance)} note="Balance of the ledger account" />
                         <Figure label="In books, not on a statement yet" value={money(s.uncleared)} note={`${s.unclearedCount} entr${s.unclearedCount === 1 ? "y" : "ies"} up to ${day(s.end)}`} />
                         <div className="flex flex-wrap items-end gap-2 sm:col-span-2 lg:justify-end">
-                            <span className={`mr-auto text-sm font-medium lg:mr-0 ${finished ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"}`}>{finished ? "Finished" : `${s.open} of ${s.lines} lines open`}</span>
-                            {!finished && <Button size="sm" variant="outline" className="h-9" disabled={busy} onClick={async () => {
+                            <span className={`mr-auto text-sm font-medium lg:mr-0 ${finished ? "text-success" : "text-muted-foreground"}`}>{finished ? "Finished" : `${s.open} of ${s.lines} lines open`}</span>
+                            {!finished && <Button variant="outline" disabled={busy} onClick={async () => {
                                 if (!(await confirmAction({ title: "Delete this statement?", description: "Its lines and their matches are removed. Entries in your books stay.", confirmLabel: "Delete statement" }))) return
                                 run(async () => { unwrap(await deleteStatement(s.id)); return "Statement deleted" }, () => router.push(href({ account: data.account!.id })))
                             }}>Delete</Button>}
                             {finished
-                                ? <Button size="sm" variant="outline" className="h-9" disabled={busy} onClick={() => setModal({ kind: "reopen" })}>Reopen</Button>
-                                : <Button size="sm" className="h-9" disabled={busy} onClick={() => run(async () => { unwrap(await finishStatement(s.id)); return "Statement finished" })}>Finish statement</Button>}
+                                ? <Button variant="outline" disabled={busy} onClick={() => setModal({ kind: "reopen" })}>Reopen</Button>
+                                : <Button disabled={busy} onClick={() => run(async () => { unwrap(await finishStatement(s.id)); return "Statement finished" })}>Finish statement</Button>}
                         </div>
                     </Card>
 
@@ -125,19 +125,19 @@ export function BankingClient({ data }: { data: BankingPage }) {
                                     <TableRow key={l.id}>
                                         <TableCell className="whitespace-nowrap">{day(l.date)}</TableCell>
                                         <TableCell className="max-w-72"><div className="truncate" title={l.description}>{l.description}</div>{l.reference && <div className="text-xs text-muted-foreground">{l.reference}</div>}</TableCell>
-                                        <TableCell className={`whitespace-nowrap text-right tabular-nums ${l.amount > 0 ? "text-emerald-700 dark:text-emerald-400" : ""}`}>{l.amount > 0 ? "+" : "−"}{money(Math.abs(l.amount))}</TableCell>
+                                        <TableCell className={`whitespace-nowrap text-right tabular-nums ${l.amount > 0 ? "text-success" : ""}`}>{l.amount > 0 ? "+" : "−"}{money(Math.abs(l.amount))}</TableCell>
                                         <TableCell className="max-w-72">
                                             {l.match ? <div className="truncate" title={l.match.narration}><span className="font-medium">{entryLabel(l.match)}</span> <span className="text-muted-foreground">· {l.match.narration}</span></div>
                                                 : l.status === "EXCLUDED" ? <span className="text-muted-foreground">Excluded: no entry needed</span>
                                                     : l.suggestions.length ? <span className="text-muted-foreground">Likely {entryLabel(l.suggestions[0])}, {day(l.suggestions[0].date)}</span>
-                                                        : <span className="text-amber-700 dark:text-amber-400">Nothing of this amount found</span>}
+                                                        : <span className="text-warning">Nothing of this amount found</span>}
                                         </TableCell>
                                         <TableCell className="whitespace-nowrap text-right">
                                             {finished ? null : l.status === "UNMATCHED" ? (
                                                 <div className="flex justify-end gap-1.5">
-                                                    {l.suggestions[0] && <Button size="sm" className="h-8" disabled={busy} onClick={() => run(async () => { unwrap(await matchLine(l.id, l.suggestions[0].journalId)); return `Matched to ${l.suggestions[0].entryNumber}` })}>Match</Button>}
+                                                    {l.suggestions[0] && <Button size="sm" disabled={busy} onClick={() => run(async () => { unwrap(await matchLine(l.id, l.suggestions[0].journalId)); return `Matched to ${l.suggestions[0].entryNumber}` })}>Match</Button>}
                                                     <DropdownMenu>
-                                                        <DropdownMenuTrigger asChild><Button size="sm" variant="outline" className="h-8" disabled={busy} aria-label={`More for ${l.description}, ${day(l.date)}`}>More</Button></DropdownMenuTrigger>
+                                                        <DropdownMenuTrigger asChild><Button size="sm" variant="outline" disabled={busy} aria-label={`More for ${l.description}, ${day(l.date)}`}>More</Button></DropdownMenuTrigger>
                                                         <DropdownMenuContent align="end">
                                                             <DropdownMenuItem onSelect={() => setModal({ kind: "pick", line: l })}>Choose an entry…</DropdownMenuItem>
                                                             {l.amount < 0 && <DropdownMenuItem onSelect={() => setModal({ kind: "expense", line: l })}>Record as expense…</DropdownMenuItem>}
@@ -147,8 +147,8 @@ export function BankingClient({ data }: { data: BankingPage }) {
                                                     </DropdownMenu>
                                                 </div>
                                             ) : l.status === "EXCLUDED"
-                                                ? <Button size="sm" variant="outline" className="h-8" disabled={busy} onClick={() => run(async () => { unwrap(await excludeLine(l.id, false)); return "Line open again" })}>Include</Button>
-                                                : <Button size="sm" variant="outline" className="h-8" disabled={busy} onClick={() => run(async () => { unwrap(await unmatchLine(l.id)); return "Unmatched" })}>Unmatch</Button>}
+                                                ? <Button size="sm" variant="outline" disabled={busy} onClick={() => run(async () => { unwrap(await excludeLine(l.id, false)); return "Line open again" })}>Include</Button>
+                                                : <Button size="sm" variant="outline" disabled={busy} onClick={() => run(async () => { unwrap(await unmatchLine(l.id)); return "Unmatched" })}>Unmatch</Button>}
                                         </TableCell>
                                     </TableRow>
                                 ))}
@@ -210,7 +210,7 @@ function ImportCard({ accountId, saved, busy, run, onImported }: { accountId: st
                 <div className="grid gap-1">
                     <Label htmlFor={fileId}>Import a statement (CSV from your bank)</Label>
                     <div className="flex flex-wrap items-center gap-2">
-                        <Input key={fileKey} id={fileId} type="file" accept=".csv,text/csv" className="h-9 w-80" onChange={(e) => read(e.target.files?.[0])} aria-describedby={`${fileId}-help`} />
+                        <Input key={fileKey} id={fileId} type="file" accept=".csv,text/csv" className="w-80" onChange={(e) => read(e.target.files?.[0])} aria-describedby={`${fileId}-help`} />
                         <span id={`${fileId}-help`} className="text-xs text-muted-foreground">Lines already imported are skipped.{saved ? " Columns are remembered from the last import." : ""}</span>
                     </div>
                 </div>
@@ -241,7 +241,7 @@ function ImportCard({ accountId, saved, busy, run, onImported }: { accountId: st
                                 <label key={v} className="flex items-center gap-2"><input type="radio" name="dateOrder" checked={m.dateOrder === v} onChange={() => setM((p) => ({ ...p, dateOrder: v }))} /> {t}</label>
                             ))}
                         </fieldset>
-                        <Button type="submit" size="sm" className="h-9" disabled={busy}><Upload className="mr-1.5 h-4 w-4" aria-hidden="true" /> Import statement</Button>
+                        <Button type="submit" disabled={busy}><Upload className="mr-1.5 h-4 w-4" aria-hidden="true" /> Import statement</Button>
                     </>
                 )}
             </form>
@@ -282,7 +282,7 @@ function PickEntry({ data, line, busy, money, run, close }: { data: BankingPage;
                     {rows.map((c) => (
                         <li key={c.journalId} className="flex items-center justify-between gap-3 p-2 text-sm">
                             <span className="min-w-0"><span className="font-medium">{entryLabel(c)}</span> <span className="text-muted-foreground">· {day(c.date)} · {c.narration}</span></span>
-                            <Button size="sm" className="h-8" disabled={busy} onClick={() => run(async () => { unwrap(await matchLine(line.id, c.journalId)); return `Matched to ${c.entryNumber}` }, close)}>Match</Button>
+                            <Button size="sm" disabled={busy} onClick={() => run(async () => { unwrap(await matchLine(line.id, c.journalId)); return `Matched to ${c.entryNumber}` }, close)}>Match</Button>
                         </li>
                     ))}
                 </ul>

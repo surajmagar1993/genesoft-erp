@@ -31,7 +31,7 @@ export default async function CustomerBalancesPage({ searchParams }: { searchPar
                     <DateFilter name="to" label="To" value={to} />
                 </ReportFilters>
             }
-            note={unconverted > 0 ? <p role="status" className="text-sm text-amber-800 dark:text-amber-300">{unconverted} foreign-currency document{unconverted > 1 ? "s were" : " was"} left out: no exchange rate was found.</p> : null}
+            note={unconverted > 0 ? <p role="status" className="text-sm text-warning">{unconverted} foreign-currency document{unconverted > 1 ? "s were" : " was"} left out: no exchange rate was found.</p> : null}
             columns={[
                 { key: "customer", label: "Customer" },
                 { key: "invoiced", label: "Invoiced", kind: "money" },

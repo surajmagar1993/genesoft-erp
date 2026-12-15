@@ -65,7 +65,7 @@ export function TaxSummaryClient({ initial, today }: { initial: TaxSummaryReport
             </div>
 
             <Card>
-                <CardContent className="p-4 flex flex-col md:flex-row md:items-end gap-3">
+                <CardContent className="flex flex-col md:flex-row md:items-end gap-3">
                     <div className="grid grid-cols-2 gap-3 flex-1 max-w-md">
                         <div className="space-y-1">
                             <Label htmlFor="from" className="text-xs">From</Label>
@@ -86,7 +86,7 @@ export function TaxSummaryClient({ initial, today }: { initial: TaxSummaryReport
             </Card>
 
             {(report.converted > 0 || report.unconverted > 0) && (
-                <p role="status" className="text-sm text-amber-800 dark:text-amber-300">
+                <p role="status" className="text-sm text-warning">
                     {report.converted > 0 && `${report.converted} document${report.converted === 1 ? "" : "s"} in another currency converted to ${report.currency} at the rate locked on each${report.convertedToday > 0 ? ` (${report.convertedToday} with no locked rate, such as expenses, at today's rate)` : ""}. `}
                     {report.unconverted > 0 && `${report.unconverted} left out: no exchange rate was found.`}
                 </p>
@@ -94,7 +94,7 @@ export function TaxSummaryClient({ initial, today }: { initial: TaxSummaryReport
 
             <div className="grid gap-4 sm:grid-cols-3">
                 <Card>
-                    <CardContent className="p-4">
+                    <CardContent>
                         <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground"><ArrowUpRight className="h-4 w-4 text-muted-foreground" /> {label} on sales</div>
                         <div className="text-2xl font-semibold mt-1">{money(report.sales.tax - report.creditNotes.tax)}</div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -104,13 +104,13 @@ export function TaxSummaryClient({ initial, today }: { initial: TaxSummaryReport
                     </CardContent>
                 </Card>
                 <Card>
-                    <CardContent className="p-4">
+                    <CardContent>
                         <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground"><ArrowDownLeft className="h-4 w-4 text-muted-foreground" /> {label} on purchases</div>
                         <div className="text-2xl font-semibold mt-1">{money(report.purchases.tax)}</div>
                         <p className="text-xs text-muted-foreground mt-1">{report.purchases.billCount} bills, {report.purchases.expenseCount} expenses{report.purchases.vendorCreditCount ? `, less ${report.purchases.vendorCreditCount} vendor credit${report.purchases.vendorCreditCount === 1 ? "" : "s"}` : ""}</p>
                     </CardContent>
                 </Card>
-                <Card className={report.netTaxPayable >= 0 ? "border-amber-500/40" : "border-emerald-500/40"}>
+                <Card className={report.netTaxPayable >= 0 ? "border-warning/40" : "border-success/40"}>
                     <CardContent className="p-4">
                         <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground"><Scale className="h-4 w-4" /> {report.netTaxPayable >= 0 ? `Net ${label} payable` : `Net ${label} refundable / carried forward`}</div>
                         <div className="text-2xl font-semibold mt-1">{money(Math.abs(report.netTaxPayable))}</div>

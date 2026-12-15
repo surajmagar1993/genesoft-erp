@@ -25,7 +25,7 @@ export default async function ExpensesByCategoryPage({ searchParams }: { searchP
             title="Expenses by category"
             description={`Approved and paid expenses from ${from} to ${to}, in ${base}.`}
             filters={<ReportFilters><DateFilter name="from" label="From" value={from} /><DateFilter name="to" label="To" value={to} /></ReportFilters>}
-            note={notes.length ? <p role="status" className="text-sm text-amber-800 dark:text-amber-300">{notes.join(" ")}</p> : null}
+            note={notes.length ? <p role="status" className="text-sm text-warning">{notes.join(" ")}</p> : null}
             columns={[{ key: "category", label: "Category" }, { key: "count", label: "Expenses", kind: "number" }, { key: "amount", label: "Before tax", kind: "money" }, { key: "tax", label: "Tax", kind: "money" }, { key: "total", label: "Total", kind: "money" }]}
             rows={rows.map((r) => ({ ...r }))}
             totals={{ category: "Total", count: rows.reduce((s, r) => s + r.count, 0), amount: sum("amount"), tax: sum("tax"), total: sum("total") }}

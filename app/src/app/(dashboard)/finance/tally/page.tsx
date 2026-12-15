@@ -55,7 +55,7 @@ export default async function TallyExportPage({ searchParams }: { searchParams: 
                         <p className="text-sm text-muted-foreground">{s!.vouchers.map((v) => `${v.type} ${v.count}`).join(" · ")}</p>
                     )}
                     {(s!.openingDifference !== 0 || s!.totalDebit !== s!.totalCredit) && (
-                        <p role="alert" className="text-sm text-amber-700 dark:text-amber-400">The ledger doesn&apos;t balance for this period. Run Finance → General ledger → Rebuild ledger before exporting.</p>
+                        <p role="alert" className="text-sm text-warning">The ledger doesn&apos;t balance for this period. Run Finance → General ledger → Rebuild ledger before exporting.</p>
                     )}
                     <div className="flex flex-wrap gap-2 pt-1">
                         <a href={link("masters")} download className={buttonVariants()}><Download aria-hidden="true" />1. Ledgers (masters)</a>

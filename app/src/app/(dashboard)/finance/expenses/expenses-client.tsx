@@ -470,7 +470,7 @@ export default function ExpensesClient({
                             {formatAmount(stats.totalExpenses)}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
-                            <span className="text-emerald-700 dark:text-emerald-400 font-medium">
+                            <span className="text-success font-medium">
                                 {expenses.filter((e) => e.status === ExpenseStatus.PAID).length} paid
                             </span>{" "}
                             across active fiscal year
@@ -479,7 +479,7 @@ export default function ExpensesClient({
                 </Card>
 
                 {/* KPI 2: Pending Approval / Claims */}
-                <Card className="border-border/60 shadow-sm hover:border-amber-300 dark:hover:border-amber-800 transition-colors">
+                <Card className="border-border/60 shadow-sm transition-colors">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Pending approvals
@@ -644,7 +644,7 @@ export default function ExpensesClient({
                                                             {exp.category}
                                                         </Badge>
                                                         {exp.isReimbursable && (
-                                                            <Badge variant="secondary" className="text-xs bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border-amber-200">
+                                                            <Badge variant="secondary" className="text-xs bg-warning-tint text-warning border-warning/30">
                                                                 Reimbursable
                                                             </Badge>
                                                         )}
@@ -683,12 +683,12 @@ export default function ExpensesClient({
                                                 </td>
                                                 <td className="py-3.5 px-4 text-center">
                                                     {exp.status === ExpenseStatus.PAID && (
-                                                        <Badge className="bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-300">
+                                                        <Badge className="bg-success-tint text-success border-success/30">
                                                             Paid
                                                         </Badge>
                                                     )}
                                                     {exp.status === ExpenseStatus.PENDING_APPROVAL && (
-                                                        <Badge className="bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-300">
+                                                        <Badge className="bg-warning-tint text-warning border-warning/30">
                                                             Pending approval
                                                         </Badge>
                                                     )}
@@ -711,7 +711,7 @@ export default function ExpensesClient({
                                                         variant="ghost"
                                                         size="sm"
                                                         onClick={() => setSelectedExpense(exp)}
-                                                        className="h-8 px-2 text-xs"
+                                                        className="px-2"
                                                     >
                                                         <Eye className="h-3.5 w-3.5 mr-1" />
                                                         View
@@ -723,7 +723,7 @@ export default function ExpensesClient({
                                                                 variant="outline"
                                                                 onClick={() => handleStatusUpdate(exp.id, ExpenseStatus.APPROVED)}
                                                                 disabled={isPending}
-                                                                className="h-8 px-2 text-xs text-emerald-700 dark:text-emerald-400 border-emerald-300 hover:bg-emerald-50"
+                                                                className="px-2 text-success border-success/30 hover:bg-success-tint"
                                                             >
                                                                 Approve
                                                             </Button></RequireRole>
@@ -732,7 +732,7 @@ export default function ExpensesClient({
                                                                 variant="outline"
                                                                 onClick={() => handleStatusUpdate(exp.id, ExpenseStatus.REJECTED)}
                                                                 disabled={isPending}
-                                                                className="h-8 px-2 text-xs text-destructive border-destructive/30"
+                                                                className="px-2 text-destructive border-destructive/30"
                                                             >
                                                                 Reject
                                                             </Button></RequireRole>
@@ -743,7 +743,7 @@ export default function ExpensesClient({
                                                             size="sm"
                                                             onClick={() => handleStatusUpdate(exp.id, ExpenseStatus.PAID)}
                                                             disabled={isPending}
-                                                            className="h-8 px-2 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+                                                            className="px-2 bg-success hover:bg-success/90 text-background"
                                                         >
                                                             Mark paid
                                                         </Button></RequireRole>
@@ -754,7 +754,7 @@ export default function ExpensesClient({
                                                             variant="ghost"
                                                             onClick={() => handleVoidExpense(exp.id)}
                                                             disabled={isPending}
-                                                            className="h-8 px-2 text-xs text-muted-foreground hover:text-destructive"
+                                                            className="px-2 text-muted-foreground hover:text-destructive"
                                                          aria-label="Cancel">
                                                             <Ban className="h-3.5 w-3.5" />
                                                         </Button></RequireRole>
@@ -848,7 +848,7 @@ export default function ExpensesClient({
                                                 </td>
                                                 <td className="py-3.5 px-4 text-center">
                                                     {je.status === JournalStatus.POSTED ? (
-                                                        <Badge className="bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-300">
+                                                        <Badge className="bg-success-tint text-success border-success/30">
                                                             Posted
                                                         </Badge>
                                                     ) : (
@@ -862,7 +862,7 @@ export default function ExpensesClient({
                                                         variant="ghost"
                                                         size="sm"
                                                         onClick={() => setSelectedJournal(je)}
-                                                        className="h-8 px-2 text-xs"
+                                                        className="px-2"
                                                     >
                                                         <Eye className="h-3.5 w-3.5 mr-1" />
                                                         Inspect lines
@@ -975,10 +975,10 @@ export default function ExpensesClient({
                                                             <td className="py-2.5 px-3 text-xs text-foreground">
                                                                 {line.narration}
                                                             </td>
-                                                            <td className="py-2.5 px-3 text-right tabular-nums text-xs text-emerald-700 dark:text-emerald-400 font-medium">
+                                                            <td className="py-2.5 px-3 text-right tabular-nums text-xs text-success font-medium">
                                                                 {line.debit > 0 ? formatAmount(line.debit) : "—"}
                                                             </td>
-                                                            <td className="py-2.5 px-3 text-right tabular-nums text-xs text-amber-700 dark:text-amber-400 font-medium">
+                                                            <td className="py-2.5 px-3 text-right tabular-nums text-xs text-warning font-medium">
                                                                 {line.credit > 0 ? formatAmount(line.credit) : "—"}
                                                             </td>
                                                             <td className="py-2.5 px-3 text-right tabular-nums text-xs font-semibold text-foreground">
@@ -1063,8 +1063,8 @@ export default function ExpensesClient({
                                                         variant="outline"
                                                         className={`text-xs mt-1 ${
                                                             claim.isClaimSettled
-                                                                ? "text-emerald-700 dark:text-emerald-400 border-emerald-300"
-                                                                : "text-amber-700 dark:text-amber-400 border-amber-300"
+                                                                ? "text-success border-success/30"
+                                                                : "text-warning border-warning/30"
                                                         }`}
                                                     >
                                                         {claim.isClaimSettled ? "Settled" : "Unsettled"}
@@ -1288,7 +1288,7 @@ export default function ExpensesClient({
                                         onChange={(e) =>
                                             setExpForm({ ...expForm, isReimbursable: e.target.checked })
                                         }
-                                        className="rounded border-gray-300"
+                                        className="rounded border-border"
                                     />
                                     <span className="text-xs font-semibold text-foreground">
                                         This is an Employee Reimbursement Claim
@@ -1332,7 +1332,7 @@ export default function ExpensesClient({
                                     onChange={(e) =>
                                         setExpForm({ ...expForm, autoPostJournal: e.target.checked })
                                     }
-                                    className="rounded border-gray-300 h-4 w-4"
+                                    className="rounded border-border h-4 w-4"
                                 />
                             </div>
                         </div>
@@ -1436,7 +1436,7 @@ export default function ExpensesClient({
                                             ],
                                         })
                                     }
-                                    className="h-7 text-xs gap-1"
+                                    className="gap-1"
                                 >
                                     <Plus className="h-3 w-3" />
                                     Add line
@@ -1483,7 +1483,7 @@ export default function ExpensesClient({
                                                             newLines[idx].description = e.target.value
                                                             setJeForm({ ...jeForm, lines: newLines })
                                                         }}
-                                                        className="h-8 text-xs"
+                                                        className="h-8"
                                                     />
                                                 </td>
                                                 <td className="p-2">
@@ -1499,7 +1499,7 @@ export default function ExpensesClient({
                                                             if (e.target.value) newLines[idx].credit = ""
                                                             setJeForm({ ...jeForm, lines: newLines })
                                                         }}
-                                                        className="h-8 text-xs text-right tabular-nums"
+                                                        className="h-8 text-right tabular-nums"
                                                     />
                                                 </td>
                                                 <td className="p-2">
@@ -1515,21 +1515,24 @@ export default function ExpensesClient({
                                                             if (e.target.value) newLines[idx].debit = ""
                                                             setJeForm({ ...jeForm, lines: newLines })
                                                         }}
-                                                        className="h-8 text-xs text-right tabular-nums"
+                                                        className="h-8 text-right tabular-nums"
                                                     />
                                                 </td>
                                                 <td className="p-2 text-center">
                                                     {jeForm.lines.length > 2 && (
-                                                        <button
+                                                        <Button
                                                             type="button"
+                                                            variant="ghost"
+                                                            size="icon-sm"
+                                                            aria-label={`Remove line ${idx + 1}`}
                                                             onClick={() => {
                                                                 const newLines = jeForm.lines.filter((_, i) => i !== idx)
                                                                 setJeForm({ ...jeForm, lines: newLines })
                                                             }}
                                                             className="text-muted-foreground hover:text-destructive"
                                                         >
-                                                            <Trash2 className="h-3.5 w-3.5" />
-                                                        </button>
+                                                            <Trash2 aria-hidden="true" />
+                                                        </Button>
                                                     )}
                                                 </td>
                                             </tr>
@@ -1540,7 +1543,7 @@ export default function ExpensesClient({
                                             <td colSpan={2} className="py-2.5 px-3 text-right">
                                                 Totals:
                                             </td>
-                                            <td className="py-2.5 px-3 text-right tabular-nums text-emerald-700 dark:text-emerald-400">
+                                            <td className="py-2.5 px-3 text-right tabular-nums text-success">
                                                 {formatMoney(Number(jeTotalDebit))}
                                             </td>
                                             <td className="py-2.5 px-3 text-right tabular-nums">
@@ -1556,7 +1559,7 @@ export default function ExpensesClient({
                             <div className="flex items-center justify-between p-2.5 rounded-lg border text-xs">
                                 <span className="text-muted-foreground">Verification Check:</span>
                                 {isJeBalanced ? (
-                                    <span className="text-emerald-700 dark:text-emerald-400 font-semibold flex items-center gap-1">
+                                    <span className="text-success font-semibold flex items-center gap-1">
                                         <CheckCircle2 className="h-4 w-4" />
                                         Balanced entry ({formatMoney(Number(jeTotalDebit))} = {formatMoney(Number(jeTotalCredit))})
                                     </span>
@@ -1692,7 +1695,7 @@ export default function ExpensesClient({
                                 <span className="font-mono">
                                     {selectedJournal.entryNumber}
                                 </span>
-                                <Badge className="bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
+                                <Badge className="bg-success-tint text-success">
                                     Balanced voucher
                                 </Badge>
                             </DialogTitle>
@@ -1729,7 +1732,7 @@ export default function ExpensesClient({
                                                 <td className="p-2.5 text-muted-foreground">
                                                     {l.description || "—"}
                                                 </td>
-                                                <td className="p-2.5 text-right tabular-nums text-emerald-700 dark:text-emerald-400 font-medium">
+                                                <td className="p-2.5 text-right tabular-nums text-success font-medium">
                                                     {l.debit > 0 ? formatAmount(l.debit) : "—"}
                                                 </td>
                                                 <td className="p-2.5 text-right tabular-nums font-medium">
@@ -1743,7 +1746,7 @@ export default function ExpensesClient({
                                             <td colSpan={2} className="p-2.5 text-right">
                                                 Sum:
                                             </td>
-                                            <td className="p-2.5 text-right tabular-nums text-emerald-700 dark:text-emerald-400">
+                                            <td className="p-2.5 text-right tabular-nums text-success">
                                                 {formatAmount(selectedJournal.totalDebit)}
                                             </td>
                                             <td className="p-2.5 text-right tabular-nums">

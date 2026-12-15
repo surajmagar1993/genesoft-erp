@@ -89,22 +89,22 @@ export default function PaymentsClient({ initialPayments }: Props) {
             </div>
 
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                <Card className="bg-emerald-500/5 border-emerald-500/20">
+                <Card className="bg-success-tint border-success/20">
                     <CardContent className="pt-4 pb-3">
                         <div className="flex items-center gap-2">
                             <Banknote className="h-4 w-4 text-muted-foreground" />
                             <p className="text-xs text-muted-foreground font-medium">Total inbound</p>
                         </div>
-                        <p className="text-2xl font-semibold mt-1 text-emerald-700 dark:text-emerald-400">{formatMoney(totalInbound)}</p>
+                        <p className="text-2xl font-semibold mt-1 text-success">{formatMoney(totalInbound)}</p>
                     </CardContent>
                 </Card>
-                <Card className="bg-orange-500/5 border-orange-500/20">
+                <Card className="bg-warning-tint border-warning/20">
                     <CardContent className="pt-4 pb-3">
                         <div className="flex items-center gap-2">
                             <Banknote className="h-4 w-4 text-muted-foreground" />
                             <p className="text-xs text-muted-foreground font-medium">Total outbound</p>
                         </div>
-                        <p className="text-2xl font-semibold mt-1 text-orange-700 dark:text-orange-400">{formatMoney(totalOutbound)}</p>
+                        <p className="text-2xl font-semibold mt-1 text-warning">{formatMoney(totalOutbound)}</p>
                     </CardContent>
                 </Card>
                 <Card>
@@ -113,7 +113,7 @@ export default function PaymentsClient({ initialPayments }: Props) {
                             <Calendar className="h-4 w-4 text-muted-foreground" />
                             <p className="text-xs text-muted-foreground font-medium">Net Cash Flow (MoM)</p>
                         </div>
-                        <p className={`text-2xl font-semibold mt-1 ${thisMonthPayments >= 0 ? 'text-blue-700 dark:text-blue-400' : 'text-destructive'}`}>
+                        <p className={`text-2xl font-semibold mt-1 ${thisMonthPayments >= 0 ? 'text-info' : 'text-destructive'}`}>
                             {formatMoney(thisMonthPayments)}
                         </p>
                     </CardContent>
@@ -172,7 +172,7 @@ export default function PaymentsClient({ initialPayments }: Props) {
                                             <TableRow key={p.id}>
                                                 <TableCell className="font-medium whitespace-nowrap">{formatDate(p.payment_date)}</TableCell>
                                                 <TableCell>
-                                                    <Badge variant={isOutbound ? "outline" : "secondary"} className={`text-xs font-semibold px-1.5 ${isOutbound ? 'border-orange-500 text-orange-700 dark:text-orange-400' : 'bg-emerald-500/10 text-emerald-700'}`}>
+                                                    <Badge variant={isOutbound ? "outline" : "secondary"} className={`text-xs font-semibold px-1.5 ${isOutbound ? 'border-warning/60 text-warning' : 'bg-success-tint text-success'}`}>
                                                         {isOutbound ? "Outbound" : "Inbound"}
                                                     </Badge>
                                                 </TableCell>
@@ -187,7 +187,7 @@ export default function PaymentsClient({ initialPayments }: Props) {
                                                     ) : p.bill_id ? (
                                                         <span 
                                                           onClick={() => router.push(`/finance/bills/${p.bill_id}`)}
-                                                          className="text-orange-700 dark:text-orange-400 hover:underline cursor-pointer font-medium"
+                                                          className="text-warning hover:underline cursor-pointer font-medium"
                                                         >
                                                             {p.bills?.bill_number || "—"}
                                                         </span>
@@ -202,7 +202,7 @@ export default function PaymentsClient({ initialPayments }: Props) {
                                                         {p.payment_method.replace('_', ' ')}
                                                     </Badge>
                                                 </TableCell>
-                                                <TableCell className={`text-right font-semibold ${isOutbound ? 'text-orange-700 dark:text-orange-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
+                                                <TableCell className={`text-right font-semibold ${isOutbound ? 'text-warning' : 'text-success'}`}>
                                                     {isOutbound ? "-" : ""}{formatCurrency(p.amount, p.currency_code)}
                                                 </TableCell>
                                                 <TableCell className="text-right">

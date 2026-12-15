@@ -24,7 +24,7 @@ import {
 
 function BalancedBadge({ ok }: { ok: boolean }) {
     return ok ? (
-        <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-400"><CheckCircle2 className="h-3.5 w-3.5" /> Balanced</span>
+        <span className="inline-flex items-center gap-1 text-xs font-medium text-success"><CheckCircle2 className="h-3.5 w-3.5" /> Balanced</span>
     ) : (
         <span className="inline-flex items-center gap-1 text-xs font-medium text-destructive"><AlertTriangle className="h-3.5 w-3.5" /> Out of balance</span>
     )

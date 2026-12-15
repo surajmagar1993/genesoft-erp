@@ -32,7 +32,7 @@ export default async function DayBookPage({ searchParams }: { searchParams: Prom
             title="Day book"
             description={from === to ? `Every posted journal line on ${to}, in ${currency}.` : `Every posted journal line from ${from} to ${to}, in ${currency}.`}
             filters={<ReportFilters><DateFilter name="from" label="From" value={from} /><DateFilter name="to" label="To" value={to} /></ReportFilters>}
-            note={notes.length ? <p role="status" className="text-sm text-amber-800 dark:text-amber-300">{notes.join(" ")}</p> : null}
+            note={notes.length ? <p role="status" className="text-sm text-warning">{notes.join(" ")}</p> : null}
             columns={[
                 { key: "date", label: "Date" }, { key: "entry", label: "Entry" }, { key: "source", label: "From" }, { key: "reference", label: "Reference" },
                 { key: "narration", label: "Narration" }, { key: "account", label: "Account" }, { key: "debit", label: "Debit", kind: "money" }, { key: "credit", label: "Credit", kind: "money" },

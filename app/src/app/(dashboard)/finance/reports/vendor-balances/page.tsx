@@ -24,7 +24,7 @@ export default async function VendorBalancesPage({ searchParams }: { searchParam
             title="Vendor balances"
             description={`From ${from} to ${to}, in ${base}. Balance due is what you still owed on ${to}.`}
             filters={<ReportFilters><DateFilter name="from" label="From" value={from} /><DateFilter name="to" label="To" value={to} /></ReportFilters>}
-            note={unconverted > 0 ? <p role="status" className="text-sm text-amber-800 dark:text-amber-300">{unconverted} foreign-currency document{unconverted > 1 ? "s were" : " was"} left out: no exchange rate was found.</p> : null}
+            note={unconverted > 0 ? <p role="status" className="text-sm text-warning">{unconverted} foreign-currency document{unconverted > 1 ? "s were" : " was"} left out: no exchange rate was found.</p> : null}
             columns={[{ key: "vendor", label: "Vendor" }, { key: "billed", label: "Billed", kind: "money" }, { key: "paid", label: "Paid", kind: "money" }, { key: "credited", label: "Credits", kind: "money" }, { key: "balanceDue", label: "Balance due", kind: "money" }]}
             rows={rows.map((r) => ({ vendor: r.vendor, billed: r.billed, paid: r.paid, credited: r.credited, balanceDue: r.balanceDue }))}
             totals={{ vendor: "Total", billed: sum("billed"), paid: sum("paid"), credited: sum("credited"), balanceDue: sum("balanceDue") }}

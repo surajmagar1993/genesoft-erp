@@ -27,7 +27,7 @@ interface ReceivableClientProps {
 export default function ReceivableClient({ summary, debtors }: ReceivableClientProps) {
 
   // Current (not due yet), 1–30, 31–60, 61–90, Over 90 days past due
-  const colors = ["bg-emerald-600", "bg-blue-500", "bg-amber-400", "bg-orange-500", "bg-red-600"]
+  const colors = ["bg-success", "bg-info", "bg-warning", "bg-warning", "bg-danger"]
   const agingBuckets = summary.agingBuckets.map((b, i) => ({ label: i === 0 ? "Not due yet" : `${b.label} days overdue`, value: b.value, color: colors[i] }))
 
   const maxBucketValue = Math.max(...agingBuckets.map(b => b.value), 1)
@@ -79,7 +79,7 @@ export default function ReceivableClient({ summary, debtors }: ReceivableClientP
       </div>
 
       {summary.unconverted > 0 && (
-        <p role="status" className="text-sm text-amber-800 dark:text-amber-300">
+        <p role="status" className="text-sm text-warning">
           {summary.unconverted} foreign-currency invoice{summary.unconverted > 1 ? "s are" : " is"} left out of these totals: no exchange rate was found.
         </p>
       )}
@@ -105,8 +105,8 @@ export default function ReceivableClient({ summary, debtors }: ReceivableClientP
             <AlertCircle className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-semibold text-red-700 dark:text-red-400">{formatCurrency(summary.totalOverdue, summary.currency)}</div>
-            <p className="text-xs text-red-700 dark:text-red-400 mt-1">
+            <div className="text-2xl font-semibold text-danger">{formatCurrency(summary.totalOverdue, summary.currency)}</div>
+            <p className="text-xs text-danger mt-1">
               {summary.totalOutstanding > 0 
                 ? `${((summary.totalOverdue / summary.totalOutstanding) * 100).toFixed(1)}% of total debt`
                 : "No outstanding debt"}
@@ -134,7 +134,7 @@ export default function ReceivableClient({ summary, debtors }: ReceivableClientP
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-semibold">{formatCurrency(summary.agingBuckets[0]?.value ?? 0, summary.currency)}</div>
-            <p className="text-xs text-green-700 dark:text-green-400 mt-1">
+            <p className="text-xs text-success mt-1">
               Current receivables
             </p>
           </CardContent>
@@ -156,7 +156,7 @@ export default function ReceivableClient({ summary, debtors }: ReceivableClientP
                     <span className="font-medium">{bucket.label}</span>
                     <span className="text-muted-foreground">{formatCurrency(bucket.value, summary.currency)}</span>
                   </div>
-                  <div className="h-4 w-full bg-gray-100 rounded-full overflow-hidden">
+                  <div className="h-4 w-full bg-muted rounded-full overflow-hidden">
                     <div 
                       className={`h-full ${bucket.color} transition duration-1000 ease-out`}
                       style={{ width: `${(bucket.value / maxBucketValue) * 100}%` }}

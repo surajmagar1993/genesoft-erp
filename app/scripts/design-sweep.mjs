@@ -101,6 +101,15 @@ function sweepText(src) {
     }
     return out
   })
+  // Card already pads 16px: CardContent straight inside a padded Card drops its own p-3…p-6 (keeps p-0 and side-only padding)
+  s = s.replace(/(<Card\b(?:=>|[^>])*?>)(\s*)<CardContent className="([^"]*)"/g, (m, card, gap, cls) => {
+    if (/className="[^"]*\b(p-0|py-0)\b/.test(card)) return m
+    const list = cls.split(/\s+/).filter(Boolean)
+    const kept = list.filter(c => !/^p-[3-6]$/.test(c))
+    if (kept.length === list.length) return m
+    changed++
+    return `${card}${gap}<CardContent${kept.length ? ` className="${kept.join(" ")}"` : ""}`
+  })
   // drop removed classes with the space before them (or after, at the start of a string)
   s = s.replace(/([ \t]*)\u0000([ \t]*)/g, (m, a, b) => (a && b ? " " : ""))
   // a solid status fill takes text-background (white in light mode, dark in dark mode), never text-white
@@ -154,6 +163,9 @@ if (process.argv.includes("--check")) {
   eq(b('<Input className="h-7 text-xs" />'), '<Input className="h-8" />')
   eq(t("p-2 rounded-lg bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400"), '<div className="p-2 rounded-lg text-muted-foreground">')
   eq(t("p-2 rounded-lg bg-primary/10 text-primary border border-primary/20"), '<div className="p-2 rounded-lg text-muted-foreground">')
+  eq(b('<Card key={i} className="shadow-sm">\n  <CardContent className="p-4">'), '<Card key={i} className="shadow-sm">\n  <CardContent>')
+  eq(b('<Card className="p-0">\n  <CardContent className="p-4">'), '<Card className="p-0">\n  <CardContent className="p-4">')
+  eq(b('<Card>\n  <CardContent className="p-4 space-y-2">'), '<Card>\n  <CardContent className="space-y-2">')
   eq(t("from-indigo-500 to-blue-600"), '<div className="from-indigo-500 to-blue-600">')
   console.log("check ok"); process.exit(0)
 }
