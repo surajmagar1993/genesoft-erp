@@ -839,7 +839,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
                             Send Test Email: {currentTemplate.name}
                         </DialogTitle>
                         <DialogDescription>
-                            Dispatch a sample email using the current subject, HTML, and realistic test variables.
+                            Send a test email with the current subject and HTML, filled with sample values.
                         </DialogDescription>
                     </DialogHeader>
 

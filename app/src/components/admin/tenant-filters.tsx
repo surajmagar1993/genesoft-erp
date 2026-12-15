@@ -49,7 +49,7 @@ export function TenantFilters() {
                     <SelectValue placeholder="Filter by Plan" />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="ALL">All Plans</SelectItem>
+                    <SelectItem value="ALL">All plans</SelectItem>
                     <SelectItem value="FREE">Free</SelectItem>
                     <SelectItem value="BASIC">Basic</SelectItem>
                     <SelectItem value="PRO">Pro</SelectItem>
@@ -65,7 +65,7 @@ export function TenantFilters() {
                     <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="ALL">All Status</SelectItem>
+                    <SelectItem value="ALL">All statuses</SelectItem>
                     <SelectItem value="ACTIVE">Active</SelectItem>
                     <SelectItem value="SUSPENDED">Suspended</SelectItem>
                 </SelectContent>

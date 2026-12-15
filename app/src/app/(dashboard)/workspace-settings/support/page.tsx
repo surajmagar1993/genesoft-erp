@@ -66,7 +66,7 @@ export default function SupportAdminPage() {
         <div className="p-4 border-b bg-info text-background flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ShieldAlert className="w-5 h-5" />
-            <h1 className="font-semibold text-lg">Admin Console</h1>
+            <h1 className="font-semibold text-lg">Admin console</h1>
           </div>
           <Badge className="bg-white/20 text-white border-0">{tickets.length} Total</Badge>
         </div>

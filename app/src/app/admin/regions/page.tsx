@@ -14,7 +14,7 @@ export default async function RegionsPage() {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b pb-5">
                 <div>
                     <div className="flex items-center gap-2">
-                        <h1 className="text-xl font-semibold tracking-tight">Global SaaS regions & edge telemetry</h1>
+                        <h1 className="text-xl font-semibold tracking-tight">Regions</h1>
                         <Badge variant="outline" className="text-xs font-semibold border-primary/20 bg-primary/5">
                             Multi-region mesh
                         </Badge>

@@ -466,7 +466,7 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
                         </div>
                         
                         <div className="grid gap-2">
-                            <Label htmlFor="payment_date">Payment Date *</Label>
+                            <Label htmlFor="payment_date">Payment date *</Label>
                             <Input
                                 id="payment_date"
                                 type="date"
@@ -478,7 +478,7 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="method">Payment Method *</Label>
+                            <Label htmlFor="method">Payment method *</Label>
                             <Select 
                                 value={paymentFormsState.payment_method} 
                                 onValueChange={(v) => setPaymentFormsState((s) => ({ ...s, payment_method: v as PaymentMethod }))}

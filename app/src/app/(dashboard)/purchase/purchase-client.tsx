@@ -1113,7 +1113,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                                 </div>
                                                 <div className="flex items-center gap-2">
                                                     <Label htmlFor={`rcv-${item.id}`} className="text-xs shrink-0">
-                                                        Intake Qty:
+                                                        Qty received:
                                                     </Label>
                                                     <Input
                                                         id={`rcv-${item.id}`}
@@ -1309,7 +1309,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                 </div>
                                 <div>
                                     <h4 className="text-xs font-semibold text-muted-foreground mb-2">
-                                        Fulfillment & AP status
+                                        Receiving and billing
                                     </h4>
                                     <div className="text-sm">
                                         <span className="text-muted-foreground">Warehouse: </span>

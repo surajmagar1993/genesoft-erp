@@ -215,7 +215,7 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                     <CardHeader className="bg-muted/20 border-b pb-4">
                         <div className="flex items-center gap-2">
                             <Globe className="h-4 w-4 text-muted-foreground" />
-                            <CardTitle className="text-base">System infrastructure telemetry</CardTitle>
+                            <CardTitle className="text-base">System status</CardTitle>
                         </div>
                         <CardDescription>
                             Master backend services, database pooling, and integrated third-party transports.

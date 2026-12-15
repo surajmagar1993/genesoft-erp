@@ -53,8 +53,16 @@ interface RecurringInvoicesClientProps {
     initialData: RecurringInvoicesOverview
 }
 
+const FREQ_LABEL: Record<string, string> = {
+    WEEKLY: "Weekly", BIWEEKLY: "Every 2 weeks", MONTHLY: "Monthly", QUARTERLY: "Quarterly", BIANNUALLY: "Every 6 months", ANNUALLY: "Yearly",
+}
+const FREQ_PER: Record<string, string> = {
+    WEEKLY: "per week", BIWEEKLY: "per 2 weeks", MONTHLY: "per month", QUARTERLY: "per quarter", BIANNUALLY: "per 6 months", ANNUALLY: "per year",
+}
+const RUNS_PER_YEAR: Record<string, number> = { WEEKLY: 52, BIWEEKLY: 26, MONTHLY: 12, QUARTERLY: 4, BIANNUALLY: 2, ANNUALLY: 1 }
+
 export default function RecurringInvoicesClient({ initialData }: RecurringInvoicesClientProps) {
-    const { regime: moneyRegime } = useTaxRegime()
+    const { regime: moneyRegime, formatMoney, taxLabel } = useTaxRegime()
     const appLocale = moneyRegime?.locale
     const router = useRouter()
     const [isPending, startTransition] = useTransition()
@@ -263,7 +271,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                 <Card className="border-border/60 shadow-sm relative overflow-hidden">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium text-muted-foreground">
-                            Active retainers
+                            Active profiles
                         </CardTitle>
                         <div className="p-2 rounded-lg">
                             <Repeat className="h-4 w-4" />
@@ -274,7 +282,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                             {data.kpis.activeProfiles}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
-                            out of {data.kpis.totalProfiles} configured profiles
+                            of {data.kpis.totalProfiles} in all
                         </p>
                     </CardContent>
                 </Card>
@@ -283,18 +291,18 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                 <Card className="border-border/60 shadow-sm relative overflow-hidden">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium text-muted-foreground">
-                            Monthly Run Rate (MRR)
+                            Billed per month
                         </CardTitle>
                         <div className="shrink-0 text-muted-foreground">
                             <Banknote className="h-4 w-4" />
                         </div>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-semibold tracking-tight text-success">
-                            {formatCurrency(data.kpis.mrr)}
+                        <div className="text-2xl font-semibold tracking-tight text-foreground">
+                            {formatMoney(data.kpis.mrr)}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
-                            ARR Pipeline: <span className="font-semibold text-foreground">{formatCurrency(data.kpis.arr)}</span>
+                            Per year: <span className="font-semibold text-foreground">{formatMoney(data.kpis.arr)}</span>
                         </p>
                     </CardContent>
                 </Card>
@@ -334,7 +342,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                             {data.kpis.lifetimeInvoicesGenerated}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
-                            Total Pipeline Value: {formatCurrency(data.kpis.totalRecurringValue)}
+                            One run of each active profile: {formatMoney(data.kpis.totalRecurringValue)}
                         </p>
                     </CardContent>
                 </Card>
@@ -349,7 +357,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                     </TabsTrigger>
                     <TabsTrigger value="schedule" className="gap-2">
                         <Calendar className="h-4 w-4" />
-                        Billing forecast schedule
+                        Upcoming runs
                     </TabsTrigger>
                     <TabsTrigger value="history" className="gap-2">
                         <FileText className="h-4 w-4" />
@@ -357,7 +365,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                     </TabsTrigger>
                     <TabsTrigger value="analytics" className="gap-2">
                         <BarChart3 className="h-4 w-4" />
-                        MRR & subscription breakdown
+                        By frequency
                     </TabsTrigger>
                 </TabsList>
 
@@ -398,7 +406,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                             <Repeat className="h-10 w-10 mx-auto text-muted-foreground/40 mb-3" />
                             <h3 className="font-semibold text-base text-foreground">No recurring profiles found</h3>
                             <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
-                                Create an automated subscription profile to auto-generate invoices for recurring client retainers or contracts.
+                                Set up a recurring schedule and invoices are created for you on each run date.
                             </p>
                         </Card>
                     ) : (
@@ -423,7 +431,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                                                             variant="outline"
                                                             className="text-xs font-semibold"
                                                         >
-                                                            {profile.frequency}
+                                                            {FREQ_LABEL[profile.frequency] ?? profile.frequency}
                                                         </Badge>
                                                         <Badge
                                                             className={`text-xs ${
@@ -453,7 +461,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                                                         {formatCurrency(profile.totalAmount, profile.currencyCode)}
                                                     </span>
                                                     <span className="text-xs text-muted-foreground">
-                                                        per {profile.frequency.toLowerCase()}
+                                                        {FREQ_PER[profile.frequency] ?? profile.frequency}
                                                     </span>
                                                 </div>
                                             </div>
@@ -564,10 +572,10 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                     <div className="flex items-center justify-between">
                         <div>
                             <h3 className="text-base font-semibold text-foreground">
-                                90-Day Cyclical Billing Schedule
+                                Next 90 days
                             </h3>
                             <p className="text-xs text-muted-foreground">
-                                Chronological timeline forecast of upcoming recurring invoice generation events.
+                                Invoices the active profiles will create, by date.
                             </p>
                         </div>
                     </div>
@@ -614,7 +622,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                                                     </td>
                                                     <td className="p-3.5">
                                                         <Badge variant="outline" className="text-xs">
-                                                            {p.frequency}
+                                                            {FREQ_LABEL[p.frequency] ?? p.frequency}
                                                         </Badge>
                                                     </td>
                                                     <td className="p-3.5 font-semibold text-foreground">
@@ -671,7 +679,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                             <thead className="bg-muted/50 border-b border-border/50 text-muted-foreground font-medium text-xs">
                                 <tr>
                                     <th className="p-3.5 pl-4">Run date</th>
-                                    <th className="p-3.5">Generated Invoice #</th>
+                                    <th className="p-3.5">Generated invoice #</th>
                                     <th className="p-3.5">Recurring profile code</th>
                                     <th className="p-3.5">Billed amount</th>
                                     <th className="p-3.5">Execution status</th>
@@ -700,7 +708,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                                                 </code>
                                             </td>
                                             <td className="p-3.5 font-semibold text-foreground">
-                                                {formatCurrency(exec.amount)}
+                                                {formatMoney(exec.amount)}
                                             </td>
                                             <td className="p-3.5">
                                                 <Badge
@@ -742,14 +750,14 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                             <CardHeader className="pb-3">
                                 <CardTitle className="text-base font-semibold flex items-center gap-2">
                                     <PieChart className="h-4 w-4 text-primary" />
-                                    Subscription frequency breakdown
+                                    Active profiles by frequency
                                 </CardTitle>
                                 <CardDescription className="text-xs">
-                                    Recurring revenue distribution grouped by customer billing cadence.
+                                    Share of one run of each active profile, by how often it bills.
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-3 text-xs">
-                                {["MONTHLY", "QUARTERLY", "ANNUALLY"].map((cadence) => {
+                                {Object.keys(FREQ_LABEL).filter((c) => data.profiles.some((p) => p.status === "ACTIVE" && p.frequency === c)).map((cadence) => {
                                     const matching = data.profiles.filter(
                                         (p) => p.status === "ACTIVE" && p.frequency === cadence
                                     )
@@ -763,10 +771,10 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                                         <div key={cadence} className="space-y-1.5">
                                             <div className="flex items-center justify-between">
                                                 <span className="font-semibold text-foreground">
-                                                    {cadence} ({matching.length} contracts)
+                                                    {FREQ_LABEL[cadence]} ({matching.length} {matching.length === 1 ? "profile" : "profiles"})
                                                 </span>
                                                 <span className="font-semibold text-foreground">
-                                                    {formatCurrency(cadenceSum)} ({percent}%)
+                                                    {formatMoney(cadenceSum)} ({percent}%)
                                                 </span>
                                             </div>
                                             <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
@@ -786,14 +794,14 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                             <CardHeader className="pb-3">
                                 <CardTitle className="text-base font-semibold flex items-center gap-2">
                                     <Building2 className="h-4 w-4 text-muted-foreground" />
-                                    Top recurring accounts
+                                    Largest profiles
                                 </CardTitle>
                                 <CardDescription className="text-xs">
-                                    Largest subscription accounts sorted by gross annual recurring value.
+                                    The five profiles that bill the most in a year.
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-3 text-xs">
-                                {data.profiles.slice(0, 5).map((p) => (
+                                {[...data.profiles].sort((a, b) => b.totalAmount * (RUNS_PER_YEAR[b.frequency] ?? 1) - a.totalAmount * (RUNS_PER_YEAR[a.frequency] ?? 1)).slice(0, 5).map((p) => (
                                     <div
                                         key={p.id}
                                         className="p-2.5 rounded-lg border border-border/50 flex items-center justify-between gap-3 bg-muted/20"
@@ -810,9 +818,9 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                                             <span className="font-semibold text-foreground block">
                                                 {formatCurrency(p.totalAmount, p.currencyCode)}
                                             </span>
-                                            <Badge variant="outline" className="text-xs">
-                                                {p.frequency}
-                                            </Badge>
+                                            <span className="text-xs text-muted-foreground">
+                                                {FREQ_PER[p.frequency] ?? p.frequency}
+                                            </span>
                                         </div>
                                     </div>
                                 ))}
@@ -909,7 +917,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                                 <div>
                                     <span className="text-muted-foreground block text-xs">Cadence</span>
                                     <span className="font-semibold text-foreground">
-                                        {inspectingProfile.frequency}
+                                        {FREQ_LABEL[inspectingProfile.frequency] ?? inspectingProfile.frequency}
                                     </span>
                                 </div>
                                 <div>
@@ -934,11 +942,11 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                                             <div>
                                                 <span className="font-medium text-foreground block">{i.description}</span>
                                                 <span className="text-xs text-muted-foreground">
-                                                    Qty: {i.quantity} × {formatCurrency(i.unitPrice)} • GST: {i.cgstRate + i.sgstRate}%
+                                                    Qty: {i.quantity} × {formatCurrency(i.unitPrice, inspectingProfile.currencyCode)} • {taxLabel}: {i.cgstRate + i.sgstRate + i.igstRate}%
                                                 </span>
                                             </div>
                                             <span className="font-semibold text-foreground">
-                                                {formatCurrency(i.lineTotal)}
+                                                {formatCurrency(i.lineTotal, inspectingProfile.currencyCode)}
                                             </span>
                                         </div>
                                     ))}

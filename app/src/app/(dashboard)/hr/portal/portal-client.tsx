@@ -251,7 +251,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                     {data.allEmployees.length > 1 && (
                         <div className="w-full md:w-auto min-w-[220px]">
                             <Label className="text-xs font-semibold block mb-1">
-                                Manager View: Switch Employee
+                                Switch employee
                             </Label>
                             <Select
                                 value={employee.id}

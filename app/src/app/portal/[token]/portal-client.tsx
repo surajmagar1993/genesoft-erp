@@ -407,7 +407,7 @@ function OverviewTab({
       {/* Recent Invoices */}
       <div className="rounded-2xl border border-border bg-card overflow-hidden">
         <div className="flex items-center justify-between p-5 border-b border-border">
-          <h3 className="font-semibold text-foreground dark:text-white">Recent Invoices</h3>
+          <h3 className="font-semibold text-foreground dark:text-white">Recent invoices</h3>
           <button onClick={() => onNavigate("invoices")} className="text-sm text-info hover:text-info font-medium">
             View all →
           </button>
@@ -439,7 +439,7 @@ function OverviewTab({
       {/* Recent Payments */}
       <div className="rounded-2xl border border-border bg-card overflow-hidden">
         <div className="flex items-center justify-between p-5 border-b border-border">
-          <h3 className="font-semibold text-foreground dark:text-white">Recent Payments</h3>
+          <h3 className="font-semibold text-foreground dark:text-white">Recent payments</h3>
           <button onClick={() => onNavigate("payments")} className="text-sm text-info hover:text-info font-medium">
             View all →
           </button>
@@ -575,7 +575,7 @@ function PaymentsTab({ payments }: {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold text-foreground dark:text-white">Payment History</h2>
+        <h2 className="text-xl font-semibold text-foreground dark:text-white">Payment history</h2>
         <span className="text-sm text-muted-foreground">{payments.length} payments</span>
       </div>
 
@@ -634,7 +634,7 @@ function StatementTab({
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold text-foreground dark:text-white">Account Statement</h2>
+        <h2 className="text-xl font-semibold text-foreground dark:text-white">Account statement</h2>
         <div className="text-right">
           <p className="text-xs text-muted-foreground">Closing Balance</p>
           <p className={`text-lg font-semibold ${closingBalance > 0 ? "text-danger" : "text-success"}`}>
@@ -715,7 +715,7 @@ function SupportTab({
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold text-foreground dark:text-white">Support Tickets</h2>
+        <h2 className="text-xl font-semibold text-foreground dark:text-white">Support tickets</h2>
         <button
           onClick={onNew}
           className="flex items-center gap-2 bg-info hover:bg-info/90 text-background px-4 py-2 rounded-xl text-sm font-medium transition-colors shadow-sm"
@@ -791,7 +791,7 @@ function NewTicketForm({
         <button onClick={onCancel} className="p-2 rounded-lg hover:bg-muted transition-colors">
           <IconArrowLeft className="w-4 h-4 text-muted-foreground" />
         </button>
-        <h2 className="text-xl font-semibold text-foreground dark:text-white">New Support Ticket</h2>
+        <h2 className="text-xl font-semibold text-foreground dark:text-white">New support ticket</h2>
       </div>
 
       <div className="rounded-2xl border border-border bg-card p-6 space-y-5">

@@ -757,7 +757,7 @@ export default function PriceListsClient({
                                 {/* Customer Selector */}
                                 <div className="space-y-1.5">
                                     <label className="text-xs font-semibold text-foreground">
-                                        1. Target Customer
+                                        1. Target customer
                                     </label>
                                     <select aria-label="1. Target Customer"
                                         value={simCustomerId}
@@ -768,7 +768,7 @@ export default function PriceListsClient({
                                         }}
                                         className="w-full h-9 rounded-md border border-input bg-background px-3 text-xs focus:outline-none focus:ring-1 focus:ring-ring"
                                     >
-                                        <option value="">Generic Prospect (No assigned card)</option>
+                                        <option value="">No price list (default prices)</option>
                                         {customers.map((c) => (
                                             <option key={c.id} value={c.id}>
                                                 {c.displayName} ({c.customerGroup || "Retail"}
@@ -781,7 +781,7 @@ export default function PriceListsClient({
                                 {/* Product Selector */}
                                 <div className="space-y-1.5">
                                     <label className="text-xs font-semibold text-foreground">
-                                        2. Product / Service
+                                        2. Product / service
                                     </label>
                                     <select aria-label="2. Product / Service"
                                         value={simProductId}
@@ -799,7 +799,7 @@ export default function PriceListsClient({
                                 {/* Quantity Input */}
                                 <div className="space-y-1.5">
                                     <label className="text-xs font-semibold text-foreground">
-                                        3. Order Quantity
+                                        3. Order quantity
                                     </label>
                                     <Input
                                         type="number"
@@ -911,7 +911,7 @@ export default function PriceListsClient({
                         <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1.5">
                                 <label className="text-xs font-semibold text-foreground">
-                                    Rate Card Code *
+                                    Rate card code *
                                 </label>
                                 <Input
                                     required
@@ -923,7 +923,7 @@ export default function PriceListsClient({
 
                             <div className="space-y-1.5">
                                 <label className="text-xs font-semibold text-foreground">
-                                    Rate Card Name *
+                                    Rate card name *
                                 </label>
                                 <Input
                                     required
@@ -961,7 +961,7 @@ export default function PriceListsClient({
 
                             <div className="space-y-1.5">
                                 <label className="text-xs font-semibold text-foreground">
-                                    Baseline Discount (%)
+                                    Baseline discount (%)
                                 </label>
                                 <Input
                                     type="number"
@@ -1058,7 +1058,7 @@ export default function PriceListsClient({
 
                         <div className="space-y-3">
                             <div className="space-y-1.5">
-                                <label className="text-xs font-semibold text-foreground">Target Rate Card *</label>
+                                <label className="text-xs font-semibold text-foreground">Target rate card *</label>
                                 <select aria-label="Target rate card"
                                     required
                                     value={overrideForm.priceListId}
@@ -1076,7 +1076,7 @@ export default function PriceListsClient({
                             </div>
 
                             <div className="space-y-1.5">
-                                <label className="text-xs font-semibold text-foreground">Target Product *</label>
+                                <label className="text-xs font-semibold text-foreground">Target product *</label>
                                 <select aria-label="Target product"
                                     required
                                     value={overrideForm.productId}
@@ -1095,7 +1095,7 @@ export default function PriceListsClient({
 
                             <div className="space-y-1.5">
                                 <label className="text-xs font-semibold text-foreground">
-                                    Minimum Order Quantity (Volume Break Tier) *
+                                    Minimum order quantity (volume break tier) *
                                 </label>
                                 <Input
                                     type="number"
@@ -1127,7 +1127,7 @@ export default function PriceListsClient({
                                 </div>
                                 <div className="space-y-1.5">
                                     <label className="text-xs font-semibold text-foreground">
-                                        OR Discount (%)
+                                        Or discount (%)
                                     </label>
                                     <Input
                                         type="number"
@@ -1180,7 +1180,7 @@ export default function PriceListsClient({
                     <form onSubmit={handleAssignCustomer} className="space-y-4 pt-2">
                         <div className="space-y-3">
                             <div className="space-y-1.5">
-                                <label className="text-xs font-semibold text-foreground">Customer Contact *</label>
+                                <label className="text-xs font-semibold text-foreground">Customer contact *</label>
                                 <select aria-label="Customer contact"
                                     required
                                     value={assignForm.contactId}
@@ -1200,7 +1200,7 @@ export default function PriceListsClient({
 
                             <div className="space-y-1.5">
                                 <label className="text-xs font-semibold text-foreground">
-                                    Assigned Rate Card *
+                                    Assigned rate card *
                                 </label>
                                 <select aria-label="Assigned rate card"
                                     value={assignForm.priceListId}
@@ -1209,7 +1209,7 @@ export default function PriceListsClient({
                                     }
                                     className="w-full h-9 rounded-md border border-input bg-background px-3 text-xs focus:outline-none focus:ring-1 focus:ring-ring"
                                 >
-                                    <option value="">None (Revert to default / group price)</option>
+                                    <option value="">None (revert to default / group price)</option>
                                     {priceLists.map((pl) => (
                                         <option key={pl.id} value={pl.id}>
                                             {pl.code} — {pl.name} ({pl.targetGroup || "All"})

@@ -202,7 +202,7 @@ export function QuoteForm({ initialData, onSave }: QuoteFormProps) {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="customerEmail">Customer Email</Label>
+                                <Label htmlFor="customerEmail">Customer email</Label>
                                 <Input
                                     id="customerEmail"
                                     type="email"
@@ -215,7 +215,7 @@ export function QuoteForm({ initialData, onSave }: QuoteFormProps) {
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label htmlFor="quoteNumber">Quote Number</Label>
+                                <Label htmlFor="quoteNumber">Quote number</Label>
                                 <Input
                                     id="quoteNumber"
                                     value={form.quoteNumber}
@@ -237,7 +237,7 @@ export function QuoteForm({ initialData, onSave }: QuoteFormProps) {
 
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <div className="space-y-2">
-                                <Label htmlFor="quoteDate">Quote Date</Label>
+                                <Label htmlFor="quoteDate">Quote date</Label>
                                 <Input
                                     id="quoteDate"
                                     type="date"
@@ -246,7 +246,7 @@ export function QuoteForm({ initialData, onSave }: QuoteFormProps) {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="validUntil">Valid Until</Label>
+                                <Label htmlFor="validUntil">Valid until</Label>
                                 <Input
                                     id="validUntil"
                                     type="date"
@@ -255,7 +255,7 @@ export function QuoteForm({ initialData, onSave }: QuoteFormProps) {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="reference">Reference / PO Number</Label>
+                                <Label htmlFor="reference">Reference / PO number</Label>
                                 <Input
                                     id="reference"
                                     value={form.reference}
@@ -388,7 +388,7 @@ export function QuoteForm({ initialData, onSave }: QuoteFormProps) {
                             />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="termsAndConditions">Terms &amp; Conditions</Label>
+                            <Label htmlFor="termsAndConditions">Terms &amp; conditions</Label>
                             <Textarea
                                 id="termsAndConditions"
                                 value={form.termsAndConditions}

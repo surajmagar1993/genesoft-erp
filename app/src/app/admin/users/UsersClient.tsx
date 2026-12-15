@@ -156,7 +156,7 @@ export function UsersClient({
                                 <option value="PLATFORM">Platform admins</option>
                             </select>
                             <select value={initStatus} onChange={(e) => go({ status: e.target.value })} className={selectClass} aria-label="Status">
-                                <option value="ALL">All status</option>
+                                <option value="ALL">All statuses</option>
                                 <option value="ACTIVE">Active</option>
                                 <option value="INACTIVE">Suspended</option>
                             </select>

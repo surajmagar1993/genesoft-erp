@@ -204,7 +204,7 @@ export function OrderForm({ initialData, onSave }: OrderFormProps) {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="customerEmail">Customer Email</Label>
+                                <Label htmlFor="customerEmail">Customer email</Label>
                                 <Input
                                     id="customerEmail"
                                     type="email"
@@ -217,7 +217,7 @@ export function OrderForm({ initialData, onSave }: OrderFormProps) {
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label htmlFor="orderNumber">Order Number</Label>
+                                <Label htmlFor="orderNumber">Order number</Label>
                                 <Input
                                     id="orderNumber"
                                     value={form.orderNumber}
@@ -239,7 +239,7 @@ export function OrderForm({ initialData, onSave }: OrderFormProps) {
 
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <div className="space-y-2">
-                                <Label htmlFor="orderDate">Order Date</Label>
+                                <Label htmlFor="orderDate">Order date</Label>
                                 <Input
                                     id="orderDate"
                                     type="date"
@@ -257,7 +257,7 @@ export function OrderForm({ initialData, onSave }: OrderFormProps) {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="reference">Reference / PO Number</Label>
+                                <Label htmlFor="reference">Reference / PO number</Label>
                                 <Input
                                     id="reference"
                                     value={form.reference}
@@ -390,7 +390,7 @@ export function OrderForm({ initialData, onSave }: OrderFormProps) {
                             />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="termsAndConditions">Terms &amp; Conditions</Label>
+                            <Label htmlFor="termsAndConditions">Terms &amp; conditions</Label>
                             <Textarea
                                 id="termsAndConditions"
                                 value={form.termsAndConditions}

@@ -502,7 +502,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                     Platform subscription invoices & receipts
                                 </CardTitle>
                                 <CardDescription>
-                                    Super Admin platform billing records, automated B2B receipts, and proration audit slips
+                                    Genesoft invoices and receipts for this business&apos;s plan
                                 </CardDescription>
                             </div>
                             <Button
@@ -987,7 +987,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                     className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
                                 >
                                     <option value="MONTHLY">Monthly</option>
-                                    <option value="ANNUAL">Annual (20% Discount)</option>
+                                    <option value="ANNUAL">Annual (20% discount)</option>
                                 </select>
                             </div>
 

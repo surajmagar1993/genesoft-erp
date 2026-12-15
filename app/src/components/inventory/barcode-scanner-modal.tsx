@@ -290,7 +290,7 @@ export function BarcodeScannerModal({
               </div>
               <div>
                 <DialogTitle className="text-xl font-semibold text-foreground">
-                  Barcode & QR scanner desk
+                  Barcode & QR scanner
                 </DialogTitle>
                 <p className="text-xs text-muted-foreground">
                   Hardware wedge scanner auto-detection, camera scanning, and rapid stock operations.

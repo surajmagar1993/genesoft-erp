@@ -616,7 +616,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                                             <SelectValue placeholder="Status" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="ALL">All status</SelectItem>
+                                            <SelectItem value="ALL">All statuses</SelectItem>
                                             <SelectItem value="DRAFT">Draft</SelectItem>
                                             <SelectItem value="CONFIRMED">Confirmed</SelectItem>
                                             <SelectItem value="PAID">Paid</SelectItem>
@@ -842,7 +842,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                     <form onSubmit={handleGenerateRun} className="space-y-4 py-2 text-xs">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-medium">Payroll Month *</Label>
+                                <Label className="text-xs font-medium">Payroll month *</Label>
                                 <Select value={runMonth} onValueChange={setRunMonth}>
                                     <SelectTrigger aria-label="Payroll month" className="text-xs">
                                         <SelectValue />
@@ -858,7 +858,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                             </div>
 
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-medium">Payroll Year *</Label>
+                                <Label className="text-xs font-medium">Payroll year *</Label>
                                 <Input aria-label="Payroll year"
                                     type="number"
                                     value={runYear}
@@ -870,7 +870,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label className="text-xs font-medium">Scheduled Pay Date *</Label>
+                            <Label className="text-xs font-medium">Scheduled pay date *</Label>
                             <Input aria-label="Scheduled pay date"
                                 type="date"
                                 value={runPayDate}
@@ -881,7 +881,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label className="text-xs font-medium">Cycle Notes / Remarks (Optional)</Label>
+                            <Label className="text-xs font-medium">Cycle notes / remarks (optional)</Label>
                             <Textarea aria-label="Cycle Notes / Remarks (Optional)"
                                 placeholder="Enter notes"
                                 value={runNotes}
@@ -980,7 +980,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label className="text-xs font-medium">Disbursement Method *</Label>
+                            <Label className="text-xs font-medium">Disbursement method *</Label>
                             <Select value={disburseMethod} onValueChange={setDisburseMethod}>
                                 <SelectTrigger aria-label="Disbursement method" className="text-xs">
                                     <SelectValue />
@@ -995,7 +995,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label className="text-xs font-medium">Bank Reference / UTR Number (Optional)</Label>
+                            <Label className="text-xs font-medium">Bank reference / UTR number (optional)</Label>
                             <Input aria-label="Bank Reference / UTR Number (Optional)"
                                 placeholder="Enter bank reference or UTR number"
                                 value={disburseRef}
@@ -1041,7 +1041,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                     <form onSubmit={handleCreateStructure} className="space-y-4 py-2 text-xs">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-medium">Structure Name *</Label>
+                                <Label className="text-xs font-medium">Structure name *</Label>
                                 <Input aria-label="Structure name"
                                     placeholder="Enter structure name"
                                     value={structName}
@@ -1052,7 +1052,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                             </div>
 
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-medium">Structure Code *</Label>
+                                <Label className="text-xs font-medium">Structure code *</Label>
                                 <Input aria-label="Structure code"
                                     placeholder="SAL-EXEC"
                                     value={structCode}
@@ -1065,11 +1065,11 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
 
                         <div className="border-t pt-3 space-y-3">
                             <h4 className="text-xs font-semibold text-muted-foreground">
-                                Earnings Percentage Breakdown (% of CTC)
+                                Earnings percentage breakdown (% of CTC)
                             </h4>
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div className="space-y-1.5">
-                                    <Label className="text-xs font-medium">Basic Salary % *</Label>
+                                    <Label className="text-xs font-medium">Basic salary % *</Label>
                                     <Input aria-label="Basic Salary %"
                                         type="number"
                                         step="any"
@@ -1091,7 +1091,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                                     />
                                 </div>}
                                 <div className="space-y-1.5">
-                                    <Label className="text-xs font-medium">Special Allowance %</Label>
+                                    <Label className="text-xs font-medium">Special allowance %</Label>
                                     <Input aria-label="Special Allowance %"
                                         type="number"
                                         step="any"
@@ -1121,7 +1121,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <Label className="text-xs font-medium">ESI Rate %</Label>
+                                    <Label className="text-xs font-medium">ESI rate %</Label>
                                     <Input aria-label="ESI Rate %"
                                         type="number"
                                         step="any"
@@ -1132,7 +1132,7 @@ export function PayrollClient({ initialData }: { initialData: PayrollOverviewDat
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <Label className="text-xs font-medium">Prof. Tax (Monthly INR)</Label>
+                                    <Label className="text-xs font-medium">Prof. tax (monthly INR)</Label>
                                     <Input aria-label="Prof. Tax (Monthly INR)"
                                         type="number"
                                         value={structPt}

@@ -93,7 +93,7 @@ export function ModulePlaceholder({
                     {/* Features List */}
                     <div className="md:col-span-2 space-y-4">
                         <h3 className="text-sm font-semibold text-muted-foreground">
-                            Planned Features
+                            Planned features
                         </h3>
                         <div className="space-y-3">
                             {features.map((feature, idx) => (

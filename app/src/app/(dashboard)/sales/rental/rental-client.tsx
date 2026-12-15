@@ -442,7 +442,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                         )}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div className="space-y-1.5">
-                                <Label>Asset Name *</Label>
+                                <Label>Asset name *</Label>
                                 <Input aria-label="Asset name"
                                     placeholder="Enter asset name"
                                     value={newAsset.name}
@@ -461,7 +461,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div className="space-y-1.5">
-                                <Label>Asset Code (Optional)</Label>
+                                <Label>Asset code (optional)</Label>
                                 <Input aria-label="Asset Code (Optional)"
                                     placeholder="Enter asset code, or leave blank for the next number"
                                     value={newAsset.assetCode}
@@ -480,7 +480,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
 
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div className="space-y-1.5">
-                                <Label>Daily Rate *</Label>
+                                <Label>Daily rate *</Label>
                                 <Input aria-label="Daily rate"
                                     type="number"
                                     placeholder="Daily rate"

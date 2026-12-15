@@ -236,7 +236,7 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
 
                         {countryCode === "IN" && (
                             <div className="space-y-2 md:w-1/2 md:pr-2">
-                                <Label htmlFor="udyam">MSME / Udyam No.</Label>
+                                <Label htmlFor="udyam">MSME / Udyam no.</Label>
                                 <Input id="udyam" value={udyam} onChange={(e) => setUdyam(e.target.value.toUpperCase())} placeholder="Enter Udyam registration number, if any" className="uppercase font-mono" />
                                 <p className="text-xs text-muted-foreground">Printed under your address on invoices.</p>
                             </div>
@@ -419,7 +419,7 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
                                 {countryCode === "SA" && (
                                     <>
                                         <div className="space-y-1.5">
-                                            <Label htmlFor="buildingNo" className="text-xs">Building No.</Label>
+                                            <Label htmlFor="buildingNo" className="text-xs">Building no.</Label>
                                             <Input id="buildingNo" value={address.buildingNo || ""} onChange={(e) => setAddress((prev) => ({ ...prev, buildingNo: e.target.value }))} placeholder="Enter building number" />
                                         </div>
                                         <div className="space-y-1.5">
@@ -427,7 +427,7 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
                                             <Input id="district" value={address.district || ""} onChange={(e) => setAddress((prev) => ({ ...prev, district: e.target.value }))} placeholder="Enter district" />
                                         </div>
                                         <div className="space-y-1.5">
-                                            <Label htmlFor="additionalNo" className="text-xs">Additional No.</Label>
+                                            <Label htmlFor="additionalNo" className="text-xs">Additional no.</Label>
                                             <Input id="additionalNo" value={address.additionalNo || ""} onChange={(e) => setAddress((prev) => ({ ...prev, additionalNo: e.target.value }))} placeholder="Enter additional number" />
                                         </div>
                                     </>

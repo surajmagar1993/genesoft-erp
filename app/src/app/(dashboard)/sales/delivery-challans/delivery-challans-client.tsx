@@ -668,7 +668,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                         {/* Section A: Party & Purpose */}
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 bg-muted/30 rounded-lg border">
                             <div className="space-y-1">
-                                <Label className="text-xs font-semibold">Consignee Contact (Optional)</Label>
+                                <Label className="text-xs font-semibold">Consignee contact (optional)</Label>
                                 <Select value={contactId} onValueChange={handleSelectContact}>
                                     <SelectTrigger aria-label="Consignee Contact (Optional)">
                                         <SelectValue placeholder="Pick saved contact" />
@@ -684,7 +684,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                             </div>
 
                             <div className="space-y-1">
-                                <Label className="text-xs font-semibold">Recipient / Consignee Name *</Label>
+                                <Label className="text-xs font-semibold">Recipient / consignee name *</Label>
                                 <Input aria-label="Recipient / consignee name"
                                     placeholder="Recipient company or individual"
                                     value={recipientName}
@@ -736,7 +736,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                             </div>
 
                             <div className="space-y-1">
-                                <Label className="text-xs font-semibold">Copy from Confirmed Sales Order</Label>
+                                <Label className="text-xs font-semibold">Copy from confirmed sales order</Label>
                                 <Select value={selectedSalesOrderId} onValueChange={handleSelectSalesOrder}>
                                     <SelectTrigger aria-label="Copy from Confirmed Sales Order">
                                         <SelectValue placeholder="Select sales order" />
@@ -799,7 +799,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                             </div>
 
                             <div className="sm:col-span-2 space-y-1">
-                                <Label className="text-xs font-semibold">Dispatch Address (Ship-From)</Label>
+                                <Label className="text-xs font-semibold">Dispatch address (ship-from)</Label>
                                 <Input aria-label="Dispatch Address (Ship-From)"
                                     value={dispatchAddressText}
                                     onChange={(e) => setDispatchAddressText(e.target.value)}
@@ -807,7 +807,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                             </div>
 
                             <div className="sm:col-span-2 space-y-1">
-                                <Label className="text-xs font-semibold">Delivery Address (Ship-To) *</Label>
+                                <Label className="text-xs font-semibold">Delivery address (ship-to) *</Label>
                                 <Input aria-label="Delivery Address (Ship-To)"
                                     placeholder="Complete consignee delivery destination"
                                     value={deliveryAddressText}
@@ -1001,10 +1001,10 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value={ChallanStatus.ISSUED}>Issued (At Warehouse)</SelectItem>
-                                    <SelectItem value={ChallanStatus.IN_TRANSIT}>In Transit (On the road)</SelectItem>
-                                    <SelectItem value={ChallanStatus.DELIVERED}>Delivered (Consignee Received)</SelectItem>
-                                    <SelectItem value={ChallanStatus.RETURNED}>Returned (Goods Received Back)</SelectItem>
+                                    <SelectItem value={ChallanStatus.ISSUED}>Issued (at warehouse)</SelectItem>
+                                    <SelectItem value={ChallanStatus.IN_TRANSIT}>In transit (on the road)</SelectItem>
+                                    <SelectItem value={ChallanStatus.DELIVERED}>Delivered (consignee received)</SelectItem>
+                                    <SelectItem value={ChallanStatus.RETURNED}>Returned (goods received back)</SelectItem>
                                     <SelectItem value={ChallanStatus.CANCELLED}>Cancelled</SelectItem>
                                 </SelectContent>
                             </Select>

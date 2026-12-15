@@ -25,7 +25,7 @@ export default async function SystemLogsPage() {
             {/* Header */}
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 className="text-xl font-semibold tracking-tight">System telemetry</h1>
+                    <h1 className="text-xl font-semibold tracking-tight">System logs</h1>
                     <p className="text-muted-foreground mt-1">
                         Real-time platform-wide infrastructure and application health logs.
                     </p>
@@ -160,7 +160,7 @@ export default async function SystemLogsPage() {
                                                 <div className="h-12 w-12 rounded-full border-2 border-dashed border-primary/20 flex items-center justify-center">
                                                     <Activity className="h-6 w-6 opacity-20" />
                                                 </div>
-                                                <p className="font-semibold text-lg opacity-40">No active telemetry</p>
+                                                <p className="font-semibold text-lg opacity-40">No logs yet</p>
                                             </div>
                                         </TableCell>
                                     </TableRow>

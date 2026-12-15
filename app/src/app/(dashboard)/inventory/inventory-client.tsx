@@ -1078,7 +1078,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                         <CardHeader className="pb-3">
                             <CardTitle className="text-base font-semibold">Low stock & procurement alerts</CardTitle>
                             <CardDescription className="text-xs">
-                                Items operating below recommended safety stock levels. Review suggested replenishment quantities.
+                                Items at or below their reorder point, with a suggested quantity to order.
                             </CardDescription>
                         </CardHeader>
                         <Table>
@@ -1158,14 +1158,14 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                 <div className="flex items-center justify-between">
                                     <CardTitle className="text-base font-semibold flex items-center gap-2">
                                         <ScanLine className="h-5 w-5 text-muted-foreground" />
-                                        Barcode scanner desk
+                                        Barcode scanner
                                     </CardTitle>
                                     <Badge variant="outline" className="text-xs">
                                         Live
                                     </Badge>
                                 </div>
                                 <CardDescription className="text-xs">
-                                    Scan with your device camera or plug in any high-speed USB/Bluetooth barcode gun.
+                                    Scan with your device camera or a USB or Bluetooth barcode scanner.
                                 </CardDescription>
                             </CardHeader>
                             <CardContent>
@@ -1174,7 +1174,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                     onClick={() => setIsScannerOpen(true)}
                                 >
                                     <ScanLine className="h-4 w-4" />
-                                    Launch scanner desk
+                                    Open scanner
                                 </Button>
                             </CardContent>
                         </Card>
@@ -1191,7 +1191,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                     </Badge>
                                 </div>
                                 <CardDescription className="text-xs">
-                                    Print A4 sticky sheets (24, 30, 40, 65 per sheet) or continuous direct thermal rolls.
+                                    Print on A4 label sheets (24, 30, 40 or 65 per sheet) or thermal label rolls.
                                 </CardDescription>
                             </CardHeader>
                             <CardContent>
@@ -1221,7 +1221,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                     </Badge>
                                 </div>
                                 <CardDescription className="text-xs">
-                                    All products with valid SKU or assigned custom barcode ready for instant scanning.
+                                    Items with a SKU or barcode, ready to scan.
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-2">
@@ -1512,16 +1512,12 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                     </span>
                                     {reportsData.kpis.deficitSKUCount > 0 ? (
                                         <Badge variant="destructive" className="text-xs px-1.5 py-0">
-                                            {reportsData.kpis.deficitSKUCount} Deficit
+                                            {reportsData.kpis.deficitSKUCount} low on stock
                                         </Badge>
-                                    ) : (
-                                        <Badge variant="outline" className="text-xs px-1.5 py-0 text-success border-success/30">
-                                            100% Healthy
-                                        </Badge>
-                                    )}
+                                    ) : null}
                                 </div>
                                 <p className="text-xs text-muted-foreground mt-1">
-                                    Active catalog items under stock control
+                                    Active items whose stock is tracked
                                 </p>
                             </CardContent>
                         </Card>
@@ -1557,7 +1553,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                         <SelectValue placeholder="All status" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="all">All status</SelectItem>
+                                        <SelectItem value="all">All statuses</SelectItem>
                                         <SelectItem value="IN_STOCK">In stock</SelectItem>
                                         <SelectItem value="LOW_STOCK">Low stock</SelectItem>
                                         <SelectItem value="OUT_OF_STOCK">Out of stock</SelectItem>
@@ -1589,7 +1585,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                     <div>
                                         <CardTitle className="text-sm font-semibold">Stock valuation breakdown</CardTitle>
                                         <CardDescription className="text-xs">
-                                            Asset acquisition cost vs. current catalog selling price and unrealized gross margin per SKU.
+                                            Cost and selling value of the stock on hand, and the margin if it all sold at current prices.
                                         </CardDescription>
                                     </div>
                                     <Badge variant="outline" className="text-xs">
@@ -1698,8 +1694,8 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                                         <TableHead className="w-[260px]">Product / item</TableHead>
                                         <TableHead>SKU</TableHead>
                                         <TableHead className="text-right">Current stock</TableHead>
-                                        <TableHead className="text-right text-success">Total Inflow (+)</TableHead>
-                                        <TableHead className="text-right text-danger">Total Outflow (-)</TableHead>
+                                        <TableHead className="text-right text-success">Total inflow (+)</TableHead>
+                                        <TableHead className="text-right text-danger">Total outflow (-)</TableHead>
                                         <TableHead className="text-right">Net change</TableHead>
                                         <TableHead className="text-right">Log count</TableHead>
                                         <TableHead className="text-center">Turnover velocity</TableHead>
@@ -1867,7 +1863,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                     </DialogHeader>
                     <form onSubmit={handleAdjustSubmit} className="space-y-4 py-2">
                         <div className="space-y-2">
-                            <Label className="text-xs font-medium">Product Item *</Label>
+                            <Label className="text-xs font-medium">Product item *</Label>
                             <Select value={adjustProductId} onValueChange={setAdjustProductId}>
                                 <SelectTrigger aria-label="Product item" className="text-xs">
                                     <SelectValue placeholder="Select product" />
@@ -1884,7 +1880,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
 
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label className="text-xs font-medium">Facility / Warehouse *</Label>
+                                <Label className="text-xs font-medium">Facility / warehouse *</Label>
                                 <Select value={adjustWarehouseId} onValueChange={setAdjustWarehouseId}>
                                     <SelectTrigger aria-label="Facility / warehouse" className="text-xs">
                                         <SelectValue placeholder="Select warehouse" />
@@ -1898,15 +1894,15 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                             </div>
 
                             <div className="space-y-2">
-                                <Label className="text-xs font-medium">Adjustment Type *</Label>
+                                <Label className="text-xs font-medium">Adjustment type *</Label>
                                 <Select value={adjustType} onValueChange={(val) => setAdjustType(val as typeof adjustType)}>
                                     <SelectTrigger aria-label="Adjustment type" className="text-xs">
                                         <SelectValue placeholder="Select type" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="IN">Stock In (Receive / PO)</SelectItem>
-                                        <SelectItem value="OUT">Stock Out (Ship / Dispatch)</SelectItem>
-                                        <SelectItem value="ADJUSTMENT">Audit Count (Exact Total)</SelectItem>
+                                        <SelectItem value="IN">Stock in (receive / PO)</SelectItem>
+                                        <SelectItem value="OUT">Stock out (ship / dispatch)</SelectItem>
+                                        <SelectItem value="ADJUSTMENT">Audit count (exact total)</SelectItem>
                                         <SelectItem value="DAMAGE">Damaged / expired write-off</SelectItem>
                                         <SelectItem value="RETURN">Customer return</SelectItem>
                                     </SelectContent>
@@ -2001,7 +1997,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                     </DialogHeader>
                     <form onSubmit={handleTransferSubmit} className="space-y-4 py-2">
                         <div className="space-y-2">
-                            <Label className="text-xs font-medium">Product Item *</Label>
+                            <Label className="text-xs font-medium">Product item *</Label>
                             <Select value={transferProductId} onValueChange={setTransferProductId}>
                                 <SelectTrigger aria-label="Product item" className="text-xs">
                                     <SelectValue placeholder="Select product" />
@@ -2018,7 +2014,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
 
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label className="text-xs font-medium">Origin Facility *</Label>
+                                <Label className="text-xs font-medium">Origin facility *</Label>
                                 <Select value={transferFromWarehouseId} onValueChange={setTransferFromWarehouseId}>
                                     <SelectTrigger aria-label="Origin facility" className="text-xs">
                                         <SelectValue placeholder="Source" />
@@ -2032,7 +2028,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                             </div>
 
                             <div className="space-y-2">
-                                <Label className="text-xs font-medium">Destination Facility *</Label>
+                                <Label className="text-xs font-medium">Destination facility *</Label>
                                 <Select value={transferToWarehouseId} onValueChange={setTransferToWarehouseId}>
                                     <SelectTrigger aria-label="Destination facility" className="text-xs">
                                         <SelectValue placeholder="Destination" />
@@ -2054,7 +2050,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
 
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label className="text-xs font-medium">Units to Transfer *</Label>
+                                <Label className="text-xs font-medium">Units to transfer *</Label>
                                 <Input aria-label="Units to transfer" 
                                     type="number" 
                                     step="any"

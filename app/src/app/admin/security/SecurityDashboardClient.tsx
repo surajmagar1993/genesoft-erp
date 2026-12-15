@@ -314,7 +314,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
 
                                 <div className="space-y-2">
                                     <Label htmlFor="lockoutAttempts" className="text-sm font-medium">
-                                        Brute Force Threshold (Failed Attempts)
+                                        Brute force threshold (failed attempts)
                                     </Label>
                                     <Input
                                         id="lockoutAttempts"
@@ -471,7 +471,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                                 API gateway quotas & ingestion thresholds
                             </CardTitle>
                             <CardDescription>
-                                Protect platform resources from noisy-neighbor tenants and DDOS attempts.
+                                Limits how many requests one user or IP address can make each minute.
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
@@ -486,7 +486,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div className="space-y-2">
                                     <Label htmlFor="rateLimit" className="text-sm font-medium">
-                                        Tenant API Rate Limit (Requests / Minute)
+                                        Tenant API rate limit (requests / minute)
                                     </Label>
                                     <Input
                                         id="rateLimit"

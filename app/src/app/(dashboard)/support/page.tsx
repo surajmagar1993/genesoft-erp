@@ -87,7 +87,7 @@ export default function SupportPage() {
         <div className="p-4 border-b flex justify-between items-center bg-card sticky top-0 z-10">
           <div className="flex items-center gap-2">
             <LifeBuoy className="w-5 h-5 text-info" />
-            <h1 className="font-semibold text-lg">Support Portal</h1>
+            <h1 className="font-semibold text-lg">Support portal</h1>
           </div>
           <Button size="icon" variant="ghost" onClick={() => setShowNewDialog(true)} aria-label="Add">
             <Plus className="w-5 h-5" />
@@ -216,7 +216,7 @@ export default function SupportPage() {
           <div className="absolute inset-0 bg-white/95 z-50 flex items-center justify-center p-6 animate-in fade-in duration-200">
              <Card className="w-full max-w-lg border-none shadow-none">
                 <CardHeader>
-                   <CardTitle className="text-2xl font-semibold">New Support Ticket</CardTitle>
+                   <CardTitle className="text-2xl font-semibold">New support ticket</CardTitle>
                    <CardDescription>Tell us what&apos;s wrong and we&apos;ll get back to you within 24 hours.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">

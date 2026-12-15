@@ -1412,7 +1412,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label htmlFor="task-title">Task Title *</Label>
+                            <Label htmlFor="task-title">Task title *</Label>
                             <Input
                                 id="task-title"
                                 placeholder="Enter task title"
@@ -1542,7 +1542,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label htmlFor="ms-title">Milestone Title *</Label>
+                            <Label htmlFor="ms-title">Milestone title *</Label>
                             <Input
                                 id="ms-title"
                                 placeholder="Enter milestone title"
@@ -1734,7 +1734,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                     <SelectValue placeholder="General (No specific task)" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="general">General (No specific task)</SelectItem>
+                                    <SelectItem value="general">General (no specific task)</SelectItem>
                                     {data.allTasks
                                         .filter(t => t.projectId === newTimeLog.projectId)
                                         .map(t => (
@@ -1794,7 +1794,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label htmlFor="log-desc">Work Description *</Label>
+                            <Label htmlFor="log-desc">Work description *</Label>
                             <Textarea
                                 id="log-desc"
                                 placeholder="Enter work description"
@@ -1814,7 +1814,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                 className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
                             />
                             <Label htmlFor="is-billable" className="text-xs font-normal cursor-pointer">
-                                Mark as Billable to Client
+                                Mark as billable to client
                             </Label>
                         </div>
 

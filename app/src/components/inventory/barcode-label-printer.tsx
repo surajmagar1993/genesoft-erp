@@ -254,20 +254,20 @@ export function BarcodeLabelPrinter({
                       <SelectValue placeholder="Select format" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="a4-24">A4 Sheet — 24 Labels (3×8, 70×37 mm)</SelectItem>
-                      <SelectItem value="a4-30">A4 Sheet — 30 Labels (3×10, 70×29.7 mm)</SelectItem>
-                      <SelectItem value="a4-40">A4 Sheet — 40 Labels (4×10, 52.5×29.7 mm)</SelectItem>
-                      <SelectItem value="a4-65">A4 Sheet — 65 Labels (5×13, 38×21.2 mm)</SelectItem>
-                      <SelectItem value="thermal-50x25">Thermal Roll — 50×25 mm (Shelf Tag)</SelectItem>
-                      <SelectItem value="thermal-50x30">Thermal Roll — 50×30 mm (Standard)</SelectItem>
-                      <SelectItem value="thermal-38x25">Thermal Roll — 38×25 mm (Compact)</SelectItem>
+                      <SelectItem value="a4-24">A4 sheet — 24 labels (3×8, 70×37 mm)</SelectItem>
+                      <SelectItem value="a4-30">A4 sheet — 30 labels (3×10, 70×29.7 mm)</SelectItem>
+                      <SelectItem value="a4-40">A4 sheet — 40 labels (4×10, 52.5×29.7 mm)</SelectItem>
+                      <SelectItem value="a4-65">A4 sheet — 65 labels (5×13, 38×21.2 mm)</SelectItem>
+                      <SelectItem value="thermal-50x25">Thermal roll — 50×25 mm (shelf tag)</SelectItem>
+                      <SelectItem value="thermal-50x30">Thermal roll — 50×30 mm (standard)</SelectItem>
+                      <SelectItem value="thermal-38x25">Thermal roll — 38×25 mm (compact)</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <div className="flex items-center gap-4 pt-1">
                   <Label className="text-xs font-semibold text-foreground">
-                    Barcode Graphic:
+                    Barcode graphic:
                   </Label>
                   <div className="flex items-center gap-2">
                     <Button

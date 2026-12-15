@@ -114,7 +114,7 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                 <Card className="border-primary/10 shadow-sm bg-card">
                     <CardContent className="flex items-center justify-between">
                         <div>
-                            <div className="text-sm font-medium text-muted-foreground">Estimated MRR</div>
+                            <div className="text-sm font-medium text-muted-foreground">Monthly revenue (estimated)</div>
                             <div className="text-xl font-semibold mt-1 text-foreground">
                                 {formatCurrency(data.totalMrr)}
                             </div>
@@ -129,7 +129,7 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                 <Card className="border-primary/10 shadow-sm bg-card">
                     <CardContent className="flex items-center justify-between">
                         <div>
-                            <div className="text-sm font-medium text-muted-foreground">Annualized ARR</div>
+                            <div className="text-sm font-medium text-muted-foreground">Yearly revenue (estimated)</div>
                             <div className="text-xl font-semibold mt-1 text-foreground">
                                 {formatCurrency(data.totalMrr * 12)}
                             </div>

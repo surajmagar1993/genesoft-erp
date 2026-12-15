@@ -424,7 +424,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
             {/* Document Type Selector (Tax Invoice vs Proforma) */}
             <div className="p-4 rounded-lg border bg-muted/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <Label className="text-sm font-semibold">Document Type</Label>
+                <Label className="text-sm font-semibold">Document type</Label>
                 <p className="text-xs text-muted-foreground mt-0.5">
                   Choose between an official {taxLabel} Tax Invoice or a Proforma Invoice (Quotation).
                 </p>
@@ -465,7 +465,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
             {/* Invoice metadata */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="invoiceNumber">Invoice Number</Label>
+                <Label htmlFor="invoiceNumber">Invoice number</Label>
                 <Input
                   id="invoiceNumber"
                   value={form.invoiceNumber}
@@ -534,7 +534,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                 {customerError && <p id="customer-error" className="text-xs text-destructive">Choose a customer for this invoice</p>}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="customerEmail">Customer Email</Label>
+                <Label htmlFor="customerEmail">Customer email</Label>
                 <Input
                   id="customerEmail"
                   type="email"
@@ -552,7 +552,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                 <ShieldCheck className="h-4 w-4 text-success shrink-0 mt-0.5" />
                 <div className="space-y-0.5 flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-success">Statutory Tax Exemption Applied</span>
+                    <span className="font-semibold text-success">Tax exempt</span>
                     <Badge variant="outline" className="bg-success-tint text-success border-success/30 text-xs py-0">0.00% Tax</Badge>
                   </div>
                   <p className="text-success">
@@ -567,7 +567,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
             {/* Dates */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="invoiceDate">Invoice Date</Label>
+                <Label htmlFor="invoiceDate">Invoice date</Label>
                 <Input
                   id="invoiceDate"
                   type="date"
@@ -588,7 +588,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="validUntil">Due Date</Label>
+                <Label htmlFor="validUntil">Due date</Label>
                 <Input
                   id="validUntil"
                   type="date"
@@ -603,7 +603,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="reference">Reference / PO Number</Label>
+                <Label htmlFor="reference">Reference / PO number</Label>
                 <Input
                   id="reference"
                   value={form.reference}
@@ -612,7 +612,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="quotationNumber">Quotation Number</Label>
+                <Label htmlFor="quotationNumber">Quotation number</Label>
                 <Input
                   id="quotationNumber"
                   value={form.quotationNumber ?? ""}
@@ -689,7 +689,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
               {/* State / Place of Supply */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="supplierState">Supplier State</Label>
+                  <Label htmlFor="supplierState">Supplier state</Label>
                   <Select
                     value={form.supplierState}
                     onValueChange={(v) => update("supplierState", v)}
@@ -707,7 +707,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="placeOfSupply">Place of Supply</Label>
+                  <Label htmlFor="placeOfSupply">Place of supply</Label>
                   <Select
                     value={form.placeOfSupply}
                     onValueChange={(v) => update("placeOfSupply", v)}
@@ -953,7 +953,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
             <div className="space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <Label htmlFor="termsAndConditions" className="text-sm font-semibold">
-                  Terms &amp; Conditions
+                  Terms &amp; conditions
                 </Label>
                 {/* Presets Button Group */}
                 <div className="flex flex-wrap gap-1.5">
@@ -1007,7 +1007,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <Label htmlFor="signatoryName" className="text-xs text-muted-foreground">
-                    Signatory Name
+                    Signatory name
                   </Label>
                   <Input
                     id="signatoryName"
@@ -1019,7 +1019,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="signatoryDesignation" className="text-xs text-muted-foreground">
-                    Designation / Title
+                    Designation / title
                   </Label>
                   <Input
                     id="signatoryDesignation"

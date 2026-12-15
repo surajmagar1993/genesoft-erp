@@ -414,7 +414,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
             <Dialog open={openPaymentModal} onOpenChange={setOpenPaymentModal}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Record Payment</DialogTitle>
+                        <DialogTitle>Record payment</DialogTitle>
                     </DialogHeader>
                     <form onSubmit={handleRecordPayment} className="space-y-4 py-4">
                         <div className="grid gap-2">
@@ -433,7 +433,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                         </div>
                         
                         <div className="grid gap-2">
-                            <Label htmlFor="payment_date">Payment Date *</Label>
+                            <Label htmlFor="payment_date">Payment date *</Label>
                             <Input
                                 id="payment_date"
                                 type="date"
@@ -445,7 +445,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="method">Payment Method *</Label>
+                            <Label htmlFor="method">Payment method *</Label>
                             <Select 
                                 value={paymentFormsState.payment_method} 
                                 onValueChange={(v) => setPaymentFormsState((s: CreatePaymentPayload) => ({ ...s, payment_method: v as PaymentMethod }))}
@@ -455,9 +455,9 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                                     <SelectValue placeholder="Select method" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="BANK_TRANSFER">Bank Transfer</SelectItem>
-                                    <SelectItem value="CREDIT_CARD">Credit Card</SelectItem>
-                                    <SelectItem value="DEBIT_CARD">Debit Card</SelectItem>
+                                    <SelectItem value="BANK_TRANSFER">Bank transfer</SelectItem>
+                                    <SelectItem value="CREDIT_CARD">Credit card</SelectItem>
+                                    <SelectItem value="DEBIT_CARD">Debit card</SelectItem>
                                     <SelectItem value="UPI">UPI</SelectItem>
                                     <SelectItem value="CASH">Cash</SelectItem>
                                     <SelectItem value="CHEQUE">Cheque</SelectItem>
@@ -467,7 +467,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="reference">Reference / Transaction ID</Label>
+                            <Label htmlFor="reference">Reference / transaction ID</Label>
                             <Input
                                 id="reference"
                                 type="text"
@@ -495,7 +495,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                                 Cancel
                             </Button>
                             <Button type="submit" disabled={isPending}>
-                                Save Payment
+                                Save payment
                             </Button>
                         </DialogFooter>
                     </form>
@@ -513,7 +513,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                     </DialogHeader>
                     <div className="grid gap-4 py-3 text-xs">
                         <div className="grid gap-1.5">
-                            <Label htmlFor="waPhone">Recipient Phone Number</Label>
+                            <Label htmlFor="waPhone">Recipient phone number</Label>
                             <Input
                                 id="waPhone"
                                 value={whatsAppPhone}
@@ -524,7 +524,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                         </div>
 
                         <div className="grid gap-1.5">
-                            <Label htmlFor="waTmpl">Message Template</Label>
+                            <Label htmlFor="waTmpl">Message template</Label>
                             <Select
                                 value={whatsAppTemplate}
                                 onValueChange={(v) => setWhatsAppTemplate(v as typeof whatsAppTemplate)}
@@ -533,8 +533,8 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                                     <SelectValue placeholder="Select template" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="INVOICE_DISPATCH">Standard Invoice & Payment Link</SelectItem>
-                                    <SelectItem value="PAYMENT_OVERDUE_REMINDER">Payment Overdue Dunning Reminder</SelectItem>
+                                    <SelectItem value="INVOICE_DISPATCH">Standard invoice & payment link</SelectItem>
+                                    <SelectItem value="PAYMENT_OVERDUE_REMINDER">Overdue payment reminder</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>

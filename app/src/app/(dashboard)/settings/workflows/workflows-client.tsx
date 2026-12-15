@@ -895,7 +895,7 @@ export function WorkflowsClient({
 
                                     <div className="space-y-1.5">
                                         <div className="flex items-center justify-between">
-                                            <Label className="text-xs font-semibold">Mock entity JSON payload</Label>
+                                            <Label className="text-xs font-semibold">Sample record (JSON)</Label>
                                             <Button
                                                 variant="ghost"
                                                 size="sm"
@@ -978,7 +978,7 @@ export function WorkflowsClient({
 
                                             {/* Dispatched Actions Breakdown */}
                                             <div className="space-y-2">
-                                                <Label className="text-xs font-semibold">Simulated Action Pipeline:</Label>
+                                                <Label className="text-xs font-semibold">Actions that would run:</Label>
                                                 {simResult.executedActions.length === 0 ? (
                                                     <p className="text-xs text-muted-foreground p-3 rounded-lg bg-muted/30 border border-border/40">
                                                         No actions were executed because the criteria failed.
@@ -1030,7 +1030,7 @@ export function WorkflowsClient({
                         {/* Basic Info */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                             <div className="space-y-1">
-                                <Label className="text-xs font-semibold">Workflow Name *</Label>
+                                <Label className="text-xs font-semibold">Workflow name *</Label>
                                 <Input aria-label="Workflow name"
                                     value={formName}
                                     onChange={e => setFormName(e.target.value)}
@@ -1052,7 +1052,7 @@ export function WorkflowsClient({
                         {/* Trigger Selection */}
                         <div className="space-y-1.5 p-3 rounded-xl bg-muted/40 border border-border/60">
                             <Label className="text-xs font-semibold text-muted-foreground">
-                                Step 1: Select Event Trigger
+                                Step 1: Select event trigger
                             </Label>
                             <Select
                                 value={formTrigger}
@@ -1138,7 +1138,7 @@ export function WorkflowsClient({
                                                 </SelectTrigger>
                                                 <SelectContent className="text-xs">
                                                     <SelectItem value="equals">Equals (==)</SelectItem>
-                                                    <SelectItem value="not_equals">Not Equals (!=)</SelectItem>
+                                                    <SelectItem value="not_equals">Not equals (!=)</SelectItem>
                                                     <SelectItem value="greater_than">Greater than (&gt;)</SelectItem>
                                                     <SelectItem value="less_than">Less than (&lt;)</SelectItem>
                                                     <SelectItem value="contains">Contains</SelectItem>
@@ -1171,7 +1171,7 @@ export function WorkflowsClient({
                         <div className="space-y-2 p-3 rounded-xl bg-muted/40 border border-border/60">
                             <div className="flex items-center justify-between">
                                 <Label className="text-xs font-semibold text-muted-foreground">
-                                    Step 3: Action Pipeline ({formActions.length})
+                                    Step 3: Actions ({formActions.length})
                                 </Label>
                                 <Button
                                     type="button"
@@ -1459,7 +1459,7 @@ export function WorkflowsClient({
                             )}
 
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-semibold">Executed Pipeline Steps:</Label>
+                                <Label className="text-xs font-semibold">Actions run:</Label>
                                 {inspectExecution.executedActions.length === 0 ? (
                                     <p className="text-xs text-muted-foreground">No actions were fired.</p>
                                 ) : (

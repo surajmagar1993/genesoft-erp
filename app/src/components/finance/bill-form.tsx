@@ -259,7 +259,7 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Bill Number *</Label>
+                  <Label>Bill number *</Label>
                   <Input aria-label="Bill number"
                     value={billNumber} 
                     onChange={(e) => setBillNumber(e.target.value)} 

@@ -201,7 +201,7 @@ export function InvoiceTemplateDialog({
                             onClick={handleSaveInvoiceDefault}
                             title="Use this layout for this invoice only; new invoices keep the default"
                         >
-                            This Invoice Only
+                            This invoice only
                         </Button>
                         <Button
                             size="sm"

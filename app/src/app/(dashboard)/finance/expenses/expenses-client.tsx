@@ -893,12 +893,12 @@ export default function ExpensesClient({
                                         Account statement
                                     </CardTitle>
                                     <CardDescription>
-                                        Inspect chronological debits, credits, and rolling balances for any Chart of Accounts node.
+                                        Debits, credits and running balance for one account, oldest first.
                                     </CardDescription>
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <label className="text-xs text-muted-foreground font-medium whitespace-nowrap">
-                                        Select Account:
+                                        Select account:
                                     </label>
                                     <select aria-label="Select account"
                                         value={drilldownAccountId}
@@ -1096,10 +1096,10 @@ export default function ExpensesClient({
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
                             <ReceiptText className="h-5 w-5 text-muted-foreground" />
-                            Record operational business expense
+                            Record expense
                         </DialogTitle>
                         <DialogDescription>
-                            Create an expense voucher. Optionally auto-post balanced double-entry lines to the General Ledger.
+                            Record a business expense. It is posted to the general ledger.
                         </DialogDescription>
                     </DialogHeader>
 
@@ -1114,7 +1114,7 @@ export default function ExpensesClient({
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="space-y-1.5 sm:col-span-2">
                                 <label className="text-xs font-semibold text-foreground">
-                                    Expense Title / Description *
+                                    Expense title / description *
                                 </label>
                                 <Input
                                     required
@@ -1142,7 +1142,7 @@ export default function ExpensesClient({
 
                             <div className="space-y-1.5">
                                 <label className="text-xs font-semibold text-foreground">
-                                    Expense Account (CoA) *
+                                    Expense account (CoA) *
                                 </label>
                                 <select aria-label="Expense Account (CoA)"
                                     required
@@ -1160,7 +1160,7 @@ export default function ExpensesClient({
 
                             <div className="space-y-1.5">
                                 <label className="text-xs font-semibold text-foreground">
-                                    Payment Account (Bank / Cash) *
+                                    Payment account (bank / cash) *
                                 </label>
                                 <select aria-label="Payment Account (Bank / Cash)"
                                     required
@@ -1195,7 +1195,7 @@ export default function ExpensesClient({
                             {!expForm.vendorId && (
                                 <div className="space-y-1.5 sm:col-span-2">
                                     <label className="text-xs font-semibold text-foreground">
-                                        Payee Name (Manual entry if not in contacts)
+                                        Payee name (manual entry if not in contacts)
                                     </label>
                                     <Input
                                         placeholder="Enter vendor or supplier name"
@@ -1207,7 +1207,7 @@ export default function ExpensesClient({
 
                             <div className="space-y-1.5">
                                 <label className="text-xs font-semibold text-foreground">
-                                    Net Amount (before tax) *
+                                    Net amount (before tax) *
                                 </label>
                                 <Input
                                     type="number"
@@ -1237,7 +1237,7 @@ export default function ExpensesClient({
                             </div>
 
                             <div className="space-y-1.5">
-                                <label className="text-xs font-semibold text-foreground">Expense Date *</label>
+                                <label className="text-xs font-semibold text-foreground">Expense date *</label>
                                 <Input
                                     type="date"
                                     required
@@ -1265,7 +1265,7 @@ export default function ExpensesClient({
 
                             <div className="space-y-1.5">
                                 <label className="text-xs font-semibold text-foreground">
-                                    Payment Reference / UTR #
+                                    Payment reference / UTR #
                                 </label>
                                 <Input
                                     placeholder="Enter transaction or cheque reference"
@@ -1304,7 +1304,7 @@ export default function ExpensesClient({
                                 {expForm.isReimbursable && (
                                     <div className="space-y-1.5 pt-1">
                                         <label className="text-xs font-medium text-muted-foreground">
-                                            Claiming Employee *
+                                            Claiming employee *
                                         </label>
                                         <select aria-label="Claiming employee"
                                             value={expForm.employeeId}
@@ -1368,10 +1368,10 @@ export default function ExpensesClient({
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
                             <BookOpen className="h-5 w-5 text-muted-foreground" />
-                            Post double-entry journal voucher
+                            New journal entry
                         </DialogTitle>
                         <DialogDescription>
-                            Author double-entry accounting lines. All entries must adhere to strictly balanced debits and credits ($\sum D = \sum C$).
+                            Add the debit and credit lines. Total debits must equal total credits.
                         </DialogDescription>
                     </DialogHeader>
 
@@ -1385,7 +1385,7 @@ export default function ExpensesClient({
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div className="space-y-1.5">
-                                <label className="text-xs font-semibold text-foreground">Voucher Date *</label>
+                                <label className="text-xs font-semibold text-foreground">Voucher date *</label>
                                 <Input
                                     type="date"
                                     required
@@ -1396,7 +1396,7 @@ export default function ExpensesClient({
 
                             <div className="space-y-1.5">
                                 <label className="text-xs font-semibold text-foreground">
-                                    Source Reference / Document #
+                                    Source reference / document #
                                 </label>
                                 <Input
                                     placeholder="Enter reference"
@@ -1407,7 +1407,7 @@ export default function ExpensesClient({
 
                             <div className="space-y-1.5 sm:col-span-2">
                                 <label className="text-xs font-semibold text-foreground">
-                                    Narration / Business Memo *
+                                    Narration / business memo *
                                 </label>
                                 <Input
                                     required

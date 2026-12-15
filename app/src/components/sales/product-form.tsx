@@ -136,7 +136,7 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
 
                     {/* ── Basic Info ── */}
                     <section aria-labelledby="sec-basic" className="rounded-lg border bg-card p-4 sm:p-6 space-y-4">
-<h3 id="sec-basic" className="text-base font-semibold">1. Basic Info</h3>
+<h3 id="sec-basic" className="text-base font-semibold">1. Basic info</h3>
                         <div className="space-y-2">
                             <Label>Item type</Label>
                             <div className="flex gap-2">
@@ -366,7 +366,7 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
 
                     {/* ── Pricing & Inventory ── */}
                     <section aria-labelledby="sec-pricing" className="rounded-lg border bg-card p-4 sm:p-6 space-y-4">
-<h3 id="sec-pricing" className="text-base font-semibold">3. Pricing &amp; Inventory</h3>
+<h3 id="sec-pricing" className="text-base font-semibold">3. Pricing &amp; inventory</h3>
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label htmlFor="unitPrice">Unit price</Label>
@@ -420,7 +420,7 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
 
                     {/* ── Status & Meta ── */}
                     <section aria-labelledby="sec-meta" className="rounded-lg border bg-card p-4 sm:p-6 space-y-4">
-<h3 id="sec-meta" className="text-base font-semibold">4. Status &amp; Meta</h3>
+<h3 id="sec-meta" className="text-base font-semibold">4. Status &amp; meta</h3>
                         <div className="flex items-center justify-between rounded-lg border p-4">
                             <div className="space-y-0.5">
                                 <Label className="text-base">Active status</Label>

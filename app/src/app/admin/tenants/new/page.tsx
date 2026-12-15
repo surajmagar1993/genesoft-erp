@@ -307,7 +307,7 @@ export default function NewTenantPage() {
 
                         <div className="space-y-2 max-w-xs">
                             <Label htmlFor="trialDays" className="text-sm font-medium">
-                                Initial Trial Duration (Days)
+                                Initial trial duration (days)
                             </Label>
                             <Input
                                 id="trialDays"

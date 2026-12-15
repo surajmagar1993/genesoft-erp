@@ -88,7 +88,7 @@ export default function NewAccountForm({ parentAccounts }: Props) {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="code">Account Code *</Label>
+                <Label htmlFor="code">Account code *</Label>
                 <Input
                   id="code"
                   placeholder="Enter account code"
@@ -98,7 +98,7 @@ export default function NewAccountForm({ parentAccounts }: Props) {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="type">Account Type *</Label>
+                <Label htmlFor="type">Account type *</Label>
                 <Select value={form.type} onValueChange={v => setForm(f => ({ ...f, type: v as AccountType, parent_id: null }))}>
                   <SelectTrigger id="type">
                     <SelectValue placeholder="Select type" />
@@ -113,7 +113,7 @@ export default function NewAccountForm({ parentAccounts }: Props) {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="name">Account Name *</Label>
+              <Label htmlFor="name">Account name *</Label>
               <Input
                 id="name"
                 placeholder="Enter account name"

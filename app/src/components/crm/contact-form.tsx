@@ -322,7 +322,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
 
                         {/* ── Basic Info ── */}
                         <section aria-labelledby="sec-basic" className="rounded-lg border bg-card p-4 sm:p-6 space-y-6">
-<h3 id="sec-basic" className="text-base font-semibold">1. Basic Info</h3>
+<h3 id="sec-basic" className="text-base font-semibold">1. Basic info</h3>
                             {/* Customer Type */}
                             <div className="space-y-2">
                                 <p className="text-sm font-medium leading-none">Customer type</p>
@@ -446,7 +446,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
 
                         {/* ── Tax IDs ── */}
                         <section aria-labelledby="sec-tax" className="rounded-lg border bg-card p-4 sm:p-6 space-y-6">
-<h3 id="sec-tax" className="text-base font-semibold">2. Tax &amp; Compliance</h3>
+<h3 id="sec-tax" className="text-base font-semibold">2. Tax &amp; compliance</h3>
                             <div className="space-y-2 mb-6">
                                 <Label htmlFor="taxCountry">Tax country</Label>
                                 <Select value={form.countryCode} onValueChange={(v) => update("countryCode", v)}>
@@ -479,7 +479,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                                             <Input id="pan" value={form.pan} onChange={(e) => update("pan", e.target.value)} placeholder="Enter PAN" />
                                         </div>
                                         <div className="space-y-2">
-                                            <Label htmlFor="cin">CIN (Corporate Identity)</Label>
+                                            <Label htmlFor="cin">CIN (corporate identity)</Label>
                                             <Input id="cin" value={form.cin} onChange={(e) => update("cin", e.target.value)} />
                                         </div>
                                         <div className="space-y-2">
@@ -492,7 +492,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                                 {form.countryCode === "AE" && (
                                     <>
                                         <div className="space-y-2">
-                                            <Label htmlFor="trn">TRN (Tax Registration Number)</Label>
+                                            <Label htmlFor="trn">TRN (tax registration number)</Label>
                                             <Input id="trn" value={form.trn} onChange={(e) => update("trn", e.target.value)} placeholder="Enter TRN" />
                                         </div>
                                         <div className="space-y-2">
@@ -518,7 +518,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                                 {form.countryCode === "US" && (
                                     <>
                                         <div className="space-y-2">
-                                            <Label htmlFor="ein">EIN (Employer Identification Number)</Label>
+                                            <Label htmlFor="ein">EIN (employer identification number)</Label>
                                             <Input id="ein" value={form.ein} onChange={(e) => update("ein", e.target.value)} placeholder="Enter EIN" />
                                         </div>
                                     </>
@@ -701,7 +701,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                                 {isSaudiCustomer && (
                                     <>
                                         <div className="space-y-2">
-                                            <Label htmlFor="billingBuildingNo">Building No.</Label>
+                                            <Label htmlFor="billingBuildingNo">Building no.</Label>
                                             <Input id="billingBuildingNo" value={form.billingBuildingNo ?? ""} onChange={(e) => update("billingBuildingNo", e.target.value)} placeholder="Enter building number" />
                                         </div>
                                         <div className="space-y-2">
@@ -709,7 +709,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                                             <Input id="billingDistrict" value={form.billingDistrict ?? ""} onChange={(e) => update("billingDistrict", e.target.value)} placeholder="Enter district" />
                                         </div>
                                         <div className="space-y-2">
-                                            <Label htmlFor="billingAdditionalNo">Additional No.</Label>
+                                            <Label htmlFor="billingAdditionalNo">Additional no.</Label>
                                             <Input id="billingAdditionalNo" value={form.billingAdditionalNo ?? ""} onChange={(e) => update("billingAdditionalNo", e.target.value)} placeholder="Enter additional number" />
                                         </div>
                                     </>
@@ -719,7 +719,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
 
                         {/* ── Financial ── */}
                         <section aria-labelledby="sec-financial" className="rounded-lg border bg-card p-4 sm:p-6 space-y-4">
-<h3 id="sec-financial" className="text-base font-semibold">4. Financial Details</h3>
+<h3 id="sec-financial" className="text-base font-semibold">4. Financial details</h3>
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
                                     <Label htmlFor="currencyCode">Base currency</Label>
