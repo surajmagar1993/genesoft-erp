@@ -170,3 +170,101 @@ export async function removeSerial(db: Db, input: { tenantId: string; productId:
     await db.productSerial.delete({ where: { id: input.serialId } })
     return commitSerialStock(db, input.tenantId, input.productId, { reason: `Serial removed (entered by mistake): ${row.serialNumber}`, performedBy: input.performedBy, outType: "ADJUSTMENT" })
 }
+
+/* ── Sales (Step 4) ── */
+
+/** soldRef of a unit a credit note brought back from the invoice that sold it */
+const creditRef = (creditNoteNumber: string) => `CN:${creditNoteNumber}`
+
+export type InvoiceSerialLine = { id: string; productId: string; quantity: number; serialNumbers: string[] }
+
+/**
+ * Makes the serials sold on invoice `number` match its lines (like syncInvoiceStock does for quantities):
+ * `lines` are the lines of serial items while the invoice is issued, [] when it is a draft, cancelled or
+ * deleted. A line sells the serials typed on it; when it names fewer than its quantity the rest are
+ * picked from units in stock and saved on the line, so the printed invoice names every unit. Units the
+ * invoice no longer sells come back into stock. Units a credit note took back stay counted on the line.
+ */
+export async function syncInvoiceSerials(db: Db, tenantId: string, number: string, lines: InvoiceSerialLine[]): Promise<void> {
+    const soldHere = await db.productSerial.findMany({ where: { tenantId, soldRef: number, status: "SOLD" }, select: { id: true, productId: true } })
+    const productIds = [...new Set([...lines.map((l) => l.productId), ...soldHere.map((s) => s.productId)])].sort()
+    if (productIds.length === 0) return
+    const names = new Map<string, string>()
+    for (const id of productIds) names.set(id, (await lockItem(db, tenantId, id)).name)
+
+    const target = new Set<string>()
+    const taken = new Set<string>()
+    for (const line of lines) {
+        const name = names.get(line.productId)!
+        if (!Number.isInteger(line.quantity) || line.quantity < 0) throw new SerialError(`${name} is counted by serial number: its quantity must be a whole number`)
+        const typed = [...new Set(line.serialNumbers.map(cleanSerial).filter(Boolean))]
+        if (typed.length > line.quantity) throw new SerialError(`${name}: ${typed.length} serial numbers for a quantity of ${line.quantity}`)
+        const found = typed.length
+            ? await db.productSerial.findMany({ where: { tenantId, productId: line.productId, OR: typed.map((serialNumber) => ({ serialNumber: { equals: serialNumber, mode: "insensitive" as const } })) }, select: { id: true, serialNumber: true, status: true, soldRef: true } })
+            : []
+        const missing = typed.filter((t) => !found.some((f) => serialKey(f.serialNumber) === serialKey(t)))
+        if (missing.length) throw new SerialError(`${name}: serial ${serialSummary(missing)} isn't recorded for this item`)
+        const chosen = found.map((f) => f.serialNumber)
+        for (const f of found) {
+            if (taken.has(f.id)) throw new SerialError(`Serial ${f.serialNumber} is on two lines`)
+            taken.add(f.id)
+            // Taken back by a credit note: still this line's unit, but no longer sold
+            if (f.status === "RETURNED" && f.soldRef?.startsWith("CN:")) continue
+            if (!(f.status === "SOLD" && f.soldRef === number)) {
+                const move = serialMove(f.serialNumber, f.status, "SELL")
+                if ("problem" in move) throw new SerialError(move.problem)
+            }
+            target.add(f.id)
+        }
+        const short = line.quantity - found.length
+        if (short > 0) {
+            const spare = await db.productSerial.findMany({
+                where: { tenantId, productId: line.productId, status: { in: ["AVAILABLE", "RETURNED"] }, id: { notIn: [...taken] } },
+                select: { id: true, serialNumber: true },
+                orderBy: { serialNumber: "asc" },
+                take: short,
+            })
+            if (spare.length < short) throw new SerialError(`${name}: ${line.quantity} needed, ${found.length + spare.length} in stock`)
+            for (const s of spare) { taken.add(s.id); target.add(s.id); chosen.push(s.serialNumber) }
+            await db.invoiceItem.update({ where: { id: line.id }, data: { serialNumbers: chosen } })
+        } else if (chosen.join("\n") !== line.serialNumbers.join("\n")) {
+            await db.invoiceItem.update({ where: { id: line.id }, data: { serialNumbers: chosen } }) // spelling as recorded
+        }
+    }
+
+    const sell = [...target].filter((id) => !soldHere.some((s) => s.id === id))
+    const unsell = soldHere.filter((s) => !target.has(s.id)).map((s) => s.id)
+    if (sell.length) await db.productSerial.updateMany({ where: { tenantId, id: { in: sell } }, data: { status: "SOLD", soldRef: number } })
+    if (unsell.length) await db.productSerial.updateMany({ where: { tenantId, id: { in: unsell } }, data: { status: "AVAILABLE", soldRef: null } })
+    if (!sell.length && !unsell.length) return
+    const changed = await db.productSerial.findMany({ where: { id: { in: [...sell, ...unsell] } }, select: { productId: true, serialNumber: true } })
+    for (const productId of new Set(changed.map((c) => c.productId))) {
+        const mine = changed.filter((c) => c.productId === productId).map((c) => c.serialNumber)
+        // "Sold", not "Sale": syncInvoiceStock reads "Sale…" movements as quantity sales
+        await commitSerialStock(db, tenantId, productId, { reason: `Sold on ${number}: ${serialSummary(mine)}`, reference: number, performedBy: "Sales" })
+    }
+}
+
+/**
+ * A credit note restocks `quantity` units of a serial item sold on invoice `invoiceNumber`: they come
+ * back into `warehouseId` as returned (in stock). shortcut: takes the units in serial order, not chosen
+ * ones; add a picker on the credit note if customers return particular units.
+ */
+export async function returnSoldSerials(db: Db, input: { tenantId: string; productId: string; invoiceNumber: string | null; creditNoteNumber: string; quantity: number; warehouseId: string }): Promise<void> {
+    const name = (await lockItem(db, input.tenantId, input.productId)).name
+    if (!input.invoiceNumber) throw new SerialError(`${name} is counted by serial number: choose the invoice it was sold on to put it back in stock`)
+    if (!Number.isInteger(input.quantity)) throw new SerialError(`${name} is counted by serial number: its quantity must be a whole number`)
+    const sold = await db.productSerial.findMany({ where: { tenantId: input.tenantId, productId: input.productId, soldRef: input.invoiceNumber, status: "SOLD" }, select: { id: true, serialNumber: true }, orderBy: { serialNumber: "asc" }, take: input.quantity })
+    if (sold.length < input.quantity) throw new SerialError(`${name}: only ${sold.length} sold on ${input.invoiceNumber} can come back`)
+    await db.productSerial.updateMany({ where: { id: { in: sold.map((s) => s.id) } }, data: { status: "RETURNED", soldRef: creditRef(input.creditNoteNumber), warehouseId: input.warehouseId } })
+    await commitSerialStock(db, input.tenantId, input.productId, { reason: `Customer return via credit note ${input.creditNoteNumber}: ${serialSummary(sold.map((s) => s.serialNumber))}`, reference: input.creditNoteNumber, performedBy: "Sales", inType: "RETURN" })
+}
+
+/** A voided credit note: the units it took back are sold again on their invoice */
+export async function undoSerialReturn(db: Db, input: { tenantId: string; productId: string; invoiceNumber: string; creditNoteNumber: string; quantity: number }): Promise<void> {
+    const name = (await lockItem(db, input.tenantId, input.productId)).name
+    const back = await db.productSerial.findMany({ where: { tenantId: input.tenantId, productId: input.productId, soldRef: creditRef(input.creditNoteNumber), status: "RETURNED" }, select: { id: true, serialNumber: true } })
+    if (back.length < input.quantity) throw new SerialError(`${name}: some units this credit note took back have been sold, rented or written off since, so it can't be voided`)
+    await db.productSerial.updateMany({ where: { id: { in: back.map((s) => s.id) } }, data: { status: "SOLD", soldRef: input.invoiceNumber } })
+    await commitSerialStock(db, input.tenantId, input.productId, { reason: `Credit note ${input.creditNoteNumber} voided: ${serialSummary(back.map((s) => s.serialNumber))}`, reference: input.creditNoteNumber, performedBy: "Sales", outType: "ADJUSTMENT" })
+}

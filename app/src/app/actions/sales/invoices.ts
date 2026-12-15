@@ -27,6 +27,7 @@ import { recordContactTransaction } from "@/lib/contact-ledger"
 import { mapPrismaInvoiceToDB } from "@/lib/invoice-mapper"
 import { syncLedgerIn } from "@/lib/ledger"
 import { syncInvoiceStock } from "@/lib/stock"
+import { cleanSerial, MAX_SERIALS_PER_CHANGE } from "@/lib/serials"
 import { auNumberForInvoiceDate, nextInvoiceNumber } from "@/lib/invoice-number"
 import { planLimitError } from "@/lib/plan-limits"
 import { assertCreditLimit } from "@/lib/credit-limit"
@@ -51,6 +52,8 @@ export interface InvoiceLineItemDB {
   product_id?: string | null
   product_name: string
   description: string
+  /** Items with serial numbers: the units this line sells (also printed in description) */
+  serial_numbers?: string[]
   qty: number
   unit_price: number
   tax_percent: number  // legacy — kept for backwards-compat
@@ -360,6 +363,8 @@ export interface CreateInvoicePayload {
   line_items: Array<{
     /** Catalog product (goods leave stock when the invoice is issued) */
     product_id?: string | null
+    /** Serial items: the units sold; fewer than qty → the rest picked from stock when issued */
+    serial_numbers?: string[]
     product_name: string
     description: string
     qty: number
@@ -387,6 +392,13 @@ const LIVE_FOR_CREDIT = ["SENT", "VIEWED", "PARTIALLY_PAID", "PAID", "OVERDUE"]
 // Rounded to cents like the saved column, so the totals and a later recount agree
 const lineDiscountOf = (li: { discount?: number }) => roundMoney(Number(li.discount) || 0)
 const lineDiscountTypeOf = (li: { discount_type?: string }): "PERCENT" | "FIXED" => (li.discount_type === "FIXED" ? "FIXED" : "PERCENT")
+
+/** Serials typed on a line: trimmed, no blanks, at most 500 */
+function lineSerials(li: { serial_numbers?: unknown }): string[] {
+  if (!Array.isArray(li.serial_numbers)) return []
+  if (li.serial_numbers.length > MAX_SERIALS_PER_CHANGE) throw new Error(`At most ${MAX_SERIALS_PER_CHANGE} serial numbers a line`)
+  return li.serial_numbers.map((x) => cleanSerial(String(x ?? ""))).filter(Boolean)
+}
 
 function lineDescription(li: { product_name?: string; description?: string }): string {
   const name = (li.product_name || "").trim()
@@ -538,6 +550,7 @@ export async function createInvoice(
             return {
               productId: li.product_id || null,
               description: lineDescription(li),
+              serialNumbers: lineSerials(li),
               hsnSacCode: li.hsn_sac || null,
               quantity: li.qty,
               unitPrice: li.unit_price,
@@ -715,6 +728,7 @@ export async function updateInvoice(
               return {
                 productId: li.product_id || null,
                 description: lineDescription(li),
+                serialNumbers: lineSerials(li),
                 hsnSacCode: li.hsn_sac || null,
                 quantity: li.qty,
                 unitPrice: li.unit_price,

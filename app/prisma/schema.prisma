@@ -709,6 +709,8 @@ model InvoiceItem {
   discount     Decimal      @default(0) @db.Decimal(15, 2)
   discountType DiscountType @default(PERCENT) @map("discount_type")
   lineTotal    Decimal      @map("line_total") @db.Decimal(15, 2)
+  /// Items with serial numbers: the units this line sells (SERIAL_ITEMS_PLAN.md Step 4)
+  serialNumbers String[]     @default([]) @map("serial_numbers")
 
   // Relations
   invoice Invoice           @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
@@ -3698,6 +3700,8 @@ model ProductSerial {
   warrantyMonths  Int?         @map("warranty_months")
   warrantyExpiry  DateTime?    @map("warranty_expiry") @db.Timestamptz(6)
   notes           String?
+  /// Number of the invoice that sold it (status SOLD), so cancelling or deleting it brings the unit back
+  soldRef         String?      @map("sold_ref")
   createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt       DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -3715,6 +3719,7 @@ model ProductSerial {
   @@index([batchId])
   @@index([purchaseOrderId])
   @@index([status])
+  @@index([tenantId, soldRef], map: "product_serials_tenant_sold_ref_idx")
   @@map("product_serials")
 }
 

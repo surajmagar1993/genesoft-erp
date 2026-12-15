@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
+import { syncInvoiceSerials, type InvoiceSerialLine } from "@/lib/serial-stock"
 
 type Db = Prisma.TransactionClient | typeof prisma
 
@@ -100,7 +101,7 @@ export async function syncInvoiceStock(tenantId: string, ref: { invoiceId?: stri
     const inv = ref.invoiceId
         ? await db.invoice.findFirst({
               where: { id: ref.invoiceId, tenantId },
-              select: { invoiceNumber: true, status: true, type: true, kind: true, items: { select: { productId: true, quantity: true } } },
+              select: { invoiceNumber: true, status: true, type: true, kind: true, items: { select: { id: true, productId: true, quantity: true, serialNumbers: true, product: { select: { type: true, tracksSerials: true } } } } },
           })
         : null
     const number = inv?.invoiceNumber ?? ref.invoiceNumber
@@ -108,18 +109,29 @@ export async function syncInvoiceStock(tenantId: string, ref: { invoiceId?: stri
     // Rental invoices move units out and back through moveRentalStock, never as a sale
     const live = inv && inv.kind === "STANDARD" && LIVE_INVOICE.includes(inv.status) && (inv.type === "TAX_INVOICE" || inv.type === "DEBIT_NOTE")
 
-    const target = new Map<string, number>()
-    if (live) {
-        for (const i of inv.items as { productId: string | null; quantity: unknown }[]) {
-            if (i.productId) target.set(i.productId, (target.get(i.productId) || 0) + Number(i.quantity))
-        }
-    }
-
     const moves: { productId: string; warehouseId: string; type: string; quantity: unknown }[] = await db.stockMovement.findMany({
         where: { tenantId, referenceNo: number, reason: { startsWith: "Sale" } },
         select: { productId: true, warehouseId: true, type: true, quantity: true },
         orderBy: { createdAt: "asc" },
     })
+
+    // Serial items go by serial (SERIAL_ITEMS_PLAN.md Step 4), unless this invoice already moved them by
+    // quantity (sold before the item tracked serials): those stay counted by quantity
+    const byQuantity = new Set(moves.map((m) => m.productId))
+    const serialLines: InvoiceSerialLine[] = []
+    const target = new Map<string, number>()
+    if (live) {
+        for (const i of inv.items) {
+            if (!i.productId) continue
+            if (i.product?.tracksSerials && i.product.type === "PRODUCT" && !byQuantity.has(i.productId)) {
+                serialLines.push({ id: i.id, productId: i.productId, quantity: Number(i.quantity), serialNumbers: i.serialNumbers })
+                continue
+            }
+            target.set(i.productId, (target.get(i.productId) || 0) + Number(i.quantity))
+        }
+    }
+    await syncInvoiceSerials(db, tenantId, number, serialLines)
+
     const current = new Map<string, number>()
     const lastWarehouse = new Map<string, string>()
     for (const m of moves) {

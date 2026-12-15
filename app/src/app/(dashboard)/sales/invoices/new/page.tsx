@@ -79,6 +79,7 @@ function NewInvoiceFormWrapper() {
                 const gst = computeLineItemGst(li.qty, li.unitPrice, effectiveRate, supplyType)
                 return {
                     product_id: li.productId || null,
+                    serial_numbers: li.serialNumbers ?? [],
                     product_name: li.productName,
                     description: li.description,
                     qty: li.qty,

@@ -220,6 +220,19 @@ async function _deleteItemSerial(productId: string, serialId: string) {
     return { stock: total }
 }
 
+/**
+ * A service starts being kept in stock (Step 3): stock only moves for goods, so it becomes goods with
+ * no stock, ready for Adjust stock. Nothing else about it changes.
+ */
+async function _keepStockOf(productId: string) {
+    checkId(productId)
+    const tenantId = await getTenantWriterId([...MODULES])
+    const { count } = await prisma.product.updateMany({ where: { id: productId, tenantId, type: "SERVICE" }, data: { type: "PRODUCT", stockQty: 0 } })
+    if (count === 0) throw new SerialError("Item not found, or it is already kept in stock")
+    refresh(productId)
+}
+
+export async function keepStockOf(...a: Parameters<typeof _keepStockOf>) { return safeAction(() => _keepStockOf(...a)) }
 export async function startSerialTracking(...a: Parameters<typeof _startSerialTracking>) { return safeAction(() => _startSerialTracking(...a)) }
 export async function stopSerialTracking(...a: Parameters<typeof _stopSerialTracking>) { return safeAction(() => _stopSerialTracking(...a)) }
 export async function addItemSerials(...a: Parameters<typeof _addItemSerials>) { return safeAction(() => _addItemSerials(...a)) }

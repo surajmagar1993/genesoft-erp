@@ -360,6 +360,8 @@ export interface DocumentProduct {
   taxRate: number
   unit: string
   stockQty: number
+  /** Sold by serial number: invoice lines name the units */
+  tracksSerials: boolean
 }
 
 export async function getProductsForDocuments(): Promise<DocumentProduct[]> {
@@ -367,7 +369,7 @@ export async function getProductsForDocuments(): Promise<DocumentProduct[]> {
   const defaultRate = (await getTenantTaxContext(tenantId)).regime.defaultRate
   const rows = await prisma.product.findMany({
     where: { tenantId, isActive: true },
-    select: { id: true, name: true, type: true, unitPrice: true, hsnSacCode: true, unit: true, stockQty: true, taxGroup: { select: { taxRates: { select: { name: true, rate: true, isActive: true } } } } },
+    select: { id: true, name: true, type: true, unitPrice: true, hsnSacCode: true, unit: true, stockQty: true, tracksSerials: true, taxGroup: { select: { taxRates: { select: { name: true, rate: true, isActive: true } } } } },
     orderBy: { name: "asc" },
     take: 1000,
   })
@@ -380,5 +382,6 @@ export async function getProductsForDocuments(): Promise<DocumentProduct[]> {
     taxRate: productTaxRate(p.taxGroup as never, defaultRate),
     unit: p.unit || "",
     stockQty: Number(p.stockQty || 0),
+    tracksSerials: p.tracksSerials && p.type === "PRODUCT",
   }))
 }

@@ -15,7 +15,7 @@ import { stockLevel } from "@/lib/low-stock"
 import { cn, formatCurrency } from "@/lib/utils"
 import { formatDocDate } from "../../invoices/invoice-status"
 import type { ItemSerials } from "@/app/actions/serials"
-import { ItemStock } from "./item-stock"
+import { ItemStock, ServiceStock } from "./item-stock"
 
 interface Props {
     detail: ProductDetail
@@ -143,6 +143,7 @@ export default function ProductDetailsClient({ detail, isIndia, taxLabel, listQu
             </div>
 
             {goods && serials ? <ItemStock productId={p.id} name={p.name} unit={p.unit || ""} data={serials} /> : null}
+            {!goods ? <ServiceStock productId={p.id} name={p.name} /> : null}
 
             <Movements title="Sold on invoices" empty="Not on any issued invoice yet." partyLabel="Customer" lines={detail.sales} href={(id) => `/sales/invoices/${id}`} />
             {/* Hidden without Finance or Purchase access (null from the server) */}

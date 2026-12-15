@@ -63,7 +63,9 @@ export default function EditInvoiceClient({ invoice }: Props) {
             id: li.id,
             productId: li.product_id ?? null,
             productName: li.product_name,
-            description: li.description,
+            // The mapper prints the serials under the line; the form keeps them apart
+            description: li.serial_numbers?.length ? li.description.replace(/\n?S\/N: [^\n]*$/, "") : li.description,
+            serialNumbers: li.serial_numbers ?? [],
             qty: li.qty,
             unitPrice: li.unit_price,
             gstRate: (li.tax_percent ?? 18) as GstRate,
@@ -112,6 +114,7 @@ export default function EditInvoiceClient({ invoice }: Props) {
                 const gst = computeLineItemGst(li.qty, li.unitPrice, effectiveRate, supplyType)
                 return {
                     product_id: li.productId || null,
+                    serial_numbers: li.serialNumbers ?? [],
                     product_name: li.productName,
                     description: li.description,
                     qty: li.qty,

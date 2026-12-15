@@ -22,6 +22,7 @@ import { safeAction } from "@/lib/safe-action"
 import { reportCaught } from "@/lib/error-reporting"
 import { getTenantTaxContext } from "@/lib/tenant-tax"
 import { postInvoiceStock } from "@/lib/stock"
+import { returnSoldSerials, undoSerialReturn } from "@/lib/serial-stock"
 
 /** Module access checked by the tenant helpers (src/lib/access.ts) */
 const MODULE = "sales" as const
@@ -417,8 +418,12 @@ async function _createCreditNote(input: CreateCreditNoteInput) {
         })
 
         // 2. If restockInventory, atomically increment stock and record movement
+        const serialItems = new Set((await tx.product.findMany({ where: { tenantId, tracksSerials: true, id: { in: itemsToCreate.flatMap((i) => (i.restockInventory && i.productId ? [i.productId] : [])) } }, select: { id: true } })).map((p) => p.id))
         for (const item of itemsToCreate) {
-            if (item.restockInventory && item.productId && item.warehouseId) {
+            if (item.restockInventory && item.productId && item.warehouseId && serialItems.has(item.productId)) {
+                // Serial items: the units sold on the invoice come back by serial
+                await returnSoldSerials(tx, { tenantId, productId: item.productId, invoiceNumber: sourceInvoice?.invoiceNumber ?? null, creditNoteNumber: cn.creditNoteNumber, quantity: Number(item.quantity), warehouseId: item.warehouseId })
+            } else if (item.restockInventory && item.productId && item.warehouseId) {
                 // Upsert warehouse stock
                 const existingStock = await tx.warehouseStock.findFirst({
                     where: {
@@ -651,7 +656,7 @@ async function _voidCreditNote(creditNoteId: string) {
     const creditNote = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
         const rows: { id: string }[] = await tx.$queryRaw`select id from credit_notes where id = ${creditNoteId}::uuid and tenant_id = ${tenantId}::uuid for update`
         if (rows.length === 0) throw new Error("Credit note not found")
-        const note = await tx.creditNote.findFirstOrThrow({ where: { id: creditNoteId, tenantId }, include: { refunds: true, items: true } })
+        const note = await tx.creditNote.findFirstOrThrow({ where: { id: creditNoteId, tenantId }, include: { refunds: true, items: true, invoice: { select: { invoiceNumber: true } } } })
         if (note.status === CreditNoteStatus.VOID) throw new Error("This credit note is already voided")
         await assertOpenPeriodIn(tx, tenantId, note.issueDate)
         if (Number(note.allocatedAmount) > 0 || note.refunds.length > 0) {
@@ -667,6 +672,10 @@ async function _voidCreditNote(creditNoteId: string) {
         for (const item of note.items) {
             if (!item.restockInventory || !item.productId || !item.warehouseId) continue
             const qty = Number(item.quantity)
+            if (note.invoice && (await tx.product.count({ where: { id: item.productId, tenantId, tracksSerials: true } }))) {
+                await undoSerialReturn(tx, { tenantId, productId: item.productId, invoiceNumber: note.invoice.invoiceNumber, creditNoteNumber: note.creditNoteNumber, quantity: qty })
+                continue
+            }
             const stock = await tx.warehouseStock.findFirst({ where: { tenantId, warehouseId: item.warehouseId, productId: item.productId } })
             const before = Number(stock?.quantity ?? 0)
             if (stock) await tx.warehouseStock.update({ where: { id: stock.id }, data: { quantity: { decrement: qty } } })

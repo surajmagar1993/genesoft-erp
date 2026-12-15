@@ -48,6 +48,8 @@ export interface InvoiceLineItem {
   id: string
   /** Catalog product: its goods leave stock when the invoice is issued */
   productId?: string | null
+  /** Items with serial numbers: the units sold (fewer than qty: the rest are taken from stock when issued) */
+  serialNumbers?: string[]
   productName: string
   description: string
   qty: number
@@ -306,9 +308,9 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
       "lineItems",
       form.lineItems.map((li) => {
         if (li.id !== id) return li
-        if (!p) return { ...li, productId: null }
+        if (!p) return { ...li, productId: null, serialNumbers: [] }
         const rate = (regime.standardRates.includes(p.taxRate) ? p.taxRate : regime.defaultRate) as GstRate
-        return { ...li, productId: p.id, productName: p.name, unitPrice: p.unitPrice, hsnSac: p.hsnSacCode || li.hsnSac, gstRate: rate }
+        return { ...li, productId: p.id, serialNumbers: [], productName: p.name, unitPrice: p.unitPrice, hsnSac: p.hsnSacCode || li.hsnSac, gstRate: rate }
       })
     )
   }
@@ -810,6 +812,29 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                           )}
                         </div>
                       )}
+                      {item.productId && products.find((p) => p.id === item.productId)?.tracksSerials && (() => {
+                        const entered = (item.serialNumbers ?? []).filter((s) => s.trim()).length
+                        return (
+                          <div className="space-y-1">
+                            <Label htmlFor={`serials-${item.id}`} className="text-xs text-muted-foreground">
+                              Serial numbers ({entered} of {item.qty})
+                            </Label>
+                            <Input
+                              id={`serials-${item.id}`}
+                              value={(item.serialNumbers ?? []).join(", ")}
+                              onChange={(e) => updateLineItem(item.id, "serialNumbers", e.target.value.split(",").map((s) => s.trim()))}
+                              // Scanners end each code with Enter: start the next serial instead of saving the form
+                              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); updateLineItem(item.id, "serialNumbers", [...(item.serialNumbers ?? []).filter((s) => s.trim()), ""]) } }}
+                              placeholder="Scan or type serial numbers, separated by commas"
+                              aria-describedby={`serials-hint-${item.id}`}
+                              className="text-sm"
+                            />
+                            <p id={`serials-hint-${item.id}`} className="text-xs text-muted-foreground">
+                              Units not named here are taken from stock in serial order when the invoice is issued.
+                            </p>
+                          </div>
+                        )
+                      })()}
                       {/* Two lines: what it is, then the numbers. Each field has its own label. */}
                       <div className="grid grid-cols-2 sm:grid-cols-8 gap-x-2 gap-y-2 items-end">
                         <div className="col-span-2 sm:col-span-3 space-y-1">

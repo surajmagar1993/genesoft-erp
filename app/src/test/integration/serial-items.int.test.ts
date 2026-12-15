@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest"
 import { prisma } from "@/lib/prisma"
 import { unwrap } from "@/lib/action-result"
-import { addItemSerials, deleteItemSerial, getItemSerials, restoreSerials, setSerialsMaintenance, startSerialTracking, stopSerialTracking, transferSerials, writeOffSerials } from "@/app/actions/serials"
+import { addItemSerials, deleteItemSerial, getItemSerials, keepStockOf, restoreSerials, setSerialsMaintenance, startSerialTracking, stopSerialTracking, transferSerials, writeOffSerials } from "@/app/actions/serials"
 import { adjustStock } from "@/app/actions/inventory"
-import { createProduct, updateProduct } from "@/app/actions/sales/products"
-import { actAs, createTestTenant } from "./helpers"
+import { createProduct, getProductsForDocuments, updateProduct } from "@/app/actions/sales/products"
+import { createInvoice, deleteInvoice, getInvoiceById, updateInvoice, type CreateInvoicePayload } from "@/app/actions/sales/invoices"
+import { createCreditNote, voidCreditNote } from "@/app/actions/sales/credit-notes"
+import { actAs, createCustomer, createTestTenant } from "./helpers"
 
 const failure = (r: unknown) => { try { unwrap(r as never); return "" } catch (e) { return e instanceof Error ? e.message : String(e) } }
 
@@ -104,6 +106,16 @@ describe("serial items", () => {
         expect(failure(await startSerialTracking(svc.id!, []))).toMatch(/Only goods/)
     })
 
+    it("a service can start being kept in stock (it becomes goods with 0 in stock)", async () => {
+        const { tenant, main } = await setup()
+        const svc = await prisma.product.create({ data: { tenantId: tenant.id, name: "Toner refill", type: "SERVICE" } })
+        unwrap(await keepStockOf(svc.id))
+        expect(await prisma.product.findUniqueOrThrow({ where: { id: svc.id } })).toMatchObject({ type: "PRODUCT" })
+        unwrap(await adjustStock({ productId: svc.id, warehouseId: main.id, type: "IN", quantity: 4 }))
+        expect((await stockOf(svc.id)).total).toBe(4)
+        expect(failure(await keepStockOf(svc.id))).toMatch(/already kept in stock/)
+    })
+
     it("quantity items: a counted quantity of 0 empties the warehouse", async () => {
         const { tenant, main } = await setup()
         const p = await prisma.product.create({ data: { tenantId: tenant.id, name: "Cable", stockQty: 5 } })
@@ -111,5 +123,68 @@ describe("serial items", () => {
         unwrap(await adjustStock({ productId: p.id, warehouseId: main.id, type: "ADJUSTMENT", quantity: 0 }))
         expect(await stockOf(p.id)).toEqual({ total: 0, byWarehouse: { [main.id]: 0 } })
         expect(failure(await adjustStock({ productId: p.id, warehouseId: main.id, type: "IN", quantity: 0 }))).toMatch(/greater than 0/)
+    })
+
+    it("an invoice sells chosen serials, picks the rest from stock, prints them; cancel, delete and credit notes bring them back", async () => {
+        const { tenant, main } = await setup()
+        const customer = await createCustomer(tenant.id)
+        const item = await createProduct({ type: "PRODUCT", name: "ThinkPad", unit_price: 1000, tracks_serials: true })
+        unwrap(await addItemSerials(item.id!, { warehouseId: main.id, serials: "SN1\nSN2\nSN3\nSN4" }))
+        expect((await getProductsForDocuments()).find((p) => p.id === item.id)?.tracksSerials).toBe(true)
+        const status = async () => Object.fromEntries((await prisma.productSerial.findMany({ where: { productId: item.id! }, select: { serialNumber: true, status: true } })).map((s) => [s.serialNumber, s.status]))
+        const blank = { hsn_sac: "", cgst_percent: 0, sgst_percent: 0, igst_percent: 0, cgst_amount: 0, sgst_amount: 0, igst_amount: 0 }
+        const pay = (qty: number, serials: string[], over: Partial<CreateInvoicePayload> = {}): CreateInvoicePayload => ({
+            invoice_number: `INV-S-${Math.random().toString(36).slice(2, 7)}`, customer_name: "Buyer", customer_email: "", invoice_date: "2026-12-10", valid_until: "", reference: "", status: "SENT",
+            discount: 0, discount_type: "PERCENT", notes: "", terms_and_conditions: "", supplier_gstin: "", customer_gstin: "", supplier_state: "", place_of_supply: "Maharashtra",
+            supply_type: "intra", contact_id: customer.id,
+            line_items: [{ ...blank, product_id: item.id!, product_name: "ThinkPad", description: "", qty, unit_price: 1000, tax_percent: 18, serial_numbers: serials }],
+            ...over,
+        })
+
+        // A draft moves nothing
+        const draft = await createInvoice(pay(2, ["sn3"], { status: "DRAFT" }))
+        expect(draft.error).toBeNull()
+        expect((await stockOf(item.id!)).total).toBe(4)
+
+        // Issued: SN3 as typed (any case) plus SN1 picked from stock, saved on the line and printed
+        const inv = await createInvoice(pay(2, ["sn3"]))
+        expect(inv.error).toBeNull()
+        expect(await status()).toEqual({ SN1: "SOLD", SN2: "AVAILABLE", SN3: "SOLD", SN4: "AVAILABLE" })
+        expect(await stockOf(item.id!)).toEqual({ total: 2, byWarehouse: { [main.id]: 2 } })
+        const view = await getInvoiceById(inv.id!)
+        expect(view?.invoice_line_items?.[0]).toMatchObject({ serial_numbers: ["SN3", "SN1"], description: "S/N: SN1, SN3" })
+
+        // A unit already sold, too many serials, or more than in stock is refused and nothing changes
+        expect((await createInvoice(pay(1, ["SN3"]))).error).toMatch(/SN3 is sold/)
+        expect((await createInvoice(pay(1, ["SN2", "SN4"]))).error).toMatch(/2 serial numbers for a quantity of 1/)
+        expect((await createInvoice(pay(3, []))).error).toMatch(/3 needed, 2 in stock/)
+        expect((await createInvoice(pay(1, ["NOPE"]))).error).toMatch(/NOPE isn't recorded/)
+        expect((await stockOf(item.id!)).total).toBe(2)
+
+        // Editing to other units swaps them; cancelling brings all back; issuing again sells them again
+        const number = view!.invoice_number
+        await updateInvoice({ ...pay(2, ["SN2", "SN3"]), invoice_number: number, id: inv.id! } as never)
+        expect(await status()).toEqual({ SN1: "AVAILABLE", SN2: "SOLD", SN3: "SOLD", SN4: "AVAILABLE" })
+        await updateInvoice({ ...pay(2, ["SN2", "SN3"]), invoice_number: number, id: inv.id!, status: "CANCELLED" } as never)
+        expect((await stockOf(item.id!)).total).toBe(4)
+        await updateInvoice({ ...pay(2, ["SN2", "SN3"]), invoice_number: number, id: inv.id!, status: "SENT" } as never)
+        expect((await stockOf(item.id!)).total).toBe(2)
+
+        // A credit note restocking one unit brings one back as returned; voiding it sells it again
+        const cn = await createCreditNote({ contactId: customer.id, invoiceId: inv.id!, reason: "GOODS_RETURN" as never, items: [{ productId: item.id!, description: "Return", quantity: 1, unitPrice: 1000, taxRate: 0, restockInventory: true, warehouseId: main.id }] })
+        expect(cn.success).toBe(true)
+        expect(await status()).toMatchObject({ SN2: "RETURNED", SN3: "SOLD" })
+        expect((await stockOf(item.id!)).total).toBe(3)
+        // Re-syncing the invoice (a payment, an edit) doesn't sell the returned unit again or pick another
+        await updateInvoice({ ...pay(2, ["SN2", "SN3"]), invoice_number: number, id: inv.id! } as never)
+        expect((await stockOf(item.id!)).total).toBe(3)
+        expect((await voidCreditNote((cn as { data: { id: string } }).data.id)).success).toBe(true)
+        expect(await status()).toMatchObject({ SN2: "SOLD", SN3: "SOLD" })
+        expect((await stockOf(item.id!)).total).toBe(2)
+
+        // Deleting the invoice brings its units back
+        expect((await deleteInvoice(inv.id!)).error).toBeNull()
+        expect(await status()).toEqual({ SN1: "AVAILABLE", SN2: "AVAILABLE", SN3: "AVAILABLE", SN4: "AVAILABLE" })
+        expect((await stockOf(item.id!)).total).toBe(4)
     })
 })

@@ -8,7 +8,7 @@ import type { ActionResult } from "@/lib/action-result"
 import { unwrap } from "@/lib/action-result"
 import { parseSerialList } from "@/lib/serial-list"
 import {
-    addItemSerials, deleteItemSerial, restoreSerials, setSerialsMaintenance, startSerialTracking, stopSerialTracking, transferSerials, writeOffSerials,
+    addItemSerials, deleteItemSerial, keepStockOf, restoreSerials, setSerialsMaintenance, startSerialTracking, stopSerialTracking, transferSerials, writeOffSerials,
     type ItemSerials,
 } from "@/app/actions/serials"
 import { adjustStock } from "@/app/actions/inventory"
@@ -32,6 +32,28 @@ const WRITE_OFF_REASONS = ["Damaged", "Lost", "Used in the business", "Stock cou
  * Stock of one item on its page (SERIAL_ITEMS_PLAN.md Steps 1–2): goods with serial numbers list their
  * units and change stock by serial; other goods adjust by quantity in a warehouse.
  */
+/** A service: not kept in stock until it is turned into goods (Step 3) */
+export function ServiceStock({ productId, name }: { productId: string; name: string }) {
+    const router = useRouter()
+    const [pending, start] = useTransition()
+    return (
+        <section aria-labelledby="item-stock-actions" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-4">
+            <div>
+                <h3 id="item-stock-actions" className="text-base font-semibold">Stock</h3>
+                <p className="text-sm text-muted-foreground">A service isn&apos;t kept in stock. To count it, make it goods: its stock starts at 0 and you can adjust it after.</p>
+            </div>
+            <RequireRole min="USER">
+                <Button size="sm" variant="outline" disabled={pending} onClick={async () => {
+                    if (!(await confirmAction({ title: "Keep stock of this item", description: `${name} becomes goods with 0 in stock. Invoices will take it out of stock from now on.`, confirmLabel: "Keep stock" }))) return
+                    start(async () => {
+                        try { unwrap(await keepStockOf(productId)); toast.success("Now kept in stock"); router.refresh() } catch (e) { toast.error(e instanceof Error ? e.message : "Something went wrong") }
+                    })
+                }}>Keep stock of this item</Button>
+            </RequireRole>
+        </section>
+    )
+}
+
 export function ItemStock({ productId, name, unit, data }: { productId: string; name: string; unit: string; data: ItemSerials }) {
     const router = useRouter()
     const [pending, start] = useTransition()

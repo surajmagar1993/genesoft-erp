@@ -1,4 +1,5 @@
 import type { Contact, Invoice, InvoiceItem, Tenant } from "@prisma/client"
+import { compressSerials } from "@/lib/rental-period"
 import { dueDateFor, parsePaymentTerms, paymentTermsName } from "@/lib/payment-terms"
 import { COMPANY } from "@/lib/constants/company"
 import { getStateNameFromCode } from "@/lib/gst-returns-engine"
@@ -171,7 +172,9 @@ export function mapPrismaInvoiceToDB(inv: InvoiceWithRelations): InvoiceDB & { t
       invoice_id: li.invoiceId,
       product_id: li.productId ?? null,
       product_name: name,
-      description: details,
+      // Units sold by serial print under the line (rental lines already carry theirs)
+      description: li.serialNumbers?.length ? [details, `S/N: ${compressSerials(li.serialNumbers)}`].filter(Boolean).join("\n") : details,
+      serial_numbers: li.serialNumbers ?? [],
       qty: Number(li.quantity),
       unit_price: Number(li.unitPrice),
       discount: Number(li.discount || 0),
