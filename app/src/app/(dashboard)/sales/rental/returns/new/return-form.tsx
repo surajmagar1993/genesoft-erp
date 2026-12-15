@@ -105,7 +105,7 @@ export function ReturnForm({ units, today, currency, locale, presetCustomerId }:
     }
 
     return (
-        <div className="flex-1 space-y-6 p-4 pt-6 sm:p-8" {...trackProps}>
+        <div className="space-y-6" {...trackProps}>
             <div className="flex items-center gap-2">
                 <Button type="button" variant="ghost" size="icon" onClick={() => leave("/sales/rental/on-rent")} aria-label="Back to units on rent"><ArrowLeft className="h-4 w-4" /></Button>
                 <div>

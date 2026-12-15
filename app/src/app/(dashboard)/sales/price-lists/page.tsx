@@ -23,7 +23,7 @@ export default async function PriceListsPage() {
     const { stats, priceLists, products, customers, matrixData } = res.data!
 
     return (
-        <div className="flex-1 space-y-6 p-8 pt-6">
+        <div className="space-y-6">
             <PriceListsClient
                 initialStats={stats}
                 initialPriceLists={priceLists}

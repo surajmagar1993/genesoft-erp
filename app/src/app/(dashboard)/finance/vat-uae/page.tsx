@@ -19,7 +19,7 @@ export default async function UaeVatPage({ searchParams }: Props) {
   const overview = await getUaeVatOverview({ year, quarter })
 
   return (
-    <div className="flex-1 space-y-6 p-8 pt-6">
+    <div className="space-y-6">
       <UaeVatClient initialData={overview} />
     </div>
   )

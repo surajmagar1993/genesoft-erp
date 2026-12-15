@@ -11,7 +11,7 @@ export default async function EwayBillsPage() {
   const overviewData = await getEwayBillsOverview()
 
   return (
-    <div className="flex-1 space-y-6 p-8 pt-6 max-w-7xl mx-auto">
+    <div className="space-y-6 max-w-7xl mx-auto">
       <EwayClient initialData={overviewData} />
     </div>
   )

@@ -168,7 +168,7 @@ export function RentalInvoiceForm({ customers, presetCustomerId, options, nextNu
     )
 
     return (
-        <div className="flex-1 space-y-6 p-4 sm:p-8 pt-6" {...trackProps}>
+        <div className="space-y-6" {...trackProps}>
             <div className="flex flex-wrap items-center gap-3">
                 <Button type="button" variant="ghost" size="icon" onClick={() => leave("/sales/rental")} aria-label="Back to rentals">
                     <ArrowLeft className="h-5 w-5" />

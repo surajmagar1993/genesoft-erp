@@ -17,9 +17,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 
 const STATUS: Record<string, { label: string; tone: string }> = {
     DRAFT: { label: "Not submitted", tone: "text-muted-foreground" },
-    SUBMITTED: { label: "Waiting for approval", tone: "text-amber-700 dark:text-amber-400" },
-    APPROVED: { label: "Approved", tone: "text-emerald-700 dark:text-emerald-400" },
-    REJECTED: { label: "Rejected: change it and submit again", tone: "text-red-700 dark:text-red-400" },
+    SUBMITTED: { label: "Waiting for approval", tone: "text-warning" },
+    APPROVED: { label: "Approved", tone: "text-success" },
+    REJECTED: { label: "Rejected: change it and submit again", tone: "text-danger" },
 }
 const dayLabel = (iso: string) => new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`))
 const shift = (iso: string, days: number) => { const d = new Date(`${iso}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10) }
@@ -44,30 +44,30 @@ export function TimesheetWeekView({ data }: { data: TimesheetWeek }) {
                     <div className="grid gap-1">
                         <Label htmlFor="ts-employee">Person</Label>
                         <Select value={data.employeeId ?? ""} onValueChange={(v) => router.push(href(data.weekStart, v))}>
-                            <SelectTrigger id="ts-employee" className="h-9 w-56"><SelectValue placeholder="Choose a person">{data.employees.find((e) => e.id === data.employeeId)?.name}</SelectValue></SelectTrigger>
+                            <SelectTrigger id="ts-employee" className="w-56"><SelectValue placeholder="Choose a person">{data.employees.find((e) => e.id === data.employeeId)?.name}</SelectValue></SelectTrigger>
                             <SelectContent>{data.employees.map((e) => <SelectItem key={e.id} value={e.id}>{e.name}</SelectItem>)}</SelectContent>
                         </Select>
                     </div>
                     <nav aria-label="Week" className="flex items-center gap-1">
-                        <Button asChild size="icon" variant="outline" className="h-9 w-9"><Link href={href(shift(data.weekStart, -7))} aria-label="Previous week"><ChevronLeft className="h-4 w-4" aria-hidden="true" /></Link></Button>
+                        <Button asChild size="icon" variant="outline"><Link href={href(shift(data.weekStart, -7))} aria-label="Previous week"><ChevronLeft className="h-4 w-4" aria-hidden="true" /></Link></Button>
                         <span className="min-w-44 px-2 text-center text-sm font-medium">{dayLabel(days[0])} – {dayLabel(days[6])}</span>
-                        <Button asChild size="icon" variant="outline" className="h-9 w-9"><Link href={href(shift(data.weekStart, 7))} aria-label="Next week"><ChevronRight className="h-4 w-4" aria-hidden="true" /></Link></Button>
+                        <Button asChild size="icon" variant="outline"><Link href={href(shift(data.weekStart, 7))} aria-label="Next week"><ChevronRight className="h-4 w-4" aria-hidden="true" /></Link></Button>
                     </nav>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                     <span className={`text-sm font-medium ${status.tone}`}>{status.label}</span>
-                    <Button asChild size="sm" variant="outline" className="h-9"><Link href="/projects"><Clock className="mr-1.5 h-4 w-4" aria-hidden="true" /> Log time</Link></Button>
+                    <Button asChild variant="outline"><Link href="/projects"><Clock className="mr-1.5 h-4 w-4" aria-hidden="true" /> Log time</Link></Button>
                     {data.employeeId && (data.status === "DRAFT" || data.status === "REJECTED") && (
-                        <Button size="sm" className="h-9" disabled={busy || !data.entries.length} onClick={() => run(async () => {
+                        <Button disabled={busy || !data.entries.length} onClick={() => run(async () => {
                             const { status: s } = unwrap(await submitTimesheet(data.employeeId!, data.weekStart))
                             return s === "APPROVED" ? "Submitted: no approval needed, it's approved" : "Submitted for approval"
                         })}>Submit week</Button>
                     )}
                     {data.timesheetId && data.status === "SUBMITTED" && (
-                        <Button size="sm" variant="outline" className="h-9" disabled={busy} onClick={() => run(async () => { unwrap(await reopenTimesheet(data.timesheetId!)); return "Withdrawn: you can change it now" })}>Withdraw</Button>
+                        <Button variant="outline" disabled={busy} onClick={() => run(async () => { unwrap(await reopenTimesheet(data.timesheetId!)); return "Withdrawn: you can change it now" })}>Withdraw</Button>
                     )}
                     {data.timesheetId && data.status === "APPROVED" && (
-                        <Button size="sm" variant="outline" className="h-9" disabled={busy} onClick={async () => {
+                        <Button variant="outline" disabled={busy} onClick={async () => {
                             if (!(await confirmAction({ title: "Reopen this approved week?", description: data.approvalOn ? "It will need approving again before its hours can be invoiced." : "Its hours can be changed again." }))) return
                             run(async () => { unwrap(await reopenTimesheet(data.timesheetId!)); return "Reopened" })
                         }}>Reopen</Button>

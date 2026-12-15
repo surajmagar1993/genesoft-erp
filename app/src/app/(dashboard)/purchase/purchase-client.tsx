@@ -364,7 +364,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
     }
 
     return (
-        <div className="flex-1 space-y-6 p-3 sm:p-4 md:p-6">
+        <div className="space-y-6">
             {/* Page Header */}
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div>

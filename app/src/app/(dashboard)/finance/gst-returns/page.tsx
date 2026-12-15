@@ -19,7 +19,7 @@ export default async function GstReturnsPage({ searchParams }: Props) {
   const overview = await getGstReturnsOverview({ year, month })
 
   return (
-    <div className="flex-1 space-y-6 p-8 pt-6">
+    <div className="space-y-6">
       <GstReturnsClient initialData={overview} />
     </div>
   )

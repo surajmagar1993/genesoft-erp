@@ -250,13 +250,13 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
             case "PLANNING":
                 return <Badge variant="outline">Planning</Badge>
             case "IN_PROGRESS":
-                return <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800">In progress</Badge>
+                return <Badge variant="outline" className="bg-warning-tint text-warning border-warning/30">In progress</Badge>
             case "ON_HOLD":
-                return <Badge variant="outline" className="bg-zinc-100 text-zinc-700 border-zinc-300 dark:bg-zinc-800 dark:text-zinc-300">On hold</Badge>
+                return <Badge variant="outline" className="bg-muted text-foreground border-border ">On hold</Badge>
             case "COMPLETED":
-                return <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">Completed</Badge>
+                return <Badge variant="outline" className="bg-success-tint text-success border-success/30">Completed</Badge>
             case "CANCELLED":
-                return <Badge variant="outline" className="bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800">Cancelled</Badge>
+                return <Badge variant="outline" className="bg-danger-tint text-danger border-danger/30 ">Cancelled</Badge>
         }
     }
 
@@ -265,11 +265,11 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
             case "URGENT":
                 return <Badge variant="destructive" className="font-semibold text-xs">Urgent</Badge>
             case "HIGH":
-                return <Badge variant="outline" className="bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/40 dark:text-orange-400 text-xs font-semibold">High</Badge>
+                return <Badge variant="outline" className="bg-warning-tint text-warning border-warning/30 text-xs font-semibold">High</Badge>
             case "MEDIUM":
                 return <Badge variant="outline" className="text-xs">Medium</Badge>
             case "LOW":
-                return <Badge variant="outline" className="bg-zinc-100 text-zinc-600 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 text-xs">Low</Badge>
+                return <Badge variant="outline" className="bg-muted text-muted-foreground border-border text-xs">Low</Badge>
         }
     }
 
@@ -326,7 +326,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
         startTransition(async () => {
             const res = await updateProjectTaskStatus(taskId, newStatus)
             if (res.success) {
-                toast.success(`Task moved to ${newStatus.replace("_", " ")}`)
+                toast.success(`Task moved to ${TASK_STATUS_LABELS[newStatus] ?? newStatus}`)
                 router.refresh()
             } else {
                 toast.error(res.error || "Failed to update task status")
@@ -544,7 +544,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
     }
 
     return (
-        <div className="flex-1 space-y-6 p-6">
+        <div className="space-y-6">
             {/* Page Header */}
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div>
@@ -590,8 +590,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
 
                     <Button
                         variant="outline"
-                        size="sm"
-                        className="h-9"
+
                         onClick={() => setIsLogTimeOpen(true)}
                     >
                         <Clock className="h-4 w-4 mr-1.5" />
@@ -600,8 +599,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
 
                     <Button
                         variant="outline"
-                        size="sm"
-                        className="h-9"
+
                         onClick={() => setIsCreateTaskOpen(true)}
                     >
                         <Plus className="h-4 w-4 mr-1.5" />
@@ -609,8 +607,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                     </Button>
 
                     <Button
-                        size="sm"
-                        className="h-9"
+
                         asChild
                     >
                         <Link href="/projects/new">
@@ -698,7 +695,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
 
             {/* Navigation Tabs */}
             <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-                <TabsList className="bg-muted/60 p-1">
+                <TabsList>
                     <TabsTrigger value="kanban" className="flex items-center gap-1.5">
                         <FolderKanban className="h-4 w-4" />
                         Board
@@ -737,12 +734,12 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                     placeholder="Filter tasks or assignees..."
                                     value={taskSearch}
                                     onChange={(e) => setTaskSearch(e.target.value)}
-                                    className="pl-9 h-9"
+                                    className="pl-9"
                                 />
                             </div>
 
                             <Select value={taskPriorityFilter} onValueChange={setTaskPriorityFilter}>
-                                <SelectTrigger aria-label="Priority" className="w-36 h-9">
+                                <SelectTrigger aria-label="Priority" className="w-36">
                                     <SelectValue placeholder="Priority">{PRIORITY_FILTER_LABELS[taskPriorityFilter]}</SelectValue>
                                 </SelectTrigger>
                                 <SelectContent>
@@ -770,11 +767,11 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                         {(["BACKLOG", "TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"] as ProjectTaskStatus[]).map((colKey) => {
                             const tasksInCol = kanbanColumns[colKey] || []
                             const colTitles: Record<ProjectTaskStatus, { title: string; color: string; border: string }> = {
-                                BACKLOG: { title: "Backlog", color: "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300", border: "border-zinc-200 dark:border-zinc-800" },
+                                BACKLOG: { title: "Backlog", color: "bg-muted text-foreground", border: "border-border" },
                                 TODO: { title: "To do", color: "", border: "" },
-                                IN_PROGRESS: { title: "In progress", color: "bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300", border: "border-amber-200 dark:border-amber-900" },
+                                IN_PROGRESS: { title: "In progress", color: "bg-warning-tint text-warning ", border: "border-warning/30" },
                                 IN_REVIEW: { title: "In review", color: "", border: "" },
-                                DONE: { title: "Done", color: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300", border: "border-emerald-200 dark:border-emerald-900" },
+                                DONE: { title: "Done", color: "bg-success-tint text-success ", border: "border-success/30" },
                             }
 
                             const meta = colTitles[colKey]
@@ -806,11 +803,11 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                     <div className="flex-1 space-y-2.5 overflow-y-auto max-h-[600px] pr-1">
                                         {tasksInCol.length === 0 ? (
                                             <div className="flex flex-col items-center justify-center h-36 border border-dashed rounded-md text-xs text-muted-foreground p-3 text-center">
-                                                <span>No tasks in {meta.title.toLowerCase()}</span>
+                                                <span>No tasks</span>
                                             </div>
                                         ) : (
                                             tasksInCol.map((task) => (
-                                                <Card key={task.id} className="p-3 shadow-xs hover:border-primary/50 transition group">
+                                                <Card key={task.id} className="p-3 shadow-xs transition group">
                                                     <div className="flex items-start justify-between gap-1.5 mb-1.5">
                                                         <span className="font-mono text-xs font-semibold text-primary">
                                                             {task.taskCode}
@@ -912,12 +909,12 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                     placeholder="Search project code, name, client..."
                                     value={projectSearch}
                                     onChange={(e) => setProjectSearch(e.target.value)}
-                                    className="pl-9 h-9"
+                                    className="pl-9"
                                 />
                             </div>
 
                             <Select value={statusFilter} onValueChange={setStatusFilter}>
-                                <SelectTrigger aria-label="Filter by status" className="w-36 h-9">
+                                <SelectTrigger aria-label="Filter by status" className="w-36">
                                     <SelectValue placeholder="All status" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -932,8 +929,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                         </div>
 
                         <Button
-                            size="sm"
-                            className="h-9"
+
                             asChild
                         >
                             <Link href="/projects/new">
@@ -1011,7 +1007,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                                 <RequireRole min="MANAGER"><Button
                                                     variant="ghost"
                                                     size="sm"
-                                                    className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
+                                                    className="w-8 p-0 text-muted-foreground hover:text-destructive"
                                                     onClick={() => handleDeleteProject(p.id)}
                                                  aria-label="Delete">
                                                     <Trash2 className="h-4 w-4" />
@@ -1037,8 +1033,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                             </p>
                         </div>
                         <Button
-                            size="sm"
-                            className="h-9"
+
                             onClick={() => setIsCreateMilestoneOpen(true)}
                         >
                             <Plus className="h-4 w-4 mr-1.5" />
@@ -1063,7 +1058,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                             </div>
                         ) : (
                             scopedMilestones.map((m) => (
-                                <Card key={m.id} className="p-4 shadow-sm hover:border-primary/50 transition flex flex-col justify-between">
+                                <Card key={m.id} className="p-4 shadow-sm transition flex flex-col justify-between">
                                     <div>
                                         <div className="flex items-start justify-between gap-2 mb-2">
                                             <h4 className="font-semibold text-sm text-foreground">{m.title}</h4>
@@ -1071,13 +1066,13 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                                 variant="outline"
                                                 className={
                                                     m.status === "COMPLETED"
-                                                        ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400"
+                                                        ? "bg-success-tint text-success border-success/30"
                                                         : m.status === "IN_PROGRESS"
-                                                            ? "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400"
-                                                            : "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                                                            ? "bg-warning-tint text-warning border-warning/30"
+                                                            : "bg-muted text-foreground"
                                                 }
                                             >
-                                                {m.status.replace("_", " ")}
+                                                {m.status.charAt(0) + m.status.slice(1).toLowerCase().replace("_", " ")}
                                             </Badge>
                                         </div>
 
@@ -1104,7 +1099,6 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                         <Button
                                             variant="outline"
                                             size="sm"
-                                            className="h-8 text-xs"
                                             onClick={() => handleMilestoneStatusToggle(m)}
                                         >
                                             <Check className="h-3.5 w-3.5 mr-1" />
@@ -1114,7 +1108,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                         <RequireRole min="MANAGER"><Button
                                             variant="ghost"
                                             size="sm"
-                                            className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
+                                            className="w-8 p-0 text-muted-foreground hover:text-destructive"
                                             onClick={() => handleDeleteMilestone(m.id)}
                                          aria-label="Delete">
                                             <Trash2 className="h-4 w-4" />
@@ -1138,8 +1132,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                             </p>
                         </div>
                         <Button
-                            size="sm"
-                            className="h-9"
+
                             onClick={() => setIsAddMemberOpen(true)}
                         >
                             <Plus className="h-4 w-4 mr-1.5" />
@@ -1195,7 +1188,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                                 <RequireRole min="MANAGER"><Button
                                                     variant="ghost"
                                                     size="sm"
-                                                    className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
+                                                    className="w-8 p-0 text-muted-foreground hover:text-destructive"
                                                     onClick={() => handleRemoveMember(m.id)}
                                                  aria-label="Delete">
                                                     <Trash2 className="h-4 w-4" />
@@ -1221,17 +1214,16 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                             </p>
                         </div>
                         <div className="flex flex-wrap gap-2">
-                            <Button asChild size="sm" variant="outline" className="h-9">
+                            <Button asChild variant="outline">
                                 <Link href="/projects/timesheets">Weekly timesheet</Link>
                             </Button>
                             {currentProject && (
-                                <Button size="sm" variant="outline" className="h-9" onClick={() => setIsBillOpen(true)}>
+                                <Button variant="outline" onClick={() => setIsBillOpen(true)}>
                                     Create invoice
                                 </Button>
                             )}
                             <Button
-                                size="sm"
-                                className="h-9"
+
                                 onClick={() => setIsLogTimeOpen(true)}
                             >
                                 <Clock className="h-4 w-4 mr-1.5" />
@@ -1358,11 +1350,11 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                             </TableCell>
                                             <TableCell>
                                                 {te.isBillable ? (
-                                                    <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 text-xs">
+                                                    <Badge variant="outline" className="bg-success-tint text-success border-success/30 text-xs">
                                                         Billable
                                                     </Badge>
                                                 ) : (
-                                                    <Badge variant="outline" className="bg-zinc-100 text-zinc-600 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 text-xs">
+                                                    <Badge variant="outline" className="bg-muted text-muted-foreground border-border text-xs">
                                                         Non-billable
                                                     </Badge>
                                                 )}
@@ -1371,7 +1363,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                                 <Button
                                                     variant="ghost"
                                                     size="sm"
-                                                    className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
+                                                    className="w-7 p-0 text-muted-foreground hover:text-destructive"
                                                     onClick={() => handleDeleteTime(te.id)}
                                                  aria-label="Delete">
                                                     <Trash2 className="h-3.5 w-3.5" />
@@ -1819,7 +1811,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                 id="is-billable"
                                 checked={newTimeLog.isBillable}
                                 onChange={(e) => setNewTimeLog(t => ({ ...t, isBillable: e.target.checked }))}
-                                className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                                className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
                             />
                             <Label htmlFor="is-billable" className="text-xs font-normal cursor-pointer">
                                 Mark as Billable to Client

@@ -15,7 +15,7 @@ export default async function RecurringInvoicesPage({
     const overview = await getRecurringInvoicesOverview(status)
 
     return (
-        <div className="flex-1 space-y-6 p-8 pt-6">
+        <div className="space-y-6">
             <RecurringInvoicesClient initialData={overview} />
         </div>
     )

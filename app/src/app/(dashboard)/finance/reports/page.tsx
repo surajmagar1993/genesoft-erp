@@ -40,7 +40,7 @@ export default async function ReportsPage({ searchParams }: Props) {
   ])
 
   return (
-    <div className="flex-1 space-y-6 p-8 pt-6">
+    <div className="space-y-6">
       <ReportsClient
         pnl={pnl}
         monthly={monthly}

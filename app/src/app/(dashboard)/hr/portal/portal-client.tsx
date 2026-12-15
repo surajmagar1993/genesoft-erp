@@ -213,7 +213,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
     const isClockedOutToday = Boolean(todayAttendance?.checkOut)
 
     return (
-        <div className="space-y-6 p-6 max-w-7xl mx-auto">
+        <div className="space-y-6">
             {/* Top Employee Profile Hero Header */}
             <div className="rounded-xl border bg-card text-foreground p-6">
 
