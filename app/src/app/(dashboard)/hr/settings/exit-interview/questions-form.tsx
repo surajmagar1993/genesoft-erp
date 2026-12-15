@@ -35,7 +35,7 @@ export function ExitQuestionsForm({ initial }: { initial: string[] }) {
                         <Label htmlFor={`q-${i}`} className="text-xs">Question {i + 1}</Label>
                         <Input id={`q-${i}`} value={q} maxLength={300} onChange={(e) => setRows((r) => r.map((x, j) => (j === i ? e.target.value : x)))} placeholder="Write the question" />
                     </div>
-                    <Button type="button" size="icon" variant="ghost" className="h-9 w-9" onClick={() => setRows((r) => (r.length === 1 ? [""] : r.filter((_, j) => j !== i)))} aria-label={`Remove question ${i + 1}`}><X className="h-4 w-4" /></Button>
+                    <Button type="button" size="icon" variant="ghost" onClick={() => setRows((r) => (r.length === 1 ? [""] : r.filter((_, j) => j !== i)))} aria-label={`Remove question ${i + 1}`}><X className="h-4 w-4" /></Button>
                 </div>
             ))}
             <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">

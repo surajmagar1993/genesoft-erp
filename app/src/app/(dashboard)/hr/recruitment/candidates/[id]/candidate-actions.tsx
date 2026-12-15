@@ -113,7 +113,7 @@ export function RecordInterview({ id, round }: { id: string; round: string }) {
     const { pending, run } = useRun()
     const [open, setOpen] = useState(false)
     const [f, setF] = useState({ status: "COMPLETED", rating: "", feedback: "", recommendation: "HIRE" })
-    if (!open) return <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setOpen(true)} aria-label={`Record how ${round} went`}>Record outcome</Button>
+    if (!open) return <Button size="sm" variant="outline" onClick={() => setOpen(true)} aria-label={`Record how ${round} went`}>Record outcome</Button>
     const done = f.status === "COMPLETED"
     return (
         <form className="space-y-2 rounded-md border p-3" aria-label={`Outcome of ${round}`} onSubmit={(e) => {

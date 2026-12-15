@@ -61,7 +61,7 @@ export function EmployeeLettersCard({ employeeId, candidateId, manager = false, 
                             <Link href={`/hr/portal/letters/${r.id}`} className="min-w-0 flex-1 truncate font-medium text-primary underline-offset-4 hover:underline">{r.title}</Link>
                             <span className="text-xs text-muted-foreground tabular-nums">{date(r.letterDate)}</span>
                             {manager && (
-                                <Button size="icon" variant="ghost" className="h-8 w-8" disabled={busy} onClick={() => remove(r)} aria-label={`Delete ${r.title} of ${date(r.letterDate)}`}>
+                                <Button size="icon-sm" variant="ghost" disabled={busy} onClick={() => remove(r)} aria-label={`Delete ${r.title} of ${date(r.letterDate)}`}>
                                     <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
                                 </Button>
                             )}

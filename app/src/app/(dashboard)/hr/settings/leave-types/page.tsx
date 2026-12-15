@@ -62,7 +62,7 @@ export default async function LeaveTypesPage() {
                                     {policies && <TableCell className="text-right tabular-nums">{t.isPaid ? `${t.yearlyDays}${t.accrual === "MONTHLY" ? " (monthly)" : ""}` : "—"}</TableCell>}
                                     {policies && <TableCell className="text-right tabular-nums">{t.isPaid && t.carryForwardDays ? t.carryForwardDays : "—"}</TableCell>}
                                     <TableCell>{t.allowHalfDay ? "Allowed" : "No"}</TableCell>
-                                    <TableCell className={t.isActive ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"}>{t.isActive ? "Active" : "Off"}</TableCell>
+                                    <TableCell className={t.isActive ? "text-success" : "text-muted-foreground"}>{t.isActive ? "Active" : "Off"}</TableCell>
                                     <TableCell className="text-right tabular-nums">{t.used}</TableCell>
                                 </TableRow>
                             ))}

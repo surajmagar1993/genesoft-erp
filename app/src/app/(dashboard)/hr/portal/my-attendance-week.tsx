@@ -46,9 +46,9 @@ export function MyAttendanceWeek({ employeeId, refreshKey }: { employeeId: strin
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 id="my-week-h" className="text-base font-semibold">My week{week.shift && <span className="ml-2 text-xs font-normal text-muted-foreground">{week.shift.name} shift, {week.shift.startTime}–{week.shift.endTime}</span>}</h3>
                 <nav aria-label="Week" className="flex items-center gap-1 text-sm">
-                    <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Previous week" onClick={() => setStart(shift(week.from, -7))}><ChevronLeft className="h-4 w-4" /></Button>
+                    <Button variant="ghost" size="icon-sm" aria-label="Previous week" onClick={() => setStart(shift(week.from, -7))}><ChevronLeft className="h-4 w-4" /></Button>
                     <span className="font-medium tabular-nums">{formatDocDate(week.from)} – {formatDocDate(week.to)}</span>
-                    <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Next week" onClick={() => setStart(shift(week.from, 7))}><ChevronRight className="h-4 w-4" /></Button>
+                    <Button variant="ghost" size="icon-sm" aria-label="Next week" onClick={() => setStart(shift(week.from, 7))}><ChevronRight className="h-4 w-4" /></Button>
                 </nav>
             </div>
             <AttendanceWeekView
@@ -56,7 +56,7 @@ export function MyAttendanceWeek({ employeeId, refreshKey }: { employeeId: strin
                 summary={week.summary}
                 today={week.today}
                 action={(d) => d.date <= week.today && d.kind !== "LEAVE" ? (
-                    <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" aria-label={`Fix ${formatDocDate(d.date)}`} onClick={() => setFix({ date: d.date, checkIn: d.checkIn ?? "", checkOut: d.checkOut ?? "", reason: "" })}>Fix</Button>
+                    <Button variant="ghost" size="sm" className="px-2" aria-label={`Fix ${formatDocDate(d.date)}`} onClick={() => setFix({ date: d.date, checkIn: d.checkIn ?? "", checkOut: d.checkOut ?? "", reason: "" })}>Fix</Button>
                 ) : null}
             />
             {fix && (
@@ -80,15 +80,15 @@ export function MyAttendanceWeek({ employeeId, refreshKey }: { employeeId: strin
                     <div className="flex flex-wrap items-end gap-2">
                         <div className="space-y-1">
                             <Label htmlFor="fx-in" className="text-xs">Check-in</Label>
-                            <Input id="fx-in" type="time" value={fix.checkIn} onChange={(e) => setFix({ ...fix, checkIn: e.target.value })} className="h-9 w-32" />
+                            <Input id="fx-in" type="time" value={fix.checkIn} onChange={(e) => setFix({ ...fix, checkIn: e.target.value })} className="w-32" />
                         </div>
                         <div className="space-y-1">
                             <Label htmlFor="fx-out" className="text-xs">Check-out</Label>
-                            <Input id="fx-out" type="time" value={fix.checkOut} onChange={(e) => setFix({ ...fix, checkOut: e.target.value })} className="h-9 w-32" />
+                            <Input id="fx-out" type="time" value={fix.checkOut} onChange={(e) => setFix({ ...fix, checkOut: e.target.value })} className="w-32" />
                         </div>
                         <div className="min-w-48 flex-1 space-y-1">
                             <Label htmlFor="fx-why" className="text-xs">What happened</Label>
-                            <Input id="fx-why" required maxLength={200} value={fix.reason} onChange={(e) => setFix({ ...fix, reason: e.target.value })} className="h-9" placeholder="Say what happened" />
+                            <Input id="fx-why" required maxLength={200} value={fix.reason} onChange={(e) => setFix({ ...fix, reason: e.target.value })} placeholder="Say what happened" />
                         </div>
                     </div>
                     <div className="flex justify-end gap-2">

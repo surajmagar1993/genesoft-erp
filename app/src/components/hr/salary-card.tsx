@@ -110,7 +110,7 @@ export function SalaryCard({ employeeId, revisionLetterTemplateId }: { employeeI
                             {r.upcoming && <span className="rounded border px-1.5 py-0.5 text-xs">Upcoming</span>}
                             <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{r.reason}</span>
                             {data.rows.length > 1 && (
-                                <Button size="icon" variant="ghost" className="h-8 w-8" disabled={busy} onClick={() => remove(r)} aria-label={`Delete the salary from ${date(r.effectiveDate)}`}>
+                                <Button size="icon-sm" variant="ghost" disabled={busy} onClick={() => remove(r)} aria-label={`Delete the salary from ${date(r.effectiveDate)}`}>
                                     <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
                                 </Button>
                             )}

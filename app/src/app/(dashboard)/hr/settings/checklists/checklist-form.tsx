@@ -104,9 +104,9 @@ export function ChecklistForm({ template }: { template: ChecklistTemplateRow | n
                             <Input id={`d-${r.key}`} type="number" min={0} max={365} step={1} value={r.dueDays} onChange={(e) => set(r.key, { dueDays: e.target.value })} />
                         </div>
                         <div className="flex gap-1">
-                            <Button type="button" size="icon" variant="ghost" className="h-9 w-9" disabled={i === 0} onClick={() => move(i, -1)} aria-label={`Move task ${i + 1} up`}><ArrowUp className="h-4 w-4" /></Button>
-                            <Button type="button" size="icon" variant="ghost" className="h-9 w-9" disabled={i === rows.length - 1} onClick={() => move(i, 1)} aria-label={`Move task ${i + 1} down`}><ArrowDown className="h-4 w-4" /></Button>
-                            <Button type="button" size="icon" variant="ghost" className="h-9 w-9" disabled={rows.length === 1} onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))} aria-label={`Remove task ${i + 1}`}><X className="h-4 w-4" /></Button>
+                            <Button type="button" size="icon" variant="ghost" disabled={i === 0} onClick={() => move(i, -1)} aria-label={`Move task ${i + 1} up`}><ArrowUp className="h-4 w-4" /></Button>
+                            <Button type="button" size="icon" variant="ghost" disabled={i === rows.length - 1} onClick={() => move(i, 1)} aria-label={`Move task ${i + 1} down`}><ArrowDown className="h-4 w-4" /></Button>
+                            <Button type="button" size="icon" variant="ghost" disabled={rows.length === 1} onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))} aria-label={`Remove task ${i + 1}`}><X className="h-4 w-4" /></Button>
                         </div>
                     </div>
                 ))}

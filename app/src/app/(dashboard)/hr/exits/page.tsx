@@ -36,7 +36,7 @@ export default async function ExitsPage() {
                                     <TableCell className="tabular-nums">{date(r.lastWorkingDay)}</TableCell>
                                     <TableCell className="text-right tabular-nums">{r.tasksTotal === null ? "—" : `${r.tasksDone} of ${r.tasksTotal}`}</TableCell>
                                     <TableCell>{r.interviewed ? "Done" : "—"}</TableCell>
-                                    <TableCell>{r.status === "COMPLETED" ? <span className="text-emerald-700 dark:text-emerald-400">Completed</span> : r.lastWorkingDay < res.data.today ? <span className="font-medium text-destructive">Last day passed</span> : "In progress"}</TableCell>
+                                    <TableCell>{r.status === "COMPLETED" ? <span className="text-success">Completed</span> : r.lastWorkingDay < res.data.today ? <span className="font-medium text-destructive">Last day passed</span> : "In progress"}</TableCell>
                                 </TableRow>
                             ))}
                         </TableBody>

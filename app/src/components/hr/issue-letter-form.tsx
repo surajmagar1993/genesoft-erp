@@ -90,7 +90,7 @@ export function IssueLetterForm({ to, templates, initialTemplate, requestId = nu
             </form>
             <section aria-labelledby="letter-preview" className="space-y-2 rounded-lg border bg-card p-4">
                 <h2 id="letter-preview" className="text-sm font-semibold">Preview</h2>
-                <div className="rounded-md border bg-white p-6 text-black"><LetterBody text={text} /></div>
+                <div className="rounded-md border bg-card p-6 text-foreground"><LetterBody text={text} /></div>
             </section>
         </div>
     )

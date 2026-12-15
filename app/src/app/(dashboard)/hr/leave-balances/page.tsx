@@ -41,7 +41,7 @@ export default async function LeaveBalancesPage({ searchParams }: { searchParams
                                     {r.balances.map((b) => (
                                         <TableCell key={b.leaveTypeId} className="text-right tabular-nums">
                                             {b.available === null ? <span className="text-muted-foreground">{b.used ? `${b.used} taken` : "—"}</span> : <><span className="font-medium">{b.available}</span><span className="text-muted-foreground"> / {b.total}</span></>}
-                                            {b.pending > 0 && <span className="block text-xs text-amber-700 dark:text-amber-400">{b.pending} waiting</span>}
+                                            {b.pending > 0 && <span className="block text-xs text-warning">{b.pending} waiting</span>}
                                         </TableCell>
                                     ))}
                                 </TableRow>

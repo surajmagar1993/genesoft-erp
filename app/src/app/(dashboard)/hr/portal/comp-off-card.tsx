@@ -41,11 +41,11 @@ export function CompOffCard({ employeeId, requests, onChanged }: { employeeId: s
             >
                 <div className="space-y-1">
                     <Label htmlFor="co-date" className="text-xs">Day worked</Label>
-                    <Input id="co-date" type="date" required value={f.workedOn} onChange={(e) => setF({ ...f, workedOn: e.target.value })} className="h-9 w-40 text-xs" />
+                    <Input id="co-date" type="date" required value={f.workedOn} onChange={(e) => setF({ ...f, workedOn: e.target.value })} className="w-40" />
                 </div>
                 <div className="min-w-48 flex-1 space-y-1">
                     <Label htmlFor="co-reason" className="text-xs">What you worked on</Label>
-                    <Input id="co-reason" required maxLength={200} value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} className="h-9 text-xs" placeholder="Briefly, what the work was" />
+                    <Input id="co-reason" required maxLength={200} value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} placeholder="Briefly, what the work was" />
                 </div>
                 <label className="flex h-9 items-center gap-2 text-xs">
                     <input type="checkbox" className="h-4 w-4 accent-primary" checked={f.halfDay} onChange={(e) => setF({ ...f, halfDay: e.target.checked })} />
@@ -59,9 +59,9 @@ export function CompOffCard({ employeeId, requests, onChanged }: { employeeId: s
                         <li key={r.id} className="flex flex-wrap justify-between gap-2 py-2">
                             <span>{formatDocDate(r.workedOn)} · {r.days} day{r.days === 1 ? "" : "s"} · <span className="text-muted-foreground">{r.reason}</span></span>
                             <span className="flex items-center gap-2">
-                                <span className={r.status === "APPROVED" ? "text-emerald-700 dark:text-emerald-400" : r.status === "PENDING" ? "text-amber-700 dark:text-amber-400" : "text-muted-foreground"}>{LABEL[r.status] ?? r.status}</span>
+                                <span className={r.status === "APPROVED" ? "text-success" : r.status === "PENDING" ? "text-warning" : "text-muted-foreground"}>{LABEL[r.status] ?? r.status}</span>
                                 {r.status === "PENDING" && (
-                                    <Button type="button" size="sm" variant="ghost" className="h-7 px-2 text-xs" disabled={pending} aria-label={`Cancel the comp-off request for ${formatDocDate(r.workedOn)}`} onClick={() => start(async () => {
+                                    <Button type="button" size="sm" variant="ghost" className="px-2" disabled={pending} aria-label={`Cancel the comp-off request for ${formatDocDate(r.workedOn)}`} onClick={() => start(async () => {
                                         try {
                                             unwrap(await cancelCompOff(r.id))
                                             toast.success("Request cancelled")

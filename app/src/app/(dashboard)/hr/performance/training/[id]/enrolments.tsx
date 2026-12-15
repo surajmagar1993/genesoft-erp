@@ -24,11 +24,11 @@ function Row({ e, canEdit }: { e: E; canEdit: boolean }) {
             {canEdit ? (
                 <span className="flex flex-wrap items-center gap-2">
                     <Select value={status} onValueChange={setStatus}>
-                        <SelectTrigger className="h-8 w-36" aria-label={`Status for ${e.employee}`}><SelectValue /></SelectTrigger>
+                        <SelectTrigger size="sm" className="w-36" aria-label={`Status for ${e.employee}`}><SelectValue /></SelectTrigger>
                         <SelectContent>{Object.entries(ENROLMENT_LABEL).map(([k, l]) => <SelectItem key={k} value={k}>{l}</SelectItem>)}</SelectContent>
                     </Select>
                     <Input type="number" min={0} max={100} step={0.5} value={score} onChange={(ev) => setScore(ev.target.value)} className="h-8 w-24" aria-label={`Score for ${e.employee} (0–100)`} placeholder="Score" />
-                    <Button size="sm" variant="outline" className="h-8" disabled={pending} onClick={() => start(async () => {
+                    <Button size="sm" variant="outline" disabled={pending} onClick={() => start(async () => {
                         try {
                             unwrap(await setEnrollment(e.id, { status: status as never, score: score === "" ? null : Number(score) }))
                             toast.success("Saved")

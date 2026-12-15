@@ -8,7 +8,7 @@ import { DecideButtons } from "./decide-buttons"
 export const dynamic = "force-dynamic"
 export const metadata = { title: "Comp-off | Genesoft ERP" }
 
-const TONE: Record<string, string> = { PENDING: "text-amber-700 dark:text-amber-400", APPROVED: "text-emerald-700 dark:text-emerald-400", REJECTED: "text-muted-foreground" }
+const TONE: Record<string, string> = { PENDING: "text-warning", APPROVED: "text-success", REJECTED: "text-muted-foreground" }
 const LABEL: Record<string, string> = { PENDING: "Waiting", APPROVED: "Approved", REJECTED: "Rejected", CANCELLED: "Cancelled" }
 
 /** Comp-off requests (weekends and holidays worked); managers approve them into the comp-off leave type */

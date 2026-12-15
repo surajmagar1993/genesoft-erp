@@ -21,7 +21,7 @@ export default async function HeadcountPage({ searchParams }: { searchParams: Pr
             title="Headcount"
             description={`People employed on ${asOf}, by ${by}.`}
             filters={<ReportFilters><DateFilter name="asOf" label="As of" value={asOf} /><SelectFilter name="by" label="Group by" value={by} options={[{ value: "department", label: "Department" }, { value: "designation", label: "Designation" }]} /></ReportFilters>}
-            note={h.unknownExit > 0 ? <p role="status" className="text-sm text-amber-800 dark:text-amber-300">{h.unknownExit} {h.unknownExit > 1 ? "people" : "person"} who left before last working days were recorded {h.unknownExit > 1 ? "are" : "is"} not counted.</p> : null}
+            note={h.unknownExit > 0 ? <p role="status" className="text-sm text-warning">{h.unknownExit} {h.unknownExit > 1 ? "people" : "person"} who left before last working days were recorded {h.unknownExit > 1 ? "are" : "is"} not counted.</p> : null}
             columns={[{ key: "name", label: by === "designation" ? "Designation" : "Department" }, { key: "count", label: "People", kind: "number" }]}
             rows={rows.map((r) => ({ ...r }))}
             totals={{ name: "Total", count: h.total }}

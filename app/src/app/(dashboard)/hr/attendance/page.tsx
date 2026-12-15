@@ -9,11 +9,11 @@ export const dynamic = "force-dynamic"
 export const metadata = { title: "Attendance | Genesoft ERP" }
 
 const STATE: Record<TodayState, { label: string; tone: string }> = {
-    IN: { label: "In", tone: "text-emerald-700 dark:text-emerald-400" },
-    ON_BREAK: { label: "On a break", tone: "text-amber-700 dark:text-amber-400" },
+    IN: { label: "In", tone: "text-success" },
+    ON_BREAK: { label: "On a break", tone: "text-warning" },
     DONE: { label: "Clocked out", tone: "text-muted-foreground" },
-    ON_LEAVE: { label: "On leave", tone: "text-sky-700 dark:text-sky-400" },
-    ABSENT: { label: "Absent", tone: "text-red-700 dark:text-red-400" },
+    ON_LEAVE: { label: "On leave", tone: "text-info" },
+    ABSENT: { label: "Absent", tone: "text-danger" },
     NOT_IN: { label: "Not in yet", tone: "text-muted-foreground" },
 }
 

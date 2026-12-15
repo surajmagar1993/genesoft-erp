@@ -29,7 +29,7 @@ export default async function LateCheckInsPage({ searchParams }: { searchParams:
             totals={{ date: "Total", lateMinutes: rows.reduce((s, r) => s + r.lateMinutes, 0) }}
             currency=""
             csvName={`late-check-ins-${from}-to-${to}`}
-            note={wanted < earliest ? <p role="status" className="text-sm text-amber-800 dark:text-amber-300">Shown from {from}: this report covers at most a year.</p> : null}
+            note={wanted < earliest ? <p role="status" className="text-sm text-warning">Shown from {from}: this report covers at most a year.</p> : null}
             empty="Nobody checked in late in this period."
         />
     )

@@ -125,8 +125,8 @@ export function TemplateForm({ template }: { template: { id: string; kind: Lette
             <section aria-labelledby="tpl-preview" className="space-y-2 rounded-lg border bg-card p-4">
                 <h2 id="tpl-preview" className="text-sm font-semibold">Preview</h2>
                 <p className="text-xs text-muted-foreground">{fields.length ? `Filled when issuing: ${fields.map(fieldLabel).join(", ")}` : "No fields to fill."}</p>
-                <div className="rounded-md border bg-white p-6 text-black">
-                    {body.trim() ? <LetterBody text={preview} /> : <p className="text-sm text-gray-600">The letter appears here as you write.</p>}
+                <div className="rounded-md border bg-card p-6 text-foreground">
+                    {body.trim() ? <LetterBody text={preview} /> : <p className="text-sm text-muted-foreground">The letter appears here as you write.</p>}
                 </div>
             </section>
         </div>

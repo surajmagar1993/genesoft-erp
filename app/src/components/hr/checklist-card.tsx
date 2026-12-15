@@ -112,9 +112,9 @@ export function ChecklistCard({ employeeId, kind, hr, templates, defaultStart, t
                             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                                 <p>
                                     <span className="font-medium">{c.name}</span> · from {date(c.startDate)} · {c.done} of {c.total} done
-                                    {c.completedAt && <span className="ml-2 inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400"><CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Complete {date(c.completedAt)}</span>}
+                                    {c.completedAt && <span className="ml-2 inline-flex items-center gap-1 text-success"><CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Complete {date(c.completedAt)}</span>}
                                 </p>
-                                {hr && canStart && <Button size="icon" variant="ghost" className="h-8 w-8" disabled={busy} onClick={() => remove(c)} aria-label={`Delete the ${c.name} checklist`}><Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" /></Button>}
+                                {hr && canStart && <Button size="icon-sm" variant="ghost" disabled={busy} onClick={() => remove(c)} aria-label={`Delete the ${c.name} checklist`}><Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" /></Button>}
                             </div>
                             <progress className="h-1.5 w-full overflow-hidden rounded-full [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary [&::-moz-progress-bar]:bg-primary" value={c.done} max={c.total || 1} aria-label={`${c.done} of ${c.total} tasks done`} />
                             <ul className="divide-y">

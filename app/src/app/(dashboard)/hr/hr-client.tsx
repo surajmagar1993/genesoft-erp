@@ -18,7 +18,7 @@ import {
     Mail,
     Phone,
     MapPin,
-    DollarSign,
+    Banknote,
     Check,
     X,
     Loader2,
@@ -71,6 +71,7 @@ import {
 } from "@prisma/client"
 import { RequireRole } from "@/components/auth/role-context"
 import { unwrap } from "@/lib/action-result"
+import { TYPE_LABEL } from "./recruitment/labels"
 
 interface HRClientProps {
     /** Plan parts this business has (the page's buttons follow them, like the menu) */
@@ -367,31 +368,31 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
         switch (status) {
             case "ACTIVE":
                 return (
-                    <Badge variant="outline" className="border-emerald-500/40 bg-emerald-50/50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
+                    <Badge variant="outline" className="border-success/40 bg-success-tint text-success ">
                         Active
                     </Badge>
                 )
             case "PROBATION":
                 return (
-                    <Badge variant="outline" className="border-amber-500/40 bg-amber-50/50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400">
+                    <Badge variant="outline" className="border-warning/40 bg-warning-tint text-warning ">
                         Probation
                     </Badge>
                 )
             case "ON_LEAVE":
                 return (
-                    <Badge variant="outline" className="border-sky-500/40 bg-sky-50/50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-400">
+                    <Badge variant="outline" className="border-info/40 bg-info-tint text-info ">
                         On leave
                     </Badge>
                 )
             case "RESIGNED":
                 return (
-                    <Badge variant="outline" className="border-gray-500/40 text-gray-600 dark:text-gray-400">
+                    <Badge variant="outline" className="border-border text-muted-foreground">
                         Resigned
                     </Badge>
                 )
             case "TERMINATED":
                 return (
-                    <Badge variant="outline" className="border-red-500/40 bg-red-50/50 text-red-700 dark:bg-red-950/40 dark:text-red-400">
+                    <Badge variant="outline" className="border-danger/40 bg-danger-tint text-danger ">
                         Terminated
                     </Badge>
                 )
@@ -404,37 +405,37 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
         switch (status) {
             case "PRESENT":
                 return (
-                    <Badge variant="outline" className="border-emerald-500/40 bg-emerald-50/50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
+                    <Badge variant="outline" className="border-success/40 bg-success-tint text-success ">
                         Present
                     </Badge>
                 )
             case "LATE":
                 return (
-                    <Badge variant="outline" className="border-amber-500/40 bg-amber-50/50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400">
+                    <Badge variant="outline" className="border-warning/40 bg-warning-tint text-warning ">
                         Late
                     </Badge>
                 )
             case "HALF_DAY":
                 return (
-                    <Badge variant="outline" className="border-purple-500/40 bg-purple-50/50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-400">
+                    <Badge variant="outline" className="border-info/40 bg-info-tint text-info ">
                         Half day
                     </Badge>
                 )
             case "ABSENT":
                 return (
-                    <Badge variant="outline" className="border-red-500/40 bg-red-50/50 text-red-700 dark:bg-red-950/40 dark:text-red-400">
+                    <Badge variant="outline" className="border-danger/40 bg-danger-tint text-danger ">
                         Absent
                     </Badge>
                 )
             case "ON_LEAVE":
                 return (
-                    <Badge variant="outline" className="border-sky-500/40 bg-sky-50/50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-400">
+                    <Badge variant="outline" className="border-info/40 bg-info-tint text-info ">
                         On leave
                     </Badge>
                 )
             case "HOLIDAY":
                 return (
-                    <Badge variant="outline" className="border-blue-500/40 bg-blue-50/50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400">
+                    <Badge variant="outline" className="border-info/40 bg-info-tint text-info ">
                         Holiday
                     </Badge>
                 )
@@ -447,25 +448,25 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
         switch (status) {
             case "PENDING":
                 return (
-                    <Badge variant="outline" className="border-amber-500/40 bg-amber-50/50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400">
+                    <Badge variant="outline" className="border-warning/40 bg-warning-tint text-warning ">
                         Pending
                     </Badge>
                 )
             case "APPROVED":
                 return (
-                    <Badge variant="outline" className="border-emerald-500/40 bg-emerald-50/50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
+                    <Badge variant="outline" className="border-success/40 bg-success-tint text-success ">
                         Approved
                     </Badge>
                 )
             case "REJECTED":
                 return (
-                    <Badge variant="outline" className="border-red-500/40 bg-red-50/50 text-red-700 dark:bg-red-950/40 dark:text-red-400">
+                    <Badge variant="outline" className="border-danger/40 bg-danger-tint text-danger ">
                         Rejected
                     </Badge>
                 )
             case "CANCELLED":
                 return (
-                    <Badge variant="outline" className="border-gray-500/40 text-gray-600 dark:text-gray-400">
+                    <Badge variant="outline" className="border-border text-muted-foreground">
                         Cancelled
                     </Badge>
                 )
@@ -648,7 +649,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                             <CalendarDays className="h-4 w-4" />
                             <span>Leaves</span>
                             {initialData.telemetry.pendingLeavesCount > 0 && (
-                                <Badge variant="secondary" className="ml-1 px-1.5 py-0 text-xs bg-amber-500/20 text-amber-700 dark:text-amber-400">
+                                <Badge variant="secondary" className="ml-1 px-1.5 py-0 text-xs bg-warning-tint text-warning">
                                     {initialData.telemetry.pendingLeavesCount}
                                 </Badge>
                             )}
@@ -658,10 +659,10 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                             <span>Organization</span>
                         </TabsTrigger>
                         <TabsTrigger value="payroll" className="flex items-center gap-2">
-                            <DollarSign className="h-4 w-4 text-muted-foreground" />
+                            <Banknote className="h-4 w-4 text-muted-foreground" />
                             <span>Payroll</span>
                             {payrollData && payrollData.telemetry.pendingApprovals > 0 && (
-                                <Badge variant="secondary" className="ml-1 px-1.5 py-0 text-xs bg-emerald-500/20 text-emerald-700 dark:text-emerald-400">
+                                <Badge variant="secondary" className="ml-1 px-1.5 py-0 text-xs bg-success-tint text-success">
                                     {payrollData.telemetry.pendingApprovals}
                                 </Badge>
                             )}
@@ -765,7 +766,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                                                 <Link href={`/hr/employees/${emp.id}`} className="font-semibold text-foreground underline-offset-4 hover:underline">
                                                                     {emp.displayName}
                                                                 </Link>
-                                                                <span className="font-mono text-xs text-muted-foreground">
+                                                                <span className="block font-mono text-xs text-muted-foreground">
                                                                     {emp.employeeNumber}
                                                                 </span>
                                                             </div>
@@ -803,7 +804,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                                     </TableCell>
                                                     <TableCell>
                                                         <span className="text-xs font-medium">
-                                                            {emp.employmentType.replace("_", " ")}
+                                                            {TYPE_LABEL[emp.employmentType] ?? emp.employmentType}
                                                         </span>
                                                     </TableCell>
                                                     <TableCell className="text-sm text-muted-foreground">
@@ -814,8 +815,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                                         <div className="flex items-center justify-end gap-1">
                                                             <Button
                                                                 variant="ghost"
-                                                                size="icon"
-                                                                className="h-8 w-8"
+ size="icon-sm"
                                                                 onClick={() => {
                                                                     setSelectedEmployee(emp)
                                                                     setIsViewEmployeeOpen(true)
@@ -826,8 +826,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                                             </Button>
                                                             <Button
                                                                 variant="ghost"
-                                                                size="icon"
-                                                                className="h-8 w-8"
+ size="icon-sm"
                                                                 title="Edit profile"
                                                                 aria-label={`Edit ${emp.displayName}`}
                                                                 asChild
@@ -839,7 +838,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                                             <Button
                                                                 variant="outline"
                                                                 size="sm"
-                                                                className="h-8 px-2 text-xs"
+                                                                className="px-2"
                                                                 onClick={() => handleOpenAttendanceFor(emp)}
                                                             >
                                                                 <Clock className="mr-1 h-3.5 w-3.5" />
@@ -901,23 +900,23 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                     <div className="text-xs text-muted-foreground">Total marked</div>
                                     <div className="text-lg font-semibold">{attendanceStats.totalMarked}</div>
                                 </div>
-                                <div className="rounded-lg border p-2.5 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
+                                <div className="rounded-lg border p-2.5 text-muted-foreground">
                                     <div className="text-xs font-medium">Present</div>
                                     <div className="text-lg font-semibold">{attendanceStats.present}</div>
                                 </div>
-                                <div className="rounded-lg border p-2.5 bg-amber-500/10 text-amber-700 dark:text-amber-400">
+                                <div className="rounded-lg border p-2.5 text-muted-foreground">
                                     <div className="text-xs font-medium">Late</div>
                                     <div className="text-lg font-semibold">{attendanceStats.late}</div>
                                 </div>
-                                <div className="rounded-lg border p-2.5 bg-purple-500/10 text-purple-700 dark:text-purple-400">
+                                <div className="rounded-lg border p-2.5 text-muted-foreground">
                                     <div className="text-xs font-medium">Half day</div>
                                     <div className="text-lg font-semibold">{attendanceStats.halfDay}</div>
                                 </div>
-                                <div className="rounded-lg border p-2.5 bg-red-500/10 text-red-700 dark:text-red-400">
+                                <div className="rounded-lg border p-2.5 text-muted-foreground">
                                     <div className="text-xs font-medium">Absent</div>
                                     <div className="text-lg font-semibold">{attendanceStats.absent}</div>
                                 </div>
-                                <div className="rounded-lg border p-2.5 bg-sky-500/10 text-sky-700 dark:text-sky-400">
+                                <div className="rounded-lg border p-2.5 text-muted-foreground">
                                     <div className="text-xs font-medium">On leave</div>
                                     <div className="text-lg font-semibold">{attendanceStats.onLeave}</div>
                                 </div>
@@ -979,7 +978,6 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                                         <Button
                                                             variant="outline"
                                                             size="sm"
-                                                            className="h-8 text-xs"
                                                             onClick={() => {
                                                                 setAttEmployeeId(att.employeeId)
                                                                 setAttDate(attendanceDate)
@@ -1105,7 +1103,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                                                 <RequireRole min="MANAGER"><Button
                                                                     variant="outline"
                                                                     size="sm"
-                                                                    className="h-8 text-xs text-emerald-700 dark:text-emerald-400 hover:text-emerald-700"
+                                                                    className="text-success hover:text-success"
                                                                     onClick={() => handleLeaveDecision(leave.id, "APPROVED")}
                                                                 >
                                                                     <Check className="mr-1 h-3.5 w-3.5" />
@@ -1114,7 +1112,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                                                 <RequireRole min="MANAGER"><Button
                                                                     variant="outline"
                                                                     size="sm"
-                                                                    className="h-8 text-xs text-red-700 dark:text-red-400 hover:text-red-700"
+                                                                    className="text-danger hover:text-danger"
                                                                     onClick={() => handleLeaveDecision(leave.id, "REJECTED")}
                                                                 >
                                                                     <X className="mr-1 h-3.5 w-3.5" />
@@ -1711,7 +1709,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                     <div>
                                         Type:{" "}
                                         <span className="font-medium">
-                                            {selectedEmployee.employmentType.replace("_", " ")}
+                                            {TYPE_LABEL[selectedEmployee.employmentType] ?? selectedEmployee.employmentType}
                                         </span>
                                     </div>
                                     <div className="mt-1">

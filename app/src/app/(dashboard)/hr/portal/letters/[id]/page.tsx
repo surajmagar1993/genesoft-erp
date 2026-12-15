@@ -26,12 +26,12 @@ export default async function LetterPage({ params }: { params: Promise<{ id: str
                 </div>
                 <PrintButton />
             </div>
-            <article data-report className="rounded-lg border bg-white p-8 text-black shadow-sm print:border-0 print:p-0 print:shadow-none sm:p-12">
-                <header className="mb-8 flex items-start justify-between gap-6 border-b border-gray-300 pb-4">
+            <article data-report className="light rounded-lg border bg-card p-8 text-foreground shadow-sm print:border-0 print:p-0 print:shadow-none sm:p-12">
+                <header className="mb-8 flex items-start justify-between gap-6 border-b border-border pb-4">
                     <div>
                         <p className="text-lg font-semibold">{l.letterhead.name}</p>
-                        {l.letterhead.lines.map((line) => <p key={line} className="text-xs text-gray-700">{line}</p>)}
-                        {l.letterhead.contact && <p className="text-xs text-gray-700">{l.letterhead.contact}</p>}
+                        {l.letterhead.lines.map((line) => <p key={line} className="text-xs text-foreground">{line}</p>)}
+                        {l.letterhead.contact && <p className="text-xs text-foreground">{l.letterhead.contact}</p>}
                     </div>
                     {/* eslint-disable-next-line @next/next/no-img-element -- the business's own logo from our storage */}
                     {l.letterhead.logo && <img src={l.letterhead.logo} alt={`${l.letterhead.name} logo`} className="max-h-16 max-w-40 object-contain" />}

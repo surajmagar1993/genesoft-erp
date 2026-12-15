@@ -24,7 +24,7 @@ import {
     FileText,
     CheckSquare,
     FolderOpen,
-    DollarSign,
+    Banknote,
     LogOut,
     LogIn,
     Building2,
@@ -215,41 +215,41 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
     return (
         <div className="space-y-6 p-6 max-w-7xl mx-auto">
             {/* Top Employee Profile Hero Header */}
-            <div className="rounded-xl border bg-zinc-900 text-white p-6 relative overflow-hidden">
+            <div className="rounded-xl border bg-card text-foreground p-6">
 
-                <div className="flex flex-col md:flex-row md:flex-wrap items-start md:items-center justify-between gap-6 relative z-10">
+                <div className="flex flex-col md:flex-row md:flex-wrap items-start md:items-center justify-between gap-6">
                     <div className="flex items-center gap-4">
-                        <div className="h-16 w-16 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-white font-semibold text-2xl">
+                        <div className="h-16 w-16 rounded-xl bg-muted flex items-center justify-center text-muted-foreground font-semibold text-2xl">
                             {employee.displayName.charAt(0)}
                         </div>
                         <div>
                             <div className="flex items-center gap-2 flex-wrap">
-                                <h1 className="text-xl font-semibold tracking-tight text-white">{employee.displayName}</h1>
-                                <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-400/30 text-xs">
+                                <h1 className="text-xl font-semibold tracking-tight">{employee.displayName}</h1>
+                                <Badge className="bg-success-tint text-success border-success/30 text-xs">
                                     {employee.status}
                                 </Badge>
-                                <Badge variant="outline" className="text-white/80 border-white/20 text-xs">
+                                <Badge variant="outline" className="text-muted-foreground text-xs">
                                     {employee.employeeNumber}
                                 </Badge>
                             </div>
-                            <p className="text-xs mt-1 flex items-center gap-2">
+                            <p className="text-sm text-muted-foreground mt-1 flex items-center gap-2">
                                 <Briefcase className="h-3.5 w-3.5" />
                                 <span>{employee.designationTitle || "Staff Member"}</span>
                                 <span>•</span>
                                 <Building2 className="h-3.5 w-3.5" />
                                 <span>{employee.departmentName || "General Operations"}</span>
                             </p>
-                            <div className="flex items-center gap-4 mt-2 text-xs">
+                            <div className="flex flex-wrap items-center gap-4 mt-2 text-xs text-muted-foreground">
                                 <span className="flex items-center gap-1"><Mail className="h-3 w-3" /> {employee.email}</span>
                                 {employee.phone && <span className="flex items-center gap-1"><Phone className="h-3 w-3" /> {employee.phone}</span>}
-                                {employee.managerName && <span>Reporting to: <strong className="text-white">{employee.managerName}</strong></span>}
+                                {employee.managerName && <span>Reporting to: <strong className="font-medium text-foreground">{employee.managerName}</strong></span>}
                             </div>
                         </div>
                     </div>
 
                     {/* Manager preview switcher */}
                     {data.allEmployees.length > 1 && (
-                        <div className="bg-white/10 backdrop-blur-md rounded-lg p-2 border border-white/15 w-full md:w-auto min-w-[220px]">
+                        <div className="w-full md:w-auto min-w-[220px]">
                             <Label className="text-xs font-semibold block mb-1">
                                 Manager View: Switch Employee
                             </Label>
@@ -258,7 +258,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                 onValueChange={handleSwitchEmployee}
                                 disabled={isPending}
                             >
-                                <SelectTrigger aria-label="Manager View: Switch Employee" className="h-8 bg-white/10 border-white/20 text-white text-xs">
+                                <SelectTrigger size="sm" aria-label="Manager View: Switch Employee">
                                     <SelectValue placeholder="Select employee..." />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -277,7 +277,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
             {/* Quick Telemetry Cards */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <Card>
-                    <CardHeader className="p-4 pb-2">
+                    <CardHeader className="pb-2">
                         <CardDescription className="text-xs flex items-center gap-1">
                             <Clock className="h-3.5 w-3.5 text-muted-foreground" /> Hours this month
                         </CardDescription>
@@ -285,27 +285,27 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                             {monthlyStats.totalHours} hrs
                         </CardTitle>
                     </CardHeader>
-                    <CardContent className="p-4 pt-0 text-xs text-muted-foreground">
+                    <CardContent className="text-xs text-muted-foreground">
                         {monthlyStats.presentDays} days present this month
                     </CardContent>
                 </Card>
 
                 <Card>
-                    <CardHeader className="p-4 pb-2">
+                    <CardHeader className="pb-2">
                         <CardDescription className="text-xs flex items-center gap-1">
                             <CalendarDays className="h-3.5 w-3.5 text-muted-foreground" /> Available leaves
                         </CardDescription>
-                        <CardTitle className="text-2xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
+                        <CardTitle className="text-2xl font-semibold tabular-nums text-success">
                             {leaveBalances.reduce((a, b) => a + (b.available ?? 0), 0)} days
                         </CardTitle>
                     </CardHeader>
-                    <CardContent className="p-4 pt-0 text-xs text-muted-foreground">
+                    <CardContent className="text-xs text-muted-foreground">
                         Across your paid leave types this year
                     </CardContent>
                 </Card>
 
                 <Card>
-                    <CardHeader className="p-4 pb-2">
+                    <CardHeader className="pb-2">
                         <CardDescription className="text-xs flex items-center gap-1">
                             <CheckSquare className="h-3.5 w-3.5 text-muted-foreground" /> Active tasks
                         </CardDescription>
@@ -313,21 +313,21 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                             {tasks.filter(t => t.status !== "DONE").length}
                         </CardTitle>
                     </CardHeader>
-                    <CardContent className="p-4 pt-0 text-xs text-muted-foreground">
+                    <CardContent className="text-xs text-muted-foreground">
                         {tasks.filter(t => t.status === "IN_PROGRESS").length} currently in progress
                     </CardContent>
                 </Card>
 
                 <Card>
-                    <CardHeader className="p-4 pb-2">
+                    <CardHeader className="pb-2">
                         <CardDescription className="text-xs flex items-center gap-1">
-                            <DollarSign className="h-3.5 w-3.5 text-muted-foreground" /> Last take-home pay
+                            <Banknote className="h-3.5 w-3.5 text-muted-foreground" /> Last take-home pay
                         </CardDescription>
                         <CardTitle className="text-2xl font-semibold tabular-nums text-foreground">
                             {payslips[0] ? `${formatMoney(Number(payslips[0].netSalary))}` : "—"}
                         </CardTitle>
                     </CardHeader>
-                    <CardContent className="p-4 pt-0 text-xs text-muted-foreground">
+                    <CardContent className="text-xs text-muted-foreground">
                         {payslips[0] ? `Period ${payslips[0].periodMonth}/${payslips[0].periodYear}` : "No payslips issued yet"}
                     </CardContent>
                 </Card>
@@ -452,7 +452,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                         <Button
                                             onClick={handleClockIn}
                                             disabled={isPending}
-                                            className="w-full h-11 text-sm bg-emerald-700 hover:bg-emerald-800 text-white font-semibold gap-2 shadow-xs"
+                                            size="lg" className="w-full bg-success hover:bg-success/90 text-background gap-2"
                                         >
                                             {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogIn className="h-4 w-4" />}
                                             Clock In for Work
@@ -462,20 +462,21 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                             onClick={handleClockOut}
                                             disabled={isPending}
                                             variant="destructive"
-                                            className="w-full h-11 text-sm font-semibold gap-2 shadow-xs"
+                                            size="lg"
+                                            className="w-full gap-2"
                                         >
                                             {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
                                             Clock Out for the Day
                                         </Button>
                                     ) : null}
                                     {isClockedInToday && !isClockedOutToday && (
-                                        <Button onClick={handleBreak} disabled={isPending} variant="outline" className="w-full h-10 text-sm">
+                                        <Button onClick={handleBreak} disabled={isPending} variant="outline" size="lg" className="w-full">
                                             {todayAttendance?.onBreak ? "End break" : "Start break"}
                                             {todayAttendance?.breakMinutes ? <span className="ml-1 text-xs text-muted-foreground">({todayAttendance.breakMinutes} min so far)</span> : null}
                                         </Button>
                                     )}
                                     {isClockedOutToday && (
-                                        <div className="p-3 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-lg text-center text-xs text-emerald-800 dark:text-emerald-300 font-medium">
+                                        <div className="p-3 bg-success-tint border border-success/30 rounded-lg text-center text-xs text-success font-medium">
                                             Day logged. Ask for a correction below if the times are wrong.
                                         </div>
                                     )}
@@ -503,7 +504,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                             {leaveBalances.map((b) => (
                                 <Card key={b.leaveTypeId}>
-                                    <CardHeader className="p-4 pb-2">
+                                    <CardHeader className="pb-2">
                                         <CardDescription className="text-xs font-semibold">{b.name} ({b.code})</CardDescription>
                                         <CardTitle className="text-2xl font-semibold tabular-nums">
                                             {b.available === null ? `${b.used} days taken` : `${b.available} / ${b.total} days`}
@@ -530,7 +531,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
 
                     {/* Leave History with Apply Button */}
                     <Card>
-                        <CardHeader className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b">
+                        <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b">
                             <div>
                                 <CardTitle className="text-base">Leave applications &amp; history</CardTitle>
                                 <CardDescription className="text-xs">
@@ -540,7 +541,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                             <Button
                                 size="sm"
                                 onClick={() => setOpenLeaveModal(true)}
-                                className="h-8 text-xs gap-1.5"
+                                className="gap-1.5"
                             >
                                 <Plus className="h-3.5 w-3.5" /> Apply for leave
                             </Button>
@@ -613,7 +614,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                 {/* ========================================================================= */}
                 <TabsContent value="payslips" className="space-y-4">
                     <Card>
-                        <CardHeader className="p-4 border-b">
+                        <CardHeader className="border-b">
                             <CardTitle className="text-base flex items-center justify-between">
                                 <span>Monthly payslips &amp; tax records</span>
                                 <Badge variant="secondary" className="text-xs">
@@ -657,7 +658,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                                     <td className="py-2.5 px-4 text-right tabular-nums">
                                                         {formatMoney(Number(slip.totalGross))}
                                                     </td>
-                                                    <td className="py-2.5 px-4 text-right tabular-nums text-rose-700 dark:text-rose-400">
+                                                    <td className="py-2.5 px-4 text-right tabular-nums text-danger">
                                                         - {formatMoney(Number(slip.totalDeductions))}
                                                     </td>
                                                     <td className="py-2.5 px-4 text-right tabular-nums font-semibold text-foreground">
@@ -672,7 +673,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                                         <Button
                                                             variant="outline"
                                                             size="sm"
-                                                            className="h-7 text-xs gap-1"
+                                                            className="gap-1"
                                                             onClick={() => setSelectedPayslip(slip)}
                                                         >
                                                             <FileText className="h-3 w-3" /> View slip
@@ -702,7 +703,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                 {/* ========================================================================= */}
                 <TabsContent value="tasks" className="space-y-4">
                     <Card>
-                        <CardHeader className="p-4 border-b">
+                        <CardHeader className="border-b">
                             <CardTitle className="text-base flex items-center justify-between">
                                 <span>Assigned project deliverables</span>
                                 <Badge variant="secondary" className="text-xs">
@@ -756,7 +757,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                                             variant="outline"
                                                             className={`text-xs ${
                                                                 task.priority === "HIGH" || task.priority === "URGENT"
-                                                                    ? "border-rose-500 text-rose-700 dark:text-rose-400"
+                                                                    ? "border-danger/60 text-danger"
                                                                     : ""
                                                             }`}
                                                         >
@@ -769,7 +770,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                                             onValueChange={(val: ProjectTaskStatus) => handleTaskStatusChange(task.id, val)}
                                                             disabled={isPending}
                                                         >
-                                                            <SelectTrigger aria-label="Backlog" className="h-7 w-28 text-xs ml-auto">
+                                                            <SelectTrigger size="sm" aria-label="Backlog" className="w-28 ml-auto">
                                                                 <SelectValue />
                                                             </SelectTrigger>
                                                             <SelectContent>
@@ -811,7 +812,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                 value={leaveForm.leaveTypeId}
                                 onValueChange={(val) => setLeaveForm({ ...leaveForm, leaveTypeId: val, halfDay: leaveForm.halfDay && !!data.leaveTypes.find((t) => t.id === val)?.allowHalfDay })}
                             >
-                                <SelectTrigger id="pl-type" className="text-xs h-9">
+                                <SelectTrigger id="pl-type">
                                     <SelectValue placeholder="Choose a leave type" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -838,7 +839,6 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                     type="date"
                                     value={leaveForm.startDate}
                                     onChange={(e) => setLeaveForm({ ...leaveForm, startDate: e.target.value })}
-                                    className="text-xs h-9"
                                     required
                                 />
                             </div>
@@ -849,7 +849,6 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                     value={leaveForm.halfDay ? leaveForm.startDate : leaveForm.endDate}
                                     disabled={leaveForm.halfDay}
                                     onChange={(e) => setLeaveForm({ ...leaveForm, endDate: e.target.value })}
-                                    className="text-xs h-9"
                                     required
                                 />
                             </div>
@@ -912,7 +911,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                     variant="outline"
                                     size="sm"
                                     onClick={() => window.print()}
-                                    className="h-8 text-xs gap-1.5"
+                                    className="gap-1.5"
                                 >
                                     <Printer className="h-3.5 w-3.5" /> Print
                                 </Button>
@@ -921,7 +920,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
 
                         <div className="space-y-4 py-2 text-xs font-sans">
                             {/* Employee Info Header */}
-                            <div className="grid grid-cols-2 p-3 bg-muted/40 rounded-lg gap-2 text-slate-700 dark:text-slate-300">
+                            <div className="grid grid-cols-2 p-3 bg-muted/40 rounded-lg gap-2 text-foreground">
                                 <div>
                                     <p className="text-xs text-muted-foreground font-semibold">Employee name</p>
                                     <p className="font-semibold text-foreground text-sm">{employee.displayName}</p>
@@ -938,7 +937,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                             <div className="grid grid-cols-2 gap-4">
                                 {/* Earnings */}
                                 <div className="p-3 border rounded-lg space-y-2">
-                                    <p className="font-semibold text-emerald-700 dark:text-emerald-400 text-xs border-b pb-1">
+                                    <p className="font-semibold text-success text-xs border-b pb-1">
                                         Earnings
                                     </p>
                                     <div className="space-y-1.5 text-xs">
@@ -954,7 +953,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                             <span className="text-muted-foreground">Special allowance</span>
                                             <span className="font-mono font-medium">{formatMoney(Number(selectedPayslip.specialAllowance))}</span>
                                         </div>
-                                        <div className="pt-2 border-t flex justify-between font-semibold text-emerald-700 dark:text-emerald-400">
+                                        <div className="pt-2 border-t flex justify-between font-semibold text-success">
                                             <span>Total gross</span>
                                             <span className="font-mono">{formatMoney(Number(selectedPayslip.totalGross))}</span>
                                         </div>
@@ -963,7 +962,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
 
                                 {/* Deductions */}
                                 <div className="p-3 border rounded-lg space-y-2">
-                                    <p className="font-semibold text-rose-700 dark:text-rose-400 text-xs border-b pb-1">
+                                    <p className="font-semibold text-danger text-xs border-b pb-1">
                                         {india ? "Statutory deductions" : "Deductions"}
                                     </p>
                                     <div className="space-y-1.5 text-xs">
@@ -983,7 +982,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                             <span className="text-muted-foreground">{india ? "Income Tax (TDS)" : "Income tax withheld"}</span>
                                             <span className="font-mono font-medium">{formatMoney(Number(selectedPayslip.tdsDeduction))}</span>
                                         </div>
-                                        <div className="pt-2 border-t flex justify-between font-semibold text-rose-700 dark:text-rose-400">
+                                        <div className="pt-2 border-t flex justify-between font-semibold text-danger">
                                             <span>Total deductions</span>
                                             <span className="font-mono">{formatMoney(Number(selectedPayslip.totalDeductions))}</span>
                                         </div>

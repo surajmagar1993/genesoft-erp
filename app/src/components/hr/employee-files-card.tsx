@@ -125,11 +125,11 @@ export function EmployeeFilesCard({ employeeId, manager = false }: { employeeId?
                                     HR only
                                 </label>
                             ) : row.hrOnly ? <Lock className="h-3.5 w-3.5 text-muted-foreground" aria-label="HR only" /> : null}
-                            <Button size="icon" variant="ghost" className="h-8 w-8" disabled={busy} onClick={() => open(row)} aria-label={`Download ${row.name}`}>
+                            <Button size="icon-sm" variant="ghost" disabled={busy} onClick={() => open(row)} aria-label={`Download ${row.name}`}>
                                 <Download className="h-4 w-4" aria-hidden="true" />
                             </Button>
                             {row.canDelete && (
-                                <Button size="icon" variant="ghost" className="h-8 w-8" disabled={busy} onClick={() => remove(row)} aria-label={`Delete ${row.name}`}>
+                                <Button size="icon-sm" variant="ghost" disabled={busy} onClick={() => remove(row)} aria-label={`Delete ${row.name}`}>
                                     <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
                                 </Button>
                             )}

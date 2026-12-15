@@ -30,7 +30,7 @@ export function GoalProgress({ goalId, progress, title }: { goalId: string; prog
             })
         }}>
             <Input type="number" min={0} max={100} step={5} value={v} onChange={(e) => setV(e.target.value)} className="h-8 w-20" aria-label={`Progress on ${title} (%)`} />
-            <Button type="submit" size="sm" variant="outline" className="h-8" disabled={pending || v === String(progress)}>Save</Button>
+            <Button type="submit" size="sm" variant="outline" disabled={pending || v === String(progress)}>Save</Button>
         </form>
     )
 }

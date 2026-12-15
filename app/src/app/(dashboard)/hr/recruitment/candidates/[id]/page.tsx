@@ -41,7 +41,7 @@ export default async function CandidatePage({ params }: { params: Promise<{ id: 
             </div>
 
             {c.employee && (
-                <p className="rounded-lg border border-emerald-600/40 bg-emerald-600/10 p-3 text-sm">Hired{c.hiredDate ? ` from ${formatDocDate(c.hiredDate)}` : ""} as <Link href={`/hr/employees/${c.employee.id}`} className="font-medium text-primary underline-offset-4 hover:underline">{c.employee.name}</Link>.</p>
+                <p className="rounded-lg border border-success/40 bg-success-tint p-3 text-sm">Hired{c.hiredDate ? ` from ${formatDocDate(c.hiredDate)}` : ""} as <Link href={`/hr/employees/${c.employee.id}`} className="font-medium text-primary underline-offset-4 hover:underline">{c.employee.name}</Link>.</p>
             )}
             {c.stage === "REJECTED" && c.rejectionReason && <p className="rounded-lg border bg-muted/40 p-3 text-sm">Not going ahead: {c.rejectionReason}</p>}
 

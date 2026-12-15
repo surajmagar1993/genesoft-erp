@@ -53,7 +53,7 @@ export default async function ShiftsPage() {
                                     <TableCell className="text-right tabular-nums">{s.breakMinutes} min</TableCell>
                                     <TableCell className="text-right tabular-nums">{s.halfDayBelowHours === null ? "—" : `${s.halfDayBelowHours} h`}</TableCell>
                                     <TableCell className="text-right tabular-nums">{s.people}</TableCell>
-                                    <TableCell className={s.isActive ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"}>{s.isActive ? "Active" : "Off"}</TableCell>
+                                    <TableCell className={s.isActive ? "text-success" : "text-muted-foreground"}>{s.isActive ? "Active" : "Off"}</TableCell>
                                 </TableRow>
                             ))}
                         </TableBody>

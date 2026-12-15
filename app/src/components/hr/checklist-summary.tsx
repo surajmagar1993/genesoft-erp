@@ -18,7 +18,7 @@ export function ChecklistSummary({ rows, empty }: { rows: ChecklistSummaryRow[];
                             <TableCell>{r.name}</TableCell>
                             <TableCell className="tabular-nums">{date(r.startDate)}</TableCell>
                             <TableCell className="text-right tabular-nums">{r.done} of {r.total}</TableCell>
-                            <TableCell>{r.completedAt ? <span className="text-emerald-700 dark:text-emerald-400">Complete {date(r.completedAt)}</span> : r.overdue ? <span className="font-medium text-destructive">{r.overdue} overdue</span> : "In progress"}</TableCell>
+                            <TableCell>{r.completedAt ? <span className="text-success">Complete {date(r.completedAt)}</span> : r.overdue ? <span className="font-medium text-destructive">{r.overdue} overdue</span> : "In progress"}</TableCell>
                         </TableRow>
                     ))}
                 </TableBody>

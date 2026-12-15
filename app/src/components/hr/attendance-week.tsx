@@ -3,12 +3,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { cn } from "@/lib/utils"
 
 const KIND: Record<DayKind, { label: string; tone: string }> = {
-    PRESENT: { label: "Present", tone: "text-emerald-700 dark:text-emerald-400" },
-    LATE: { label: "Late", tone: "text-amber-700 dark:text-amber-400" },
-    HALF_DAY: { label: "Half day", tone: "text-amber-700 dark:text-amber-400" },
-    ABSENT: { label: "Absent", tone: "text-red-700 dark:text-red-400" },
-    LEAVE: { label: "Leave", tone: "text-sky-700 dark:text-sky-400" },
-    HOLIDAY: { label: "Holiday", tone: "text-violet-700 dark:text-violet-400" },
+    PRESENT: { label: "Present", tone: "text-success" },
+    LATE: { label: "Late", tone: "text-warning" },
+    HALF_DAY: { label: "Half day", tone: "text-warning" },
+    ABSENT: { label: "Absent", tone: "text-danger" },
+    LEAVE: { label: "Leave", tone: "text-info" },
+    HOLIDAY: { label: "Holiday", tone: "text-info" },
     WEEKEND: { label: "Weekend", tone: "text-muted-foreground" },
     NOT_MARKED: { label: "Not marked", tone: "text-muted-foreground" },
     UPCOMING: { label: "—", tone: "text-muted-foreground" },
@@ -47,8 +47,8 @@ export function AttendanceWeekView({ days, summary, today, action }: { days: Att
                                     {KIND[d.kind].label}
                                     {d.label && <span className="text-muted-foreground"> · {d.label}</span>}
                                     {d.leave?.half && <span className="text-muted-foreground"> · half-day leave</span>}
-                                    {!!d.lateMinutes && <span className="text-amber-700 dark:text-amber-400"> · {d.lateMinutes} min late</span>}
-                                    {!!d.earlyMinutes && <span className="text-amber-700 dark:text-amber-400"> · left {d.earlyMinutes} min early</span>}
+                                    {!!d.lateMinutes && <span className="text-warning"> · {d.lateMinutes} min late</span>}
+                                    {!!d.earlyMinutes && <span className="text-warning"> · left {d.earlyMinutes} min early</span>}
                                 </TableCell>
                                 <TableCell className="tabular-nums">{d.checkIn ?? "—"}</TableCell>
                                 <TableCell className="tabular-nums">{d.checkOut ?? "—"}</TableCell>
