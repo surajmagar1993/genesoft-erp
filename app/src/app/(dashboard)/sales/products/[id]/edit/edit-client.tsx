@@ -29,6 +29,7 @@ export function EditProductClient({ initialProduct }: EditProductClientProps) {
         unit: initialProduct.unit,
         stockQty: Number(initialProduct.stock_qty),
         isActive: initialProduct.is_active,
+        tracksSerials: initialProduct.tracks_serials,
         taxGroupId: initialProduct.tax_group_id || "",
         customAttributes: Array.isArray(initialProduct.custom_attributes) 
             ? (initialProduct.custom_attributes as { key: string; value: string }[])

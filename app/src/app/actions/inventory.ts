@@ -436,13 +436,16 @@ async function _adjustStock(data: {
     const { data: { user } } = await supabase.auth.getUser()
     const performedBy = user?.email || "Super Admin"
 
-    if (data.quantity <= 0) throw new Error("Quantity must be greater than 0")
+    // A count (ADJUSTMENT) may be 0; adding or removing needs a quantity
+    if (!Number.isFinite(data.quantity) || data.quantity < 0 || (data.type !== "ADJUSTMENT" && data.quantity === 0)) throw new Error("Quantity must be greater than 0")
 
     // Fetch current product
     const product = await prisma.product.findFirst({
         where: { id: data.productId, tenantId }
     })
     if (!product) throw new Error("Product not found")
+    // Stock of a serial item is the count of its serials: it changes by serial (src/lib/serial-stock.ts)
+    if (product.tracksSerials) throw new Error(`${product.name} tracks serial numbers: adjust its stock by serial on the item's page`)
 
     const ownsWarehouse = await prisma.warehouse.count({ where: { id: data.warehouseId, tenantId } })
     if (!ownsWarehouse) throw new Error("Warehouse not found")
@@ -577,10 +580,11 @@ async function _transferStock(data: {
     }
 
     const [ownsProduct, ownedWarehouses] = await Promise.all([
-        prisma.product.count({ where: { id: data.productId, tenantId } }),
+        prisma.product.findFirst({ where: { id: data.productId, tenantId }, select: { name: true, tracksSerials: true } }),
         prisma.warehouse.count({ where: { tenantId, id: { in: [data.fromWarehouseId, data.toWarehouseId] } } }),
     ])
     if (!ownsProduct) throw new Error("Product not found")
+    if (ownsProduct.tracksSerials) throw new Error(`${ownsProduct.name} tracks serial numbers: move it by serial on the item's page`)
     if (ownedWarehouses !== 2) throw new Error("Warehouse not found")
 
     // Check source warehouse stock

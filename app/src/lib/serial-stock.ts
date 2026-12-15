@@ -1,0 +1,172 @@
+import type { Prisma, SerialStatus, StockMovementType } from "@prisma/client"
+import { prisma } from "@/lib/prisma"
+import { cleanSerial, newSerialProblems, serialKey, serialMove, stockFromSerials, type SerialEvent } from "@/lib/serials"
+
+/**
+ * Stock of serial items (SERIAL_ITEMS_PLAN.md). The caller checks the user, module and tenant; every
+ * function takes the transaction it runs in. A serial item's stock is never changed directly: its
+ * serials change, then `commitSerialStock` recounts the item (total and per warehouse) from them and
+ * records a stock movement for each warehouse whose count moved. So stock and serials always agree,
+ * whichever screen or flow changed them.
+ */
+
+type Db = Prisma.TransactionClient | typeof prisma
+
+export class SerialError extends Error {
+    userFacing = true
+}
+
+/** Serialises changes to one item's serials (two people adding the same serial, or selling one unit twice) */
+export async function lockItem(db: Db, tenantId: string, productId: string): Promise<{ id: string; name: string; type: string; tracksSerials: boolean }> {
+    const rows = await db.$queryRaw<{ id: string; name: string; type: string; tracks_serials: boolean }[]>`
+        select id, name, type::text as type, tracks_serials from products where id = ${productId}::uuid and tenant_id = ${tenantId}::uuid for update`
+    if (!rows[0]) throw new SerialError("Item not found")
+    return { id: rows[0].id, name: rows[0].name, type: rows[0].type, tracksSerials: rows[0].tracks_serials }
+}
+
+/**
+ * Serial numbers already used in the business (keys from `serialKey`): every item's serials, rental
+ * units and the old one-serial-per-item field. A rental unit or old field of `productId` itself is not
+ * counted, since it is the same physical unit being recorded.
+ */
+export async function takenSerials(db: Db, tenantId: string, productId: string, wanted: string[]): Promise<Set<string>> {
+    const values = [...new Set(wanted.map(cleanSerial).filter(Boolean))]
+    if (values.length === 0) return new Set()
+    const ci = values.map((v) => ({ equals: v, mode: "insensitive" as const }))
+    const [serials, units, items] = await Promise.all([
+        db.productSerial.findMany({ where: { tenantId, OR: ci.map((serialNumber) => ({ serialNumber })) }, select: { serialNumber: true } }),
+        // `not` alone would skip units with no item (NULL)
+        db.rentalAsset.findMany({ where: { tenantId, AND: [{ OR: [{ productId: null }, { productId: { not: productId } }] }, { OR: ci.map((serialNumber) => ({ serialNumber })) }] }, select: { serialNumber: true } }),
+        db.product.findMany({ where: { tenantId, id: { not: productId }, OR: ci.map((serialNo) => ({ serialNo })) }, select: { serialNo: true } }),
+    ])
+    return new Set([...serials.map((s) => s.serialNumber), ...units.map((u) => u.serialNumber ?? ""), ...items.map((i) => i.serialNo ?? "")].filter(Boolean).map(serialKey))
+}
+
+/**
+ * Recounts a serial item's stock from its serials and records what changed: one movement per warehouse
+ * whose count moved (IN when it went up, `outType` when it went down). Returns the new total.
+ */
+export async function commitSerialStock(
+    db: Db,
+    tenantId: string,
+    productId: string,
+    log: { reason: string; reference?: string | null; performedBy: string; outType?: StockMovementType; inType?: StockMovementType },
+): Promise<number> {
+    const [serials, rows] = await Promise.all([
+        db.productSerial.findMany({ where: { tenantId, productId }, select: { status: true, warehouseId: true } }),
+        db.warehouseStock.findMany({ where: { tenantId, productId }, select: { id: true, warehouseId: true, quantity: true } }),
+    ])
+    const { total, byWarehouse } = stockFromSerials(serials)
+    const before = new Map(rows.map((r) => [r.warehouseId, Number(r.quantity)]))
+    for (const warehouseId of new Set([...before.keys(), ...byWarehouse.keys()])) {
+        const was = before.get(warehouseId) ?? 0
+        const now = byWarehouse.get(warehouseId) ?? 0
+        if (was === now) continue
+        const row = rows.find((r) => r.warehouseId === warehouseId)
+        if (row) await db.warehouseStock.update({ where: { id: row.id }, data: { quantity: now } })
+        else await db.warehouseStock.create({ data: { tenantId, warehouseId, productId, quantity: now } })
+        await db.stockMovement.create({
+            data: {
+                tenantId, productId, warehouseId,
+                type: now > was ? (log.inType ?? "IN") : (log.outType ?? "OUT"),
+                quantity: Math.abs(now - was), previousQty: was, newQty: now,
+                reason: log.reason.slice(0, 500), referenceNo: log.reference?.slice(0, 200) || null, performedBy: log.performedBy,
+            },
+        })
+    }
+    await db.product.updateMany({ where: { id: productId, tenantId }, data: { stockQty: total } })
+    return total
+}
+
+/** Short list for a movement's reason: "PF4X2101, PF4X2102 and 3 more" */
+export function serialSummary(serials: string[], shown = 5): string {
+    const head = serials.slice(0, shown).join(", ")
+    return serials.length > shown ? `${head} and ${serials.length - shown} more` : head
+}
+
+/**
+ * Records new units of a serial item in a warehouse (stock in). Refuses the whole list if any serial is
+ * blank, repeated or already used in the business.
+ */
+export async function addSerials(
+    db: Db,
+    input: { tenantId: string; productId: string; warehouseId: string; serials: string[]; reason: string; reference?: string | null; notes?: string | null; performedBy: string },
+): Promise<number> {
+    const item = await lockItem(db, input.tenantId, input.productId)
+    if (!item.tracksSerials) throw new SerialError(`${item.name} doesn't track serial numbers`)
+    const warehouse = await db.warehouse.findFirst({ where: { id: input.warehouseId, tenantId: input.tenantId }, select: { id: true } })
+    if (!warehouse) throw new SerialError("Warehouse not found")
+    const serials = input.serials.map(cleanSerial)
+    const problems = newSerialProblems(serials, await takenSerials(db, input.tenantId, input.productId, serials))
+    if (problems.length) throw new SerialError(problems.slice(0, 5).join(". "))
+    await db.productSerial.createMany({
+        data: serials.map((serialNumber) => ({ tenantId: input.tenantId, productId: input.productId, warehouseId: input.warehouseId, serialNumber, status: "AVAILABLE" as const, notes: input.notes?.trim().slice(0, 500) || null })),
+    })
+    return commitSerialStock(db, input.tenantId, input.productId, { reason: `${input.reason}: ${serialSummary(serials)}`, reference: input.reference, performedBy: input.performedBy })
+}
+
+/**
+ * Moves chosen serials of one item through `event` (write off, maintenance, sale…), all or none: if any
+ * serial can't take it, nothing changes and the message names it. `to` overrides fields on the changed
+ * rows (a warehouse when a unit comes back, the invoice it was sold on).
+ */
+export async function changeSerials(
+    db: Db,
+    input: {
+        tenantId: string; productId: string; serialIds: string[]; event: SerialEvent
+        reason: string; reference?: string | null; performedBy: string
+        set?: { warehouseId?: string | null; notes?: string | null }
+        outType?: StockMovementType
+    },
+): Promise<{ serials: string[]; total: number }> {
+    if (input.serialIds.length === 0) throw new SerialError("Choose at least one serial number")
+    const item = await lockItem(db, input.tenantId, input.productId)
+    const rows = await db.productSerial.findMany({ where: { tenantId: input.tenantId, productId: input.productId, id: { in: input.serialIds } }, select: { id: true, serialNumber: true, status: true } })
+    if (rows.length !== new Set(input.serialIds).size) throw new SerialError(`A chosen serial number isn't recorded for ${item.name}`)
+    const moves = rows.map((r) => ({ row: r, move: serialMove(r.serialNumber, r.status, input.event) }))
+    const problems = moves.flatMap((m) => ("problem" in m.move ? [m.move.problem] : []))
+    if (problems.length) throw new SerialError(problems.slice(0, 5).join(". "))
+    const byStatus = new Map<SerialStatus, string[]>()
+    for (const m of moves) if ("to" in m.move) byStatus.set(m.move.to, [...(byStatus.get(m.move.to) ?? []), m.row.id])
+    for (const [status, ids] of byStatus) {
+        await db.productSerial.updateMany({
+            where: { tenantId: input.tenantId, id: { in: ids } },
+            data: { status, ...(input.set?.warehouseId !== undefined ? { warehouseId: input.set.warehouseId } : {}), ...(input.set?.notes !== undefined ? { notes: input.set.notes?.trim().slice(0, 500) || null } : {}) },
+        })
+    }
+    const serials = rows.map((r) => r.serialNumber)
+    const total = await commitSerialStock(db, input.tenantId, input.productId, { reason: `${input.reason}: ${serialSummary(serials)}`, reference: input.reference, performedBy: input.performedBy, outType: input.outType })
+    return { serials, total }
+}
+
+/** Moves units in stock to another warehouse (a transfer): an OUT from each old warehouse and an IN to the new one */
+export async function moveSerials(
+    db: Db,
+    input: { tenantId: string; productId: string; serialIds: string[]; toWarehouseId: string; reason: string; performedBy: string },
+): Promise<number> {
+    if (input.serialIds.length === 0) throw new SerialError("Choose at least one serial number")
+    await lockItem(db, input.tenantId, input.productId)
+    const warehouse = await db.warehouse.findFirst({ where: { id: input.toWarehouseId, tenantId: input.tenantId }, select: { id: true } })
+    if (!warehouse) throw new SerialError("Warehouse not found")
+    const rows = await db.productSerial.findMany({ where: { tenantId: input.tenantId, productId: input.productId, id: { in: input.serialIds } }, select: { serialNumber: true, status: true } })
+    if (rows.length !== new Set(input.serialIds).size) throw new SerialError("A chosen serial number isn't recorded for this item")
+    const away = rows.filter((r) => !["AVAILABLE", "MAINTENANCE", "RETURNED"].includes(r.status))
+    if (away.length) throw new SerialError(`Only units in stock can move between warehouses (${serialSummary(away.map((r) => r.serialNumber), 3)} isn't)`)
+    await db.productSerial.updateMany({ where: { tenantId: input.tenantId, id: { in: input.serialIds } }, data: { warehouseId: input.toWarehouseId } })
+    return commitSerialStock(db, input.tenantId, input.productId, { reason: `${input.reason}: ${serialSummary(rows.map((r) => r.serialNumber))}`, performedBy: input.performedBy, outType: "TRANSFER", inType: "TRANSFER" })
+}
+
+/**
+ * Removes a serial typed by mistake: only a unit in stock that was never sold, rented or written off
+ * (nothing else refers to it). Anything with history is written off instead.
+ */
+export async function removeSerial(db: Db, input: { tenantId: string; productId: string; serialId: string; performedBy: string }): Promise<number> {
+    await lockItem(db, input.tenantId, input.productId)
+    const row = await db.productSerial.findFirst({ where: { id: input.serialId, tenantId: input.tenantId, productId: input.productId }, select: { serialNumber: true, status: true } })
+    if (!row) throw new SerialError("Serial number not found")
+    if (row.status !== "AVAILABLE") throw new SerialError(`Serial ${row.serialNumber} has history; write it off instead`)
+    const used = await db.rentalAsset.count({ where: { tenantId: input.tenantId, serialNumber: { equals: row.serialNumber, mode: "insensitive" } } })
+    if (used) throw new SerialError(`Serial ${row.serialNumber} is a rental unit; retire the unit instead`)
+    await db.productSerial.delete({ where: { id: input.serialId } })
+    return commitSerialStock(db, input.tenantId, input.productId, { reason: `Serial removed (entered by mistake): ${row.serialNumber}`, performedBy: input.performedBy, outType: "ADJUSTMENT" })
+}

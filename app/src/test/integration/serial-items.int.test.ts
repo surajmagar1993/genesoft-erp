@@ -1,0 +1,115 @@
+import { describe, expect, it } from "vitest"
+import { prisma } from "@/lib/prisma"
+import { unwrap } from "@/lib/action-result"
+import { addItemSerials, deleteItemSerial, getItemSerials, restoreSerials, setSerialsMaintenance, startSerialTracking, stopSerialTracking, transferSerials, writeOffSerials } from "@/app/actions/serials"
+import { adjustStock } from "@/app/actions/inventory"
+import { createProduct, updateProduct } from "@/app/actions/sales/products"
+import { actAs, createTestTenant } from "./helpers"
+
+const failure = (r: unknown) => { try { unwrap(r as never); return "" } catch (e) { return e instanceof Error ? e.message : String(e) } }
+
+async function setup() {
+    const { tenant, user } = await createTestTenant({ country: "IN", currency: "INR", plan: "PRO" })
+    actAs(user)
+    const main = await prisma.warehouse.create({ data: { tenantId: tenant.id, name: "Main", code: "MAIN", isDefault: true } })
+    const shop = await prisma.warehouse.create({ data: { tenantId: tenant.id, name: "Shop", code: "SHOP" } })
+    return { tenant, main, shop }
+}
+
+const stockOf = async (productId: string) => {
+    const [p, ws] = await Promise.all([
+        prisma.product.findUniqueOrThrow({ where: { id: productId }, select: { stockQty: true } }),
+        prisma.warehouseStock.findMany({ where: { productId }, select: { warehouseId: true, quantity: true } }),
+    ])
+    return { total: Number(p.stockQty), byWarehouse: Object.fromEntries(ws.map((w) => [w.warehouseId, Number(w.quantity)])) }
+}
+
+describe("serial items", () => {
+    it("a new item with serial numbers: stock in by serial, write off, maintenance, move, back in stock; stock always the count", async () => {
+        const { main, shop } = await setup()
+        const { id, error } = await createProduct({ type: "PRODUCT", name: "ThinkPad E14 Gen 5", model_no: "TP-E14-G5", unit_price: 60000, stock_qty: 9, tracks_serials: true })
+        expect(error).toBeNull()
+        expect((await stockOf(id!)).total).toBe(0) // starts empty, whatever the form said
+
+        unwrap(await addItemSerials(id!, { warehouseId: main.id, serials: "PF1\nPF2, PF3\nPF4", reason: "Purchase" }))
+        expect(await stockOf(id!)).toEqual({ total: 4, byWarehouse: { [main.id]: 4 } })
+
+        // The same serial again (any case), or a repeat in the list, is refused and nothing changes
+        expect(failure(await addItemSerials(id!, { warehouseId: main.id, serials: "pf2" }))).toMatch(/already in use/)
+        expect(failure(await addItemSerials(id!, { warehouseId: main.id, serials: "X1\nx1" }))).toMatch(/twice/)
+        expect((await stockOf(id!)).total).toBe(4)
+
+        const serials = unwrap({ success: true, data: await getItemSerials(id!) } as never) as Awaited<ReturnType<typeof getItemSerials>>
+        const idOf = (s: string) => serials!.serials.find((x) => x.serialNumber === s)!.id
+
+        unwrap(await writeOffSerials(id!, [idOf("PF1")], "Damaged"))
+        unwrap(await setSerialsMaintenance(id!, [idOf("PF2")], true))
+        unwrap(await transferSerials(id!, [idOf("PF3")], shop.id))
+        // Maintenance units are still ours: 3 in stock (PF2 in maintenance, PF3 moved, PF4)
+        expect(await stockOf(id!)).toEqual({ total: 3, byWarehouse: { [main.id]: 2, [shop.id]: 1 } })
+
+        // A written-off unit can't go to maintenance or move; it can come back into stock
+        expect(failure(await setSerialsMaintenance(id!, [idOf("PF1")], true))).toMatch(/written off/)
+        unwrap(await restoreSerials(id!, [idOf("PF1")], shop.id))
+        expect(await stockOf(id!)).toEqual({ total: 4, byWarehouse: { [main.id]: 2, [shop.id]: 2 } })
+
+        // Every change left a movement naming the serials
+        const moves = await prisma.stockMovement.findMany({ where: { productId: id! }, orderBy: { createdAt: "asc" } })
+        expect(moves.map((m) => m.type)).toEqual(["IN", "DAMAGE", "TRANSFER", "TRANSFER", "IN"])
+        expect(moves[1].reason).toMatch(/Written off \(Damaged\): PF1/)
+
+        // Quantity adjustments and edits can't change a serial item's stock
+        expect(failure(await adjustStock({ productId: id!, warehouseId: main.id, type: "IN", quantity: 5 }))).toMatch(/tracks serial numbers/)
+        expect((await updateProduct({ id: id!, type: "PRODUCT", name: "ThinkPad E14 Gen 5", unit_price: 61000, stock_qty: 50 })).error).toBeNull()
+        expect((await stockOf(id!)).total).toBe(4)
+
+        // A serial with history can't be removed; one entered by mistake can
+        unwrap(await addItemSerials(id!, { warehouseId: main.id, serials: "TYPO" }))
+        expect(failure(await deleteItemSerial(id!, idOf("PF2")))).toMatch(/history/)
+        const typo = (await getItemSerials(id!))!.serials.find((s) => s.serialNumber === "TYPO")!.id
+        unwrap(await deleteItemSerial(id!, typo))
+        expect((await stockOf(id!)).total).toBe(4)
+        expect(failure(await stopSerialTracking(id!))).toMatch(/stays on/)
+    })
+
+    it("switching on for an item with stock needs a serial for every unit, per warehouse", async () => {
+        const { tenant, main, shop } = await setup()
+        const p = await prisma.product.create({ data: { tenantId: tenant.id, name: "Monitor 24", stockQty: 3, serialNo: "OLD-1" } })
+        await prisma.warehouseStock.create({ data: { tenantId: tenant.id, warehouseId: main.id, productId: p.id, quantity: 2 } })
+        // 1 unit isn't in any warehouse
+
+        expect(failure(await startSerialTracking(p.id, [{ warehouseId: main.id, serials: "M1\nM2" }]))).toMatch(/enter 3 serial numbers \(2 entered\)/)
+        expect(failure(await startSerialTracking(p.id, [{ warehouseId: main.id, serials: "M1" }, { warehouseId: shop.id, serials: "M2\nM3" }]))).toMatch(/at least that many/)
+        unwrap(await startSerialTracking(p.id, [{ warehouseId: main.id, serials: "M1\nM2" }, { warehouseId: shop.id, serials: "OLD-1" }]))
+
+        expect(await stockOf(p.id)).toEqual({ total: 3, byWarehouse: { [main.id]: 2, [shop.id]: 1 } })
+        const item = await prisma.product.findUniqueOrThrow({ where: { id: p.id } })
+        expect(item).toMatchObject({ tracksSerials: true, serialNo: null })
+        // Only the unit that had no warehouse moved (into Shop)
+        expect(await prisma.stockMovement.count({ where: { productId: p.id } })).toBe(1)
+    })
+
+    it("a serial belongs to one item in the business, and services never track serials", async () => {
+        const { tenant, main } = await setup()
+        const a = await createProduct({ type: "PRODUCT", name: "Laptop A", unit_price: 1, tracks_serials: true })
+        const b = await createProduct({ type: "PRODUCT", name: "Laptop B", unit_price: 1, tracks_serials: true })
+        unwrap(await addItemSerials(a.id!, { warehouseId: main.id, serials: "SAME-1" }))
+        expect(failure(await addItemSerials(b.id!, { warehouseId: main.id, serials: "same-1" }))).toMatch(/already in use/)
+        // …nor one a rental unit already has
+        await prisma.rentalAsset.create({ data: { tenantId: tenant.id, assetCode: "AST-1", name: "Unit", category: "Laptops", serialNumber: "RU-9", dailyRate: 1 } })
+        expect(failure(await addItemSerials(b.id!, { warehouseId: main.id, serials: "RU-9" }))).toMatch(/already in use/)
+
+        const svc = await createProduct({ type: "SERVICE", name: "Setup", unit_price: 1, tracks_serials: true })
+        expect((await prisma.product.findUniqueOrThrow({ where: { id: svc.id! } })).tracksSerials).toBe(false)
+        expect(failure(await startSerialTracking(svc.id!, []))).toMatch(/Only goods/)
+    })
+
+    it("quantity items: a counted quantity of 0 empties the warehouse", async () => {
+        const { tenant, main } = await setup()
+        const p = await prisma.product.create({ data: { tenantId: tenant.id, name: "Cable", stockQty: 5 } })
+        await prisma.warehouseStock.create({ data: { tenantId: tenant.id, warehouseId: main.id, productId: p.id, quantity: 5 } })
+        unwrap(await adjustStock({ productId: p.id, warehouseId: main.id, type: "ADJUSTMENT", quantity: 0 }))
+        expect(await stockOf(p.id)).toEqual({ total: 0, byWarehouse: { [main.id]: 0 } })
+        expect(failure(await adjustStock({ productId: p.id, warehouseId: main.id, type: "IN", quantity: 0 }))).toMatch(/greater than 0/)
+    })
+})

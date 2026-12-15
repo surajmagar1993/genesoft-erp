@@ -22,7 +22,7 @@ vi.mock("next/cache", () => ({
     unstable_cache: (fn: unknown) => fn,
 }))
 
-vi.mock("@/lib/workflow-engine", () => ({ fireWorkflowEvent: vi.fn() }))
+vi.mock("@/lib/workflow-engine", () => ({ fireWorkflowEvent: vi.fn(), fireStockAlert: vi.fn() }))
 
 vi.mock("@/lib/supabase/server", async () => {
     const { fakeSupabaseClient } = await import("./fake-supabase")

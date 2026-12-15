@@ -14,6 +14,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { stockLevel } from "@/lib/low-stock"
 import { cn, formatCurrency } from "@/lib/utils"
 import { formatDocDate } from "../../invoices/invoice-status"
+import type { ItemSerials } from "@/app/actions/serials"
+import { ItemStock } from "./item-stock"
 
 interface Props {
     detail: ProductDetail
@@ -21,10 +23,12 @@ interface Props {
     isIndia: boolean
     taxLabel: string
     listQuery: string
+    /** Stock section (goods only) */
+    serials: ItemSerials | null
 }
 
 /** One item: its prices, stock in each warehouse, and where it was sold and bought */
-export default function ProductDetailsClient({ detail, isIndia, taxLabel, listQuery }: Props) {
+export default function ProductDetailsClient({ detail, isIndia, taxLabel, listQuery, serials }: Props) {
     const router = useRouter()
     const [pending, start] = useTransition()
     const { product: p, stock } = detail
@@ -137,6 +141,8 @@ export default function ProductDetailsClient({ detail, isIndia, taxLabel, listQu
                     </section>
                 ) : null}
             </div>
+
+            {goods && serials ? <ItemStock productId={p.id} name={p.name} unit={p.unit || ""} data={serials} /> : null}
 
             <Movements title="Sold on invoices" empty="Not on any issued invoice yet." partyLabel="Customer" lines={detail.sales} href={(id) => `/sales/invoices/${id}`} />
             {/* Hidden without Finance or Purchase access (null from the server) */}

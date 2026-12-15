@@ -38,6 +38,8 @@ export interface ProductDB {
   stock_qty: number
   image_url: string | null
   is_active: boolean
+  /** One item per model, units as serial numbers (SERIAL_ITEMS_PLAN.md) */
+  tracks_serials: boolean
   /** Lowest reorder point across its warehouses (list only; Inventory's rule) */
   reorder_point?: number
   created_at: string
@@ -219,6 +221,8 @@ export interface CreateProductPayload {
   is_active?: boolean
   custom_attributes?: Prisma.InputJsonValue
   tax_group_id?: string | null
+  /** New goods only: start with serial numbers (stock then comes from the serials, so it starts at 0) */
+  tracks_serials?: boolean
 }
 
 export async function createProduct(
@@ -228,6 +232,7 @@ export async function createProduct(
 
   try {
     const data = await productData(tenantId, payload as unknown as Record<string, unknown>)
+    if (payload.tracks_serials === true && (data.type ?? "PRODUCT") === "PRODUCT") Object.assign(data, { tracksSerials: true, stockQty: 0, serialNo: null })
     const row = await prisma.product.create({ data: { ...(data as Omit<Prisma.ProductUncheckedCreateInput, "tenantId">), tenantId }, select: { id: true } })
     revalidatePath("/sales/products")
     return { id: row.id, error: null }
@@ -250,6 +255,14 @@ export async function updateProduct(
 
   try {
     const data = await productData(tenantId, fields as unknown as Record<string, unknown>)
+    const current = await prisma.product.findFirst({ where: { id, tenantId }, select: { tracksSerials: true } })
+    if (!current) return { error: "Product not found" }
+    if (current.tracksSerials) {
+      // Its stock is the count of its serials and its units each have their own: neither is edited here
+      delete data.stockQty
+      delete data.serialNo
+      if (data.type === "SERVICE") return { error: "An item with serial numbers stays goods" }
+    }
     const { count } = await prisma.product.updateMany({ where: { id, tenantId }, data })
     if (count === 0) return { error: "Product not found" }
   } catch (err) {

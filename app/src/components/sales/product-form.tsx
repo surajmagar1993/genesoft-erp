@@ -34,6 +34,8 @@ export interface ProductFormData {
     taxGroupId: string
     stockQty: number
     isActive: boolean
+    /** One item per model with a serial number for each unit; stock is then the count of serials */
+    tracksSerials?: boolean
 }
 
 export const defaultProductForm: ProductFormData = {
@@ -194,16 +196,34 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                                <Label htmlFor="serialNo">Serial number</Label>
-                                <Input
-                                    id="serialNo"
-                                    value={form.serialNo}
-                                    onChange={(e) => update("serialNo", e.target.value)}
-                                    placeholder="Enter serial number"
-                                />
+                        {form.type === "PRODUCT" && (
+                            <div className="flex items-start justify-between gap-4 rounded-lg border p-4">
+                                <div className="space-y-0.5">
+                                    <Label htmlFor="tracksSerials" className="text-sm font-medium">Track serial numbers</Label>
+                                    <p className="text-sm text-muted-foreground">
+                                        {mode === "create"
+                                            ? "One item for the model; each unit gets its own serial number on the item's page, and stock is the number of serials in stock."
+                                            : form.tracksSerials
+                                                ? "On: serial numbers and stock are managed on the item's page."
+                                                : "Switch on from the item's page (Serial numbers), where the units in stock get their serials."}
+                                    </p>
+                                </div>
+                                <Switch id="tracksSerials" checked={!!form.tracksSerials} disabled={mode === "edit"} onCheckedChange={(v) => update("tracksSerials", v)} />
                             </div>
+                        )}
+
+                        <div className="grid grid-cols-2 gap-4">
+                            {!(form.type === "PRODUCT" && form.tracksSerials) && (
+                                <div className="space-y-2">
+                                    <Label htmlFor="serialNo">Serial number</Label>
+                                    <Input
+                                        id="serialNo"
+                                        value={form.serialNo}
+                                        onChange={(e) => update("serialNo", e.target.value)}
+                                        placeholder="Enter serial number"
+                                    />
+                                </div>
+                            )}
                             <div className="space-y-2">
                                 <Label htmlFor="sku">SKU / item code</Label>
                                 <Input
@@ -404,7 +424,7 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
                                     placeholder="Enter unit of measurement"
                                 />
                             </div>
-                            {form.type === "PRODUCT" && (
+                            {form.type === "PRODUCT" && !form.tracksSerials && (
                                 <div className="space-y-2">
                                     <Label htmlFor="stockQty">Current stock qty</Label>
                                     <Input
@@ -442,7 +462,7 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
                     Cancel
                 </Button>
                 <Button onClick={handleSave} disabled={isSaving}>
-                    {isSaving ? "Saving..." : (mode === "create" ? "Save Product" : "Update Changes")}
+                    {isSaving ? "Saving…" : (mode === "create" ? "Save item" : "Save changes")}
                 </Button>
             </div>
         </div>
