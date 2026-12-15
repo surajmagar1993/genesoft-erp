@@ -18,6 +18,9 @@ import { countLeaveDays, parseLeaveDate } from "@/lib/leave-days"
 import { CompOffCard } from "./comp-off-card"
 import { formatDocDate } from "../../sales/invoices/invoice-status"
 import { MyAttendanceWeek } from "./my-attendance-week"
+
+/** ON_LEAVE → "On leave" */
+const words = (s: string) => s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, " ")
 import {
     Clock,
     CalendarDays,
@@ -225,8 +228,8 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                         <div>
                             <div className="flex items-center gap-2 flex-wrap">
                                 <h1 className="text-xl font-semibold tracking-tight">{employee.displayName}</h1>
-                                <Badge className="bg-success-tint text-success border-success/30 text-xs">
-                                    {employee.status}
+                                <Badge variant="outline" className="text-xs">
+                                    {words(employee.status)}
                                 </Badge>
                                 <Badge variant="outline" className="text-muted-foreground text-xs">
                                     {employee.employeeNumber}
@@ -234,10 +237,10 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                             </div>
                             <p className="text-sm text-muted-foreground mt-1 flex items-center gap-2">
                                 <Briefcase className="h-3.5 w-3.5" />
-                                <span>{employee.designationTitle || "Staff Member"}</span>
+                                <span>{employee.designationTitle || "No job title"}</span>
                                 <span>•</span>
                                 <Building2 className="h-3.5 w-3.5" />
-                                <span>{employee.departmentName || "General Operations"}</span>
+                                <span>{employee.departmentName || "No department"}</span>
                             </p>
                             <div className="flex flex-wrap items-center gap-4 mt-2 text-xs text-muted-foreground">
                                 <span className="flex items-center gap-1"><Mail className="h-3 w-3" /> {employee.email}</span>
@@ -258,7 +261,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                 onValueChange={handleSwitchEmployee}
                                 disabled={isPending}
                             >
-                                <SelectTrigger size="sm" aria-label="Manager View: Switch Employee">
+                                <SelectTrigger size="sm" aria-label="Switch employee">
                                     <SelectValue placeholder="Select employee..." />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -295,7 +298,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                         <CardDescription className="text-xs flex items-center gap-1">
                             <CalendarDays className="h-3.5 w-3.5 text-muted-foreground" /> Available leaves
                         </CardDescription>
-                        <CardTitle className="text-2xl font-semibold tabular-nums text-success">
+                        <CardTitle className="text-2xl font-semibold tabular-nums">
                             {leaveBalances.reduce((a, b) => a + (b.available ?? 0), 0)} days
                         </CardTitle>
                     </CardHeader>
@@ -374,13 +377,13 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                         <Clock className="h-3.5 w-3.5" /> Shift &amp; clock desk
                     </TabsTrigger>
                     <TabsTrigger value="leaves" className="flex items-center gap-1.5">
-                        <CalendarDays className="h-3.5 w-3.5" /> Leave Management ({leaveRequests.length})
+                        <CalendarDays className="h-3.5 w-3.5" /> Leave ({leaveRequests.length})
                     </TabsTrigger>
                     <TabsTrigger value="payslips" className="flex items-center gap-1.5">
-                        <FileText className="h-3.5 w-3.5" /> Payslips &amp; Salary ({payslips.length})
+                        <FileText className="h-3.5 w-3.5" /> Payslips ({payslips.length})
                     </TabsTrigger>
                     <TabsTrigger value="tasks" className="flex items-center gap-1.5">
-                        <CheckSquare className="h-3.5 w-3.5" /> My Deliverables ({tasks.length})
+                        <CheckSquare className="h-3.5 w-3.5" /> Project tasks ({tasks.length})
                     </TabsTrigger>
                     {showFiles && (
                         <TabsTrigger value="files" className="flex items-center gap-1.5">
@@ -402,7 +405,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                         <Clock className="h-4 w-4 text-primary" /> Web timeclock
                                     </span>
                                     <Badge variant="outline" className="text-xs text-primary border-primary/30">
-                                        LIVE
+                                        Live
                                     </Badge>
                                 </CardTitle>
                                 <CardDescription className="text-xs">
@@ -421,27 +424,27 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                 {/* Today's Status */}
                                 <div className="space-y-2 text-xs">
                                     <div className="flex justify-between items-center py-1.5 border-b">
-                                        <span className="text-muted-foreground">Clock-In Time:</span>
-                                        <span className="font-mono font-semibold">
-                                            {todayAttendance?.checkIn ? format(new Date(todayAttendance.checkIn), "hh:mm:ss a") : "Not Clocked In"}
+                                        <span className="text-muted-foreground">Clocked in:</span>
+                                        <span className="tabular-nums font-semibold">
+                                            {todayAttendance?.checkIn ? format(new Date(todayAttendance.checkIn), "hh:mm:ss a") : "Not clocked in"}
                                         </span>
                                     </div>
                                     <div className="flex justify-between items-center py-1.5 border-b">
-                                        <span className="text-muted-foreground">Clock-Out Time:</span>
-                                        <span className="font-mono font-semibold">
+                                        <span className="text-muted-foreground">Clocked out:</span>
+                                        <span className="tabular-nums font-semibold">
                                             {todayAttendance?.checkOut ? format(new Date(todayAttendance.checkOut), "hh:mm:ss a") : "—"}
                                         </span>
                                     </div>
                                     <div className="flex justify-between items-center py-1.5 border-b">
-                                        <span className="text-muted-foreground">Working Hours Today:</span>
+                                        <span className="text-muted-foreground">Hours today:</span>
                                         <span className="tabular-nums font-semibold text-primary">
                                             {todayAttendance?.workingHours ? `${todayAttendance.workingHours} hrs` : "—"}
                                         </span>
                                     </div>
                                     <div className="flex justify-between items-center py-1.5">
-                                        <span className="text-muted-foreground">Today&apos;s Status:</span>
+                                        <span className="text-muted-foreground">Status today:</span>
                                         <Badge variant={isClockedInToday ? "default" : "outline"} className="text-xs">
-                                            {todayAttendance?.status || "PENDING"}
+                                            {todayAttendance?.status ? words(todayAttendance.status) : "Not recorded"}
                                         </Badge>
                                     </div>
                                 </div>
@@ -452,10 +455,10 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                         <Button
                                             onClick={handleClockIn}
                                             disabled={isPending}
-                                            size="lg" className="w-full bg-success hover:bg-success/90 text-background gap-2"
+                                            size="lg" className="w-full gap-2"
                                         >
                                             {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogIn className="h-4 w-4" />}
-                                            Clock In for Work
+                                            Clock in
                                         </Button>
                                     ) : !isClockedOutToday ? (
                                         <Button
@@ -466,7 +469,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                             className="w-full gap-2"
                                         >
                                             {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
-                                            Clock Out for the Day
+                                            Clock out
                                         </Button>
                                     ) : null}
                                     {isClockedInToday && !isClockedOutToday && (
@@ -596,7 +599,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                                             }
                                                             className="text-xs"
                                                         >
-                                                            {req.status}
+                                                            {words(req.status)}
                                                         </Badge>
                                                     </td>
                                                 </tr>
@@ -618,7 +621,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                             <CardTitle className="text-base flex items-center justify-between">
                                 <span>Monthly payslips &amp; tax records</span>
                                 <Badge variant="secondary" className="text-xs">
-                                    {payslips.length} Slips Available
+                                    {payslips.length} {payslips.length === 1 ? "slip" : "slips"}
                                 </Badge>
                             </CardTitle>
                             <CardDescription className="text-xs">
@@ -658,15 +661,15 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                                     <td className="py-2.5 px-4 text-right tabular-nums">
                                                         {formatMoney(Number(slip.totalGross))}
                                                     </td>
-                                                    <td className="py-2.5 px-4 text-right tabular-nums text-danger">
-                                                        - {formatMoney(Number(slip.totalDeductions))}
+                                                    <td className="py-2.5 px-4 text-right tabular-nums">
+                                                        -{formatMoney(Number(slip.totalDeductions))}
                                                     </td>
                                                     <td className="py-2.5 px-4 text-right tabular-nums font-semibold text-foreground">
                                                         {formatMoney(Number(slip.netSalary))}
                                                     </td>
                                                     <td className="py-2.5 px-4 text-center">
                                                         <Badge variant={slip.status === "PAID" ? "default" : "outline"} className="text-xs">
-                                                            {slip.status}
+                                                            {words(slip.status)}
                                                         </Badge>
                                                     </td>
                                                     <td className="py-2.5 px-4 text-right">
@@ -855,7 +858,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                         </div>
 
                         <div className="p-2.5 bg-muted/40 rounded-lg text-xs flex justify-between items-center text-muted-foreground">
-                            <span>Calculated Business Days:</span>
+                            <span>Working days:</span>
                             <span className="font-semibold text-foreground tabular-nums">{calculatedLeaveDays} Day(s)</span>
                         </div>
 
@@ -886,7 +889,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                 className="gap-1.5"
                             >
                                 {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                                Submit Application
+                                Send request
                             </Button>
                         </DialogFooter>
                     </form>
@@ -901,10 +904,10 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                             <div className="flex justify-between items-center pr-6">
                                 <div>
                                     <DialogTitle className="text-base font-semibold">
-                                        Salary Payslip #{selectedPayslip.slipNumber}
+                                        Payslip {selectedPayslip.slipNumber}
                                     </DialogTitle>
                                     <DialogDescription className="text-xs">
-                                        Pay Period: {format(new Date(selectedPayslip.periodYear, selectedPayslip.periodMonth - 1, 1), "MMMM yyyy")}
+                                        Pay period: {format(new Date(selectedPayslip.periodYear, selectedPayslip.periodMonth - 1, 1), "MMMM yyyy")}
                                     </DialogDescription>
                                 </div>
                                 <Button
@@ -937,54 +940,66 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                             <div className="grid grid-cols-2 gap-4">
                                 {/* Earnings */}
                                 <div className="p-3 border rounded-lg space-y-2">
-                                    <p className="font-semibold text-success text-xs border-b pb-1">
+                                    <p className="font-semibold text-xs border-b pb-1">
                                         Earnings
                                     </p>
                                     <div className="space-y-1.5 text-xs">
                                         <div className="flex justify-between">
                                             <span className="text-muted-foreground">Basic salary</span>
-                                            <span className="font-mono font-medium">{formatMoney(Number(selectedPayslip.basicSalary))}</span>
+                                            <span className="tabular-nums font-medium">{formatMoney(Number(selectedPayslip.basicSalary))}</span>
                                         </div>
                                         {(india || Number(selectedPayslip.hra) > 0) && <div className="flex justify-between">
                                             <span className="text-muted-foreground">House Rent (HRA)</span>
-                                            <span className="font-mono font-medium">{formatMoney(Number(selectedPayslip.hra))}</span>
+                                            <span className="tabular-nums font-medium">{formatMoney(Number(selectedPayslip.hra))}</span>
+                                        </div>}
+                                        {(india || Number(selectedPayslip.conveyance) > 0) && <div className="flex justify-between">
+                                            <span className="text-muted-foreground">Conveyance allowance</span>
+                                            <span className="tabular-nums font-medium">{formatMoney(Number(selectedPayslip.conveyance))}</span>
+                                        </div>}
+                                        {(india || Number(selectedPayslip.medical) > 0) && <div className="flex justify-between">
+                                            <span className="text-muted-foreground">Medical allowance</span>
+                                            <span className="tabular-nums font-medium">{formatMoney(Number(selectedPayslip.medical))}</span>
                                         </div>}
                                         <div className="flex justify-between">
                                             <span className="text-muted-foreground">Special allowance</span>
-                                            <span className="font-mono font-medium">{formatMoney(Number(selectedPayslip.specialAllowance))}</span>
+                                            <span className="tabular-nums font-medium">{formatMoney(Number(selectedPayslip.specialAllowance))}</span>
                                         </div>
-                                        <div className="pt-2 border-t flex justify-between font-semibold text-success">
+                                        <div className="pt-2 border-t flex justify-between font-semibold">
                                             <span>Total gross</span>
-                                            <span className="font-mono">{formatMoney(Number(selectedPayslip.totalGross))}</span>
+                                            <span className="tabular-nums">{formatMoney(Number(selectedPayslip.totalGross))}</span>
                                         </div>
                                     </div>
                                 </div>
 
                                 {/* Deductions */}
                                 <div className="p-3 border rounded-lg space-y-2">
-                                    <p className="font-semibold text-danger text-xs border-b pb-1">
+                                    <p className="font-semibold text-xs border-b pb-1">
                                         {india ? "Statutory deductions" : "Deductions"}
                                     </p>
                                     <div className="space-y-1.5 text-xs">
                                         {(india || Number(selectedPayslip.pfEmployee) > 0) && <div className="flex justify-between">
                                             <span className="text-muted-foreground">Provident Fund (PF)</span>
-                                            <span className="font-mono font-medium">{formatMoney(Number(selectedPayslip.pfEmployee))}</span>
+                                            <span className="tabular-nums font-medium">{formatMoney(Number(selectedPayslip.pfEmployee))}</span>
                                         </div>}
                                         {(india || Number(selectedPayslip.esiEmployee) > 0) && <div className="flex justify-between">
                                             <span className="text-muted-foreground">Employee ESI</span>
-                                            <span className="font-mono font-medium">{formatMoney(Number(selectedPayslip.esiEmployee))}</span>
+                                            <span className="tabular-nums font-medium">{formatMoney(Number(selectedPayslip.esiEmployee))}</span>
                                         </div>}
                                         {(india || Number(selectedPayslip.professionalTax) > 0) && <div className="flex justify-between">
                                             <span className="text-muted-foreground">Professional tax</span>
-                                            <span className="font-mono font-medium">{formatMoney(Number(selectedPayslip.professionalTax))}</span>
+                                            <span className="tabular-nums font-medium">{formatMoney(Number(selectedPayslip.professionalTax))}</span>
                                         </div>}
                                         <div className="flex justify-between">
                                             <span className="text-muted-foreground">{india ? "Income Tax (TDS)" : "Income tax withheld"}</span>
-                                            <span className="font-mono font-medium">{formatMoney(Number(selectedPayslip.tdsDeduction))}</span>
+                                            <span className="tabular-nums font-medium">{formatMoney(Number(selectedPayslip.tdsDeduction))}</span>
                                         </div>
-                                        <div className="pt-2 border-t flex justify-between font-semibold text-danger">
+                                        {Number(selectedPayslip.unpaidLeaveDeduction) > 0 && <div className="flex justify-between">
+                                            <span className="text-muted-foreground">Unpaid leave</span>
+                                            <span className="tabular-nums font-medium">{formatMoney(Number(selectedPayslip.unpaidLeaveDeduction))}</span>
+                                        </div>}
+                                        <div className="pt-2 border-t flex justify-between font-semibold">
                                             <span>Total deductions</span>
-                                            <span className="font-mono">{formatMoney(Number(selectedPayslip.totalDeductions))}</span>
+                                            <span className="tabular-nums">{formatMoney(Number(selectedPayslip.totalDeductions))}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -992,14 +1007,14 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                             {Number(selectedPayslip.superAmount) > 0 && (
                                 <div className="p-3 border rounded-lg flex justify-between text-xs">
                                     <span className="text-muted-foreground">Super paid by your employer ({Number(selectedPayslip.superRate)}%, not deducted)</span>
-                                    <span className="font-mono font-medium">{formatMoney(Number(selectedPayslip.superAmount))}</span>
+                                    <span className="tabular-nums font-medium">{formatMoney(Number(selectedPayslip.superAmount))}</span>
                                 </div>
                             )}
 
                             {/* Net Take-Home Callout */}
                             <div className="p-4 rounded-lg bg-primary/10 border border-primary/30 flex justify-between items-baseline">
-                                <span className="font-semibold text-sm text-foreground">Net salary payable</span>
-                                <span className="text-2xl font-semibold font-mono text-primary">
+                                <span className="font-semibold text-sm text-foreground">Net pay</span>
+                                <span className="text-2xl font-semibold tabular-nums text-primary">
                                     {formatMoney(Number(selectedPayslip.netSalary))}
                                 </span>
                             </div>

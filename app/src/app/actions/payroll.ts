@@ -886,17 +886,20 @@ export async function getPayslipDetails(payslipId: string) {
         prisma.payslip.findUnique({
             where: { id: payslipId, tenantId },
             include: {
+                // Only what the slip shows: never the employee's bank details, address or contacts
                 employee: {
-                    include: {
-                        department: true,
-                        designation: true
+                    select: {
+                        displayName: true,
+                        employeeNumber: true,
+                        department: { select: { name: true } },
+                        designation: { select: { title: true } }
                     }
-                },
-                payrollRun: true
+                }
             }
         }),
         prisma.tenant.findUnique({
-            where: { id: tenantId }
+            where: { id: tenantId },
+            select: { name: true, email: true, currencyCode: true }
         })
     ])
 
@@ -904,7 +907,17 @@ export async function getPayslipDetails(payslipId: string) {
 
     return {
         slip: {
-            ...slip,
+            id: slip.id,
+            slipNumber: slip.slipNumber,
+            periodMonth: slip.periodMonth,
+            periodYear: slip.periodYear,
+            status: slip.status,
+            workingDays: Number(slip.workingDays),
+            paymentMethod: slip.paymentMethod,
+            paymentDate: slip.paymentDate,
+            bankName: slip.bankName,
+            bankAccountNumber: slip.bankAccountNumber ? `••••${slip.bankAccountNumber.slice(-4)}` : null,
+            employee: slip.employee,
             presentDays: Number(slip.presentDays),
             paidLeaveDays: Number(slip.paidLeaveDays),
             unpaidLeaveDays: Number(slip.unpaidLeaveDays),

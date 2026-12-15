@@ -101,8 +101,11 @@ export interface PortalPayslipRecord {
     presentDays: number
     basicSalary: number
     hra: number
+    conveyance: number
+    medical: number
     specialAllowance: number
     totalGross: number
+    unpaidLeaveDeduction: number
     pfEmployee: number
     esiEmployee: number
     professionalTax: number
@@ -312,6 +315,9 @@ export async function getEmployeePortalData(overrideEmployeeId?: string): Promis
             presentDays: Number(p.presentDays),
             basicSalary: Number(p.basicSalary),
             hra: Number(p.hra),
+            conveyance: Number(p.conveyance),
+            medical: Number(p.medical),
+            unpaidLeaveDeduction: Number(p.unpaidLeaveDeduction),
             specialAllowance: Number(p.specialAllowance),
             totalGross: Number(p.totalGross),
             pfEmployee: Number(p.pfEmployee),
