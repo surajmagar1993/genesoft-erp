@@ -187,7 +187,7 @@ export async function getTenantWriterId(module?: ModuleArg): Promise<string> {
 /**
  * Like getTenantId, but only for MANAGER and above. Use it for deletes,
  * voids, approvals, finance controls (accounts, bank reconciliation,
- * budgets, pricing, credit notes) and HR/payroll records.
+ * pricing, credit notes) and HR/payroll records.
  */
 export async function getTenantManagerId(module?: ModuleArg): Promise<string> {
   const ctx = await getTenantContext()
@@ -204,7 +204,7 @@ export async function getTenantManagerId(module?: ModuleArg): Promise<string> {
 
 /**
  * Like getTenantId, but only for workspace admins. Use it in actions that
- * change workspace-wide settings or credentials (gateways, SMTP, WhatsApp,
+ * change workspace-wide settings or credentials (gateways, email,
  * company profile, workflows). Throws for MANAGER / USER / VIEWER.
  */
 export async function getTenantAdminId(): Promise<string> {

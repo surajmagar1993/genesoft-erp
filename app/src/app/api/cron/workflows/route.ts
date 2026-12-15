@@ -2,7 +2,6 @@ import { timingSafeEqual } from "node:crypto"
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { runWorkflowEvent } from "@/lib/workflow-engine"
-import { PARKED_MODULES_ENABLED } from "@/lib/features"
 import { generateInvoiceFromProfile } from "@/lib/recurring-runner"
 import { pruneSystemLogs, reportCaught } from "@/lib/error-reporting"
 import { expireLapsedPlans } from "@/lib/plan-expiry"
@@ -37,7 +36,7 @@ const TIME_BUDGET_MS = (maxDuration - 45) * 1000
  *  2. paid plans that weren't renewed, and scheduled downgrades;
  *  3. time-based workflow triggers: INVOICE_OVERDUE (unpaid past its due date)
  *     and BILL_DUE (unpaid, due within 7 days or overdue), once per document;
- *  4. inbox sync (while the Emails module is on), recurring bills and expenses, log pruning.
+ *  4. salary revisions, recurring bills and expenses, log pruning.
  * One business's failure is reported and the rest carry on.
  */
 export async function GET(req: Request) {
@@ -163,31 +162,6 @@ export async function GET(req: Request) {
         await failed(err, "workflow triggers")
     }
 
-    // 4a. Inbox sync for mailboxes with IMAP configured (only while the Emails module is on;
-    // its code is loaded only then)
-    let mailSynced = 0
-    let mailFailed = 0
-    if (PARKED_MODULES_ENABLED && !outOfTime()) {
-        try {
-            const { syncImapMailbox } = await import("@/lib/imap-sync")
-            const mailboxes = await prisma.emailAccount.findMany({
-                where: { isActive: true, imapHost: { not: null }, imapUser: { not: null }, imapPassword: { not: null } },
-            })
-            for (const mailbox of mailboxes) {
-                if (outOfTime()) break
-                try {
-                    mailSynced += (await syncImapMailbox(mailbox)).syncedCount
-                } catch (err) {
-                    mailFailed++
-                    await failed(err, "inbox sync", { mailboxId: mailbox.id })
-                }
-            }
-        } catch (err) {
-            await failed(err, "inbox sync")
-        }
-    }
-
-
     // 4b2. Salary revisions whose day has come become employees' current salary (payroll reads the history itself)
     let salariesUpdated = 0
     try {
@@ -227,8 +201,6 @@ export async function GET(req: Request) {
         recurringFailed,
         plansDowngraded: plans.downgraded,
         plansExpired: plans.expired,
-        mailSynced,
-        mailFailed,
         logsPruned,
     })
 }

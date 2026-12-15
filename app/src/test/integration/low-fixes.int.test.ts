@@ -4,9 +4,7 @@ import { nextSequence } from "@/lib/sequence"
 import { deleteContact, importContacts } from "@/app/actions/crm/contacts"
 import { createInvoice, type CreateInvoicePayload } from "@/app/actions/sales/invoices"
 import { approvePayRun, generatePayRun } from "@/app/actions/payroll"
-import { createBudget, getBudgetsOverview } from "@/app/actions/finance/budgets"
 import { actAs, createCustomer, createTestTenant } from "./helpers"
-import { unwrap } from "@/lib/action-result"
 
 // Some of these flows are in modules that are switched off for businesses (src/lib/features.ts);
 // their code stays, so it is tested with the switch on.
@@ -75,8 +73,8 @@ describe("L1/L2 contacts", () => {
     })
 })
 
-describe("L7 budgets and L8 proration", () => {
-    it("payroll counts in budget actuals; a mid-month joiner is paid for days worked", async () => {
+describe("L8 proration", () => {
+    it("payroll posts to salaries; a mid-month joiner is paid for days worked", async () => {
         const { tenant, user } = await createTestTenant()
         actAs(user)
         await prisma.employee.create({ data: { tenantId: tenant.id, employeeNumber: `E-${uid()}`, firstName: "Full", displayName: "Full", email: `${uid()}@example.test`, basicSalary: 60000, status: "ACTIVE", joiningDate: new Date(Date.UTC(2025, 0, 1)) } as never })
@@ -89,11 +87,8 @@ describe("L7 budgets and L8 proration", () => {
         await approvePayRun((await prisma.payrollRun.findFirstOrThrow({ where: { tenantId: tenant.id } })).id)
 
         const salaries = await prisma.account.findFirstOrThrow({ where: { tenantId: tenant.id, code: "5200" } })
-        unwrap(await createBudget({ name: "FY", fiscalYear: "2026", periodType: "ANNUAL" as never, startDate: "2026-01-01", endDate: "2026-12-31", items: [{ accountId: salaries.id, budgetedAmount: 200000 }] }))
-        const overview = await getBudgetsOverview()
         const lines = await prisma.journalEntryLine.aggregate({ where: { tenantId: tenant.id, accountId: salaries.id, journalEntry: { status: "POSTED" } }, _sum: { debit: true, credit: true } })
         const posted = Number(lines._sum.debit) - Number(lines._sum.credit)
         expect(posted).toBeGreaterThan(60000)
-        expect(overview.budgets[0].totalActualAmount).toBe(posted)
     })
 })

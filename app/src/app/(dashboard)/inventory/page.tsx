@@ -1,5 +1,5 @@
 import { getInventoryOverview, getInventoryReportsData } from "@/app/actions/inventory"
-import { getBatchSerialOverview } from "@/app/actions/batch-serial"
+import { getBatchOverview } from "@/app/actions/batches"
 import { InventoryClient } from "./inventory-client"
 import { PARKED_MODULES_ENABLED } from "@/lib/features"
 
@@ -18,18 +18,18 @@ export default async function InventoryPage({
     const resolvedParams = searchParams ? await Promise.resolve(searchParams) : {}
     const initialTab = resolvedParams?.tab
 
-    const [overviewData, reportsData, batchSerialData] = await Promise.all([
+    const [overviewData, reportsData, batchData] = await Promise.all([
         getInventoryOverview(),
         getInventoryReportsData("30d"),
-        // Batch & serial is switched off (src/lib/features.ts): don't load it
-        PARKED_MODULES_ENABLED ? getBatchSerialOverview() : Promise.resolve(undefined),
+        // Batches is switched off (src/lib/features.ts): don't load it
+        PARKED_MODULES_ENABLED ? getBatchOverview() : Promise.resolve(undefined),
     ])
 
     return (
         <InventoryClient
             initialData={overviewData}
             initialReportsData={reportsData}
-            initialBatchSerialData={batchSerialData}
+            initialBatchData={batchData}
             initialTab={initialTab}
         />
     )

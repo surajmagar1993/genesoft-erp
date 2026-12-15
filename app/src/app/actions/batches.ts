@@ -5,8 +5,8 @@ import { prisma } from "@/lib/prisma"
 import { getTenantId, getTenantManagerId, getTenantWriterId } from "@/lib/get-tenant-id"
 import { assertTenantRefs as assertRefs } from "@/lib/tenant-refs"
 import { revalidatePath } from "next/cache"
-import { BatchStatus, SerialStatus, StockMovementType } from "@prisma/client"
-import { addMonths, isBefore, addDays } from "date-fns"
+import { BatchStatus, StockMovementType } from "@prisma/client"
+import { isBefore, addDays } from "date-fns"
 import { safeAction } from "@/lib/safe-action"
 
 /** Module access checked by the tenant helpers (src/lib/access.ts) */
@@ -31,49 +31,20 @@ export interface BatchItem {
     notes: string | null
     createdAt: Date
     updatedAt: Date
-    serialCount: number
     daysToExpiry: number | null
 }
 
-export interface SerialItem {
-    id: string
-    productId: string
-    productName: string
-    productSku: string | null
-    warehouseId: string | null
-    warehouseName: string | null
-    warehouseCode: string | null
-    batchId: string | null
-    batchNumber: string | null
-    serialNumber: string
-    status: SerialStatus
-    purchaseOrderId: string | null
-    poNumber: string | null
-    warrantyMonths: number | null
-    warrantyExpiry: Date | null
-    notes: string | null
-    createdAt: Date
-    updatedAt: Date
-}
-
-export interface BatchSerialTelemetry {
+export interface BatchTelemetry {
     totalBatches: number
     activeBatches: number
     expiringSoonBatches: number
     expiredBatches: number
     recalledBatches: number
-    totalSerials: number
-    availableSerials: number
-    allocatedSerials: number
-    soldSerials: number
-    defectiveSerials: number
-    maintenanceSerials: number
 }
 
-export interface BatchSerialOverviewData {
-    telemetry: BatchSerialTelemetry
+export interface BatchOverviewData {
+    telemetry: BatchTelemetry
     batches: BatchItem[]
-    serials: SerialItem[]
     products: {
         id: string
         name: string
@@ -91,13 +62,8 @@ export interface BatchSerialOverviewData {
 
 export interface TraceabilityAuditResult {
     found: boolean
-    type?: "BATCH" | "SERIAL"
-    batch?: BatchItem & {
-        serialsList?: SerialItem[]
-    }
-    serial?: SerialItem & {
-        batchDetails?: BatchItem | null
-    }
+    type?: "BATCH"
+    batch?: BatchItem
     product?: {
         id: string
         name: string
@@ -118,14 +84,14 @@ export interface TraceabilityAuditResult {
 }
 
 /**
- * Retrieves the comprehensive Batch & Serial Number roster, telemetry, and dropdown dependencies.
+ * Batches with their figures, and the items and warehouses for the forms.
  */
-export async function getBatchSerialOverview(): Promise<BatchSerialOverviewData> {
+export async function getBatchOverview(): Promise<BatchOverviewData> {
     const tenantId = await getTenantId(MODULE)
     const now = new Date()
     const thirtyDaysAhead = addDays(now, 30)
 
-    const [rawBatches, rawSerials, products, warehouses] = await Promise.all([
+    const [rawBatches, products, warehouses] = await Promise.all([
         prisma.productBatch.findMany({
             where: { tenantId },
             include: {
@@ -134,31 +100,9 @@ export async function getBatchSerialOverview(): Promise<BatchSerialOverviewData>
                 },
                 warehouse: {
                     select: { id: true, name: true, code: true }
-                },
-                _count: {
-                    select: { serials: true }
                 }
             },
             orderBy: [{ expiryDate: "asc" }, { createdAt: "desc" }]
-        }),
-        prisma.productSerial.findMany({
-            where: { tenantId },
-            include: {
-                product: {
-                    select: { id: true, name: true, sku: true }
-                },
-                warehouse: {
-                    select: { id: true, name: true, code: true }
-                },
-                batch: {
-                    select: { id: true, batchNumber: true }
-                },
-                purchaseOrder: {
-                    select: { id: true, orderNumber: true }
-                }
-            },
-            orderBy: { createdAt: "desc" },
-            take: 250 // reasonable upper bound for responsive ledger
         }),
         prisma.product.findMany({
             where: { tenantId, type: "PRODUCT", isActive: true },
@@ -217,43 +161,7 @@ export async function getBatchSerialOverview(): Promise<BatchSerialOverviewData>
             notes: b.notes,
             createdAt: b.createdAt,
             updatedAt: b.updatedAt,
-            serialCount: b._count.serials,
             daysToExpiry
-        }
-    })
-
-    let availableSerials = 0
-    let allocatedSerials = 0
-    let soldSerials = 0
-    let defectiveSerials = 0
-    let maintenanceSerials = 0
-
-    const serials: SerialItem[] = rawSerials.map((s) => {
-        if (s.status === "AVAILABLE") availableSerials++
-        else if (s.status === "ALLOCATED") allocatedSerials++
-        else if (s.status === "SOLD") soldSerials++
-        else if (s.status === "DEFECTIVE") defectiveSerials++
-        else if (s.status === "MAINTENANCE") maintenanceSerials++
-
-        return {
-            id: s.id,
-            productId: s.productId,
-            productName: s.product.name,
-            productSku: s.product.sku,
-            warehouseId: s.warehouseId,
-            warehouseName: s.warehouse?.name || null,
-            warehouseCode: s.warehouse?.code || null,
-            batchId: s.batchId,
-            batchNumber: s.batch?.batchNumber || null,
-            serialNumber: s.serialNumber,
-            status: s.status,
-            purchaseOrderId: s.purchaseOrderId,
-            poNumber: s.purchaseOrder?.orderNumber || null,
-            warrantyMonths: s.warrantyMonths,
-            warrantyExpiry: s.warrantyExpiry,
-            notes: s.notes,
-            createdAt: s.createdAt,
-            updatedAt: s.updatedAt
         }
     })
 
@@ -263,16 +171,9 @@ export async function getBatchSerialOverview(): Promise<BatchSerialOverviewData>
             activeBatches,
             expiringSoonBatches,
             expiredBatches,
-            recalledBatches,
-            totalSerials: serials.length,
-            availableSerials,
-            allocatedSerials,
-            soldSerials,
-            defectiveSerials,
-            maintenanceSerials
+            recalledBatches
         },
         batches,
-        serials,
         products: products.map((p) => ({
             id: p.id,
             name: p.name,
@@ -597,187 +498,7 @@ async function _recallBatch(id: string, recallReason: string) {
 }
 
 /**
- * Creates a single serial number asset registration.
- */
-async function _createSerial(data: {
-    productId: string
-    warehouseId?: string | null
-    batchId?: string | null
-    serialNumber: string
-    warrantyMonths?: number | null
-    purchaseOrderId?: string | null
-    notes?: string | null
-}) {
-    const tenantId = await getTenantWriterId(MODULE)
-
-    if (!data.productId || !data.serialNumber.trim()) {
-        throw new Error("Product and Serial Number are required.")
-    }
-
-    await assertTenantRefs(tenantId, data)
-
-    const cleanSN = data.serialNumber.trim().toUpperCase()
-
-    // Check for duplicate
-    const existing = await prisma.productSerial.findFirst({
-        where: {
-            tenantId,
-            productId: data.productId,
-            serialNumber: cleanSN
-        }
-    })
-
-    if (existing) {
-        throw new Error(`Serial Number '${cleanSN}' is already registered for this product.`)
-    }
-
-    let warrantyExpiry: Date | null = null
-    if (data.warrantyMonths && data.warrantyMonths > 0) {
-        warrantyExpiry = addMonths(new Date(), data.warrantyMonths)
-    }
-
-    const serial = await prisma.productSerial.create({
-        data: {
-            tenantId,
-            productId: data.productId,
-            warehouseId: data.warehouseId || null,
-            batchId: data.batchId || null,
-            serialNumber: cleanSN,
-            status: SerialStatus.AVAILABLE,
-            purchaseOrderId: data.purchaseOrderId || null,
-            warrantyMonths: data.warrantyMonths || null,
-            warrantyExpiry,
-            notes: data.notes?.trim() || null
-        }
-    })
-
-    revalidatePath("/inventory")
-    return { success: true, serialId: serial.id }
-}
-
-/**
- * Bulk registers serial numbers, either from explicit list or sequential range generator (e.g. SN-0001 to SN-0050).
- */
-async function _createSerialsBulk(data: {
-    productId: string
-    warehouseId?: string | null
-    batchId?: string | null
-    serialNumbers?: string[]
-    prefix?: string
-    startNumber?: number
-    count?: number
-    padLength?: number
-    warrantyMonths?: number | null
-    notes?: string | null
-}) {
-    const tenantId = await getTenantWriterId(MODULE)
-
-    if (!data.productId) {
-        throw new Error("Product is required for serial registration.")
-    }
-
-    await assertTenantRefs(tenantId, data)
-
-    let serialsToCreate: string[] = []
-
-    if (data.serialNumbers && Array.isArray(data.serialNumbers) && data.serialNumbers.length > 0) {
-        serialsToCreate = data.serialNumbers
-            .map((s) => s.trim().toUpperCase())
-            .filter((s) => s.length > 0)
-    } else if (data.count && data.count > 0) {
-        const prefix = data.prefix ? data.prefix.trim().toUpperCase() : "SN-"
-        const start = data.startNumber || 1
-        const pad = data.padLength || 4
-        const count = Math.min(data.count, 500) // limit bulk size to 500 per call
-
-        for (let i = 0; i < count; i++) {
-            const numStr = String(start + i).padStart(pad, "0")
-            serialsToCreate.push(`${prefix}${numStr}`)
-        }
-    }
-
-    if (serialsToCreate.length === 0) {
-        throw new Error("No valid serial numbers generated or provided.")
-    }
-
-    // Deduplicate in input set
-    serialsToCreate = Array.from(new Set(serialsToCreate))
-
-    // Check existing
-    const existing = await prisma.productSerial.findMany({
-        where: {
-            tenantId,
-            productId: data.productId,
-            serialNumber: { in: serialsToCreate }
-        },
-        select: { serialNumber: true }
-    })
-
-    const existingSet = new Set(existing.map((e) => e.serialNumber))
-    const uniqueSerials = serialsToCreate.filter((s) => !existingSet.has(s))
-
-    if (uniqueSerials.length === 0) {
-        throw new Error("All specified serial numbers already exist in the system.")
-    }
-
-    let warrantyExpiry: Date | null = null
-    if (data.warrantyMonths && data.warrantyMonths > 0) {
-        warrantyExpiry = addMonths(new Date(), data.warrantyMonths)
-    }
-
-    await prisma.productSerial.createMany({
-        data: uniqueSerials.map((sn) => ({
-            tenantId,
-            productId: data.productId,
-            warehouseId: data.warehouseId || null,
-            batchId: data.batchId || null,
-            serialNumber: sn,
-            status: SerialStatus.AVAILABLE,
-            warrantyMonths: data.warrantyMonths || null,
-            warrantyExpiry,
-            notes: data.notes?.trim() || null
-        })),
-        skipDuplicates: true
-    })
-
-    revalidatePath("/inventory")
-    return {
-        success: true,
-        createdCount: uniqueSerials.length,
-        skippedCount: serialsToCreate.length - uniqueSerials.length
-    }
-}
-
-/**
- * Updates a serial number's lifecycle status (AVAILABLE, ALLOCATED, SOLD, DEFECTIVE, MAINTENANCE, RETURNED).
- */
-async function _updateSerialStatus(id: string, status: SerialStatus, notes?: string | null) {
-    const tenantId = await getTenantWriterId(MODULE)
-
-    const serial = await prisma.productSerial.findFirst({
-        where: { id, tenantId }
-    })
-
-    if (!serial) {
-        throw new Error("Serial number not found or unauthorized.")
-    }
-
-    const updateData: Prisma.ProductSerialUncheckedUpdateInput = { status }
-    if (notes !== undefined) {
-        updateData.notes = notes?.trim() || null
-    }
-
-    await prisma.productSerial.update({
-        where: { id },
-        data: updateData
-    })
-
-    revalidatePath("/inventory")
-    return { success: true }
-}
-
-/**
- * Universal Traceability Investigator: locates full provenance chain by Lot # or Serial #.
+ * Traceability: a batch / lot number with its product, warehouse and stock movements.
  */
 export async function getTraceabilityAudit(query: string): Promise<TraceabilityAuditResult> {
     const tenantId = await getTenantId(MODULE)
@@ -787,106 +508,7 @@ export async function getTraceabilityAudit(query: string): Promise<TraceabilityA
         return { found: false }
     }
 
-    // 1. Try finding as serial number
-    const serial = await prisma.productSerial.findFirst({
-        where: {
-            tenantId,
-            serialNumber: cleanQuery
-        },
-        include: {
-            product: true,
-            warehouse: true,
-            batch: {
-                include: {
-                    warehouse: true
-                }
-            },
-            purchaseOrder: true
-        }
-    })
-
-    if (serial) {
-        // Fetch recent movements for product
-        const movements = await prisma.stockMovement.findMany({
-            where: {
-                tenantId,
-                productId: serial.productId
-            },
-            include: {
-                sourceWarehouse: true
-            },
-            orderBy: { createdAt: "desc" },
-            take: 10
-        })
-
-        return {
-            found: true,
-            type: "SERIAL",
-            serial: {
-                id: serial.id,
-                productId: serial.productId,
-                productName: serial.product.name,
-                productSku: serial.product.sku,
-                warehouseId: serial.warehouseId,
-                warehouseName: serial.warehouse?.name || null,
-                warehouseCode: serial.warehouse?.code || null,
-                batchId: serial.batchId,
-                batchNumber: serial.batch?.batchNumber || null,
-                serialNumber: serial.serialNumber,
-                status: serial.status,
-                purchaseOrderId: serial.purchaseOrderId,
-                poNumber: serial.purchaseOrder?.orderNumber || null,
-                warrantyMonths: serial.warrantyMonths,
-                warrantyExpiry: serial.warrantyExpiry,
-                notes: serial.notes,
-                createdAt: serial.createdAt,
-                updatedAt: serial.updatedAt,
-                batchDetails: serial.batch
-                    ? {
-                          id: serial.batch.id,
-                          productId: serial.batch.productId,
-                          productName: serial.product.name,
-                          productSku: serial.product.sku,
-                          warehouseId: serial.batch.warehouseId,
-                          warehouseName: serial.batch.warehouse.name,
-                          warehouseCode: serial.batch.warehouse.code,
-                          batchNumber: serial.batch.batchNumber,
-                          initialQty: Number(serial.batch.initialQty),
-                          currentQty: Number(serial.batch.currentQty),
-                          manufacturingDate: serial.batch.manufacturingDate,
-                          expiryDate: serial.batch.expiryDate,
-                          status: serial.batch.status,
-                          costPrice: serial.batch.costPrice ? Number(serial.batch.costPrice) : null,
-                          supplierBatchNo: serial.batch.supplierBatchNo,
-                          notes: serial.batch.notes,
-                          createdAt: serial.batch.createdAt,
-                          updatedAt: serial.batch.updatedAt,
-                          serialCount: 0,
-                          daysToExpiry: null
-                      }
-                    : null
-            },
-            product: {
-                id: serial.product.id,
-                name: serial.product.name,
-                sku: serial.product.sku,
-                barcode: (serial.product.customAttributes as { barcode?: string | null } | null)?.barcode || serial.product.sku || null,
-                category: serial.product.category,
-                stockQty: Number(serial.product.stockQty)
-            },
-            movements: movements.map((m) => ({
-                id: m.id,
-                type: m.type,
-                quantity: Number(m.quantity),
-                reason: m.reason,
-                referenceNo: m.referenceNo,
-                warehouseName: m.sourceWarehouse.name,
-                createdAt: m.createdAt
-            }))
-        }
-    }
-
-    // 2. Try finding as batch / lot number
+    // Find the batch / lot number
     const batch = await prisma.productBatch.findFirst({
         where: {
             tenantId,
@@ -894,17 +516,7 @@ export async function getTraceabilityAudit(query: string): Promise<TraceabilityA
         },
         include: {
             product: true,
-            warehouse: true,
-            serials: {
-                include: {
-                    warehouse: true,
-                    purchaseOrder: true
-                },
-                take: 50
-            },
-            _count: {
-                select: { serials: true }
-            }
+            warehouse: true
         }
     })
 
@@ -944,28 +556,7 @@ export async function getTraceabilityAudit(query: string): Promise<TraceabilityA
                 notes: batch.notes,
                 createdAt: batch.createdAt,
                 updatedAt: batch.updatedAt,
-                serialCount: batch._count.serials,
-                daysToExpiry: null,
-                serialsList: batch.serials.map((s) => ({
-                    id: s.id,
-                    productId: s.productId,
-                    productName: batch.product.name,
-                    productSku: batch.product.sku,
-                    warehouseId: s.warehouseId,
-                    warehouseName: s.warehouse?.name || null,
-                    warehouseCode: s.warehouse?.code || null,
-                    batchId: s.batchId,
-                    batchNumber: batch.batchNumber,
-                    serialNumber: s.serialNumber,
-                    status: s.status,
-                    purchaseOrderId: s.purchaseOrderId,
-                    poNumber: s.purchaseOrder?.orderNumber || null,
-                    warrantyMonths: s.warrantyMonths,
-                    warrantyExpiry: s.warrantyExpiry,
-                    notes: s.notes,
-                    createdAt: s.createdAt,
-                    updatedAt: s.updatedAt
-                }))
+                daysToExpiry: null
             },
             product: {
                 id: batch.product.id,
@@ -1002,13 +593,4 @@ export async function adjustBatchQty(...args: Parameters<typeof _adjustBatchQty>
 }
 export async function recallBatch(...args: Parameters<typeof _recallBatch>) {
     return safeAction(() => _recallBatch(...args))
-}
-export async function createSerial(...args: Parameters<typeof _createSerial>) {
-    return safeAction(() => _createSerial(...args))
-}
-export async function createSerialsBulk(...args: Parameters<typeof _createSerialsBulk>) {
-    return safeAction(() => _createSerialsBulk(...args))
-}
-export async function updateSerialStatus(...args: Parameters<typeof _updateSerialStatus>) {
-    return safeAction(() => _updateSerialStatus(...args))
 }

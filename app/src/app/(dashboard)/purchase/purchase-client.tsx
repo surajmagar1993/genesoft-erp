@@ -70,7 +70,6 @@ import { formatCurrency, errorMessage } from "@/lib/utils"
 import { PurchaseOrderStatus } from "@prisma/client"
 import { RequireRole } from "@/components/auth/role-context"
 import { unwrap } from "@/lib/action-result"
-import { PARKED_MODULES_ENABLED } from "@/lib/features"
 import { useTaxRegime } from "@/hooks/use-tax-regime"
 
 interface PurchaseClientProps {
@@ -394,18 +393,6 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                         <RefreshCw className={`mr-2 h-4 w-4 ${isPending ? "animate-spin" : ""}`} />
                         Refresh
                     </Button>
-                    {PARKED_MODULES_ENABLED && (
-                        <Link href="/purchase/rfq">
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                className="border-primary/30 text-primary hover:bg-primary/10"
-                            >
-                                <FileText className="mr-2 h-4 w-4" />
-                                RFQ tenders
-                            </Button>
-                        </Link>
-                    )}
                     <Button variant="outline" size="sm" asChild>
                         <Link href="/purchase/vendors/new">
                             <Building2 className="mr-2 h-4 w-4" />
@@ -528,14 +515,6 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                             </Badge>
                         </TabsTrigger>
                     </TabsList>
-                    {PARKED_MODULES_ENABLED && (
-                        <Link href="/purchase/rfq">
-                            <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-primary gap-1.5">
-                                <FileText className="h-3.5 w-3.5 text-primary" />
-                                RFQ tenders
-                            </Button>
-                        </Link>
-                    )}
                 </div>
 
                 {/* Tab 1: Purchase Orders */}

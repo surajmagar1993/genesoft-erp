@@ -45,12 +45,9 @@ import {
     Tag,
     Scale,
     Repeat,
-    Mail,
-    Globe,
     Percent,
     FileSpreadsheet,
     ShieldCheck,
-    MessageSquare,
     Megaphone,
     X,
     Eye,
@@ -124,9 +121,6 @@ const navigation = [
             { name: "Customers", href: "/crm/contacts", icon: Users },
             { name: "Leads", href: "/crm/leads", icon: Target },
             { name: "Deals", href: "/crm/deals", icon: Handshake },
-            { name: "Emails", href: "/crm/emails", icon: Mail },
-            { name: "WhatsApp", href: "/crm/whatsapp", icon: MessageSquare },
-            { name: "Web Forms", href: "/crm/forms", icon: Globe },
             { name: "Tasks", href: "/crm/tasks", icon: CheckSquare },
         ],
     },
@@ -152,7 +146,6 @@ const navigation = [
             { name: "General ledger", href: "/finance/ledger", icon: BookOpen },
             { name: "Expenses & ledger", href: "/finance/expenses", icon: ReceiptText },
             { name: "Bank reconciliation", href: "/finance/bank-reconciliation", icon: Scale },
-            { name: "Budgets & Variance", href: "/finance/budgets", icon: Target },
             { name: "Receivables", href: "/finance/receivable", icon: TrendingUp },
             { name: "Payables", href: "/finance/payable", icon: Wallet },
             { name: "Bills", href: "/finance/bills", icon: FileText },
@@ -201,12 +194,6 @@ const navigation = [
         items: [
             { name: "Projects", href: "/projects", icon: FolderKanban },
             { name: "Timesheets", href: "/projects/timesheets", icon: CalendarClock },
-        ],
-    },
-    {
-        label: "Analytics",
-        items: [
-            { name: "Report Builder", href: "/reports/builder", icon: FileSpreadsheet },
         ],
     },
     {

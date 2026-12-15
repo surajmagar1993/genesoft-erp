@@ -5,7 +5,6 @@ Application source code including components, hooks, actions, and utilities.
 
 ## 🏗 Structure
 - `actions/`: Server actions for CRUD (Prisma only; Supabase is used for Auth).
-  - `crm/whatsapp.ts`: WhatsApp Cloud API, direct links, message/invoice dispatch.
   - `crm/portal-actions.ts`: Customer self-service portal actions and ticket responses.
   - `inventory.ts`: Multi-warehouse stock tracking, adjustments, transfers, reorder alerts, and barcode lookup.
   - `saas/subscription.ts`: Plan upgrade/downgrade proration and platform B2B invoicing.
@@ -21,7 +20,6 @@ Application source code including components, hooks, actions, and utilities.
   - `notifications-dropdown.tsx`: Interactive notification UI.
   - `admin/dashboard/DashboardCharts.tsx`: Recharts visualizations.
 - `lib/`: Utility functions, Prisma singleton, tax engines. The filing engines (GST returns, e-way, TDS, UAE/KSA/UK/AU returns) only prepare figures and files; they aren't connected to government systems and their screens are hidden (`NEXT_PUBLIC_ENABLE_COMPLIANCE_MODULES`).
-  - `whatsapp-engine.ts`: Meta Graph API v20.0, E.164 phone normalizer, statutory templates.
   - `gst-returns-engine.ts`: India GSTR-1, GSTR-3B & 2B reconciliation.
   - `eway-bill-engine.ts`: India e-way bill drafts and bulk-upload JSON (real numbers come from the NIC portal).
   - `tds-engine.ts`: India TDS/TCS calculation engine & Form 26Q compiler.
@@ -39,7 +37,7 @@ Application source code including components, hooks, actions, and utilities.
   - `document-email.ts`: `emailSalesDocument()` emails a quote or order PDF from the business.
   - `pdf/StandardInvoicePdf.tsx`, `pdf/powered-by.tsx`, `pdf/fonts.ts`: Standard PDF, the "Powered by Genesoft Infotech" footer with page numbers, Noto fonts (keep `lineHeight` off `<Page>`).
   - `invoice-mapper.ts`: Prisma invoice → `InvoiceDB` mapper shared by actions and the portal PDF route.
-  - `smtp-guard.ts`: Rejects private/internal SMTP hosts and non-mail ports.
+  - `smtp-guard.ts`: `checkWebhookTarget` rejects non-https and private/internal webhook addresses (workflows).
   - `utils.ts`: `formatCurrency(amount, code)` global formatter.
   - `prisma.ts`: Prisma client singleton with `@prisma/adapter-pg`.
   - `tenant-data.ts` / `tenant-data-plan.ts`: export a workspace as a ZIP and permanently delete a closed one, from the live catalog's tables and foreign keys.

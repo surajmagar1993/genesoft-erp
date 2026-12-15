@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { checkImapTarget, checkSmtpTarget, checkWebhookTarget, isPrivateAddress } from "@/lib/smtp-guard"
+import { checkWebhookTarget, isPrivateAddress } from "@/lib/smtp-guard"
 
 describe("isPrivateAddress", () => {
     it.each(["127.0.0.1", "10.1.2.3", "172.16.0.1", "192.168.1.1", "169.254.169.254", "100.64.0.1", "0.0.0.0", "::1", "fd00::1", "::ffff:10.0.0.1"])(
@@ -17,20 +17,12 @@ describe("network targets", () => {
         expect(await checkWebhookTarget("not a url")).toMatch(/not valid/)
     })
 
-    it("rejects webhooks and mail servers on private addresses", async () => {
+    it("rejects webhooks on private addresses", async () => {
         expect(await checkWebhookTarget("https://127.0.0.1/hook")).toMatch(/public/)
         expect(await checkWebhookTarget("https://169.254.169.254/latest/meta-data")).toMatch(/public/)
-        expect(await checkSmtpTarget("10.0.0.5", 587)).toMatch(/public/)
-        expect(await checkImapTarget("192.168.1.10", 993)).toMatch(/public/)
-    })
-
-    it("rejects unexpected mail ports", async () => {
-        expect(await checkSmtpTarget("8.8.8.8", 22)).toMatch(/port/)
-        expect(await checkImapTarget("8.8.8.8", 6379)).toMatch(/port/)
     })
 
     it("allows a public IP", async () => {
         expect(await checkWebhookTarget("https://1.1.1.1/hook")).toBeNull()
-        expect(await checkImapTarget("8.8.8.8", 993)).toBeNull()
     })
 })

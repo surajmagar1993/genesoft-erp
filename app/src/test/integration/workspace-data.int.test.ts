@@ -42,9 +42,7 @@ async function seedBusiness(name: string) {
         customer_gstin: "", supplier_state: "", place_of_supply: "Maharashtra", supply_type: "intra", contact_id: customer.id, line_items: [line],
     })
     await createPayment({ invoice_id: inv.id, contact_id: customer.id, amount: 1180, payment_date: "2026-10-02", payment_method: "UPI" })
-    await prisma.emailAccount.create({
-        data: { tenantId: tenant.id, name, email: `mail@${name.toLowerCase()}.test`, smtpPassword: sealSecret("smtp-pass"), imapPassword: "plain-imap-pass" },
-    })
+    await prisma.contact.update({ where: { id: customer.id }, data: { portalToken: `plain-portal-token-${name}`, portalEnabled: true } })
     return { tenant, user, customer, invoiceId: inv.id! }
 }
 
@@ -86,8 +84,8 @@ describe("export all data", () => {
         expect(everything).not.toContain("Beta")
         expect(everything).not.toContain("enc:v1:")
         expect(everything).not.toContain("plain-secret")
-        expect(everything).not.toContain("plain-imap-pass")
-        expect(JSON.parse(files["tables/email_accounts.json"])[0].smtp_password).toBe("[removed for security]")
+        expect(everything).not.toContain("plain-portal-token")
+        expect(JSON.parse(files["tables/contacts.json"])[0].portal_token).toBe("[removed for security]")
         expect(everything).toContain("[removed for security]")
     })
 })

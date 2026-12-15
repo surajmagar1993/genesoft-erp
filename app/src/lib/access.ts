@@ -23,7 +23,6 @@ export const MODULES = [
     { key: "hr", label: "HR", description: "Employees, attendance, leave" },
     { key: "payroll", label: "Payroll", description: "Salary structures, pay runs, payslips" },
     { key: "projects", label: "Projects", description: "Projects, tasks, milestones, timesheets" },
-    { key: "reports", label: "Report Builder", description: "Custom reports across the workspace" },
 ] as const
 
 export type ModuleKey = (typeof MODULES)[number]["key"]
@@ -84,9 +83,8 @@ export function moduleForPath(pathname: string): ModuleKey | null {
     // Organization (directory, departments, birthdays, holidays) is for every member, like the portal
     if (p === "/hr/organization" || p.startsWith("/hr/organization/")) return null
     if (p === "/hr/payroll" || p.startsWith("/hr/payroll/")) return "payroll"
-    if (p === "/reports/builder" || p.startsWith("/reports/builder/")) return "reports"
     const first = p.split("/")[1]
-    return first && first !== "reports" && isModuleKey(first) ? first : null
+    return first && isModuleKey(first) ? first : null
 }
 
 /** Short summary for lists, e.g. "CRM: Edit · Sales: Edit · Finance: View" (modules with no access left out). */

@@ -10,7 +10,7 @@ describe("module access", () => {
         expect(moduleForPath("/hr")).toBe("hr")
         expect(moduleForPath("/hr/portal")).toBeNull() // self-service
         expect(moduleForPath("/reports")).toBeNull() // dashboard
-        expect(moduleForPath("/reports/builder")).toBe("reports")
+        expect(moduleForPath("/reports/builder")).toBeNull()
         expect(moduleForPath("/settings")).toBeNull()
         expect(moduleForPath("/support")).toBeNull()
     })

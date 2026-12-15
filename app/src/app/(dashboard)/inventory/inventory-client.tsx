@@ -74,57 +74,50 @@ import {
     adjustStock, 
     transferStock 
 } from "@/app/actions/inventory"
-import { BatchSerialOverviewData } from "@/app/actions/batch-serial"
-import { BatchSerialTab } from "@/components/inventory/batch-serial-tab"
+import { BatchOverviewData } from "@/app/actions/batches"
+import { BatchesTab } from "@/components/inventory/batches-tab"
 import { errorMessage } from "@/lib/utils"
 import { StockMovementType } from "@prisma/client"
 import { RequireRole } from "@/components/auth/role-context"
 import { PARKED_INVENTORY_TAB, PARKED_MODULES_ENABLED } from "@/lib/features"
 
-type InventoryTab = "stocks" | "warehouses" | "movements" | "alerts" | "barcodes" | "reports" | "batch-serial"
+type InventoryTab = "stocks" | "warehouses" | "movements" | "alerts" | "barcodes" | "reports" | "batches"
 
 interface InventoryClientProps {
     initialData: InventoryOverviewData
     initialReportsData?: InventoryReportsResult
-    initialBatchSerialData?: BatchSerialOverviewData
+    initialBatchData?: BatchOverviewData
     initialTab?: string
 }
 
-export function InventoryClient({ initialData, initialReportsData, initialBatchSerialData, initialTab }: InventoryClientProps) {
+export function InventoryClient({ initialData, initialReportsData, initialBatchData, initialTab }: InventoryClientProps) {
     const { formatMoney } = useTaxRegime()
     const router = useRouter()
     const [, startTransition] = useTransition()
-    // ?tab=batch-serial falls back to stock levels while Batch & serial is switched off
+    // ?tab=batches falls back to stock levels while Batches is switched off
     const [activeTab, setActiveTab] = useState<InventoryTab>(
         initialTab && !(initialTab === PARKED_INVENTORY_TAB && !PARKED_MODULES_ENABLED) ? (initialTab as InventoryTab) : "stocks"
     )
 
-    const [batchSerialData, setBatchSerialData] = useState<BatchSerialOverviewData>(initialBatchSerialData || {
+    const [batchData, setBatchData] = useState<BatchOverviewData>(initialBatchData || {
         telemetry: {
             totalBatches: 0,
             activeBatches: 0,
             expiringSoonBatches: 0,
             expiredBatches: 0,
-            recalledBatches: 0,
-            totalSerials: 0,
-            availableSerials: 0,
-            allocatedSerials: 0,
-            soldSerials: 0,
-            defectiveSerials: 0,
-            maintenanceSerials: 0
+            recalledBatches: 0
         },
         batches: [],
-        serials: [],
         products: [],
         warehouses: []
     })
 
     useEffect(() => {
-        if (initialBatchSerialData) {
+        if (initialBatchData) {
             // eslint-disable-next-line react-hooks/set-state-in-effect -- syncing fresh server props after router.refresh()
-            setBatchSerialData(initialBatchSerialData)
+            setBatchData(initialBatchData)
         }
-    }, [initialBatchSerialData])
+    }, [initialBatchData])
 
     // Reports Studio State
     const [reportsData, setReportsData] = useState<InventoryReportsResult>(initialReportsData || {
@@ -642,11 +635,11 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                         </Badge>
                     </TabsTrigger>
                     {PARKED_MODULES_ENABLED && (
-                        <TabsTrigger value="batch-serial" className="gap-2">
-                            <QrIcon className="h-4 w-4 text-muted-foreground" />
-                            Batch &amp; serial
+                        <TabsTrigger value="batches" className="gap-2">
+                            <Layers className="h-4 w-4 text-muted-foreground" />
+                            Batches
                             <Badge variant="secondary" className="ml-1 text-xs px-1.5 py-0">
-                                {batchSerialData.telemetry.totalBatches}
+                                {batchData.telemetry.totalBatches}
                             </Badge>
                         </TabsTrigger>
                     )}
@@ -1837,11 +1830,11 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                     )}
                 </TabsContent>
 
-                {/* TAB 7: Batch & Serial Number Tracking */}
+                {/* TAB 7: Batches (lots with expiry) */}
                 {PARKED_MODULES_ENABLED && (
-                    <TabsContent value="batch-serial" className="space-y-4">
-                        <BatchSerialTab
-                            data={batchSerialData}
+                    <TabsContent value="batches" className="space-y-4">
+                        <BatchesTab
+                            data={batchData}
                             onRefresh={() => {
                                 startTransition(() => {
                                     router.refresh()

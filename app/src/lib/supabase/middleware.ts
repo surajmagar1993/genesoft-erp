@@ -160,7 +160,6 @@ export async function updateSession(request: NextRequest, gate?: PlatformGate) {
         request.nextUrl.pathname === '/reset-password' || // needs the recovery session from /auth/confirm, shows its own message without one
         request.nextUrl.pathname.startsWith('/auth/') || // email link handler (/auth/confirm)
         request.nextUrl.pathname.startsWith('/portal/') || // Customer portal, authorised by portal token
-        request.nextUrl.pathname.startsWith('/forms/') || // Public web forms, embeddable on external sites
         request.nextUrl.pathname.startsWith('/api') // Allow API for and from Supabase
 
     const isAdminPage = request.nextUrl.pathname.startsWith('/admin')
@@ -212,7 +211,7 @@ export async function updateSession(request: NextRequest, gate?: PlatformGate) {
     }
 
     // Maintenance mode: only platform admins can use the app; webhooks, cron,
-    // the customer portal and public forms keep working.
+    // and the customer portal keep working.
     if (gate?.maintenanceMode && user && !isPublicPage && !isAuthPage) {
         const { data: userData } = await supabase
             .from('profiles')

@@ -145,7 +145,7 @@ export const TRIGGER_CATALOG: TriggerMeta[] = [
         label: "New Lead Captured",
         category: "CRM",
         entityType: "LEAD",
-        description: "Fires when an inbound prospect is submitted through web intake forms or manual entry.",
+        description: "Fires when a new lead is added.",
         fields: [
             { key: "source", label: "Lead Source", type: "string" },
             { key: "leadScore", label: "Lead Score", type: "number" },
@@ -303,7 +303,7 @@ export const PREBUILT_RECIPES: {
             {
                 actionType: "CREATE_TASK",
                 params: {
-                    taskTitle: "Initiate Supplier RFQ for Depleted SKU",
+                    taskTitle: "Reorder the low-stock item",
                     taskPriority: "HIGH",
                     taskDueDays: 2
                 }

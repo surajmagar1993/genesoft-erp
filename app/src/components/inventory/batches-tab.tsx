@@ -18,14 +18,10 @@ import {
     XCircle,
     Copy,
     Check,
-    Barcode as BarcodeIcon,
-    QrCode as QrIcon,
-    Printer,
     History,
     ArrowUpRight,
     ArrowDownLeft,
     Ban,
-    Hash,
     SearchCheck
 } from "lucide-react"
 import Papa from "papaparse"
@@ -55,53 +51,40 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
-import { BarcodeDisplay } from "@/components/inventory/barcode-display"
 import {
-    BatchSerialOverviewData,
+    BatchOverviewData,
     BatchItem,
-    SerialItem,
     TraceabilityAuditResult,
     createBatch,
     adjustBatchQty,
     recallBatch,
-    createSerialsBulk,
-    updateSerialStatus,
     getTraceabilityAudit,
-} from "@/app/actions/batch-serial"
-import { SerialStatus } from "@prisma/client"
+} from "@/app/actions/batches"
 import { RequireRole } from "@/components/auth/role-context"
 import { unwrap } from "@/lib/action-result"
 import { errorMessage } from "@/lib/utils";
 
-interface BatchSerialTabProps {
-    data: BatchSerialOverviewData
+interface BatchesTabProps {
+    data: BatchOverviewData
     onRefresh?: () => void
 }
 
-export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
+export function BatchesTab({ data, onRefresh }: BatchesTabProps) {
     const { formatMoney } = useTaxRegime()
     const router = useRouter()
     const [isPending, startTransition] = useTransition()
 
-    // Sub-view state: "batches" | "serials" | "watchdog" | "traceability"
-    const [subTab, setSubTab] = useState<"batches" | "serials" | "watchdog" | "traceability">("batches")
+    const [subTab, setSubTab] = useState<"batches" | "watchdog" | "traceability">("batches")
 
     // Filters for Batches
     const [batchSearch, setBatchSearch] = useState("")
     const [batchStatusFilter, setBatchStatusFilter] = useState<string>("ALL")
     const [batchWarehouseFilter, setBatchWarehouseFilter] = useState<string>("ALL")
 
-    // Filters for Serials
-    const [serialSearch, setSerialSearch] = useState("")
-    const [serialStatusFilter, setSerialStatusFilter] = useState<string>("ALL")
-    const [serialProductFilter, setSerialProductFilter] = useState<string>("ALL")
-
     // Modals
     const [isCreateBatchOpen, setIsCreateBatchOpen] = useState(false)
-    const [isCreateSerialsOpen, setIsCreateSerialsOpen] = useState(false)
     const [adjustBatchTarget, setAdjustBatchTarget] = useState<BatchItem | null>(null)
     const [recallBatchTarget, setRecallBatchTarget] = useState<BatchItem | null>(null)
-    const [labelPreviewSerial, setLabelPreviewSerial] = useState<SerialItem | null>(null)
 
     // Form States: New Batch
     const [newBatch, setNewBatch] = useState({
@@ -113,21 +96,6 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
         expiryDate: "",
         costPrice: "",
         supplierBatchNo: "",
-        notes: "",
-    })
-
-    // Form States: Serials Registration
-    const [serialMode, setSerialMode] = useState<"RANGE" | "MANUAL">("RANGE")
-    const [newSerials, setNewSerials] = useState({
-        productId: "",
-        warehouseId: "",
-        batchId: "",
-        prefix: "SN-",
-        startNumber: 1,
-        count: 10,
-        padLength: 5,
-        manualInput: "",
-        warrantyMonths: 12,
         notes: "",
     })
 
@@ -176,28 +144,6 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
             return matchesSearch && matchesStatus && matchesWarehouse
         })
     }, [data.batches, batchSearch, batchStatusFilter, batchWarehouseFilter])
-
-    // -------------------------------------------------------------
-    // Filtered Serials
-    // -------------------------------------------------------------
-    const filteredSerials = useMemo(() => {
-        return data.serials.filter((s) => {
-            const matchesSearch =
-                !serialSearch.trim() ||
-                s.serialNumber.toLowerCase().includes(serialSearch.toLowerCase()) ||
-                s.productName.toLowerCase().includes(serialSearch.toLowerCase()) ||
-                (s.batchNumber && s.batchNumber.toLowerCase().includes(serialSearch.toLowerCase())) ||
-                (s.productSku && s.productSku.toLowerCase().includes(serialSearch.toLowerCase()))
-
-            const matchesStatus =
-                serialStatusFilter === "ALL" || s.status === serialStatusFilter
-
-            const matchesProduct =
-                serialProductFilter === "ALL" || s.productId === serialProductFilter
-
-            return matchesSearch && matchesStatus && matchesProduct
-        })
-    }, [data.serials, serialSearch, serialStatusFilter, serialProductFilter])
 
     // -------------------------------------------------------------
     // Expiry Watchdog Groups
@@ -262,71 +208,6 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
         })
     }
 
-    const handleCreateSerials = async (e: React.FormEvent) => {
-        e.preventDefault()
-        if (!newSerials.productId) {
-            toast.error("Please select a product.")
-            return
-        }
-
-        startTransition(async () => {
-            try {
-                if (serialMode === "RANGE") {
-                    const res = unwrap(await createSerialsBulk({
-                        productId: newSerials.productId,
-                        warehouseId: newSerials.warehouseId || null,
-                        batchId: newSerials.batchId || null,
-                        prefix: newSerials.prefix,
-                        startNumber: Number(newSerials.startNumber),
-                        count: Number(newSerials.count),
-                        padLength: Number(newSerials.padLength),
-                        warrantyMonths: Number(newSerials.warrantyMonths) || null,
-                        notes: newSerials.notes || null,
-                    }))
-                    toast.success(`Registered ${res.createdCount} serial numbers! (${res.skippedCount} skipped as duplicates)`)
-                } else {
-                    const rawList = newSerials.manualInput
-                        .split(/[\n,]+/)
-                        .map((s) => s.trim())
-                        .filter((s) => s.length > 0)
-
-                    if (rawList.length === 0) {
-                        toast.error("Please enter at least one serial number.")
-                        return
-                    }
-
-                    const res = unwrap(await createSerialsBulk({
-                        productId: newSerials.productId,
-                        warehouseId: newSerials.warehouseId || null,
-                        batchId: newSerials.batchId || null,
-                        serialNumbers: rawList,
-                        warrantyMonths: Number(newSerials.warrantyMonths) || null,
-                        notes: newSerials.notes || null,
-                    }))
-                    toast.success(`Registered ${res.createdCount} serial numbers! (${res.skippedCount} skipped as duplicates)`)
-                }
-
-                setIsCreateSerialsOpen(false)
-                setNewSerials({
-                    productId: "",
-                    warehouseId: "",
-                    batchId: "",
-                    prefix: "SN-",
-                    startNumber: 1,
-                    count: 10,
-                    padLength: 5,
-                    manualInput: "",
-                    warrantyMonths: 12,
-                    notes: "",
-                })
-                router.refresh()
-                onRefresh?.()
-            } catch (err) {
-                toast.error(errorMessage(err) || "Failed to register serials")
-            }
-        })
-    }
-
     const handleAdjustBatch = async (e: React.FormEvent) => {
         e.preventDefault()
         if (!adjustBatchTarget) return
@@ -373,23 +254,10 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
         })
     }
 
-    const handleSerialStatusChange = async (serialId: string, status: SerialStatus) => {
-        startTransition(async () => {
-            try {
-                unwrap(await updateSerialStatus(serialId, status))
-                toast.success(`Serial status updated to ${status}`)
-                router.refresh()
-                onRefresh?.()
-            } catch (err) {
-                toast.error(errorMessage(err) || "Failed to update serial status")
-            }
-        })
-    }
-
     const handleInvestigateTrace = async (e?: React.FormEvent) => {
         if (e) e.preventDefault()
         if (!traceQuery.trim()) {
-            toast.error("Enter a Lot # or Serial # to trace.")
+            toast.error("Enter a lot or batch number to trace.")
             return
         }
 
@@ -442,39 +310,10 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                 }
     }
 
-    const exportSerialsCsv = () => {
-        try {
-            const rows = filteredSerials.map((s) => ({
-                "Serial Number": s.serialNumber,
-                "Product Name": s.productName,
-                "SKU": s.productSku || "",
-                "Batch Number": s.batchNumber || "",
-                "Warehouse": s.warehouseName ? `${s.warehouseName} (${s.warehouseCode})` : "Unassigned",
-                "Status": s.status,
-                "PO Reference": s.poNumber || "",
-                "Warranty (Months)": s.warrantyMonths || "",
-                "Warranty Expiry": s.warrantyExpiry ? format(new Date(s.warrantyExpiry), "yyyy-MM-dd") : "",
-                "Notes": s.notes || "",
-            }))
-            const csv = Papa.unparse(rows)
-            const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" })
-            const url = URL.createObjectURL(blob)
-            const link = document.createElement("a")
-            link.href = url
-            link.setAttribute("download", `product_serials_${new Date().toISOString().split("T")[0]}.csv`)
-            document.body.appendChild(link)
-            link.click()
-            document.body.removeChild(link)
-            toast.success("Serials exported to CSV.")
-        } catch {
-                    toast.error("Failed to export serials CSV")
-                }
-    }
-
     return (
         <div className="space-y-6">
             {/* Top Telemetry KPI Ribbon */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <Card className="border-l-4 border-l-info/60 shadow-sm bg-gradient-to-br from-card to-blue-50/20">
                     <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
                         <CardTitle className="text-sm font-medium text-muted-foreground">Active Lots</CardTitle>
@@ -525,40 +364,17 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                     </CardContent>
                 </Card>
 
-                <Card className="border-l-4 border-l-info/60 shadow-sm bg-gradient-to-br from-card to-purple-50/20">
-                    <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-                        <CardTitle className="text-sm font-medium text-muted-foreground">Serialized Units</CardTitle>
-                        <QrIcon className="h-4 w-4 text-info" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-semibold text-foreground">
-                            {data.telemetry.totalSerials}
-                        </div>
-                        <p className="text-xs text-muted-foreground mt-1 flex items-center gap-2">
-                            <span className="text-success font-medium">{data.telemetry.availableSerials} available</span>
-                            <span>&bull;</span>
-                            <span className="text-info font-medium">{data.telemetry.soldSerials} sold</span>
-                        </p>
-                    </CardContent>
-                </Card>
             </div>
 
             {/* Sub Navigation Bar & Quick Actions */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-card p-3 rounded-xl border shadow-sm">
                 <Tabs value={subTab} onValueChange={(val) => setSubTab(val as typeof subTab)} className="w-full md:w-auto">
-                    <TabsList className="w-full md:w-[620px]">
+                    <TabsList className="w-full md:w-auto">
                         <TabsTrigger value="batches" className="gap-2 text-xs sm:text-sm">
                             <Layers className="h-3.5 w-3.5" />
                             Lots &amp; Batches
                             <Badge variant="secondary" className="ml-1 text-xs px-1 py-0">
                                 {data.batches.length}
-                            </Badge>
-                        </TabsTrigger>
-                        <TabsTrigger value="serials" className="gap-2 text-xs sm:text-sm">
-                            <Hash className="h-3.5 w-3.5" />
-                            Serial Register
-                            <Badge variant="secondary" className="ml-1 text-xs px-1 py-0">
-                                {data.serials.length}
                             </Badge>
                         </TabsTrigger>
                         <TabsTrigger value="watchdog" className="gap-2 text-xs sm:text-sm">
@@ -586,15 +402,6 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                     >
                         <Plus className="h-4 w-4 text-info" />
                         New Lot
-                    </Button>
-                    <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => setIsCreateSerialsOpen(true)}
-                        className="gap-1.5 border-dashed"
-                    >
-                        <BarcodeIcon className="h-4 w-4 text-info" />
-                        Register Serials
                     </Button>
                     <Button
                         size="sm"
@@ -684,7 +491,6 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                         <TableHead className="text-right">Available Qty</TableHead>
                                         <TableHead>Dates &amp; Shelf Life</TableHead>
                                         <TableHead>Status</TableHead>
-                                        <TableHead className="text-center">Serials</TableHead>
                                         <TableHead className="text-right">Actions</TableHead>
                                     </TableRow>
                                 </TableHeader>
@@ -814,23 +620,6 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                                         )}
                                                     </TableCell>
 
-                                                    <TableCell className="text-center font-mono text-xs">
-                                                        {b.serialCount > 0 ? (
-                                                            <Badge
-                                                                variant="outline"
-                                                                className="cursor-pointer hover:bg-muted"
-                                                                onClick={() => {
-                                                                    setSerialSearch(b.batchNumber)
-                                                                    setSubTab("serials")
-                                                                }}
-                                                            >
-                                                                {b.serialCount} units
-                                                            </Badge>
-                                                        ) : (
-                                                            <span className="text-muted-foreground/50 text-xs">&mdash;</span>
-                                                        )}
-                                                    </TableCell>
-
                                                     <TableCell className="text-right">
                                                         <div className="flex items-center justify-end gap-1">
                                                             <Button
@@ -876,226 +665,6 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                                                 <SearchCheck className="h-3.5 w-3.5" />
                                                             </Button>
                                                         </div>
-                                                    </TableCell>
-                                                </TableRow>
-                                            )
-                                        })
-                                    )}
-                                </TableBody>
-                            </Table>
-                        </div>
-                    </Card>
-                </div>
-            )}
-
-            {/* ========================================================================= */}
-            {/* SUB-VIEW 2: Serial Numbers Register */}
-            {/* ========================================================================= */}
-            {subTab === "serials" && (
-                <div className="space-y-4">
-                    {/* Filters & Search Toolbar */}
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-muted/30 p-3 rounded-lg border">
-                        <div className="flex flex-1 flex-col sm:flex-row items-center gap-2 w-full">
-                            <div className="relative w-full sm:w-72">
-                                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                                <Input
-                                    placeholder="Search Serial #, SKU, or Batch..."
-                                    value={serialSearch}
-                                    onChange={(e) => setSerialSearch(e.target.value)}
-                                    className="pl-8 sm:text-sm"
-                                />
-                            </div>
-
-                            <Select value={serialStatusFilter} onValueChange={setSerialStatusFilter}>
-                                <SelectTrigger aria-label="Filter by status" className="w-full sm:w-44">
-                                    <SelectValue placeholder="All Statuses" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="ALL">All Statuses</SelectItem>
-                                    <SelectItem value="AVAILABLE">Available</SelectItem>
-                                    <SelectItem value="ALLOCATED">Allocated</SelectItem>
-                                    <SelectItem value="SOLD">Sold</SelectItem>
-                                    <SelectItem value="DEFECTIVE">Defective</SelectItem>
-                                    <SelectItem value="MAINTENANCE">Maintenance</SelectItem>
-                                    <SelectItem value="RETURNED">Returned</SelectItem>
-                                </SelectContent>
-                            </Select>
-
-                            <Select value={serialProductFilter} onValueChange={setSerialProductFilter}>
-                                <SelectTrigger aria-label="Filter by product" className="w-full sm:w-48">
-                                    <SelectValue placeholder="All Products" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="ALL">All Products</SelectItem>
-                                    {data.products.map((p) => (
-                                        <SelectItem key={p.id} value={p.id}>
-                                            {p.name}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        <div className="flex items-center gap-2 self-end sm:self-auto">
-                            <Button
-
-                                variant="outline"
-                                onClick={exportSerialsCsv}
-                                className="gap-1.5"
-                            >
-                                <Download className="h-3.5 w-3.5" />
-                                Export CSV
-                            </Button>
-                        </div>
-                    </div>
-
-                    {/* Serials Table */}
-                    <Card className="shadow-sm">
-                        <div className="overflow-x-auto">
-                            <Table>
-                                <TableHeader>
-                                    <TableRow className="bg-muted/40">
-                                        <TableHead className="w-[200px]">Serial Number</TableHead>
-                                        <TableHead>Product</TableHead>
-                                        <TableHead>Linked Batch</TableHead>
-                                        <TableHead>Warehouse</TableHead>
-                                        <TableHead>Lifecycle Status</TableHead>
-                                        <TableHead>Warranty &amp; PO</TableHead>
-                                        <TableHead className="text-right">Actions</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {filteredSerials.length === 0 ? (
-                                        <TableRow>
-                                            <TableCell colSpan={7} className="h-32 text-center text-muted-foreground">
-                                                <Hash className="h-8 w-8 mx-auto mb-2 opacity-30" />
-                                                No serialized assets found matching criteria.
-                                            </TableCell>
-                                        </TableRow>
-                                    ) : (
-                                        filteredSerials.map((s) => {
-                                            return (
-                                                <TableRow key={s.id} className="hover:bg-muted/20">
-                                                    <TableCell className="font-mono text-xs">
-                                                        <div className="flex items-center gap-1.5">
-                                                            <span className="font-semibold text-foreground">{s.serialNumber}</span>
-                                                            <button
-                                                                onClick={() => copyToClipboard(s.serialNumber, s.id)}
-                                                                className="text-muted-foreground hover:text-foreground p-0.5"
-                                                                title="Copy Serial Number"
-                                                            >
-                                                                {copiedId === s.id ? (
-                                                                    <Check className="h-3 w-3 text-success" />
-                                                                ) : (
-                                                                    <Copy className="h-3 w-3" />
-                                                                )}
-                                                            </button>
-                                                        </div>
-                                                        <button
-                                                            onClick={() => setLabelPreviewSerial(s)}
-                                                            className="text-xs text-info hover:underline flex items-center gap-1 mt-0.5"
-                                                        >
-                                                            <BarcodeIcon className="h-3 w-3" />
-                                                            View Label
-                                                        </button>
-                                                    </TableCell>
-
-                                                    <TableCell>
-                                                        <div className="font-medium text-xs sm:text-sm text-foreground">
-                                                            {s.productName}
-                                                        </div>
-                                                        {s.productSku && (
-                                                            <span className="text-xs text-muted-foreground font-mono">
-                                                                SKU: {s.productSku}
-                                                            </span>
-                                                        )}
-                                                    </TableCell>
-
-                                                    <TableCell className="text-xs">
-                                                        {s.batchNumber ? (
-                                                            <span className="font-mono text-foreground font-medium">
-                                                                {s.batchNumber}
-                                                            </span>
-                                                        ) : (
-                                                            <span className="text-muted-foreground italic text-xs">Unlinked</span>
-                                                        )}
-                                                    </TableCell>
-
-                                                    <TableCell className="text-xs">
-                                                        {s.warehouseName ? (
-                                                            <div>
-                                                                <span className="font-medium text-foreground">{s.warehouseCode}</span>
-                                                                <span className="text-xs text-muted-foreground block">{s.warehouseName}</span>
-                                                            </div>
-                                                        ) : (
-                                                            <span className="text-muted-foreground italic text-xs">In Transit / External</span>
-                                                        )}
-                                                    </TableCell>
-
-                                                    <TableCell>
-                                                        <Select
-                                                            value={s.status}
-                                                            onValueChange={(val: SerialStatus) => handleSerialStatusChange(s.id, val)}
-                                                        >
-                                                            <SelectTrigger size="sm" className="w-32">
-                                                                <SelectValue />
-                                                            </SelectTrigger>
-                                                            <SelectContent>
-                                                                <SelectItem value="AVAILABLE">
-                                                                    <span className="text-success font-medium">● Available</span>
-                                                                </SelectItem>
-                                                                <SelectItem value="ALLOCATED">
-                                                                    <span className="text-info font-medium">● Allocated</span>
-                                                                </SelectItem>
-                                                                <SelectItem value="SOLD">
-                                                                    <span className="text-info font-medium">● Sold</span>
-                                                                </SelectItem>
-                                                                <SelectItem value="DEFECTIVE">
-                                                                    <span className="text-danger font-medium">● Defective</span>
-                                                                </SelectItem>
-                                                                <SelectItem value="MAINTENANCE">
-                                                                    <span className="text-warning font-medium">● Maintenance</span>
-                                                                </SelectItem>
-                                                                <SelectItem value="RETURNED">
-                                                                    <span className="text-muted-foreground font-medium">● Returned</span>
-                                                                </SelectItem>
-                                                            </SelectContent>
-                                                        </Select>
-                                                    </TableCell>
-
-                                                    <TableCell className="text-xs">
-                                                        {s.warrantyExpiry ? (
-                                                            <div className="text-xs">
-                                                                <span className="text-muted-foreground">Expires: </span>
-                                                                <span className="font-medium text-foreground">
-                                                                    {format(new Date(s.warrantyExpiry), "yyyy-MM-dd")}
-                                                                </span>
-                                                            </div>
-                                                        ) : (
-                                                            <span className="text-muted-foreground text-xs">Standard warranty</span>
-                                                        )}
-                                                        {s.poNumber && (
-                                                            <span className="text-xs text-muted-foreground block font-mono">
-                                                                PO: {s.poNumber}
-                                                            </span>
-                                                        )}
-                                                    </TableCell>
-
-                                                    <TableCell className="text-right">
-                                                        <Button
-                                                            size="sm"
-                                                            variant="ghost"
-                                                            className="px-2 text-info hover:text-info hover:bg-info-tint"
-                                                            onClick={() => {
-                                                                setTraceQuery(s.serialNumber)
-                                                                setSubTab("traceability")
-                                                                handleInvestigateTrace()
-                                                            }}
-                                                            title="Investigate Traceability"
-                                                        >
-                                                            <SearchCheck className="h-3.5 w-3.5 mr-1" />
-                                                            Trace
-                                                        </Button>
                                                     </TableCell>
                                                 </TableRow>
                                             )
@@ -1327,7 +896,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                 Universal Traceability Investigator
                             </CardTitle>
                             <CardDescription>
-                                Enter any Lot / Batch Identifier or Unit Serial Number to audit its end-to-end lifecycle provenance, warehouse custody, linked assets, and stock movement logs.
+                                Enter a lot or batch number to see where it is, its dates and its stock movements.
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
@@ -1335,7 +904,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                 <div className="relative flex-1 w-full">
                                     <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
                                     <Input
-                                        placeholder="Enter Lot # or Serial #"
+                                        placeholder="Enter lot or batch number"
                                         value={traceQuery}
                                         onChange={(e) => setTraceQuery(e.target.value)}
                                         className="pl-9 font-mono uppercase text-sm"
@@ -1370,12 +939,10 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                                     variant="secondary"
                                                     className="bg-info-tint text-info uppercase text-xs font-mono"
                                                 >
-                                                    {traceResult.type === "SERIAL" ? "Serialized Unit" : "Production Lot"}
+                                                    Production Lot
                                                 </Badge>
                                                 <h3 className="text-xl font-semibold font-mono text-foreground">
-                                                    {traceResult.type === "SERIAL"
-                                                        ? traceResult.serial?.serialNumber
-                                                        : traceResult.batch?.batchNumber}
+                                                    {traceResult.batch?.batchNumber}
                                                 </h3>
                                             </div>
                                             <p className="text-xs text-muted-foreground mt-1">
@@ -1384,14 +951,6 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                         </div>
 
                                         <div className="flex items-center gap-2">
-                                            {traceResult.type === "SERIAL" && (
-                                                <Badge
-                                                    variant="outline"
-                                                    className="text-xs font-semibold px-2.5 py-1 border-success/60 text-success"
-                                                >
-                                                    Status: {traceResult.serial?.status}
-                                                </Badge>
-                                            )}
                                             {traceResult.type === "BATCH" && (
                                                 <Badge
                                                     variant="outline"
@@ -1405,54 +964,6 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                 </CardHeader>
 
                                 <CardContent className="pt-4 grid grid-cols-1 md:grid-cols-4 gap-4">
-                                    {traceResult.type === "SERIAL" && traceResult.serial && (
-                                        <>
-                                            <div className="p-3 bg-muted/40 rounded-lg text-xs space-y-1">
-                                                <span className="text-muted-foreground block">Facility Custody</span>
-                                                <span className="font-semibold text-foreground block text-sm">
-                                                    {traceResult.serial.warehouseName || "In Transit"}
-                                                </span>
-                                                <span className="text-xs text-muted-foreground font-mono">
-                                                    Code: {traceResult.serial.warehouseCode || "N/A"}
-                                                </span>
-                                            </div>
-
-                                            <div className="p-3 bg-muted/40 rounded-lg text-xs space-y-1">
-                                                <span className="text-muted-foreground block">Parent Lot / Batch</span>
-                                                <span className="font-semibold text-foreground block text-sm font-mono">
-                                                    {traceResult.serial.batchNumber || "None Linked"}
-                                                </span>
-                                                {traceResult.serial.batchDetails?.expiryDate && (
-                                                    <span className="text-xs text-muted-foreground">
-                                                        Lot Exp: {format(new Date(traceResult.serial.batchDetails.expiryDate), "yyyy-MM-dd")}
-                                                    </span>
-                                                )}
-                                            </div>
-
-                                            <div className="p-3 bg-muted/40 rounded-lg text-xs space-y-1">
-                                                <span className="text-muted-foreground block">Procurement Reference</span>
-                                                <span className="font-semibold text-foreground block text-sm font-mono">
-                                                    {traceResult.serial.poNumber || "Direct Intake"}
-                                                </span>
-                                                <span className="text-xs text-muted-foreground">
-                                                    Registered: {format(new Date(traceResult.serial.createdAt), "yyyy-MM-dd")}
-                                                </span>
-                                            </div>
-
-                                            <div className="p-3 bg-muted/40 rounded-lg text-xs space-y-1">
-                                                <span className="text-muted-foreground block">Warranty Protection</span>
-                                                <span className="font-semibold text-foreground block text-sm">
-                                                    {traceResult.serial.warrantyMonths ? `${traceResult.serial.warrantyMonths} Months` : "Standard"}
-                                                </span>
-                                                {traceResult.serial.warrantyExpiry && (
-                                                    <span className="text-xs text-muted-foreground">
-                                                        Until: {format(new Date(traceResult.serial.warrantyExpiry), "yyyy-MM-dd")}
-                                                    </span>
-                                                )}
-                                            </div>
-                                        </>
-                                    )}
-
                                     {traceResult.type === "BATCH" && traceResult.batch && (
                                         <>
                                             <div className="p-3 bg-muted/40 rounded-lg text-xs space-y-1">
@@ -1469,9 +980,6 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                                 <span className="text-muted-foreground block">Lot Balance</span>
                                                 <span className="font-semibold text-foreground block text-sm">
                                                     {traceResult.batch.currentQty} / {traceResult.batch.initialQty} units
-                                                </span>
-                                                <span className="text-xs text-muted-foreground">
-                                                    {traceResult.batch.serialCount} serialized units
                                                 </span>
                                             </div>
 
@@ -1502,35 +1010,6 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                     )}
                                 </CardContent>
                             </Card>
-
-                            {/* Linked Serials If Batch Has Units */}
-                            {traceResult.type === "BATCH" && traceResult.batch?.serialsList && traceResult.batch.serialsList.length > 0 && (
-                                <Card className="shadow-sm">
-                                    <CardHeader className="pb-3">
-                                        <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                                            <Hash className="h-4 w-4 text-info" />
-                                            Registered Serials in Lot ({traceResult.batch.serialsList.length})
-                                        </CardTitle>
-                                    </CardHeader>
-                                    <CardContent>
-                                        <div className="flex flex-wrap gap-2 max-h-48 overflow-y-auto p-2 bg-muted/20 rounded-lg border">
-                                            {traceResult.batch.serialsList.map((sn) => (
-                                                <Badge
-                                                    key={sn.id}
-                                                    variant="secondary"
-                                                    className="font-mono text-xs cursor-pointer hover:bg-muted"
-                                                    onClick={() => {
-                                                        setTraceQuery(sn.serialNumber)
-                                                        handleInvestigateTrace()
-                                                    }}
-                                                >
-                                                    {sn.serialNumber} ({sn.status})
-                                                </Badge>
-                                            ))}
-                                        </div>
-                                    </CardContent>
-                                </Card>
-                            )}
 
                             {/* Movement Audit Trail Timeline */}
                             <Card className="shadow-sm">
@@ -1752,201 +1231,6 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
             </Dialog>
 
             {/* ========================================================================= */}
-            {/* DIALOG: Register Serial Numbers (Range / Manual) */}
-            {/* ========================================================================= */}
-            <Dialog open={isCreateSerialsOpen} onOpenChange={setIsCreateSerialsOpen}>
-                <DialogContent className="sm:max-w-[550px]">
-                    <DialogHeader>
-                        <DialogTitle className="flex items-center gap-2">
-                            <BarcodeIcon className="h-5 w-5 text-info" />
-                            Register Unit Serial Numbers
-                        </DialogTitle>
-                        <DialogDescription>
-                            Generate sequential serial numbers or input specific hardware barcodes.
-                        </DialogDescription>
-                    </DialogHeader>
-
-                    <form onSubmit={handleCreateSerials} className="space-y-4 py-2">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div className="space-y-1.5">
-                                <Label className="text-xs font-semibold">Product *</Label>
-                                <Select
-                                    value={newSerials.productId}
-                                    onValueChange={(val) => setNewSerials({ ...newSerials, productId: val, batchId: "" })}
-                                >
-                                    <SelectTrigger aria-label="Product" className="text-xs">
-                                        <SelectValue placeholder="Select Product" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {data.products.map((p) => (
-                                            <SelectItem key={p.id} value={p.id}>
-                                                {p.name}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            </div>
-
-                            <div className="space-y-1.5">
-                                <Label className="text-xs font-semibold">Warehouse / Facility</Label>
-                                <Select
-                                    value={newSerials.warehouseId}
-                                    onValueChange={(val) => setNewSerials({ ...newSerials, warehouseId: val })}
-                                >
-                                    <SelectTrigger aria-label="Warehouse / Facility" className="text-xs">
-                                        <SelectValue placeholder="Select Facility" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {data.warehouses.map((w) => (
-                                            <SelectItem key={w.id} value={w.id}>
-                                                {w.name} ({w.code})
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                        </div>
-
-                        {/* Optional Batch Linkage */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div className="space-y-1.5">
-                                <Label className="text-xs font-semibold">Link to Batch / Lot (Optional)</Label>
-                                <Select
-                                    value={newSerials.batchId}
-                                    onValueChange={(val) => setNewSerials({ ...newSerials, batchId: val })}
-                                    disabled={!newSerials.productId}
-                                >
-                                    <SelectTrigger aria-label="Link to Batch / Lot (Optional)" className="text-xs">
-                                        <SelectValue placeholder="Select Lot" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {data.batches
-                                            .filter((b) => b.productId === newSerials.productId)
-                                            .map((b) => (
-                                                <SelectItem key={b.id} value={b.id}>
-                                                    {b.batchNumber} ({b.warehouseCode})
-                                                </SelectItem>
-                                            ))}
-                                    </SelectContent>
-                                </Select>
-                            </div>
-
-                            <div className="space-y-1.5">
-                                <Label className="text-xs font-semibold">Warranty Period (Months)</Label>
-                                <Input aria-label="Warranty Period (Months)"
-                                    type="number"
-                                    min="0"
-                                    value={newSerials.warrantyMonths}
-                                    onChange={(e) => setNewSerials({ ...newSerials, warrantyMonths: Number(e.target.value) })}
-                                    className="text-xs"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Generation Mode Selector */}
-                        <div className="space-y-2 pt-2 border-t">
-                            <div className="flex items-center justify-between">
-                                <Label className="text-xs font-semibold">Registration Mode</Label>
-                                <div className="flex items-center gap-1 bg-muted p-0.5 rounded-lg">
-                                    <Button
-                                        type="button"
-                                        size="sm"
-                                        variant={serialMode === "RANGE" ? "default" : "ghost"}
-                                        className="px-2.5"
-                                        onClick={() => setSerialMode("RANGE")}
-                                    >
-                                        Sequential Range
-                                    </Button>
-                                    <Button
-                                        type="button"
-                                        size="sm"
-                                        variant={serialMode === "MANUAL" ? "default" : "ghost"}
-                                        className="px-2.5"
-                                        onClick={() => setSerialMode("MANUAL")}
-                                    >
-                                        Manual / Scan List
-                                    </Button>
-                                </div>
-                            </div>
-
-                            {serialMode === "RANGE" ? (
-                                <div className="p-3 bg-muted/40 rounded-lg space-y-3">
-                                    <div className="grid grid-cols-3 gap-2">
-                                        <div className="space-y-1">
-                                            <Label className="text-xs">Prefix</Label>
-                                            <Input aria-label="Prefix"
-                                                value={newSerials.prefix}
-                                                onChange={(e) => setNewSerials({ ...newSerials, prefix: e.target.value })}
-                                                className="font-mono uppercase h-8"
-                                            />
-                                        </div>
-                                        <div className="space-y-1">
-                                            <Label className="text-xs">Start #</Label>
-                                            <Input aria-label="Start #"
-                                                type="number"
-                                                min="1"
-                                                value={newSerials.startNumber}
-                                                onChange={(e) => setNewSerials({ ...newSerials, startNumber: Number(e.target.value) })}
-                                                className="h-8"
-                                            />
-                                        </div>
-                                        <div className="space-y-1">
-                                            <Label className="text-xs">Count</Label>
-                                            <Input aria-label="Count"
-                                                type="number"
-                                                min="1"
-                                                max="500"
-                                                value={newSerials.count}
-                                                onChange={(e) => setNewSerials({ ...newSerials, count: Number(e.target.value) })}
-                                                className="h-8"
-                                            />
-                                        </div>
-                                    </div>
-                                    <div className="text-xs text-muted-foreground">
-                                        Preview Range:{" "}
-                                        <span className="font-mono font-semibold text-foreground">
-                                            {newSerials.prefix}
-                                            {String(newSerials.startNumber).padStart(newSerials.padLength, "0")}
-                                        </span>{" "}
-                                        &rarr;{" "}
-                                        <span className="font-mono font-semibold text-foreground">
-                                            {newSerials.prefix}
-                                            {String(newSerials.startNumber + newSerials.count - 1).padStart(newSerials.padLength, "0")}
-                                        </span>
-                                    </div>
-                                </div>
-                            ) : (
-                                <div className="space-y-1">
-                                    <Textarea
-                                        placeholder="Paste serial numbers separated by newlines or commas"
-                                        value={newSerials.manualInput}
-                                        onChange={(e) => setNewSerials({ ...newSerials, manualInput: e.target.value })}
-                                        className="font-mono text-xs"
-                                        rows={4}
-                                    />
-                                </div>
-                            )}
-                        </div>
-
-                        <DialogFooter className="pt-2">
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => setIsCreateSerialsOpen(false)}
-                                disabled={isPending}
-                            >
-                                Cancel
-                            </Button>
-                            <Button type="submit" disabled={isPending} className="bg-info hover:bg-info/90 text-background">
-                                {isPending ? <RefreshCw className="h-4 w-4 animate-spin mr-2" /> : null}
-                                Register Serials
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
-
-            {/* ========================================================================= */}
             {/* DIALOG: Adjust Batch Stock */}
             {/* ========================================================================= */}
             <Dialog open={!!adjustBatchTarget} onOpenChange={(open) => !open && setAdjustBatchTarget(null)}>
@@ -2099,64 +1383,6 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                 </DialogContent>
             </Dialog>
 
-            {/* ========================================================================= */}
-            {/* DIALOG: Print / Preview Serial Label */}
-            {/* ========================================================================= */}
-            <Dialog open={!!labelPreviewSerial} onOpenChange={(open) => !open && setLabelPreviewSerial(null)}>
-                <DialogContent className="sm:max-w-[420px]">
-                    <DialogHeader>
-                        <DialogTitle className="flex items-center gap-2">
-                            <BarcodeIcon className="h-5 w-5 text-info" />
-                            Asset Barcode Label
-                        </DialogTitle>
-                        <DialogDescription>
-                            Printable Code-128 barcode for serialized hardware unit.
-                        </DialogDescription>
-                    </DialogHeader>
-
-                    {labelPreviewSerial && (
-                        <div className="space-y-4 py-2">
-                            <div className="p-4 bg-card rounded-xl border flex flex-col items-center justify-center text-center space-y-2">
-                                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                                    {labelPreviewSerial.productName}
-                                </span>
-                                <BarcodeDisplay
-                                    value={labelPreviewSerial.serialNumber}
-                                    type="CODE128"
-                                    width={240}
-                                    height={70}
-                                    showText={true}
-                                />
-                                {labelPreviewSerial.batchNumber && (
-                                    <span className="text-xs text-muted-foreground font-mono">
-                                        LOT: {labelPreviewSerial.batchNumber}
-                                    </span>
-                                )}
-                            </div>
-
-                            <DialogFooter>
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    onClick={() => setLabelPreviewSerial(null)}
-                                >
-                                    Close
-                                </Button>
-                                <Button
-                                    type="button"
-                                    onClick={() => {
-                                        window.print()
-                                    }}
-                                    className="gap-1.5 bg-info hover:bg-info/90 text-background"
-                                >
-                                    <Printer className="h-4 w-4" />
-                                    Print Label
-                                </Button>
-                            </DialogFooter>
-                        </div>
-                    )}
-                </DialogContent>
-            </Dialog>
         </div>
     )
 }

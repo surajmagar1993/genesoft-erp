@@ -105,11 +105,6 @@ model Tenant {
   recurringProfiles      RecurringProfile[]
   recurringProfileItems  RecurringProfileItem[]
   recurringExecutions    RecurringExecution[]
-  emailAccounts          EmailAccount[]
-  emailMessages          EmailMessage[]
-  emailTemplates         EmailTemplate[]
-  webForms               WebForm[]
-  formSubmissions        FormSubmission[]
   portalTickets          PortalTicket[]
   salaryStructures       SalaryStructure[]
   employeeFiles          EmployeeFile[]
@@ -129,18 +124,13 @@ model Tenant {
   jobApplicants          JobApplicant[]
   applicantInterviews    ApplicantInterview[]
   deliveryChallans       DeliveryChallan[]
-  rfqs                   RequestForQuotation[]
-  rfqVendorQuotes        RfqVendorQuote[]
   batches                ProductBatch[]
   serials                ProductSerial[]
-  budgets                Budget[]
-  budgetItems            BudgetItem[]
   appraisalCycles        AppraisalCycle[]
   performanceReviews     PerformanceReview[]
   employeeGoals          EmployeeGoal[]
   trainingPrograms       TrainingProgram[]
   trainingEnrollments    TrainingEnrollment[]
-  customReports          CustomReport[]
   workflowRules          WorkflowRule[]
   workflowExecutions     WorkflowExecution[]
   companies              Company[]
@@ -292,11 +282,8 @@ model Contact {
   priceListId       String?            @map("price_list_id") @db.Uuid
   priceList         PriceList?         @relation(fields: [priceListId], references: [id])
   recurringProfiles RecurringProfile[]
-  emailMessages     EmailMessage[]
-  formSubmissions   FormSubmission[]
   portalTickets     PortalTicket[]
   deliveryChallans  DeliveryChallan[]
-  rfqVendorQuotes   RfqVendorQuote[]
 
   @@index([tenantId, email])
   @@index([tenantId, gstin])
@@ -329,8 +316,6 @@ model Lead {
   contact           Contact?           @relation(fields: [contactId], references: [id])
   tasks             Task[]
   communicationLogs CommunicationLog[]
-  emailMessages     EmailMessage[]
-  formSubmissions   FormSubmission[]
 
   @@index([tenantId])
   @@index([contactId], map: "idx_leads_contact_id")
@@ -363,7 +348,6 @@ model Deal {
   contact           Contact            @relation(fields: [contactId], references: [id])
   tasks             Task[]
   communicationLogs CommunicationLog[]
-  emailMessages     EmailMessage[]
 
   @@index([tenantId])
   @@index([contactId], map: "idx_deals_contact_id")
@@ -423,7 +407,6 @@ model Product {
   bomItemsAsComponent   BillOfMaterialsItem[]  @relation("ProductBOMComponents")
   workOrders            WorkOrder[]            @relation("ProductWorkOrders")
   deliveryChallanItems  DeliveryChallanItem[]
-  rfqItems              RfqItem[]
   batches               ProductBatch[]
   serials               ProductSerial[]
   rentalAssets          RentalAsset[]
@@ -1102,7 +1085,6 @@ model PurchaseOrder {
   warehouse Warehouse?            @relation(fields: [warehouseId], references: [id])
   bill      Bill?                 @relation(fields: [billId], references: [id])
   items     PurchaseOrderItem[]
-  rfqs      RequestForQuotation[]
   serials   ProductSerial[]
 
   @@unique([tenantId, orderNumber])
@@ -1173,7 +1155,6 @@ model Account {
   expensesAsPayment Expense[]          @relation("PaymentAccount")
   journalEntryLines JournalEntryLine[]
   bankAccounts      BankAccount[]
-  budgetItems       BudgetItem[]
 
   @@unique([tenantId, code])
   @@index([parentId])
@@ -1456,7 +1437,6 @@ model Department {
   employees    Employee[]    @relation("DepartmentEmployees")
   designations Designation[]
   jobOpenings  JobOpening[]
-  budgets      Budget[]
 
   @@unique([tenantId, name])
   @@index([managerId], map: "idx_departments_manager_id")
@@ -2682,244 +2662,6 @@ enum RecurringExecutionStatus {
 }
 
 // ============================================
-// CRM EMAIL INTEGRATION
-// ============================================
-
-model EmailAccount {
-  id       String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  tenantId String        @map("tenant_id") @db.Uuid
-  name     String // e.g. "Corporate Sales Desk", "Partnerships Inbox"
-  email    String // e.g. "sales@acmeglobal.com"
-  provider EmailProvider @default(CUSTOM_SMTP_IMAP)
-
-  // SMTP settings
-  smtpHost     String? @map("smtp_host")
-  smtpPort     Int?    @default(587) @map("smtp_port")
-  smtpUser     String? @map("smtp_user")
-  smtpPassword String? @default("") @map("smtp_password")
-  smtpSecure   Boolean @default(true) @map("smtp_secure")
-
-  // IMAP settings
-  imapHost     String? @map("imap_host")
-  imapPort     Int?    @default(993) @map("imap_port")
-  imapUser     String? @map("imap_user")
-  imapPassword String? @default("") @map("imap_password")
-  imapSecure   Boolean @default(true) @map("imap_secure")
-
-  isDefault            Boolean   @default(false) @map("is_default")
-  isActive             Boolean   @default(true) @map("is_active")
-  lastSyncedAt         DateTime? @map("last_synced_at")
-  syncFrequencyMinutes Int       @default(15) @map("sync_frequency_minutes")
-
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-
-  tenant   Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  messages EmailMessage[]
-
-  @@unique([tenantId, email])
-  @@index([isActive])
-  @@map("email_accounts")
-}
-
-model EmailMessage {
-  id             String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  tenantId       String  @map("tenant_id") @db.Uuid
-  emailAccountId String? @map("email_account_id") @db.Uuid
-
-  direction EmailDirection @default(OUTBOUND)
-  status    EmailStatus    @default(SENT)
-
-  fromEmail String  @map("from_email")
-  fromName  String? @map("from_name")
-  toEmail   String  @map("to_email")
-  toName    String? @map("to_name")
-  cc        String?
-  bcc       String?
-
-  subject  String
-  bodyHtml String  @map("body_html")
-  bodyText String? @map("body_text")
-
-  threadId  String? @map("thread_id")
-  messageId String? @map("message_id")
-  inReplyTo String? @map("in_reply_to")
-
-  isStarred  Boolean @default(false) @map("is_starred")
-  isArchived Boolean @default(false) @map("is_archived")
-  isRead     Boolean @default(true) @map("is_read")
-
-  sentAt      DateTime? @default(now()) @map("sent_at")
-  deliveredAt DateTime? @map("delivered_at")
-  openedAt    DateTime? @map("opened_at")
-  openCount   Int       @default(0) @map("open_count")
-  clickCount  Int       @default(0) @map("click_count")
-
-  // CRM Entity Links
-  contactId String? @map("contact_id") @db.Uuid
-  leadId    String? @map("lead_id") @db.Uuid
-  dealId    String? @map("deal_id") @db.Uuid
-
-  attachments  Json?   @default("[]")
-  errorMessage String? @map("error_message")
-
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-
-  tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  emailAccount EmailAccount? @relation(fields: [emailAccountId], references: [id])
-  contact      Contact?      @relation(fields: [contactId], references: [id])
-  lead         Lead?         @relation(fields: [leadId], references: [id])
-  deal         Deal?         @relation(fields: [dealId], references: [id])
-
-  @@index([tenantId])
-  @@index([emailAccountId])
-  @@index([threadId])
-  @@index([contactId])
-  @@index([leadId])
-  @@index([dealId])
-  @@index([direction])
-  @@index([status])
-  @@map("email_messages")
-}
-
-model EmailTemplate {
-  id        String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  tenantId  String                @map("tenant_id") @db.Uuid
-  name      String // e.g. "Cold Outreach - SaaS Platform Pitch"
-  category  EmailTemplateCategory @default(SALES)
-  subject   String
-  bodyHtml  String                @map("body_html")
-  bodyText  String?               @map("body_text")
-  mergeTags Json?                 @default("[]") @map("merge_tags")
-  isActive  Boolean               @default(true) @map("is_active")
-
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-
-  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-
-  @@unique([tenantId, name])
-  @@index([category])
-  @@map("email_templates")
-}
-
-enum EmailDirection {
-  INBOUND
-  OUTBOUND
-}
-
-enum EmailStatus {
-  DRAFT
-  QUEUED
-  SENT
-  DELIVERED
-  OPENED
-  BOUNCED
-  FAILED
-}
-
-enum EmailProvider {
-  CUSTOM_SMTP_IMAP
-  GMAIL
-  OUTLOOK
-  RESEND
-  SENDGRID
-}
-
-enum EmailTemplateCategory {
-  SALES
-  FOLLOW_UP
-  ONBOARDING
-  SUPPORT
-  BILLING
-}
-
-// ============================================
-// CRM: WEB FORMS & LEAD CAPTURE
-// ============================================
-
-model WebForm {
-  id                String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  tenantId          String        @map("tenant_id") @db.Uuid
-  code              String        @unique
-  title             String
-  description       String?
-  type              WebFormType   @default(CONTACT)
-  status            WebFormStatus @default(ACTIVE)
-  fields            Json          @default("[]")
-  submitButtonText  String        @default("Submit Request") @map("submit_button_text")
-  successMessage    String        @default("Thank you! Your inquiry has been received. Our team will contact you shortly.") @map("success_message")
-  redirectUrl       String?       @map("redirect_url")
-  defaultLeadStatus LeadStatus    @default(NEW) @map("default_lead_status")
-  defaultLeadSource String        @default("web_form") @map("default_lead_source")
-  assignedTo        String?       @map("assigned_to")
-  notifyEmail       String?       @map("notify_email")
-  primaryColor      String        @default("#2563eb") @map("primary_color")
-  submissionsCount  Int           @default(0) @map("submissions_count")
-  convertedCount    Int           @default(0) @map("converted_count")
-  createdAt         DateTime      @default(now()) @map("created_at")
-  updatedAt         DateTime      @updatedAt @map("updated_at")
-
-  tenant      Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  submissions FormSubmission[]
-
-  @@index([tenantId, status])
-  @@map("web_forms")
-}
-
-model FormSubmission {
-  id        String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  tenantId  String               @map("tenant_id") @db.Uuid
-  webFormId String               @map("web_form_id") @db.Uuid
-  leadId    String?              @map("lead_id") @db.Uuid
-  contactId String?              @map("contact_id") @db.Uuid
-  data      Json                 @default("{}")
-  ipAddress String?              @map("ip_address")
-  userAgent String?              @map("user_agent")
-  referer   String?
-  isSpam    Boolean              @default(false) @map("is_spam")
-  spamScore Float                @default(0) @map("spam_score")
-  status    FormSubmissionStatus @default(PROCESSED)
-  createdAt DateTime             @default(now()) @map("created_at")
-  updatedAt DateTime             @updatedAt @map("updated_at")
-
-  tenant  Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  webForm WebForm  @relation(fields: [webFormId], references: [id], onDelete: Cascade)
-  lead    Lead?    @relation(fields: [leadId], references: [id])
-  contact Contact? @relation(fields: [contactId], references: [id])
-
-  @@index([webFormId])
-  @@index([tenantId, createdAt])
-  @@index([contactId], map: "idx_form_submissions_contact_id")
-  @@index([leadId], map: "idx_form_submissions_lead_id")
-  @@map("form_submissions")
-}
-
-enum WebFormType {
-  CONTACT
-  QUOTE_REQUEST
-  DEMO_REQUEST
-  FEEDBACK
-  SUPPORT
-  PARTNERSHIP
-}
-
-enum WebFormStatus {
-  ACTIVE
-  DRAFT
-  PAUSED
-  ARCHIVED
-}
-
-enum FormSubmissionStatus {
-  PROCESSED
-  SPAM
-  CONVERTED
-  FLAGGED
-}
-
-// ============================================
 // CUSTOMER PORTAL
 // ============================================
 
@@ -3528,132 +3270,6 @@ model DeliveryChallanItem {
 }
 
 // ============================================
-// PROCUREMENT: REQUEST FOR QUOTATION (RFQ)
-// ============================================
-
-model RequestForQuotation {
-  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  tenantId      String    @map("tenant_id") @db.Uuid
-  rfqNumber     String    @map("rfq_number")
-  title         String
-  status        RfqStatus @default(DRAFT)
-  issueDate     DateTime  @default(now()) @map("issue_date") @db.Timestamptz(6)
-  dueDate       DateTime  @map("due_date") @db.Timestamptz(6)
-  notes         String?
-  terms         String?
-  convertedPoId String?   @map("converted_po_id") @db.Uuid
-  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-
-  // Relations
-  tenant      Tenant           @relation(fields: [tenantId], references: [id], onUpdate: NoAction)
-  convertedPo PurchaseOrder?   @relation(fields: [convertedPoId], references: [id], onUpdate: NoAction)
-  items       RfqItem[]
-  vendors     RfqVendorQuote[]
-
-  @@unique([tenantId, rfqNumber])
-  @@index([status])
-  @@index([convertedPoId])
-  @@map("request_for_quotations")
-}
-
-model RfqItem {
-  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  rfqId           String   @map("rfq_id") @db.Uuid
-  productId       String?  @map("product_id") @db.Uuid
-  description     String
-  quantity        Decimal  @db.Decimal(15, 2)
-  targetUnitPrice Decimal? @map("target_unit_price") @db.Decimal(15, 2)
-  unit            String   @default("pcs")
-  hsnSacCode      String?  @map("hsn_sac_code")
-  notes           String?
-  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-
-  // Relations
-  rfq        RequestForQuotation  @relation(fields: [rfqId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  product    Product?             @relation(fields: [productId], references: [id], onUpdate: NoAction)
-  quoteItems RfqVendorQuoteItem[]
-
-  @@index([rfqId])
-  @@index([productId])
-  @@map("rfq_items")
-}
-
-model RfqVendorQuote {
-  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  tenantId       String          @map("tenant_id") @db.Uuid
-  rfqId          String          @map("rfq_id") @db.Uuid
-  vendorId       String          @map("vendor_id") @db.Uuid
-  status         RfqVendorStatus @default(INVITED)
-  quoteReference String?         @map("quote_reference")
-  quoteDate      DateTime?       @map("quote_date") @db.Timestamptz(6)
-  validUntil     DateTime?       @map("valid_until") @db.Timestamptz(6)
-  currencyCode   String          @default("INR") @map("currency_code")
-  subtotal       Decimal         @default(0) @db.Decimal(15, 2)
-  taxAmount      Decimal         @default(0) @map("tax_amount") @db.Decimal(15, 2)
-  totalAmount    Decimal         @default(0) @map("total_amount") @db.Decimal(15, 2)
-  leadTimeDays   Int?            @map("lead_time_days")
-  notes          String?
-  isWinner       Boolean         @default(false) @map("is_winner")
-  awardedAt      DateTime?       @map("awarded_at") @db.Timestamptz(6)
-  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt      DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-
-  // Relations
-  tenant Tenant               @relation(fields: [tenantId], references: [id], onUpdate: NoAction)
-  rfq    RequestForQuotation  @relation(fields: [rfqId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  vendor Contact              @relation(fields: [vendorId], references: [id], onUpdate: NoAction)
-  items  RfqVendorQuoteItem[]
-
-  @@unique([rfqId, vendorId])
-  @@index([tenantId])
-  @@index([vendorId])
-  @@map("rfq_vendor_quotes")
-}
-
-model RfqVendorQuoteItem {
-  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  quoteId      String   @map("quote_id") @db.Uuid
-  rfqItemId    String   @map("rfq_item_id") @db.Uuid
-  unitPrice    Decimal  @default(0) @map("unit_price") @db.Decimal(15, 2)
-  taxPercent   Decimal  @default(0) @map("tax_percent") @db.Decimal(5, 2)
-  taxAmount    Decimal  @default(0) @map("tax_amount") @db.Decimal(15, 2)
-  lineTotal    Decimal  @default(0) @map("line_total") @db.Decimal(15, 2)
-  availableQty Decimal? @map("available_qty") @db.Decimal(15, 2)
-  notes        String?
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-
-  // Relations
-  quote   RfqVendorQuote @relation(fields: [quoteId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  rfqItem RfqItem        @relation(fields: [rfqItemId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-
-  @@index([quoteId])
-  @@index([rfqItemId])
-  @@map("rfq_vendor_quote_items")
-}
-
-enum RfqStatus {
-  DRAFT
-  SENT
-  BIDDING_CLOSED
-  CONVERTED
-  CANCELLED
-
-  @@map("rfq_status")
-}
-
-enum RfqVendorStatus {
-  INVITED
-  SUBMITTED
-  ACCEPTED
-  REJECTED
-
-  @@map("rfq_vendor_status")
-}
-
-// ============================================
 // INVENTORY: BATCHES & SERIAL NUMBERS
 // ============================================
 
@@ -3741,83 +3357,6 @@ enum SerialStatus {
   RETURNED
 
   @@map("serial_status")
-}
-
-// ============================================
-// FINANCE: BUDGETING & VARIANCE ANALYSIS
-// ============================================
-
-model Budget {
-  id                       String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  tenantId                 String           @map("tenant_id") @db.Uuid
-  name                     String           @db.VarChar(255)
-  fiscalYear               String           @map("fiscal_year") @db.VarChar(50)
-  periodType               BudgetPeriodType @default(ANNUAL) @map("period_type")
-  startDate                DateTime         @map("start_date") @db.Timestamptz(6)
-  endDate                  DateTime         @map("end_date") @db.Timestamptz(6)
-  status                   BudgetStatus     @default(DRAFT)
-  departmentId             String?          @map("department_id") @db.Uuid
-  totalBudgetedAmount      Decimal          @default(0) @map("total_budgeted_amount") @db.Decimal(15, 2)
-  alertThresholdPercent    Int              @default(80) @map("alert_threshold_percent")
-  criticalThresholdPercent Int              @default(100) @map("critical_threshold_percent")
-  notes                    String?
-  approvedBy               String?          @map("approved_by") @db.VarChar(255)
-  approvedAt               DateTime?        @map("approved_at") @db.Timestamptz(6)
-  createdAt                DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt                DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-
-  // Relations
-  tenant     Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  department Department?  @relation(fields: [departmentId], references: [id], onUpdate: NoAction)
-  items      BudgetItem[]
-
-  @@index([tenantId])
-  @@index([departmentId])
-  @@index([status])
-  @@index([fiscalYear])
-  @@index([startDate, endDate], map: "budgets_dates_idx")
-  @@map("budgets")
-}
-
-model BudgetItem {
-  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  tenantId       String   @map("tenant_id") @db.Uuid
-  budgetId       String   @map("budget_id") @db.Uuid
-  accountId      String   @map("account_id") @db.Uuid
-  category       String?  @db.VarChar(100)
-  budgetedAmount Decimal  @default(0) @map("budgeted_amount") @db.Decimal(15, 2)
-  notes          String?
-  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-
-  // Relations
-  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  budget  Budget  @relation(fields: [budgetId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-
-  @@index([tenantId])
-  @@index([budgetId])
-  @@index([accountId])
-  @@map("budget_items")
-}
-
-enum BudgetPeriodType {
-  ANNUAL
-  QUARTERLY
-  MONTHLY
-
-  @@map("budget_period_type")
-}
-
-enum BudgetStatus {
-  DRAFT
-  SUBMITTED
-  APPROVED
-  ACTIVE
-  REVISED
-  CLOSED
-
-  @@map("budget_status")
 }
 
 // ============================================================================
@@ -4018,29 +3557,6 @@ model TrainingEnrollment {
   @@index([employeeId])
   @@index([status])
   @@map("training_enrollments")
-}
-
-// ============================================================================
-// Reports: Custom Report Builder
-// ============================================================================
-
-model CustomReport {
-  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  tenantId    String   @map("tenant_id") @db.Uuid
-  name        String
-  description String?
-  dataset     String
-  config      Json
-  isPrebuilt  Boolean  @default(false) @map("is_prebuilt")
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
-
-  // Relations
-  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-
-  @@index([tenantId])
-  @@index([dataset])
-  @@map("custom_reports")
 }
 
 // ============================================================================

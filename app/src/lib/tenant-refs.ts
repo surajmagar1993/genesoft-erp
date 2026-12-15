@@ -20,7 +20,6 @@ const REF_MODELS = {
     payment: "Payment",
     deal: "Deal",
     lead: "Lead",
-    emailAccount: "Mailbox",
     purchaseOrder: "Purchase order",
     salesOrder: "Sales order",
     quote: "Quote",

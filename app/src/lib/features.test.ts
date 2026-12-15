@@ -6,19 +6,15 @@ describe("switched-off modules", () => {
         expect(PARKED_MODULES_ENABLED).toBe(false)
     })
 
-    it("cover Emails, WhatsApp, Web Forms and the thin modules, with their sub-pages", () => {
-        for (const path of [
-            "/crm/emails", "/crm/whatsapp", "/crm/forms", "/crm/forms/new",
-            "/manufacturing", "/purchase/rfq", "/purchase/rfq/new",
-            "/finance/budgets", "/reports/builder",
-        ]) {
+    it("cover Manufacturing, with its sub-pages", () => {
+        for (const path of ["/manufacturing", "/manufacturing/orders"]) {
             expect(isParkedRoute(path)).toBe(true)
         }
     })
 
     it("leave the rest of each area alone", () => {
         for (const path of [
-            "/crm/contacts", "/crm/formsx", "/finance/bills", "/finance/bank-reconciliation", "/finance/reports", "/forms/abc",
+            "/crm/contacts", "/crm/forms", "/crm/emails", "/crm/whatsapp", "/purchase/rfq", "/finance/budgets", "/reports/builder", "/finance/bills", "/finance/bank-reconciliation", "/finance/reports", "/forms/abc",
             "/hr", "/hr/employees", "/hr/payroll", "/hr/portal", "/hr/performance", "/hr/recruitment", "/purchase", "/purchase/orders/new",
             "/inventory", "/reports", "/manufacturingx",
         ]) {
@@ -28,15 +24,10 @@ describe("switched-off modules", () => {
 
     it("send visitors to the nearest page that is on", () => {
         expect(parkedFallback("/manufacturing")).toBe("/reports")
-        expect(parkedFallback("/purchase/rfq/new")).toBe("/purchase")
-        expect(parkedFallback("/finance/budgets")).toBe("/finance/reports")
-        expect(parkedFallback("/reports/builder")).toBe("/reports")
-        expect(parkedFallback("/crm/whatsapp")).toBe("/crm/contacts")
     })
 
-    it("close the Manufacturing and Report builder access modules", () => {
+    it("close the Manufacturing access module", () => {
         expect(isParkedModule("manufacturing")).toBe(true)
-        expect(isParkedModule("reports")).toBe(true)
         expect(isParkedModule("inventory")).toBe(false)
         expect(isParkedModule("hr")).toBe(false)
     })

@@ -1,7 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 import { prisma } from "@/lib/prisma"
 import { getPortalProfile } from "@/app/actions/portal/portal"
-import { createWebForm, submitPublicForm } from "@/app/actions/crm/forms"
 import { submitLeaveRequest, updateLeaveStatus } from "@/app/actions/hr"
 import { updateWorkOrderStatus } from "@/app/actions/manufacturing"
 import { createAccount, updateAccount } from "@/app/actions/finance/accounts"
@@ -18,31 +17,16 @@ afterAll(() => { vi.unstubAllEnvs() })
 
 const uid = () => Math.random().toString(36).slice(2, 8)
 
-describe("M16 portal and web forms of suspended businesses", () => {
-    it("portal links stop working and forms stop taking submissions", async () => {
+describe("M16 portal of suspended businesses", () => {
+    it("portal links stop working", async () => {
         const { tenant, user } = await createTestTenant()
         actAs(user)
         const token = `tok-${uid()}${uid()}`
         await prisma.contact.create({ data: { tenantId: tenant.id, displayName: "Portal User", portalToken: token, portalEnabled: true, portalTokenIssuedAt: new Date() } as never })
         expect(await getPortalProfile(token)).toBeTruthy()
 
-        const form = await createWebForm({ title: "Contact us", type: "CONTACT" as never, fields: [{ id: "f1", name: "email", label: "Email", type: "email", required: true }] as never })
-        const code = (form as { form?: { code: string }; code?: string }).form?.code ?? (form as { code?: string }).code
-        expect(code).toMatch(/^FORM-\d{4}-[0-9A-F]{8}$/)
-
         await prisma.tenant.update({ where: { id: tenant.id }, data: { isActive: false } })
         expect(await getPortalProfile(token)).toBeNull()
-        const res = await submitPublicForm({ formIdOrCode: code!, data: { email: "a@example.test" } })
-        expect(res.success).toBe(false)
-    })
-
-    it("two businesses can both create their first web form", async () => {
-        for (let i = 0; i < 2; i++) {
-            const { user } = await createTestTenant()
-            actAs(user)
-            const form = await createWebForm({ title: "Enquiry", type: "CONTACT" as never, fields: [{ id: "f1", name: "email", label: "Email", type: "email", required: true }] as never })
-            expect((form as { error?: string }).error ?? null).toBeNull()
-        }
     })
 })
 

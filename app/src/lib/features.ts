@@ -24,36 +24,27 @@ export function isComplianceRoute(pathname: string): boolean {
 }
 
 /**
- * Switched-off modules: CRM Emails, WhatsApp and Web Forms (2026-11-12; Finance → Bank
- * Reconciliation is back on since Phase 6 Step 6, rebuilt), and the thin modules (2026-11-14, owner's
- * decision before launch): Manufacturing, Inventory → Batch & serial,
- * (HR → Performance & training and Recruitment are back on since Phase 2, rebuilt) Purchase → RFQ, Finance →
- * Budgets and the Report builder. They are out of the menu and the links that
- * lead to them, their pages redirect, their plan/team-access entries are
- * hidden, public form links answer "not found" and the daily inbox sync is
- * skipped. The code and saved data stay; set NEXT_PUBLIC_ENABLE_PARKED_MODULES=true
- * to bring them back.
+ * Switched-off modules (2026-11-14, owner's decision before launch): Manufacturing
+ * and Inventory → Batches. They are out of the menu and the links
+ * that lead to them, their pages redirect and their plan/team-access entries are hidden.
+ * The code and saved data stay; set NEXT_PUBLIC_ENABLE_PARKED_MODULES=true to bring
+ * them back. CRM Emails, WhatsApp, Web Forms, Purchase → RFQ, Finance → Budgets and the
+ * Report builder were deleted for good on 2026-12-16 (migration 37).
  */
 export const PARKED_MODULES_ENABLED = process.env.NEXT_PUBLIC_ENABLE_PARKED_MODULES === "true"
 
 /** Each switched-off page and where a visitor to it is sent instead */
 const PARKED: { route: string; fallback: string }[] = [
-    { route: "/crm/emails", fallback: "/crm/contacts" },
-    { route: "/crm/whatsapp", fallback: "/crm/contacts" },
-    { route: "/crm/forms", fallback: "/crm/contacts" },
     { route: "/manufacturing", fallback: "/reports" },
-    { route: "/purchase/rfq", fallback: "/purchase" },
-    { route: "/finance/budgets", fallback: "/finance/reports" },
-    { route: "/reports/builder", fallback: "/reports" },
 ]
 
 export const PARKED_ROUTES = PARKED.map((p) => p.route)
 
 /** Modules and plan parts that are switched off (hidden in Team & Access and plan settings; access is NONE) */
-export const PARKED_MODULE_KEYS: readonly string[] = ["manufacturing", "reports"]
+export const PARKED_MODULE_KEYS: readonly string[] = ["manufacturing"]
 
 /** Inventory tab that is switched off with them */
-export const PARKED_INVENTORY_TAB = "batch-serial"
+export const PARKED_INVENTORY_TAB = "batches"
 
 function parkedEntry(pathname: string) {
     return PARKED.find((p) => pathname === p.route || pathname.startsWith(`${p.route}/`))

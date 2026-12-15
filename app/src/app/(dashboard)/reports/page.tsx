@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { FilePlus2, FileSpreadsheet, HandCoins, Package, UserPlus, Users } from "lucide-react"
+import { FilePlus2, HandCoins, Package, UserPlus, Users } from "lucide-react"
 import { getDashboardStats, getRecentActivities, getDashboardTrends } from "@/app/actions/reports/stats"
 import { getTenantSettings } from "@/app/actions/settings/tenant"
 import { hasModuleAccess } from "@/lib/get-tenant-id"
@@ -8,7 +8,6 @@ import { PageHeader } from "@/components/ui/page-header"
 import { RevenueChart, LeadsChart } from "@/components/dashboard/charts"
 import { formatCurrency, getCurrencySymbol } from "@/lib/utils"
 import { LocalDateTime } from "@/components/local-date-time"
-import { PARKED_MODULES_ENABLED } from "@/lib/features"
 
 export const metadata = { title: "Dashboard | Genesoft ERP" }
 
@@ -62,7 +61,6 @@ export default async function DashboardPage() {
         ...(stats.showCrm ? [{ label: "New customer", icon: Users, href: "/crm/contacts/new" }, { label: "Leads", icon: UserPlus, href: "/crm/leads" }] : []),
         ...(stats.showMoney ? [{ label: "Customers who owe", icon: HandCoins, href: "/finance/receivable" }] : []),
         ...(canInventory ? [{ label: "Stock levels", icon: Package, href: "/inventory" }] : []),
-        ...(PARKED_MODULES_ENABLED ? [{ label: "Report builder", icon: FileSpreadsheet, href: "/reports/builder" }] : []),
     ]
 
     return (

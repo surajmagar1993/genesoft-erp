@@ -1,8 +1,8 @@
 import crypto from "crypto"
 
 /**
- * At-rest encryption for tenant-stored credentials (gateway keys, WhatsApp
- * tokens, SMTP/IMAP passwords) using AES-256-GCM.
+ * At-rest encryption for tenant-stored credentials (gateway keys and other
+ * saved secrets) using AES-256-GCM.
  *
  * The key comes from ENCRYPTION_KEY (any long random string, e.g. the output
  * of `openssl rand -base64 32`). Without it, values are stored as plaintext,

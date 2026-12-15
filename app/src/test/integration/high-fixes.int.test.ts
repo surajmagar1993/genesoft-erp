@@ -4,8 +4,6 @@ import { convertPOToBill } from "@/app/actions/purchase"
 import { createCreditNote } from "@/app/actions/sales/credit-notes"
 import { generatePayRun } from "@/app/actions/payroll"
 import { updateWorkOrderStatus } from "@/app/actions/manufacturing"
-import { runCustomReportQuery } from "@/app/actions/reports/builder"
-import { DATASET_DEFINITIONS } from "@/types/report-builder"
 import { actAs, createCustomer, createTestTenant } from "./helpers"
 import { unwrap } from "@/lib/action-result"
 
@@ -104,28 +102,5 @@ describe("H5 work orders", () => {
         await expect(updateWorkOrderStatus(wo.id, "COMPLETED" as never, 5, 0).then(unwrap)).rejects.toThrow(/already completed/)
         await expect(updateWorkOrderStatus(wo.id, "PLANNED" as never).then(unwrap)).rejects.toThrow(/already completed/)
         expect(await rawLeft()).toBe(90)
-    })
-})
-
-describe("H6 custom report builder", () => {
-    it("every dataset runs (with grouping) and invents no costs", async () => {
-        const { tenant, user } = await createTestTenant()
-        actAs(user)
-        await product(tenant.id, 4)
-        const failures: string[] = []
-        for (const [id, def] of Object.entries(DATASET_DEFINITIONS)) {
-            const fields = def.fields.map((f) => f.key)
-            const numeric = def.fields.find((f) => f.aggregatable)?.key ?? null
-            const text = def.fields.find((f) => f.type === "string")?.key ?? null
-            try {
-                await runCustomReportQuery({ dataset: id as never, selectedFields: fields, filters: [] })
-                if (numeric && text) await runCustomReportQuery({ dataset: id as never, selectedFields: fields, filters: [], groupBy: text, aggregateField: numeric, aggregateFn: "SUM" })
-            } catch (err) {
-                failures.push(`${id}: ${err instanceof Error ? err.message.split("\n").filter(Boolean).slice(-1)[0] : err}`)
-            }
-        }
-        expect(failures).toEqual([])
-        const inv = await runCustomReportQuery({ dataset: "INVENTORY" as never, selectedFields: ["name", "costPrice", "stockValue"], filters: [] })
-        expect(JSON.stringify(inv)).not.toMatch(/"costPrice":\s*70/)
     })
 })

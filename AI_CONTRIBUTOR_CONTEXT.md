@@ -165,13 +165,8 @@ Full multi-depot stock management under `/inventory`:
 - **Database**: `warehouses`, `warehouse_stocks`, and `stock_movements` with RLS.
 - **Auto-Provisioning**: Automatically creates default `WH-MAIN` and links products upon initial tenant access.
 
-## 💬 WhatsApp Business API Hub (Completed — 2026-09-12; switched off 2026-11-12)
-> Hidden for every business behind `NEXT_PUBLIC_ENABLE_PARKED_MODULES` (with CRM Emails, Web Forms and Bank Reconciliation). Code and data are kept; the webhook route still answers.
-- **`app/src/lib/whatsapp-engine.ts`**: Meta Graph API v20.0 client, E.164 phone normalizer (IN, US, UK, AE, SA, AU), 7 statutory templates, 1-click `wa.me` links, and webhook parser.
-- **`app/src/app/actions/crm/whatsapp.ts`**: Config management, message/invoice dispatch, and communication timeline sync.
-- **`app/src/app/api/webhooks/whatsapp/route.ts`**: Challenge verification (per-tenant verify token) and event receiver; each phone number's events are verified with that tenant's Meta App Secret (`X-Hub-Signature-256`).
-- **`app/src/app/(dashboard)/crm/whatsapp/`**: 4-KPI studio with conversational WhatsApp bubbles, invoice dispatcher, and Meta gateway configuration desk.
-- **`app/src/app/(dashboard)/sales/invoices/[id]/`**: In-place WhatsApp modal dispatch from invoice action toolbar.
+## 💬 WhatsApp Business API Hub (deleted 2026-12-16)
+> Deleted for good with CRM Emails, Web Forms, RFQ, Budgets and the Report builder (owner decision 2026-12-16, migration 37).
 
 ## 🌍 Multi-Country Statutory Tax Engines (Completed — 2026-09-12; hidden)
 > The filing screens are behind `NEXT_PUBLIC_ENABLE_COMPLIANCE_MODULES` and aren't connected to any government system. Documents use basic tax via `resolveTaxRegime`.

@@ -29,7 +29,6 @@ const SEQUENCES = {
     quote: ["quotes", "quote_number"],
     jobOpening: ["job_openings", "job_code"],
     jobApplicant: ["job_applicants", "applicant_number"],
-    rfq: ["request_for_quotations", "rfq_number"],
     purchaseOrder: ["purchase_orders", "order_number"],
     deliveryChallan: ["delivery_challans", "challan_number"],
     workflowRule: ["workflow_rules", "code"],

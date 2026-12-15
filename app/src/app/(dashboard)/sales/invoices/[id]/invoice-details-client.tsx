@@ -2,12 +2,12 @@
 import { AttachmentsCard } from "@/components/documents/attachments-card"
 import { confirmAction } from "@/components/confirm-dialog"
 import { localeForCurrency, errorMessage } from "@/lib/utils"
-import { COMPLIANCE_MODULES_ENABLED, PARKED_MODULES_ENABLED } from "@/lib/features"
+import { COMPLIANCE_MODULES_ENABLED } from "@/lib/features"
 
 import { useState, useTransition, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { ArrowLeft, Download, CreditCard, Pencil, Trash2, ArrowRightLeft, ShieldCheck, Truck, MessageSquare, ExternalLink, Loader2, Palette, Send, MoreHorizontal } from "lucide-react"
+import { ArrowLeft, Download, CreditCard, Pencil, Trash2, ArrowRightLeft, ShieldCheck, Truck, Palette, Send, MoreHorizontal } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -27,9 +27,6 @@ import { Textarea } from "@/components/ui/textarea"
 import { InvoiceDB, InvoiceTemplateId, deleteInvoice, convertProformaToInvoice, sendInvoiceEmail, markInvoicesSent } from "@/app/actions/sales/invoices"
 import { unwrap } from "@/lib/action-result"
 import { PaymentDB, createPayment, deletePayment, CreatePaymentPayload, PaymentMethod } from "@/app/actions/finance/payments"
-import { sendInvoiceViaWhatsApp } from "@/app/actions/crm/whatsapp"
-import { generateWhatsAppDirectLink } from "@/lib/whatsapp-engine"
-import { COMPANY } from "@/lib/constants/company"
 import { InvoiceTemplateDialog } from "@/components/invoices/invoice-template-dialog"
 import { INVOICE_TEMPLATES } from "@/components/invoices/templates/invoice-templates"
 import { InvoiceTemplateRenderer } from "@/components/invoices/templates/invoice-template-renderer"
@@ -92,46 +89,6 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
         notes: "",
         currency_code: invoice.currency_code || "INR"
     })
-
-    // WHATSAPP DISPATCH MODAL STATE
-    const [openWhatsAppModal, setOpenWhatsAppModal] = useState(false)
-    const [whatsAppPhone, setWhatsAppPhone] = useState(
-        invoice.customer_phone || ""
-    )
-    const [whatsAppTemplate, setWhatsAppTemplate] = useState<"INVOICE_DISPATCH" | "PAYMENT_OVERDUE_REMINDER">("INVOICE_DISPATCH")
-    const [isSendingWhatsApp, setIsSendingWhatsApp] = useState(false)
-
-    const handleSendWhatsApp = async () => {
-        if (!whatsAppPhone) {
-            toast.error("Please enter a valid phone number")
-            return
-        }
-        try {
-            setIsSendingWhatsApp(true)
-            const res = await sendInvoiceViaWhatsApp({
-                invoiceId: invoice.id,
-                recipientPhone: whatsAppPhone,
-                templateKey: whatsAppTemplate,
-            })
-            if (res.success) {
-                toast.success("simulated" in res && res.simulated ? "WhatsApp message simulated and added to the timeline" : "WhatsApp message sent")
-                setOpenWhatsAppModal(false)
-            } else {
-                toast.error(res.error || "Failed to dispatch WhatsApp message")
-            }
-        } catch (err) {
-            toast.error(errorMessage(err) || "WhatsApp dispatch error")
-        } finally {
-            setIsSendingWhatsApp(false)
-        }
-    }
-
-    const handleOpenWhatsAppDirect = () => {
-        const portalBase = typeof window !== "undefined" ? window.location.origin : ""
-        const text = `Hello ${invoice.customer_name}, your invoice ${invoice.invoice_number} for ${invoice.currency_code || "INR"} ${totalInvoiceAmount.toFixed(2)} from ${COMPANY.name} is ready. View & pay online: ${portalBase}/portal/${invoice.id}. Thank you!`
-        const link = generateWhatsAppDirectLink(whatsAppPhone || "", text)
-        window.open(link, "_blank")
-    }
 
     // Each time the dialog opens it proposes what is still due today
     const openPaymentDialog = () => {
@@ -286,11 +243,6 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                                 {COMPLIANCE_MODULES_ENABLED && invoice.type === "TAX_INVOICE" && (
                                     <DropdownMenuItem onClick={() => router.push("/sales/eway-bills")}>
                                         <Truck className="mr-2 h-4 w-4" /> {ewayBillNo ? `E-way bill draft #${ewayBillNo}` : "Create e-way bill"}
-                                    </DropdownMenuItem>
-                                )}
-                                {PARKED_MODULES_ENABLED && (
-                                    <DropdownMenuItem onClick={() => setOpenWhatsAppModal(true)}>
-                                        <MessageSquare className="mr-2 h-4 w-4" /> Share on WhatsApp
                                     </DropdownMenuItem>
                                 )}
                                 {(!isRental || invoice.status === "DRAFT") && (
@@ -499,86 +451,6 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                             </Button>
                         </DialogFooter>
                     </form>
-                </DialogContent>
-            </Dialog>
-
-            {/* WHATSAPP DISPATCH MODAL */}
-            <Dialog open={openWhatsAppModal} onOpenChange={setOpenWhatsAppModal}>
-                <DialogContent className="sm:max-w-md">
-                    <DialogHeader>
-                        <DialogTitle className="flex items-center gap-2">
-                            <MessageSquare className="h-5 w-5 text-success" />
-                            Share Invoice via WhatsApp
-                        </DialogTitle>
-                    </DialogHeader>
-                    <div className="grid gap-4 py-3 text-xs">
-                        <div className="grid gap-1.5">
-                            <Label htmlFor="waPhone">Recipient phone number</Label>
-                            <Input
-                                id="waPhone"
-                                value={whatsAppPhone}
-                                onChange={(e) => setWhatsAppPhone(e.target.value)}
-                                placeholder="Enter phone number with country code"
-                                className="font-mono text-xs"
-                            />
-                        </div>
-
-                        <div className="grid gap-1.5">
-                            <Label htmlFor="waTmpl">Message template</Label>
-                            <Select
-                                value={whatsAppTemplate}
-                                onValueChange={(v) => setWhatsAppTemplate(v as typeof whatsAppTemplate)}
-                            >
-                                <SelectTrigger id="waTmpl">
-                                    <SelectValue placeholder="Select template" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="INVOICE_DISPATCH">Standard invoice & payment link</SelectItem>
-                                    <SelectItem value="PAYMENT_OVERDUE_REMINDER">Overdue payment reminder</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        <div className="p-3 bg-muted/40 rounded-lg border space-y-1">
-                            <span className="font-semibold text-muted-foreground text-xs">Message Preview:</span>
-                            <p className="text-xs text-foreground bg-success-tint p-2.5 rounded-lg whitespace-pre-wrap">
-                                {whatsAppTemplate === "INVOICE_DISPATCH"
-                                    ? `Hello ${invoice.customer_name}, your invoice ${invoice.invoice_number} for ${invoice.currency_code || "INR"} ${totalInvoiceAmount.toFixed(2)} is ready. Due Date: ${formatDate(invoice.valid_until)}. View & pay online. Thank you!`
-                                    : `Dear ${invoice.customer_name}, a reminder that invoice ${invoice.invoice_number} for ${invoice.currency_code || "INR"} ${totalInvoiceAmount.toFixed(2)} was due on ${formatDate(invoice.valid_until)}. Please settle the balance.`}
-                            </p>
-                        </div>
-                    </div>
-                    <DialogFooter className="flex items-center justify-between sm:justify-between pt-2">
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={handleOpenWhatsAppDirect}
-                        >
-                            <ExternalLink className="h-3.5 w-3.5 mr-1" />
-                            Open Web
-                        </Button>
-                        <div className="flex items-center gap-2">
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => setOpenWhatsAppModal(false)}
-                            >
-                                Cancel
-                            </Button>
-                            <Button
-                                type="button"
-                                size="sm"
-                                onClick={handleSendWhatsApp}
-                                disabled={isSendingWhatsApp || !whatsAppPhone}
-                                className="bg-success hover:bg-success/90 text-background gap-1"
-                            >
-                                {isSendingWhatsApp && <Loader2 className="h-3 w-3 animate-spin" />}
-                                Send WhatsApp
-                            </Button>
-                        </div>
-                    </DialogFooter>
                 </DialogContent>
             </Dialog>
 

@@ -53,13 +53,8 @@ test("every app page opens without errors", async ({ page }) => {
 /** Switched-off modules (src/lib/features.ts): each page sends you on to a page that's on. */
 const SWITCHED_OFF: [string, RegExp][] = [
     ["/manufacturing", /\/reports$/],
-    ["/finance/budgets", /\/finance\/reports$/],
-    ["/purchase/rfq", /\/purchase$/],
-    ["/purchase/rfq/new", /\/purchase$/],
     ["/hr/performance", /\/hr$/],
     ["/hr/recruitment", /\/hr$/],
-    ["/reports/builder", /\/reports$/],
-    ["/crm/whatsapp", /\/crm\/contacts$/],
 ]
 
 test("switched-off modules redirect and stay out of the menu", async ({ page }) => {
@@ -70,15 +65,20 @@ test("switched-off modules redirect and stay out of the menu", async ({ page }) 
     await expect(page).toHaveURL(/\/(reports|admin)/, { timeout: 30_000 })
 
     const menu = page.getByRole("navigation", { name: "Main menu" })
-    for (const name of ["Manufacturing", "Budgets & Variance", "Report Builder"]) {
+    for (const name of ["Manufacturing", "Budgets & Variance", "Report Builder", "Emails", "WhatsApp", "Web Forms"]) {
         await expect(menu.getByRole("link", { name, exact: true })).toHaveCount(0)
     }
     for (const [path, lands] of SWITCHED_OFF) {
         await page.goto(path, { waitUntil: "load" })
         await expect(page, `${path} should redirect`).toHaveURL(lands)
     }
+    // Deleted for good on 2026-12-16: these pages no longer exist
+    for (const path of ["/finance/budgets", "/purchase/rfq", "/reports/builder", "/crm/whatsapp", "/crm/emails", "/crm/forms"]) {
+        const res = await page.goto(path, { waitUntil: "load" })
+        expect(res?.status(), `${path} should be gone`).toBe(404)
+    }
     await page.goto("/hr?tab=recruitment")
     await expect(page.getByRole("tab", { name: /Recruitment/ })).toHaveCount(0)
-    await page.goto("/inventory?tab=batch-serial")
+    await page.goto("/inventory?tab=batches")
     await expect(page.getByRole("tab", { name: /Batch/ })).toHaveCount(0)
 })

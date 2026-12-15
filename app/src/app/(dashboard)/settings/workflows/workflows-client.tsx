@@ -451,7 +451,7 @@ export function WorkflowsClient({
         } else if (rule.triggerEvent === "DEAL_WON") {
             mock = { id: "OPP-5021", dealName: "Enterprise Tier Upgrade", amount: 150000, stage: "WON" }
         } else if (rule.triggerEvent === "LEAD_CREATED") {
-            mock = { id: "LED-1092", company: "Omega Logistics Ltd", leadScore: 82, source: "Web Form" }
+            mock = { id: "LED-1092", company: "Omega Logistics Ltd", leadScore: 82, source: "Website" }
         } else if (rule.triggerEvent === "TICKET_CREATED") {
             mock = { id: "TCK-801", subject: "Critical Database Connection Latency", priority: "URGENT", category: "Infrastructure" }
         } else if (rule.triggerEvent === "EXPENSE_SUBMITTED") {
