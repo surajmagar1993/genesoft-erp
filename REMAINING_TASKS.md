@@ -251,6 +251,12 @@ Done on 2026-10-14: general ledger (all documents post double-entry journals; tr
 - [ ] Workflow "update status" actions; CRM email open tracking; web form CAPTCHA.
 - [ ] REST API (`/api/v1`) for the planned mobile app; then integrations (QuickBooks; Tally export done 2026-12-07, Phase 7, Shopify/WooCommerce, Zapier, Google Workspace, Microsoft 365, Twilio SMS), white-labelling, withholding tax.
 - [ ] Government filing APIs (GSP/NIC/FTA/ZATCA/HMRC/ATO) before turning the filing modules on.
+- [ ] **Selling the ERP abroad: what each country needs (research 2026-12-16; check official sources before building):**
+  - Saudi Arabia (most urgent): ZATCA Phase 2. Standard (B2B) invoices must be cleared through the Fatoora platform before they reach the customer, simplified (B2C) ones reported within 24 hours, as UBL 2.1 XML with a cryptographic stamp. Wave 25 (taxable turnover above SAR 187,500 in any of 2022–2025) must be connected by 1 Feb 2027. We have the Phase 1 QR code only. Sources: zatca.gov.sa Wave25-E-invoicing, EY and KPMG alerts (Jul–Aug 2026).
+  - United Kingdom: VAT returns through HMRC's Making Tax Digital API, from software on HMRC's recognised list (HMRC tests the connection; it doesn't endorse products). Our MTD screen is hidden and not connected. Source: gov.uk "find software that's compatible with Making Tax Digital for VAT".
+  - Australia: Peppol e-invoicing is optional and goes through ATO-accredited access points (accreditation needs OpenPeppol membership, due diligence, ISO 27001 by Oct 2027); most software connects through a provider. Lodging BAS or payroll (STP) with the ATO needs the Digital Service Provider Operational Security Framework (questionnaire, evidence, TLS 1.3 from 31 Jan 2026). BAS screen hidden, not connected.
+  - Canada: no Canadian tax setup yet (GST/HST by province, Quebec QST 9.975%). Genesoft itself registers for GST/HST once sales to Canadian consumers pass CAD 30,000 in 12 months (non-resident digital-services rules since July 2021), and for QST when selling to Quebec. Privacy law (PIPEDA) not researched yet.
+  - United States: SaaS is taxable in roughly half the states; Genesoft registers per state once it passes that state's economic-nexus threshold (often $100,000 or 200 sales). The ERP needs state and local sales tax rates for US customers (today one sales-tax line). 1099 reporting not researched yet.
 
 **Accounting (left):**
 - [ ] Existing businesses: run Finance → General Ledger → "Rebuild ledger" once to post documents created before 2026-10-14.
