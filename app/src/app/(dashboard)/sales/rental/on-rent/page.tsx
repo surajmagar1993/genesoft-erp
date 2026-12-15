@@ -49,6 +49,7 @@ export default async function UnitsOnRentPage({ searchParams }: { searchParams: 
                     </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
+                    <Button asChild variant="outline"><Link href="/sales/rental/customers">Rental customers</Link></Button>
                     <Button asChild variant="outline"><Link href="/sales/rental/invoices">Rental invoices</Link></Button>
                     {units.length > 0 && <Button asChild><Link href="/sales/rental/returns/new">Receive units back</Link></Button>}
                 </div>
@@ -91,7 +92,7 @@ export default async function UnitsOnRentPage({ searchParams }: { searchParams: 
                                 const s = hireState(u.paidUntil, today)
                                 return (
                                     <TableRow key={u.hireId}>
-                                        <TableCell>{u.customer}</TableCell>
+                                        <TableCell><Link className="underline underline-offset-2" href={`/sales/rental/customers/${u.contactId}`}>{u.customer}</Link></TableCell>
                                         <TableCell className="whitespace-nowrap">{u.serialNumber ? `S/N ${u.serialNumber}` : u.assetCode}</TableCell>
                                         <TableCell>{u.name}</TableCell>
                                         <TableCell className="whitespace-nowrap tabular-nums">{day(u.outDate)}</TableCell>

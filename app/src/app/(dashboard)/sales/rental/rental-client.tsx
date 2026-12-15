@@ -236,6 +236,9 @@ export function RentalClient({ initialData }: RentalClientProps) {
                         <Link href="/sales/rental/invoices">Rental invoices</Link>
                     </Button>
                     <Button asChild variant="outline">
+                        <Link href="/sales/rental/customers">Rental customers</Link>
+                    </Button>
+                    <Button asChild variant="outline">
                         <Link href="/sales/rental/on-rent">Units on rent</Link>
                     </Button>
                     <Button variant="outline" onClick={() => setIsNewAssetOpen(true)} className="gap-1.5">

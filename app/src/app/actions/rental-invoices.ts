@@ -13,6 +13,7 @@ import { dayOf, isDay } from "@/lib/rental-period"
 import { addressLines } from "@/lib/invoice-standard"
 import { isOwnStorageUrl } from "@/lib/storage"
 import { invoicesByHireState, unitsOnHire } from "@/lib/rental-on-hire"
+import { rentalCustomer, rentalCustomers } from "@/lib/rental-customers"
 import { assertTenantRefs } from "@/lib/tenant-refs"
 import { businessToday } from "@/lib/attendance"
 import { billNextPeriod, cancelRentalInvoice, receiveRentalUnits, type ReturnInput, previewRentalUnits, rentalOptions, saveRentalInvoice, type RentalInvoiceInput, type RentalLineInput, type RentalModel } from "@/lib/rental-invoices"
@@ -123,6 +124,22 @@ async function _getUnitsOnRent() {
 }
 export async function getUnitsOnRent() {
     return safeAction(() => _getUnitsOnRent())
+}
+
+/** Rentals → Rental customers: everyone with a rental invoice */
+export async function getRentalCustomers() {
+    const tenantId = await getTenantId(MODULE)
+    await assertPlanFeature(tenantId, "rentals")
+    return rentalCustomers(tenantId)
+}
+
+/** One rental customer's units on rent, rental invoices and returns (null if none) */
+export async function getRentalCustomer(contactId: string) {
+    if (!isUuid(contactId)) return null
+    const tenantId = await getTenantId(MODULE)
+    await assertPlanFeature(tenantId, "rentals")
+    const [detail, { today }] = await Promise.all([rentalCustomer(tenantId, contactId), businessToday(tenantId)])
+    return detail ? { ...detail, today } : null
 }
 
 /** Rental invoice ids for the list's On rent / Due back / Overdue return views */
