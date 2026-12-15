@@ -6,6 +6,7 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { listMedia, uploadMedia } from "@/app/actions/website"
@@ -157,12 +158,14 @@ export function FieldInput({ field, value, onChange }: { field: FieldDef; value:
             {field.type === "image" ? (
                 <ImagePicker value={value} onChange={onChange} label={field.label} />
             ) : field.type === "select" ? (
-                <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className="h-9 w-full rounded-md border bg-background px-3 text-sm">
-                    <option value="">Choose…</option>
-                    {field.options?.map((o) => (
-                        <option key={o}>{o}</option>
-                    ))}
-                </select>
+                <Select value={value} onValueChange={onChange}>
+                    <SelectTrigger id={id} className="w-full"><SelectValue placeholder="Choose…" /></SelectTrigger>
+                    <SelectContent>
+                        {field.options?.map((o) => (
+                            <SelectItem key={o} value={o}>{o}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
             ) : field.type === "legal" ? (
                 <>
                     <Textarea id={id} value={value} onChange={(e) => onChange(e.target.value)} rows={28} spellCheck className="font-mono text-sm leading-relaxed" />

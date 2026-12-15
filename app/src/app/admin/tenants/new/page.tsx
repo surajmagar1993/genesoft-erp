@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { toast } from "sonner"
 import { createTenant } from "@/app/actions/saas/admin"
 import { errorMessage } from "@/lib/utils";
@@ -219,36 +220,28 @@ export default function NewTenantPage() {
                                 <Label htmlFor="countryCode" className="text-sm font-medium">
                                     Operating country / tax jurisdiction
                                 </Label>
-                                <select
-                                    id="countryCode"
-                                    value={form.countryCode}
-                                    onChange={e => handleCountryChange(e.target.value)}
-                                    className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                                >
-                                    {COUNTRIES.map(c => (
-                                        <option key={c.code} value={c.code}>
-                                            {c.label}
-                                        </option>
-                                    ))}
-                                </select>
+                                <Select value={form.countryCode} onValueChange={handleCountryChange}>
+                                    <SelectTrigger id="countryCode" className="w-full"><SelectValue /></SelectTrigger>
+                                    <SelectContent>
+                                        {COUNTRIES.map(c => (
+                                            <SelectItem key={c.code} value={c.code}>{c.label}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
                             </div>
 
                             <div className="space-y-2">
                                 <Label htmlFor="currencyCode" className="text-sm font-medium">
                                     Base system currency
                                 </Label>
-                                <select
-                                    id="currencyCode"
-                                    value={form.currencyCode}
-                                    onChange={e => setForm(prev => ({ ...prev, currencyCode: e.target.value }))}
-                                    className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                                >
-                                    {CURRENCIES.map(c => (
-                                        <option key={c.code} value={c.code}>
-                                            {c.label}
-                                        </option>
-                                    ))}
-                                </select>
+                                <Select value={form.currencyCode} onValueChange={v => setForm(prev => ({ ...prev, currencyCode: v }))}>
+                                    <SelectTrigger id="currencyCode" className="w-full"><SelectValue /></SelectTrigger>
+                                    <SelectContent>
+                                        {CURRENCIES.map(c => (
+                                            <SelectItem key={c.code} value={c.code}>{c.label}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
                             </div>
                         </div>
 

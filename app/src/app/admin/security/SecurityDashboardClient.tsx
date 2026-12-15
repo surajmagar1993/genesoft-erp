@@ -23,6 +23,7 @@ import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { format } from "date-fns"
 import { toast } from "sonner"
 import { TwoFactorCard } from "@/components/auth/two-factor-card"
@@ -294,19 +295,20 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                                     <Label htmlFor="sessionTimeout" className="text-sm font-medium">
                                         Session inactivity auto-lockout
                                     </Label>
-                                    <select
-                                        id="sessionTimeout"
-                                        value={policyForm.sessionTimeoutMinutes}
-                                        onChange={e => setPolicyForm(prev => ({ ...prev, sessionTimeoutMinutes: Number.isNaN(parseInt(e.target.value)) ? 30 : parseInt(e.target.value) }))}
-                                        className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
+                                    <Select
+                                        value={String(policyForm.sessionTimeoutMinutes)}
+                                        onValueChange={v => setPolicyForm(prev => ({ ...prev, sessionTimeoutMinutes: Number(v) }))}
                                     >
-                                        <option value={15}>15 Minutes</option>
-                                        <option value={30}>30 Minutes (Recommended)</option>
-                                        <option value={60}>1 Hour</option>
-                                        <option value={120}>2 Hours</option>
-                                        <option value={480}>8 Hours</option>
-                                        <option value={0}>Off (stay signed in)</option>
-                                    </select>
+                                        <SelectTrigger id="sessionTimeout" className="w-full"><SelectValue /></SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="15">15 minutes</SelectItem>
+                                            <SelectItem value="30">30 minutes (recommended)</SelectItem>
+                                            <SelectItem value="60">1 hour</SelectItem>
+                                            <SelectItem value="120">2 hours</SelectItem>
+                                            <SelectItem value="480">8 hours</SelectItem>
+                                            <SelectItem value="0">Off (stay signed in)</SelectItem>
+                                        </SelectContent>
+                                    </Select>
                                     <p className="text-xs text-muted-foreground">
                                         Forces re-authentication when a session is idle.
                                     </p>

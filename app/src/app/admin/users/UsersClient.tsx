@@ -9,6 +9,7 @@ import { Building2, Check, Clock, Copy, Mail, MoreHorizontal, Search, ShieldOff,
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import {
@@ -105,7 +106,7 @@ export function UsersClient({
         setTimeout(() => setCopiedId(null), 2000)
     }
 
-    const selectClass = "h-9 text-xs rounded-md border border-input bg-background px-3 py-1 shadow-sm w-full md:w-auto"
+    const selectClass = "w-full md:w-auto"
 
     return (
         <div className="space-y-6 max-w-7xl mx-auto px-4 pb-12">
@@ -143,23 +144,32 @@ export function UsersClient({
                             />
                         </div>
                         <div className="flex flex-col sm:flex-row sm:flex-wrap items-center gap-2 w-full md:w-auto">
-                            <select value={initTenant} onChange={(e) => go({ tenant: e.target.value })} className={selectClass} aria-label="Business">
-                                <option value="">All businesses</option>
-                                {tenantOptions.map((t) => (
-                                    <option key={t.id} value={t.id}>{t.name}</option>
-                                ))}
-                            </select>
-                            <select value={initRole} onChange={(e) => go({ role: e.target.value })} className={selectClass} aria-label="Role">
-                                <option value="ALL">All roles</option>
-                                <option value="ADMIN">Business admins</option>
-                                <option value="MEMBER">Members</option>
-                                <option value="PLATFORM">Platform admins</option>
-                            </select>
-                            <select value={initStatus} onChange={(e) => go({ status: e.target.value })} className={selectClass} aria-label="Status">
-                                <option value="ALL">All statuses</option>
-                                <option value="ACTIVE">Active</option>
-                                <option value="INACTIVE">Suspended</option>
-                            </select>
+                            <Select value={initTenant || "ALL"} onValueChange={(v) => go({ tenant: v === "ALL" ? "" : v })}>
+                                <SelectTrigger className={selectClass} aria-label="Business"><SelectValue /></SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="ALL">All businesses</SelectItem>
+                                    {tenantOptions.map((t) => (
+                                        <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            <Select value={initRole} onValueChange={(v) => go({ role: v })}>
+                                <SelectTrigger className={selectClass} aria-label="Role"><SelectValue /></SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="ALL">All roles</SelectItem>
+                                    <SelectItem value="ADMIN">Business admins</SelectItem>
+                                    <SelectItem value="MEMBER">Members</SelectItem>
+                                    <SelectItem value="PLATFORM">Platform admins</SelectItem>
+                                </SelectContent>
+                            </Select>
+                            <Select value={initStatus} onValueChange={(v) => go({ status: v })}>
+                                <SelectTrigger className={selectClass} aria-label="Status"><SelectValue /></SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="ALL">All statuses</SelectItem>
+                                    <SelectItem value="ACTIVE">Active</SelectItem>
+                                    <SelectItem value="INACTIVE">Suspended</SelectItem>
+                                </SelectContent>
+                            </Select>
                             <Button type="submit" className="px-4 w-full sm:w-auto">Filter</Button>
                         </div>
                     </form>

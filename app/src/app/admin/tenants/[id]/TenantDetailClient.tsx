@@ -27,6 +27,7 @@ import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { format } from "date-fns"
 import { toast } from "sonner"
 import { 
@@ -438,19 +439,15 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                 <div className="flex justify-between py-1.5 border-b border-border/50 items-center">
                                     <span className="text-muted-foreground">Current plan</span>
                                     <div className="flex items-center gap-2">
-                                        <Badge variant="outline" className="font-semibold">{planName(tenant.plan as PlanTier)}</Badge>
-                                        <select
-                                            aria-label="Change plan"
-                                            value={tenant.plan}
-                                            onChange={e => handlePlanChange(e.target.value)}
-                                            disabled={isLoading}
-                                            className="h-7 text-xs rounded border bg-background px-2"
-                                        >
-                                            <option value="FREE">Free</option>
-                                            <option value="BASIC">Basic</option>
-                                            <option value="PRO">Pro</option>
-                                            <option value="ENTERPRISE">Enterprise</option>
-                                        </select>
+                                        <Select value={tenant.plan} onValueChange={handlePlanChange} disabled={isLoading}>
+                                            <SelectTrigger size="sm" aria-label="Change plan"><SelectValue /></SelectTrigger>
+                                            <SelectContent>
+                                    <SelectItem value="FREE">Free</SelectItem>
+                                    <SelectItem value="BASIC">Basic</SelectItem>
+                                    <SelectItem value="PRO">Pro</SelectItem>
+                                    <SelectItem value="ENTERPRISE">Enterprise</SelectItem>
+                                            </SelectContent>
+                                        </Select>
                                     </div>
                                 </div>
                                 <div className="flex justify-between py-1.5 border-b border-border/50">
@@ -906,17 +903,15 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
 
                             <div className="space-y-1.5">
                                 <Label htmlFor="editPlan" className="text-xs font-medium">Subscription tier</Label>
-                                <select
-                                    id="editPlan"
-                                    value={editForm.plan}
-                                    onChange={e => setEditForm(prev => ({ ...prev, plan: e.target.value as typeof prev.plan }))}
-                                    className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
-                                >
-                                    <option value="FREE">Free</option>
-                                    <option value="BASIC">Basic</option>
-                                    <option value="PRO">Pro</option>
-                                    <option value="ENTERPRISE">Enterprise</option>
-                                </select>
+                                <Select value={editForm.plan} onValueChange={v => setEditForm(prev => ({ ...prev, plan: v as typeof prev.plan }))}>
+                                    <SelectTrigger id="editPlan" className="w-full"><SelectValue /></SelectTrigger>
+                                    <SelectContent>
+                                    <SelectItem value="FREE">Free</SelectItem>
+                                    <SelectItem value="BASIC">Basic</SelectItem>
+                                    <SelectItem value="PRO">Pro</SelectItem>
+                                    <SelectItem value="ENTERPRISE">Enterprise</SelectItem>
+                                    </SelectContent>
+                                </Select>
                             </div>
 
                             <div className="flex items-center justify-end gap-2 pt-3 border-t">
@@ -965,38 +960,34 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                         <div className="space-y-4">
                             <div className="space-y-1.5">
                                 <Label htmlFor="invoiceTier" className="text-xs font-medium">Subscription tier</Label>
-                                <select
-                                    id="invoiceTier"
-                                    value={invoiceTier}
-                                    onChange={e => setInvoiceTier(e.target.value as PlanTier)}
-                                    className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
-                                >
-                                    <option value="FREE">FREE ($0)</option>
-                                    <option value="BASIC">BASIC (Starter)</option>
-                                    <option value="PRO">PRO (Growth)</option>
-                                    <option value="ENTERPRISE">ENTERPRISE (Scale)</option>
-                                </select>
+                                <Select value={invoiceTier} onValueChange={v => setInvoiceTier(v as PlanTier)}>
+                                    <SelectTrigger id="invoiceTier" className="w-full"><SelectValue /></SelectTrigger>
+                                    <SelectContent>
+                                    <SelectItem value="FREE">Free</SelectItem>
+                                    <SelectItem value="BASIC">Basic</SelectItem>
+                                    <SelectItem value="PRO">Pro</SelectItem>
+                                    <SelectItem value="ENTERPRISE">Enterprise</SelectItem>
+                                    </SelectContent>
+                                </Select>
                             </div>
 
                             <div className="space-y-1.5">
                                 <Label htmlFor="invoiceCycle" className="text-xs font-medium">Billing frequency</Label>
-                                <select
-                                    id="invoiceCycle"
-                                    value={invoiceCycle}
-                                    onChange={e => setInvoiceCycle(e.target.value as BillingCycle)}
-                                    className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
-                                >
-                                    <option value="MONTHLY">Monthly</option>
-                                    <option value="ANNUAL">Annual (20% discount)</option>
-                                </select>
+                                <Select value={invoiceCycle} onValueChange={v => setInvoiceCycle(v as BillingCycle)}>
+                                    <SelectTrigger id="invoiceCycle" className="w-full"><SelectValue /></SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="MONTHLY">Monthly</SelectItem>
+                                        <SelectItem value="ANNUAL">Annual (20% discount)</SelectItem>
+                                    </SelectContent>
+                                </Select>
                             </div>
 
                             <div className="p-3 bg-muted/40 rounded-lg border border-border/50 text-xs space-y-1 text-muted-foreground">
-                                <p className="font-semibold text-foreground">Invoice Specifications:</p>
+                                <p className="font-semibold text-foreground">Invoice details:</p>
                                 <p>• Country: <span className="font-medium text-foreground">{tenant.countryCode}</span></p>
                                 <p>• Currency: <span className="font-medium text-foreground">{tenant.currencyCode}</span></p>
                                 <p>• Sequential format: <span className="font-mono text-primary font-semibold">SAAS-INV-{new Date().getFullYear()}-XXXX</span></p>
-                                <p>• Status will be recorded as <span className="text-success font-semibold">PAID</span> with regional tax breakdown.</p>
+                                <p>• Recorded as paid, with the region&apos;s tax.</p>
                             </div>
                         </div>
 
@@ -1018,7 +1009,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                 className="gap-1.5"
                             >
                                 {isIssuingInvoice && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                                Generate & Record Invoice
+                                Record invoice
                             </Button>
                         </div>
                     </DialogContent>
