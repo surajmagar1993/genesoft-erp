@@ -84,10 +84,10 @@ export function ItemsClient({ kind, items }: { kind: ItemKind; items: Item[] }) 
                             </div>
                             <div className="flex flex-wrap items-center gap-2">
                                 {live ? <Badge>On the website</Badge> : item.status === "published" ? <Badge variant="destructive">Published but not confirmed</Badge> : <Badge variant="secondary">Draft</Badge>}
-                                <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Move up" disabled={busy || i === 0} onClick={() => move(item, "up")}><ArrowUp className="h-4 w-4" /></Button>
-                                <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Move down" disabled={busy || i === items.length - 1} onClick={() => move(item, "down")}><ArrowDown className="h-4 w-4" /></Button>
-                                <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Edit ${item.title}`} onClick={() => setEditing({ id: item.id, values: item.values, status: item.status === "published" ? "published" : "draft", confirmed: item.confirmed })}><Pencil className="h-4 w-4" /></Button>
-                                <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" aria-label={`Delete ${item.title}`} disabled={busy} onClick={() => remove(item)}><Trash2 className="h-4 w-4" /></Button>
+                                <Button variant="ghost" size="icon-sm" aria-label="Move up" disabled={busy || i === 0} onClick={() => move(item, "up")}><ArrowUp className="h-4 w-4" /></Button>
+                                <Button variant="ghost" size="icon-sm" aria-label="Move down" disabled={busy || i === items.length - 1} onClick={() => move(item, "down")}><ArrowDown className="h-4 w-4" /></Button>
+                                <Button variant="ghost" size="icon-sm" aria-label={`Edit ${item.title}`} onClick={() => setEditing({ id: item.id, values: item.values, status: item.status === "published" ? "published" : "draft", confirmed: item.confirmed })}><Pencil className="h-4 w-4" /></Button>
+                                <Button variant="ghost" size="icon-sm" className="text-destructive" aria-label={`Delete ${item.title}`} disabled={busy} onClick={() => remove(item)}><Trash2 className="h-4 w-4" /></Button>
                             </div>
                         </div>
                     )

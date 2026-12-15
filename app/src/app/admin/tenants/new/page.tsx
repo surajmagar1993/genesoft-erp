@@ -105,7 +105,7 @@ export default function NewTenantPage() {
             {/* Header & Back Navigation */}
             <div className="flex items-center gap-4">
                 <Link href="/admin/tenants">
-                    <Button variant="ghost" size="icon" className="h-9 w-9 hover:bg-muted" aria-label="Back">
+                    <Button variant="ghost" size="icon" className="hover:bg-muted" aria-label="Back">
                         <ArrowLeft className="h-4 w-4" />
                     </Button>
                 </Link>
@@ -134,7 +134,7 @@ export default function NewTenantPage() {
                             Primary entity information and workspace identifiers.
                         </CardDescription>
                     </CardHeader>
-                    <CardContent className="pt-6 space-y-4">
+                    <CardContent className="space-y-4">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label htmlFor="name" className="text-sm font-medium">
@@ -213,7 +213,7 @@ export default function NewTenantPage() {
                             Configure country compliance rules and default operational currency.
                         </CardDescription>
                     </CardHeader>
-                    <CardContent className="pt-6 space-y-4">
+                    <CardContent className="space-y-4">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label htmlFor="countryCode" className="text-sm font-medium">
@@ -258,7 +258,7 @@ export default function NewTenantPage() {
                                     type="checkbox"
                                     checked={form.seedAccounts}
                                     onChange={e => setForm(prev => ({ ...prev, seedAccounts: e.target.checked }))}
-                                    className="mt-1 h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                                    className="mt-1 h-4 w-4 rounded border-border text-primary focus:ring-primary"
                                 />
                                 <div className="text-sm">
                                     <span className="font-semibold block">Auto-seed Standard Chart of Accounts (39 Accounts)</span>
@@ -282,7 +282,7 @@ export default function NewTenantPage() {
                             Select tenant service tier and grace trial period.
                         </CardDescription>
                     </CardHeader>
-                    <CardContent className="pt-6 space-y-6">
+                    <CardContent className="space-y-6">
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                             {PLANS.map(p => {
                                 const isSelected = form.plan === p.id
@@ -293,7 +293,7 @@ export default function NewTenantPage() {
                                         className={`p-3.5 rounded-lg border-2 cursor-pointer transition ${
                                             isSelected
                                                 ? "border-primary bg-primary/5 shadow-sm"
-                                                : "border-border hover:border-primary/30 hover:bg-muted/20"
+                                                : "border-border hover:bg-muted/20"
                                         }`}
                                     >
                                         <div className="font-semibold text-sm">{p.name}</div>
@@ -333,7 +333,7 @@ export default function NewTenantPage() {
                             Cancel
                         </Button>
                     </Link>
-                    <Button type="submit" disabled={isLoading} className="gap-2 font-semibold min-w-[160px]">
+                    <Button type="submit" disabled={isLoading} className="gap-2 min-w-[160px]">
                         {isLoading ? (
                             <>
                                 <Loader2 className="h-4 w-4 animate-spin" />

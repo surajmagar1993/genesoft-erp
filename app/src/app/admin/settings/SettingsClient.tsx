@@ -100,7 +100,7 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                                 <CardTitle className="text-base">System-wide announcement broadcast</CardTitle>
                             </div>
                             {(initialSettings.bannerMessage || "").trim() ? (
-                                <Badge className="bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20 text-xs font-semibold flex items-center gap-1">
+                                <Badge className="bg-warning-tint text-warning border-warning/20 text-xs font-semibold flex items-center gap-1">
                                     <Radio className="h-3 w-3" />
                                     Live now
                                 </Badge>
@@ -114,7 +114,7 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                             Shows a notice at the top of every business&apos;s app. People already signed in see it within five minutes; each person can close it, and it comes back only if you change the message.
                         </CardDescription>
                     </CardHeader>
-                    <CardContent className="pt-6 space-y-4">
+                    <CardContent className="space-y-4">
                         <div className="space-y-2">
                             <Label htmlFor="bannerMessage" className="text-xs font-semibold text-muted-foreground">
                                 Broadcast message
@@ -136,9 +136,9 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                                 <span className="text-xs font-semibold text-muted-foreground">
                                     Live Preview (as seen by tenants)
                                 </span>
-                                <div className="p-3.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-900 dark:text-amber-300 flex items-center justify-between text-xs font-semibold shadow-sm">
+                                <div className="p-3.5 rounded-lg border border-warning/30 bg-warning-tint text-warning flex items-center justify-between text-xs font-semibold shadow-sm">
                                     <div className="flex items-center gap-2">
-                                        <Megaphone className="h-4 w-4 text-amber-700 dark:text-amber-400 shrink-0" />
+                                        <Megaphone className="h-4 w-4 text-warning shrink-0" />
                                         <span>{bannerMessage}</span>
                                     </div>
                                     <span className="text-xs">Global notice</span>
@@ -153,7 +153,7 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                                     variant="outline"
                                     size="sm"
                                     onClick={clearBanner}
-                                    className="text-xs text-muted-foreground"
+                                    className="text-muted-foreground"
                                 >
                                     Clear message
                                 </Button>
@@ -173,7 +173,7 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                             Control tenant onboarding and platform-wide emergency maintenance mode.
                         </CardDescription>
                     </CardHeader>
-                    <CardContent className="pt-6 space-y-5">
+                    <CardContent className="space-y-5">
                         <div className="flex items-center justify-between p-4 rounded-xl border bg-muted/20">
                             <div className="space-y-0.5 pr-4">
                                 <div className="flex items-center gap-2">
@@ -195,7 +195,7 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                             <div className="space-y-0.5 pr-4">
                                 <div className="flex items-center gap-2">
                                     <AlertTriangle className="h-4 w-4 text-destructive" />
-                                    <Label htmlFor="maintenanceMode" className="text-sm font-semibold text-red-700 dark:text-red-400">Platform maintenance lockdown</Label>
+                                    <Label htmlFor="maintenanceMode" className="text-sm font-semibold text-danger">Platform maintenance lockdown</Label>
                                 </div>
                                 <p className="text-xs text-muted-foreground">
                                     Activate during critical database migrations. Restricts write operations and alerts tenants that system maintenance is currently in progress.
@@ -221,7 +221,7 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                             Master backend services, database pooling, and integrated third-party transports.
                         </CardDescription>
                     </CardHeader>
-                    <CardContent className="pt-6">
+                    <CardContent>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                             <div className="p-3.5 rounded-lg border bg-muted/20 space-y-1">
                                 <div className="flex items-center justify-between">
@@ -229,7 +229,7 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                                     <Database className="h-3.5 w-3.5 text-muted-foreground" />
                                 </div>
                                 <div className="font-semibold text-foreground">PostgreSQL (Supabase)</div>
-                                <div className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">Active & pooling connected</div>
+                                <div className="text-xs text-success font-semibold">Active & pooling connected</div>
                             </div>
 
                             <div className="p-3.5 rounded-lg border bg-muted/20 space-y-1">
@@ -258,7 +258,7 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                     <Button
                         type="submit"
                         disabled={isLoading}
-                        className="gap-2 font-semibold shadow-md min-w-[180px]"
+                        className="gap-2 shadow-md min-w-[180px]"
                     >
                         {isLoading ? (
                             <>

@@ -95,7 +95,7 @@ export function PageEditor({ page }: { page: Page }) {
 
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
                 <Card>
-                    <CardContent className="space-y-5 pt-6">
+                    <CardContent className="space-y-5">
                         {page.fields.map((f) => (
                             <FieldInput
                                 key={f.name}
@@ -120,14 +120,14 @@ export function PageEditor({ page }: { page: Page }) {
                                 <div key={v.id} className="flex items-center justify-between gap-2">
                                     <span className="text-muted-foreground">{new Date(v.publishedAt).toLocaleString()}{i === 0 ? " (live)" : ""}</span>
                                     {i > 0 && (
-                                        <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={() => restore(v.id)} disabled={busy}>Restore</Button>
+                                        <Button variant="ghost" size="sm" className="px-2" onClick={() => restore(v.id)} disabled={busy}>Restore</Button>
                                     )}
                                 </div>
                             ))}
                         </CardContent>
                     </Card>
                     <Card>
-                        <CardContent className="space-y-2 pt-6 text-sm">
+                        <CardContent className="space-y-2 text-sm">
                             <p className="text-muted-foreground">Lists with one item per line: press Enter between items. Pairs use a bar: <code>Title | text</code>.</p>
                             <Button variant="ghost" size="sm" className="gap-1.5 px-0 text-muted-foreground hover:bg-transparent hover:text-foreground" onClick={reset} disabled={busy}>
                                 <RotateCcw className="h-3.5 w-3.5" /> Reset to the built-in text

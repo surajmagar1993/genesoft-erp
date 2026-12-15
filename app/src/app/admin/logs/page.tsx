@@ -56,7 +56,7 @@ export default async function SystemLogsPage() {
                                 </Badge>
                             </div>
                             <div className="h-1 w-full bg-muted rounded-full overflow-hidden">
-                                <div className="h-full bg-rose-500 w-1/4" />
+                                <div className="h-full bg-danger w-1/4" />
                             </div>
                         </div>
 
@@ -64,7 +64,7 @@ export default async function SystemLogsPage() {
 
                         <div className="space-y-4">
                             <div className="flex items-center gap-3">
-                                <div className="h-8 w-8 rounded bg-emerald-500/10 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
+                                <div className="h-8 w-8 rounded bg-success-tint flex items-center justify-center text-success">
                                     <CheckCircleIcon className="h-4 w-4" />
                                 </div>
                                 <div>
@@ -73,7 +73,7 @@ export default async function SystemLogsPage() {
                                 </div>
                             </div>
                             <div className="flex items-center gap-3">
-                                <div className="h-8 w-8 rounded bg-amber-500/10 flex items-center justify-center text-amber-700 dark:text-amber-400">
+                                <div className="h-8 w-8 rounded bg-warning-tint flex items-center justify-center text-warning">
                                     <AlertTriangle className="h-4 w-4" />
                                 </div>
                                 <div>
@@ -92,7 +92,7 @@ export default async function SystemLogsPage() {
                             <Terminal className="h-5 w-5 text-muted-foreground" />
                             <CardTitle>Platform audit trail</CardTitle>
                         </div>
-                        <Button variant="ghost" size="sm" className="h-8 px-2 gap-2 text-xs font-semibold">
+                        <Button variant="ghost" size="sm" className="px-2 gap-2">
                             <Filter className="h-3.5 w-3.5" />
                             Filter
                         </Button>
@@ -116,8 +116,8 @@ export default async function SystemLogsPage() {
                                                     variant={getLevelVariant(log.level)} 
                                                     className={cn(
                                                         "text-xs font-semibold h-5",
-                                                        log.level === 'WARN' && "border-amber-500 text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40",
-                                                        log.level === 'INFO' && "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800"
+                                                        log.level === 'WARN' && "border-warning/60 text-warning bg-warning-tint",
+                                                        log.level === 'INFO' && "bg-success-tint text-success border-success/30"
                                                     )}
                                                 >
                                                     {log.level}

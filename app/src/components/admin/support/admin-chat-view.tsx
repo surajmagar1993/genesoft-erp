@@ -75,7 +75,7 @@ export function AdminChatView({ ticketId, initialMessages }: AdminChatViewProps)
               Broadcast Response
             </CardTitle>
           </CardHeader>
-          <CardContent className="pt-4">
+          <CardContent>
             <Textarea 
               value={reply}
               onChange={(e) => setReply(e.target.value)}
@@ -85,7 +85,7 @@ export function AdminChatView({ ticketId, initialMessages }: AdminChatViewProps)
             />
           </CardContent>
           <CardFooter className="bg-muted/30 border-t flex justify-end py-3">
-            <Button type="submit" disabled={isSending} className="gap-2 font-semibold shadow-primary/20 shadow-lg">
+            <Button type="submit" disabled={isSending} className="gap-2 shadow-primary/20 shadow-lg">
               <Send className="h-4 w-4" />
               {isSending ? "Dispatching..." : "Dispatch Reply"}
             </Button>

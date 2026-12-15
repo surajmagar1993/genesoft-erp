@@ -131,7 +131,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                 <div>
                     <div className="flex items-center gap-2">
                         <h1 className="text-xl font-semibold tracking-tight">Platform security & governance</h1>
-                        <Badge variant="outline" className="text-xs font-semibold border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 gap-1">
+                        <Badge variant="outline" className="text-xs font-semibold border-success/20 bg-success-tint text-success gap-1">
                             <ShieldCheck className="h-3 w-3" />
                             Shield active
                         </Badge>
@@ -153,24 +153,24 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
             {/* KPI Metrics Cards */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <Card className="border-primary/10 shadow-sm bg-card">
-                    <CardContent className="p-4 flex items-center justify-between">
+                    <CardContent className="flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground">2FA Policy</div>
+                            <div className="text-sm font-medium text-muted-foreground">2FA Policy</div>
                             <div className="text-xl font-semibold mt-1 text-foreground flex items-center gap-2">
                                 {data.settings.enforce2FA ? "Enforced" : "Optional"}
                             </div>
                             <span className="text-xs text-muted-foreground">Admin accounts</span>
                         </div>
-                        <div className={`h-10 w-10 rounded-lg flex items-center justify-center ${data.settings.enforce2FA ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : "bg-amber-500/10 text-amber-700 dark:text-amber-400"}`}>
+                        <div className={`h-10 w-10 rounded-lg flex items-center justify-center ${data.settings.enforce2FA ? "bg-success-tint text-success" : "bg-warning-tint text-warning"}`}>
                             <KeyRound className="h-5 w-5" />
                         </div>
                     </CardContent>
                 </Card>
 
                 <Card className="border-primary/10 shadow-sm bg-card">
-                    <CardContent className="p-4 flex items-center justify-between">
+                    <CardContent className="flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground">Rate limit</div>
+                            <div className="text-sm font-medium text-muted-foreground">Rate limit</div>
                             <div className="text-xl font-semibold mt-1 text-foreground">
                                 {data.settings.rateLimitPerMin}
                             </div>
@@ -181,9 +181,9 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                 </Card>
 
                 <Card className="border-primary/10 shadow-sm bg-card">
-                    <CardContent className="p-4 flex items-center justify-between">
+                    <CardContent className="flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground">Firewall blocklist</div>
+                            <div className="text-sm font-medium text-muted-foreground">Firewall blocklist</div>
                             <div className="text-xl font-semibold mt-1 text-foreground">
                                 {data.settings.blockedIps.length}
                             </div>
@@ -194,9 +194,9 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                 </Card>
 
                 <Card className="border-primary/10 shadow-sm bg-card">
-                    <CardContent className="p-4 flex items-center justify-between">
+                    <CardContent className="flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground">Session guard</div>
+                            <div className="text-sm font-medium text-muted-foreground">Session guard</div>
                             <div className="text-xl font-semibold mt-1 text-foreground">
                                 {data.settings.sessionTimeoutMinutes}m
                             </div>
@@ -264,7 +264,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                                 Enforce multi-factor authentication and session lifetime policies across all tenant administrators.
                             </CardDescription>
                         </CardHeader>
-                        <CardContent className="pt-6 space-y-4">
+                        <CardContent className="space-y-4">
                             <div className="flex items-start gap-2 rounded-md border bg-muted/30 p-3 text-xs text-muted-foreground">
                                 <ShieldCheck className="h-4 w-4 mt-0.5 shrink-0 text-muted-foreground" />
                                 <p>
@@ -285,7 +285,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                                     id="enforce2FA"
                                     checked={policyForm.enforce2FA}
                                     onChange={e => setPolicyForm(prev => ({ ...prev, enforce2FA: e.target.checked }))}
-                                    className="h-5 w-5 rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
+                                    className="h-5 w-5 rounded border-border text-primary focus:ring-primary cursor-pointer"
                                 />
                             </div>
 
@@ -345,7 +345,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                                 Global kill-switches and registration controls.
                             </CardDescription>
                         </CardHeader>
-                        <CardContent className="pt-6 space-y-4">
+                        <CardContent className="space-y-4">
                             <div className="flex items-center justify-between p-3.5 rounded-lg border bg-muted/20">
                                 <div className="space-y-0.5">
                                     <Label htmlFor="policyAllowSignups" className="text-sm font-semibold">Allow new tenant registrations</Label>
@@ -358,13 +358,13 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                                     id="policyAllowSignups"
                                     checked={policyForm.allowSignups}
                                     onChange={e => setPolicyForm(prev => ({ ...prev, allowSignups: e.target.checked }))}
-                                    className="h-5 w-5 rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
+                                    className="h-5 w-5 rounded border-border text-primary focus:ring-primary cursor-pointer"
                                 />
                             </div>
 
                             <div className="flex items-center justify-between p-3.5 rounded-lg border border-destructive/20 bg-destructive/5">
                                 <div className="space-y-0.5">
-                                    <Label htmlFor="policyMaintenance" className="text-sm font-semibold text-red-700 dark:text-red-400">Platform maintenance lockdown</Label>
+                                    <Label htmlFor="policyMaintenance" className="text-sm font-semibold text-danger">Platform maintenance lockdown</Label>
                                     <p className="text-xs text-muted-foreground">
                                         Displays maintenance alert banners and restricts tenant data modifications during maintenance windows.
                                     </p>
@@ -381,7 +381,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                     </Card>
 
                     <div className="flex justify-end">
-                        <Button type="submit" disabled={isLoading} className="gap-2 font-semibold">
+                        <Button type="submit" disabled={isLoading} className="gap-2">
                             {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                             Save policy changes
                         </Button>
@@ -402,7 +402,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                         <Button 
                             onClick={() => setIsAddIpOpen(true)}
                             size="sm" 
-                            className="gap-1.5 font-semibold"
+                            className="gap-1.5"
                         >
                             <Plus className="h-3.5 w-3.5" />
                             Add blocked IP
@@ -439,7 +439,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                                                         size="sm"
                                                         onClick={() => handleRemoveBlockedIp(item.ip)}
                                                         disabled={isLoading}
-                                                        className="text-destructive hover:text-destructive hover:bg-destructive/10 text-xs h-8"
+                                                        className="text-destructive hover:text-destructive hover:bg-destructive/10"
                                                     >
                                                         <Trash2 className="h-3.5 w-3.5 mr-1" />
                                                         Unblock
@@ -474,8 +474,8 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                                 Protect platform resources from noisy-neighbor tenants and DDOS attempts.
                             </CardDescription>
                         </CardHeader>
-                        <CardContent className="pt-6 space-y-4">
-                            <div className="flex items-start gap-2 rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300">
+                        <CardContent className="space-y-4">
+                            <div className="flex items-start gap-2 rounded-md border border-warning/50 bg-warning-tint p-3 text-xs text-warning">
                                 <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
                                 <p>
                                     Applied to API calls and form or button submissions: per signed-in user (or per IP address when signed out),
@@ -520,7 +520,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                     </Card>
 
                     <div className="flex justify-end">
-                        <Button type="submit" disabled={isLoading} className="gap-2 font-semibold">
+                        <Button type="submit" disabled={isLoading} className="gap-2">
                             {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                             Update gateway limits
                         </Button>
@@ -599,7 +599,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                                 variant="ghost" 
                                 size="sm" 
                                 onClick={() => setIsAddIpOpen(false)}
-                                className="h-7 w-7 p-0"
+                                className="w-7 p-0"
                             aria-label="Close"
                             >
                                 <X className="h-4 w-4" />
@@ -649,7 +649,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                                     variant="destructive"
                                     size="sm" 
                                     disabled={isLoading}
-                                    className="gap-1.5 font-semibold"
+                                    className="gap-1.5"
                                 >
                                     {isLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                                     Block connection

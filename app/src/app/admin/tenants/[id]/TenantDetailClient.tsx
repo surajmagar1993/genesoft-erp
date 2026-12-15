@@ -202,7 +202,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
         return new Intl.NumberFormat("en-IN", {
             style: "currency",
             currency: currency || "INR",
-            maximumFractionDigits: 0
+            maximumFractionDigits: 2
         }).format(amount)
     }
 
@@ -212,7 +212,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
             <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between border-b pb-5">
                 <div className="flex items-center gap-4 min-w-0">
                     <Link href="/admin/tenants">
-                        <Button variant="ghost" size="icon" className="h-9 w-9 hover:bg-muted" aria-label="Back">
+                        <Button variant="ghost" size="icon" className="hover:bg-muted" aria-label="Back">
                             <ArrowLeft className="h-4 w-4" />
                         </Button>
                     </Link>
@@ -230,7 +230,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                     {planName(tenant.plan as PlanTier)}
                                 </Badge>
                                 {tenant.isTrial && (
-                                    <span className="text-xs bg-amber-500/10 text-amber-700 dark:text-amber-400 font-semibold px-2 py-0.5 rounded-full border border-amber-500/20">
+                                    <span className="text-xs bg-warning-tint text-warning font-semibold px-2 py-0.5 rounded-full border border-warning/20">
                                         {trialActive(tenant.isTrial, tenant.trialEndsAt) ? "Trial active" : "Trial ended"}
                                     </span>
                                 )}
@@ -248,7 +248,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                         variant="outline" 
                         size="sm" 
                         onClick={() => setIsEditOpen(true)}
-                        className="gap-1.5 text-xs font-semibold"
+                        className="gap-1.5"
                     >
                         <Edit3 className="h-3.5 w-3.5" />
                         Edit profile
@@ -258,7 +258,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                         size="sm" 
                         onClick={handleExtendTrial}
                         disabled={isLoading}
-                        className="gap-1.5 text-xs font-semibold"
+                        className="gap-1.5"
                     >
                         <Calendar className="h-3.5 w-3.5" />
                         Extend trial by 7 days
@@ -268,7 +268,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                         size="sm" 
                         onClick={handleToggleStatus}
                         disabled={isLoading}
-                        className="gap-1.5 text-xs font-semibold"
+                        className="gap-1.5"
                     >
                         {tenant.isActive ? (
                             <>
@@ -290,9 +290,9 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
             {/* KPI Metric Cards */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <Card className="border-primary/10 shadow-sm bg-card">
-                    <CardContent className="p-4 flex items-center justify-between">
+                    <CardContent className="flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground">Revenue billed</div>
+                            <div className="text-sm font-medium text-muted-foreground">Revenue billed</div>
                             <div className="text-xl font-semibold mt-1 text-foreground">
                                 {formatCurrency(tenant.totalRevenue, tenant.currencyCode)}
                             </div>
@@ -302,9 +302,9 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                 </Card>
 
                 <Card className="border-primary/10 shadow-sm bg-card">
-                    <CardContent className="p-4 flex items-center justify-between">
+                    <CardContent className="flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground">Total invoices</div>
+                            <div className="text-sm font-medium text-muted-foreground">Total invoices</div>
                             <div className="text-xl font-semibold mt-1 text-foreground">
                                 {tenant._count?.invoices || 0}
                             </div>
@@ -314,9 +314,9 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                 </Card>
 
                 <Card className="border-primary/10 shadow-sm bg-card">
-                    <CardContent className="p-4 flex items-center justify-between">
+                    <CardContent className="flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground">Contacts / leads</div>
+                            <div className="text-sm font-medium text-muted-foreground">Contacts / leads</div>
                             <div className="text-xl font-semibold mt-1 text-foreground">
                                 {tenant._count?.contacts || 0}
                             </div>
@@ -326,9 +326,9 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                 </Card>
 
                 <Card className="border-primary/10 shadow-sm bg-card">
-                    <CardContent className="p-4 flex items-center justify-between">
+                    <CardContent className="flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground">Active users</div>
+                            <div className="text-sm font-medium text-muted-foreground">Active users</div>
                             <div className="text-xl font-semibold mt-1 text-foreground">
                                 {tenant._count?.users || 0}
                             </div>
@@ -403,7 +403,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                     Organization profile
                                 </CardTitle>
                             </CardHeader>
-                            <CardContent className="pt-4 space-y-3 text-sm">
+                            <CardContent className="space-y-3 text-sm">
                                 <div className="flex justify-between py-1.5 border-b border-border/50">
                                     <span className="text-muted-foreground">Entity name</span>
                                     <span className="font-semibold">{tenant.name}</span>
@@ -434,7 +434,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                     Subscription & regional compliance
                                 </CardTitle>
                             </CardHeader>
-                            <CardContent className="pt-4 space-y-3 text-sm">
+                            <CardContent className="space-y-3 text-sm">
                                 <div className="flex justify-between py-1.5 border-b border-border/50 items-center">
                                     <span className="text-muted-foreground">Current plan</span>
                                     <div className="flex items-center gap-2">
@@ -464,9 +464,9 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                     </span>
                                 </div>
                                 {subMeta.scheduledDowngrade && (
-                                    <div className="flex justify-between py-1.5 border-b border-border/50 bg-amber-500/10 px-2 rounded">
-                                        <span className="text-amber-700 dark:text-amber-400 font-medium">Scheduled downgrade</span>
-                                        <span className="text-xs font-semibold text-amber-700 dark:text-amber-400">
+                                    <div className="flex justify-between py-1.5 border-b border-border/50 bg-warning-tint px-2 rounded">
+                                        <span className="text-warning font-medium">Scheduled downgrade</span>
+                                        <span className="text-xs font-semibold text-warning">
                                             To {subMeta.scheduledDowngrade.targetPlan ?? subMeta.scheduledDowngrade.plan} on {format(inZone(subMeta.scheduledDowngrade.effectiveDate ?? ""), "MMM d, yyyy")}
                                         </span>
                                     </div>
@@ -485,7 +485,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                 </div>
                                 <div className="flex justify-between py-1.5 border-b border-border/50">
                                     <span className="text-muted-foreground">Trial expiration</span>
-                                    <span className={tenant.trialEndsAt ? "font-medium text-amber-700 dark:text-amber-400" : "font-medium"}>
+                                    <span className={tenant.trialEndsAt ? "font-medium text-warning" : "font-medium"}>
                                         {tenant.trialEndsAt ? format(inZone(tenant.trialEndsAt), "MMM d, yyyy (h:mm a)") : "No trial"}
                                     </span>
                                 </div>
@@ -508,7 +508,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                             <Button
                                 size="sm"
                                 onClick={() => setIsInvoicingOpen(true)}
-                                className="gap-1.5 font-semibold text-xs h-8"
+                                className="gap-1.5"
                             >
                                 <PlusCircle className="h-3.5 w-3.5" />
                                 Issue platform invoice
@@ -548,17 +548,17 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                                     </div>
                                                 </TableCell>
                                                 <TableCell className="text-xs">
-                                                    <div>{inv.currency} {Number(inv.subtotal).toFixed(2)}</div>
+                                                    <div>{formatCurrency(Number(inv.subtotal), inv.currency)}</div>
                                                     <div className="text-xs text-muted-foreground">
-                                                        Tax ({inv.taxRate}%): {inv.currency} {Number(inv.taxAmount).toFixed(2)}
+                                                        Tax ({inv.taxRate}%): {formatCurrency(Number(inv.taxAmount), inv.currency)}
                                                     </div>
                                                 </TableCell>
                                                 <TableCell className="text-sm font-semibold">
-                                                    {inv.currency} {Number(inv.total).toFixed(2)}
+                                                    {formatCurrency(Number(inv.total), inv.currency)}
                                                 </TableCell>
                                                 <TableCell>
-                                                    <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 text-xs font-semibold">
-                                                        {inv.status || "PAID"}
+                                                    <Badge className="bg-success-tint text-success border-success/30">
+                                                        {inv.status ? inv.status.charAt(0) + inv.status.slice(1).toLowerCase() : "Paid"}
                                                     </Badge>
                                                 </TableCell>
                                                 <TableCell className="text-right">
@@ -566,7 +566,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                                         <Button
                                                             variant="outline"
                                                             size="sm"
-                                                            className="h-7 text-xs gap-1"
+                                                            className="gap-1"
                                                             onClick={() => {
                                                                 setSelectedInvoice(inv)
                                                                 setIsReceiptOpen(true)
@@ -578,7 +578,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                                         <Button
                                                             variant="ghost"
                                                             size="sm"
-                                                            className="h-7 text-xs gap-1"
+                                                            className="gap-1"
                                                             onClick={() => printReceipt(inv)}
                                                         >
                                                             <Printer className="h-3 w-3" />
@@ -641,8 +641,8 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                                 </Badge>
                                             </TableCell>
                                             <TableCell>
-                                                <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${u.isActive ? "text-emerald-700 dark:text-emerald-400" : "text-rose-700 dark:text-rose-400"}`}>
-                                                    <span className={`h-2 w-2 rounded-full ${u.isActive ? "bg-emerald-500" : "bg-rose-500"}`} />
+                                                <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${u.isActive ? "text-success" : "text-danger"}`}>
+                                                    <span className={`h-2 w-2 rounded-full ${u.isActive ? "bg-success" : "bg-danger"}`} />
                                                     {u.isActive ? "Active" : "Inactive"}
                                                 </span>
                                             </TableCell>
@@ -814,7 +814,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                 variant="ghost" 
                                 size="sm" 
                                 onClick={() => setIsEditOpen(false)}
-                                className="h-7 w-7 p-0"
+                                className="w-7 p-0"
                             aria-label="Close"
                             >
                                 <X className="h-4 w-4" />
@@ -933,7 +933,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                     type="submit" 
                                     size="sm" 
                                     disabled={isLoading}
-                                    className="gap-1.5 font-semibold"
+                                    className="gap-1.5"
                                 >
                                     {isLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                                     Save changes
@@ -955,7 +955,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                 variant="ghost" 
                                 size="sm" 
                                 onClick={() => setIsInvoicingOpen(false)}
-                                className="h-7 w-7 p-0"
+                                className="w-7 p-0"
                             aria-label="Close"
                             >
                                 <X className="h-4 w-4" />
@@ -996,7 +996,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                 <p>• Country: <span className="font-medium text-foreground">{tenant.countryCode}</span></p>
                                 <p>• Currency: <span className="font-medium text-foreground">{tenant.currencyCode}</span></p>
                                 <p>• Sequential format: <span className="font-mono text-primary font-semibold">SAAS-INV-{new Date().getFullYear()}-XXXX</span></p>
-                                <p>• Status will be recorded as <span className="text-emerald-700 dark:text-emerald-400 font-semibold">PAID</span> with regional tax breakdown.</p>
+                                <p>• Status will be recorded as <span className="text-success font-semibold">PAID</span> with regional tax breakdown.</p>
                             </div>
                         </div>
 
@@ -1015,7 +1015,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                 size="sm" 
                                 onClick={handleIssueInvoice}
                                 disabled={isIssuingInvoice}
-                                className="gap-1.5 font-semibold"
+                                className="gap-1.5"
                             >
                                 {isIssuingInvoice && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                                 Generate & Record Invoice
@@ -1040,7 +1040,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                 variant="ghost" 
                                 size="sm" 
                                 onClick={() => setIsReceiptOpen(false)}
-                                className="h-7 w-7 p-0"
+                                className="w-7 p-0"
                             aria-label="Close"
                             >
                                 <X className="h-4 w-4" />
@@ -1062,15 +1062,15 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                             </div>
                             <div className="flex justify-between py-1 border-b border-border/40">
                                 <span className="text-muted-foreground">Subtotal:</span>
-                                <span>{selectedInvoice.currency} {Number(selectedInvoice.subtotal).toFixed(2)}</span>
+                                <span>{formatCurrency(Number(selectedInvoice.subtotal), selectedInvoice.currency)}</span>
                             </div>
                             <div className="flex justify-between py-1 border-b border-border/40">
                                 <span className="text-muted-foreground">Tax ({selectedInvoice.taxRate}%):</span>
-                                <span>{selectedInvoice.currency} {Number(selectedInvoice.taxAmount).toFixed(2)}</span>
+                                <span>{formatCurrency(Number(selectedInvoice.taxAmount), selectedInvoice.currency)}</span>
                             </div>
                             <div className="flex justify-between py-1.5 font-semibold text-sm text-foreground">
                                 <span>Total paid:</span>
-                                <span className="text-primary">{selectedInvoice.currency} {Number(selectedInvoice.total).toFixed(2)}</span>
+                                <span className="text-primary">{formatCurrency(Number(selectedInvoice.total), selectedInvoice.currency)}</span>
                             </div>
                         </div>
 
@@ -1087,7 +1087,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                 type="button" 
                                 size="sm" 
                                 onClick={() => printReceipt(selectedInvoice)}
-                                className="gap-1.5 font-semibold"
+                                className="gap-1.5"
                             >
                                 <Printer className="h-3.5 w-3.5" />
                                 Print / save PDF

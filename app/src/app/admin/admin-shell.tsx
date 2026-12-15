@@ -115,8 +115,8 @@ function AdminSidebar() {
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
                             <Link href="/admin/dashboard" className="flex items-center gap-3">
-                                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-black dark:bg-white overflow-hidden p-1">
-                                    <ShieldCheck className="text-white dark:text-black size-5" />
+                                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-black overflow-hidden p-1">
+                                    <ShieldCheck className="text-white size-5" />
                                 </div>
                                 <div className="grid flex-1 text-left text-sm leading-tight">
                                     <span className="truncate font-semibold text-base tracking-tight">Super Admin</span>
@@ -239,7 +239,7 @@ function AdminTopBar() {
                 <Button
                     variant="outline"
                     size="sm"
-                    className="h-8 gap-1 hidden md:flex border-primary/20 hover:bg-primary/5 hover:text-primary"
+                    className="gap-1 hidden md:flex border-primary/20 hover:bg-primary/5 hover:text-primary"
                     asChild
                 >
                     {/* The ERP itself, as the Super Admin's own business workspace (not the public website) */}
@@ -249,7 +249,7 @@ function AdminTopBar() {
                     </Link>
                 </Button>
 
-                <Button variant="ghost" size="icon" className="h-9 w-9 relative text-muted-foreground hover:text-primary transition-colors" aria-label="Notifications">
+                <Button variant="ghost" size="icon" className="relative text-muted-foreground hover:text-primary transition-colors" aria-label="Notifications">
                     <Bell className="h-4 w-4" />
                     <span className="absolute top-2.5 right-2.5 h-1.5 w-1.5 rounded-full bg-primary" />
                 </Button>

@@ -136,7 +136,7 @@ function LegalCheck({ text }: { text: string }) {
                 </p>
             )}
             {todos > 0 && (
-                <p className="text-amber-700 dark:text-amber-400">
+                <p className="text-warning">
                     {todos} {todos === 1 ? "note" : "notes"} still to fill in ({OWNER_TODO} …]). Save as a draft until they&apos;re done; publishing is blocked.
                 </p>
             )}
@@ -165,7 +165,7 @@ export function FieldInput({ field, value, onChange }: { field: FieldDef; value:
                 </select>
             ) : field.type === "legal" ? (
                 <>
-                    <Textarea id={id} value={value} onChange={(e) => onChange(e.target.value)} rows={28} spellCheck className="font-mono text-[13px] leading-relaxed" />
+                    <Textarea id={id} value={value} onChange={(e) => onChange(e.target.value)} rows={28} spellCheck className="font-mono text-sm leading-relaxed" />
                     <LegalCheck text={value} />
                 </>
             ) : multi ? (

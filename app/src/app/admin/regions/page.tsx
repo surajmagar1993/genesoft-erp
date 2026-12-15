@@ -24,8 +24,8 @@ export default async function RegionsPage() {
                     </p>
                 </div>
                 <div className="flex items-center gap-2">
-                    <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20 text-xs py-1 px-2.5 font-semibold flex items-center gap-1.5">
-                        <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                    <Badge className="bg-success-tint text-success border-success/20 text-xs py-1 px-2.5 font-semibold flex items-center gap-1.5">
+                        <span className="h-2 w-2 rounded-full bg-success" />
                         Global mesh synchronized
                     </Badge>
                 </div>
@@ -34,7 +34,7 @@ export default async function RegionsPage() {
             {/* Top Telemetry KPIs */}
             <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
                 <Card className="border-primary/10 shadow-sm bg-card">
-                    <CardContent className="p-4 flex items-center gap-4">
+                    <CardContent className="flex items-center gap-4">
                         <Globe className="h-5 w-5 text-muted-foreground" />
                         <div>
                             <p className="text-xs text-muted-foreground font-semibold">Regions online</p>
@@ -44,7 +44,7 @@ export default async function RegionsPage() {
                 </Card>
 
                 <Card className="border-primary/10 shadow-sm bg-card">
-                    <CardContent className="p-4 flex items-center gap-4">
+                    <CardContent className="flex items-center gap-4">
                         <Server className="h-5 w-5 text-muted-foreground" />
                         <div>
                             <p className="text-xs text-muted-foreground font-semibold">Regions in use</p>
@@ -54,7 +54,7 @@ export default async function RegionsPage() {
                 </Card>
 
                 <Card className="border-primary/10 shadow-sm bg-card">
-                    <CardContent className="p-4 flex items-center gap-4">
+                    <CardContent className="flex items-center gap-4">
                         <Building2 className="h-5 w-5 text-muted-foreground" />
                         <div>
                             <p className="text-xs text-muted-foreground font-semibold">Hosted tenants</p>
@@ -64,11 +64,11 @@ export default async function RegionsPage() {
                 </Card>
 
                 <Card className="border-primary/10 shadow-sm bg-card">
-                    <CardContent className="p-4 flex items-center gap-4">
+                    <CardContent className="flex items-center gap-4">
                         <Activity className="h-5 w-5 text-muted-foreground" />
                         <div>
                             <p className="text-xs text-muted-foreground font-semibold">Active tenants</p>
-                            <p className="text-2xl font-semibold text-emerald-700 dark:text-emerald-400">{data.regions.reduce((sum: number, r) => sum + r.activeTenants, 0)}</p>
+                            <p className="text-2xl font-semibold text-success">{data.regions.reduce((sum: number, r) => sum + r.activeTenants, 0)}</p>
                         </div>
                     </CardContent>
                 </Card>
@@ -77,7 +77,7 @@ export default async function RegionsPage() {
             {/* Regional Clusters Grid */}
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {data.regions.map((region) => (
-                    <Card key={region.id} className="relative overflow-hidden border-primary/10 shadow-md bg-card hover:border-primary/30 transition">
+                    <Card key={region.id} className="relative overflow-hidden border-primary/10 shadow-md bg-card transition">
                         
                         <CardHeader className="bg-muted/20 border-b pb-4">
                             <div className="flex items-center justify-between">
@@ -88,13 +88,13 @@ export default async function RegionsPage() {
                                         <CardDescription className="text-xs font-mono">Code: {region.code} • Currency: {region.currency}</CardDescription>
                                     </div>
                                 </div>
-                                <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20 text-xs font-semibold">
+                                <Badge className="bg-success-tint text-success border-success/20 text-xs font-semibold">
                                     {region.status}
                                 </Badge>
                             </div>
                         </CardHeader>
 
-                        <CardContent className="pt-5 space-y-4 text-xs">
+                        <CardContent className="space-y-4 text-xs">
                             <div className="grid grid-cols-2 gap-3 p-3 rounded-lg bg-muted/40 border border-muted-foreground/10">
                                 <div>
                                     <span className="text-muted-foreground font-medium block">Tenants hosted</span>
@@ -134,7 +134,7 @@ export default async function RegionsPage() {
                                         <Wifi className="h-3.5 w-3.5 text-muted-foreground" />
                                         Active tenants
                                     </span>
-                                    <Badge variant="outline" className="text-xs text-emerald-700 dark:text-emerald-400 font-mono font-semibold">
+                                    <Badge variant="outline" className="text-xs text-success font-mono font-semibold">
                                         {region.activeTenants} of {region.tenantCount}
                                     </Badge>
                                 </div>

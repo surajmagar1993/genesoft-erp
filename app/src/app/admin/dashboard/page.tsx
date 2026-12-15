@@ -72,7 +72,7 @@ export default async function AdminDashboardPage() {
                 {/* Cluster Status Pill */}
                 <div className="flex items-center gap-2 bg-card px-4 py-2 rounded-xl border border-primary/10 shadow-sm">
                     <span className="relative flex h-2.5 w-2.5">
-                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-success"></span>
                     </span>
                     <span className="text-xs font-semibold text-muted-foreground">System {String(health.status).toLowerCase()}</span>
                 </div>
@@ -84,7 +84,7 @@ export default async function AdminDashboardPage() {
                     <Card key={card.title}>
                         <div className="px-4">
                             <div className="flex items-center justify-between">
-                                <span className="text-xs font-semibold text-muted-foreground">{card.title}</span>
+                                <span className="text-sm font-medium text-muted-foreground">{card.title}</span>
                                 <card.icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                             </div>
                             <div className="text-2xl font-semibold mt-1 text-foreground tabular-nums">{card.value}</div>
@@ -122,9 +122,6 @@ export default async function AdminDashboardPage() {
                                 <CardTitle>Recent subscriptions</CardTitle>
                                 <CardDescription>Latest businesses to join the platform.</CardDescription>
                             </div>
-                            <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 font-semibold">
-                                Global growth
-                            </Badge>
                         </div>
                     </CardHeader>
                     <CardContent className="p-0">
@@ -137,7 +134,7 @@ export default async function AdminDashboardPage() {
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <p className="text-sm font-semibold truncate text-foreground">{tenant.name}</p>
-                                            <p className="text-xs text-muted-foreground font-medium">Registered {formatDistanceToNow(tenant.createdAt)} ago</p>
+                                            <p className="text-xs text-muted-foreground">Registered {formatDistanceToNow(tenant.createdAt)} ago</p>
                                         </div>
                                         <div className="text-right flex flex-col items-end gap-1">
                                             <Badge variant={tenant.isTrial ? "secondary" : "default"} className="font-semibold text-xs h-5">
@@ -154,7 +151,7 @@ export default async function AdminDashboardPage() {
                             )}
                         </div>
                         <div className="p-4 border-t bg-muted/10 text-center">
-                            <Button variant="ghost" size="sm" className="text-primary font-semibold hover:bg-primary/5" asChild>
+                            <Button variant="ghost" size="sm" className="text-primary hover:bg-primary/5" asChild>
                                 <Link href="/admin/tenants">View all tenants</Link>
                             </Button>
                         </div>
@@ -174,14 +171,14 @@ export default async function AdminDashboardPage() {
                        <CardContent className="space-y-4">
                            <div className="flex items-center justify-between text-sm">
                                <span className="text-muted-foreground font-medium">Latency</span>
-                               <span className="font-mono text-emerald-700 dark:text-emerald-400 font-semibold">{health.latency}</span>
+                               <span className="font-medium tabular-nums">{health.latency}</span>
                            </div>
                            <div className="flex items-center justify-between text-sm">
                                <span className="text-muted-foreground font-medium">Record count</span>
                                <span className="font-mono font-semibold">{((health.metrics?.tenants ?? 0) + (health.metrics?.users ?? 0) + (health.metrics?.logs ?? 0)).toLocaleString()}</span>
                            </div>
                            <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-                               <div className="h-full bg-emerald-500 w-[95%]" />
+                               <div className="h-full bg-success w-[95%]" />
                            </div>
                        </CardContent>
                     </Card>
@@ -202,8 +199,8 @@ export default async function AdminDashboardPage() {
                                     logs.map((log) => (
                                         <div key={log.id} className="flex gap-3 text-sm group">
                                             <div className={`mt-0.5 h-2 w-2 shrink-0 rounded-full ${
-                                                log.level === 'ERROR' || log.level === 'FATAL' ? 'bg-rose-500' : 
-                                                log.level === 'WARN' ? 'bg-amber-500' : 'bg-emerald-500'
+                                                log.level === 'ERROR' || log.level === 'FATAL' ? 'bg-danger' : 
+                                                log.level === 'WARN' ? 'bg-warning' : 'bg-success'
                                             }`} />
                                             <div className="space-y-1 min-w-0">
                                                 <p className="font-mono text-xs leading-tight break-words [overflow-wrap:anywhere] text-foreground transition group-hover:underline">

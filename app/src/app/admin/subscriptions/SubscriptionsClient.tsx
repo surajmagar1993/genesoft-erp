@@ -101,7 +101,7 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                 </div>
                 <div className="flex items-center gap-2">
                     <Link href="/admin/pricing">
-                        <Button variant="outline" size="sm" className="text-xs font-semibold gap-1.5">
+                        <Button variant="outline" size="sm" className="gap-1.5">
                             <CreditCard className="h-3.5 w-3.5" />
                             Manage pricing plans
                         </Button>
@@ -112,13 +112,13 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
             {/* KPI Cards */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <Card className="border-primary/10 shadow-sm bg-card">
-                    <CardContent className="p-4 flex items-center justify-between">
+                    <CardContent className="flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground">Estimated MRR</div>
+                            <div className="text-sm font-medium text-muted-foreground">Estimated MRR</div>
                             <div className="text-xl font-semibold mt-1 text-foreground">
                                 {formatCurrency(data.totalMrr)}
                             </div>
-                            <span className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">
+                            <span className="text-xs text-success font-semibold">
                                 From {data.payingTenants ?? 0} paying tenant{data.payingTenants === 1 ? "" : "s"} (trials excluded)
                             </span>
                         </div>
@@ -127,9 +127,9 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                 </Card>
 
                 <Card className="border-primary/10 shadow-sm bg-card">
-                    <CardContent className="p-4 flex items-center justify-between">
+                    <CardContent className="flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground">Annualized ARR</div>
+                            <div className="text-sm font-medium text-muted-foreground">Annualized ARR</div>
                             <div className="text-xl font-semibold mt-1 text-foreground">
                                 {formatCurrency(data.totalMrr * 12)}
                             </div>
@@ -140,9 +140,9 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                 </Card>
 
                 <Card className="border-primary/10 shadow-sm bg-card">
-                    <CardContent className="p-4 flex items-center justify-between">
+                    <CardContent className="flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground">Active tenants</div>
+                            <div className="text-sm font-medium text-muted-foreground">Active tenants</div>
                             <div className="text-xl font-semibold mt-1 text-foreground">
                                 {data.totalTenants}
                             </div>
@@ -153,13 +153,13 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                 </Card>
 
                 <Card className="border-primary/10 shadow-sm bg-card">
-                    <CardContent className="p-4 flex items-center justify-between">
+                    <CardContent className="flex items-center justify-between">
                         <div>
-                            <div className="text-xs font-semibold text-muted-foreground">Active trials</div>
+                            <div className="text-sm font-medium text-muted-foreground">Active trials</div>
                             <div className="text-xl font-semibold mt-1 text-foreground">
                                 {data.tenants.filter(t => trialActive(t.isTrial, t.trialEndsAt)).length}
                             </div>
-                            <span className="text-xs text-amber-700 dark:text-amber-400 font-semibold">Not yet ended</span>
+                            <span className="text-xs text-warning font-semibold">Not yet ended</span>
                         </div>
                         <Clock className="h-5 w-5 text-muted-foreground" />
                     </CardContent>
@@ -169,13 +169,13 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
             {/* Tier Breakdown Pills */}
             <div className="flex flex-wrap items-center gap-3 p-3.5 rounded-xl border bg-card text-xs">
                 <span className="font-semibold text-muted-foreground mr-1">Plan Distribution:</span>
-                <span className="px-2.5 py-1 rounded-full bg-slate-500/10 text-slate-700 dark:text-slate-300 font-semibold border">
+                <span className="px-2.5 py-1 rounded-full bg-muted text-foreground font-semibold border">
                     FREE: {data.planCounts["FREE"] || 0}
                 </span>
                 <span className="px-2.5 py-1 rounded-full font-semibold border">
                     BASIC: {data.planCounts["BASIC"] || 0}
                 </span>
-                <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-semibold border border-emerald-500/20">
+                <span className="px-2.5 py-1 rounded-full bg-success-tint text-success font-semibold border border-success/20">
                     PRO: {data.planCounts["PRO"] || 0}
                 </span>
                 <span className="px-2.5 py-1 rounded-full font-semibold border">
@@ -249,7 +249,7 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
 
                                         <TableCell>
                                             <div className="flex items-center gap-1.5">
-                                                <div className={`h-2 w-2 rounded-full ${t.isActive ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                                                <div className={`h-2 w-2 rounded-full ${t.isActive ? 'bg-success' : 'bg-danger'}`} />
                                                 <span className="text-xs font-medium">
                                                     {t.isActive ? "Active" : "Suspended"}
                                                 </span>
@@ -258,7 +258,7 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
 
                                         <TableCell className="text-xs text-muted-foreground">
                                             {t.isTrial && t.trialEndsAt ? (
-                                                <span className="text-amber-700 dark:text-amber-400 font-semibold flex items-center gap-1">
+                                                <span className="text-warning font-semibold flex items-center gap-1">
                                                     <Clock className="h-3 w-3" />
                                                     {format(new Date(t.trialEndsAt), "MMM d, yyyy")}
                                                 </span>
@@ -274,7 +274,7 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                                         <TableCell className="text-right pr-6">
                                             <DropdownMenu>
                                                 <DropdownMenuTrigger asChild>
-                                                    <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-primary/10 hover:text-primary" aria-label="More actions">
+                                                    <Button variant="ghost" size="icon-sm" className="hover:bg-primary/10 hover:text-primary" aria-label="More actions">
                                                         <MoreHorizontal className="h-4 w-4" />
                                                     </Button>
                                                 </DropdownMenuTrigger>
@@ -349,7 +349,7 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                                                 {inv.currency} {Number(inv.totalAmount || 0).toFixed(2)}
                                             </TableCell>
                                             <TableCell>
-                                                <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 text-xs font-semibold">
+                                                <Badge className="bg-success-tint text-success border-success/30 text-xs font-semibold">
                                                     {inv.status || "PAID"}
                                                 </Badge>
                                             </TableCell>
@@ -358,7 +358,7 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                                                     variant="ghost"
                                                     size="sm"
                                                     onClick={() => printReceipt(inv)}
-                                                    className="h-7 text-xs gap-1"
+                                                    className="gap-1"
                                                 >
                                                     <Printer className="h-3 w-3" />
                                                     Print slip

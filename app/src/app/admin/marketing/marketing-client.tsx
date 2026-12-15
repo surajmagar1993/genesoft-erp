@@ -111,7 +111,7 @@ export function MarketingClient({ initial }: { initial: MarketingOverview }) {
             </div>
 
             {setupProblem && (
-                <div className="flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+                <div className="flex items-start gap-3 rounded-lg border border-warning/30 bg-warning-tint p-4 text-sm text-warning ">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                     <p>{setupProblem}</p>
                 </div>
@@ -217,7 +217,7 @@ export function MarketingClient({ initial }: { initial: MarketingOverview }) {
                         <CardDescription>As you would receive it. The unsubscribe link in the preview is for your own account.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <iframe title="Email preview" srcDoc={previewHtml} sandbox="" className="h-[520px] w-full rounded-md border bg-white" />
+                        <iframe title="Email preview" srcDoc={previewHtml} sandbox="" className="h-[520px] w-full rounded-md border bg-card" />
                     </CardContent>
                 </Card>
             )}

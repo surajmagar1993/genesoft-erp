@@ -35,8 +35,8 @@ interface UsersClientProps {
 }
 
 function roleBadge(m: PlatformTeamMember) {
-    if (m.role === "SUPER_ADMIN") return { label: "Platform admin", className: "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/30" }
-    if (m.isAdmin) return { label: "Admin", className: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30" }
+    if (m.role === "SUPER_ADMIN") return { label: "Platform admin", className: "bg-danger-tint text-danger border-danger/30" }
+    if (m.isAdmin) return { label: "Admin", className: "bg-info-tint text-info border-info/30" }
     return { label: "Member", className: "bg-muted text-muted-foreground border-border" }
 }
 
@@ -125,7 +125,7 @@ export function UsersClient({
 
             {/* Filters */}
             <Card className="border-primary/10 shadow-sm bg-card">
-                <CardContent className="p-4">
+                <CardContent>
                     <form
                         onSubmit={(e) => {
                             e.preventDefault()
@@ -139,7 +139,7 @@ export function UsersClient({
                                 placeholder="Search by name, email, phone or business"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
-                                className="pl-9 h-9 text-xs bg-background"
+                                className="pl-9 bg-background"
                             />
                         </div>
                         <div className="flex flex-col sm:flex-row sm:flex-wrap items-center gap-2 w-full md:w-auto">
@@ -160,7 +160,7 @@ export function UsersClient({
                                 <option value="ACTIVE">Active</option>
                                 <option value="INACTIVE">Suspended</option>
                             </select>
-                            <Button type="submit" size="sm" className="h-9 text-xs font-semibold px-4 w-full sm:w-auto">Filter</Button>
+                            <Button type="submit" className="px-4 w-full sm:w-auto">Filter</Button>
                         </div>
                     </form>
                 </CardContent>
@@ -187,7 +187,7 @@ export function UsersClient({
                                     {invites.length > 0 && ` · ${invites.length} pending ${invites.length === 1 ? "invite" : "invites"}`}
                                 </CardDescription>
                             </div>
-                            <Button variant="outline" size="sm" className="h-8 text-xs shrink-0" asChild>
+                            <Button variant="outline" size="sm" className="shrink-0" asChild>
                                 <Link href={`/admin/tenants/${tenant.id}`}>View business</Link>
                             </Button>
                         </div>
@@ -231,7 +231,7 @@ export function UsersClient({
                                             <TableCell className="text-xs text-muted-foreground">{u.accessSummary}</TableCell>
                                             <TableCell>
                                                 <div className="flex items-center gap-1.5">
-                                                    <div className={`h-2 w-2 rounded-full ${u.isActive ? "bg-emerald-500" : "bg-rose-500"}`} />
+                                                    <div className={`h-2 w-2 rounded-full ${u.isActive ? "bg-success" : "bg-danger"}`} />
                                                     <span className="text-xs font-medium">{u.isActive ? "Active" : "Suspended"}</span>
                                                 </div>
                                             </TableCell>
@@ -239,7 +239,7 @@ export function UsersClient({
                                             <TableCell className="text-right pr-6">
                                                 <DropdownMenu>
                                                     <DropdownMenuTrigger asChild>
-                                                        <Button variant="ghost" size="icon" className="h-8 w-8" disabled={isLoading} aria-label="Account controls">
+                                                        <Button variant="ghost" size="icon-sm" disabled={isLoading} aria-label="Account controls">
                                                             <MoreHorizontal className="h-4 w-4" />
                                                         </Button>
                                                     </DropdownMenuTrigger>
@@ -247,7 +247,7 @@ export function UsersClient({
                                                         <DropdownMenuLabel>Account controls</DropdownMenuLabel>
                                                         <DropdownMenuSeparator />
                                                         <DropdownMenuItem onClick={() => copyUserId(u.id)} className="gap-2 cursor-pointer text-xs">
-                                                            {copiedId === u.id ? <Check className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" /> : <Copy className="h-3.5 w-3.5 opacity-70" />}
+                                                            {copiedId === u.id ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5 opacity-70" />}
                                                             Copy user ID
                                                         </DropdownMenuItem>
                                                         <DropdownMenuItem asChild className="gap-2 cursor-pointer text-xs">
@@ -263,7 +263,7 @@ export function UsersClient({
                                                         <DropdownMenuSeparator />
                                                         <DropdownMenuItem
                                                             onClick={() => handleToggleStatus(u)}
-                                                            className={`gap-2 cursor-pointer text-xs ${u.isActive ? "text-rose-700 dark:text-rose-400 focus:text-rose-600" : "text-emerald-700 dark:text-emerald-400 focus:text-emerald-600"}`}
+                                                            className={`gap-2 cursor-pointer text-xs ${u.isActive ? "text-danger focus:text-danger" : "text-success focus:text-success"}`}
                                                         >
                                                             {u.isActive ? <UserX className="h-3.5 w-3.5" /> : <UserCheck className="h-3.5 w-3.5" />}
                                                             {u.isActive ? "Suspend account" : "Activate account"}

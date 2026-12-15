@@ -23,7 +23,7 @@ export default async function WebsiteOverviewPage() {
 
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 <Link href="/admin/website/leads">
-                    <Card className="h-full transition hover:border-primary/50">
+                    <Card className="h-full transition">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2 text-base"><Inbox className="h-4 w-4" /> Leads inbox</CardTitle>
                             <CardDescription>Contact messages, rental quote requests and job applications.</CardDescription>
@@ -34,7 +34,7 @@ export default async function WebsiteOverviewPage() {
                     </Card>
                 </Link>
                 <Link href="/admin/website/pages">
-                    <Card className="h-full transition hover:border-primary/50">
+                    <Card className="h-full transition">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2 text-base"><FileText className="h-4 w-4" /> Pages</CardTitle>
                             <CardDescription>Home, About and the four service pages.</CardDescription>
@@ -49,7 +49,7 @@ export default async function WebsiteOverviewPage() {
                     </Card>
                 </Link>
                 <Link href="/admin/website/settings">
-                    <Card className="h-full transition hover:border-primary/50">
+                    <Card className="h-full transition">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2 text-base"><SlidersHorizontal className="h-4 w-4" /> Site settings</CardTitle>
                             <CardDescription>Phone, WhatsApp, emails, address, Google Maps, office hours, social links, search title.</CardDescription>
@@ -71,7 +71,7 @@ export default async function WebsiteOverviewPage() {
                     </CardContent>
                 </Card>
                 <Link href="/admin/website/media">
-                    <Card className="h-full transition hover:border-primary/50">
+                    <Card className="h-full transition">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2 text-base"><ImageIcon className="h-4 w-4" /> Media library</CardTitle>
                             <CardDescription>Images for pages, portfolio, clients and team.</CardDescription>

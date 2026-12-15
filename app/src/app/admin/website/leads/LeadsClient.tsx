@@ -20,10 +20,10 @@ type Data = Awaited<ReturnType<typeof listLeads>>
 type Lead = Data["leads"][number]
 
 const STATUS_STYLE: Record<LeadStatus, string> = {
-    new: "bg-orange-500/15 text-orange-700 dark:text-orange-300",
-    contacted: "bg-blue-500/15 text-blue-700 dark:text-blue-300",
-    quote_sent: "bg-violet-500/15 text-violet-700 dark:text-violet-300",
-    won: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+    new: "bg-warning-tint text-warning",
+    contacted: "bg-info-tint text-info",
+    quote_sent: "bg-info-tint text-info",
+    won: "bg-success-tint text-success",
     lost: "bg-muted text-muted-foreground",
     spam: "bg-muted text-muted-foreground line-through",
 }
@@ -107,7 +107,7 @@ export function LeadsClient({ data, status, kind }: { data: Data; status: string
             </div>
             <Card className="gap-0 overflow-x-auto py-0">
                 <table className="w-full min-w-[720px] text-sm">
-                    <thead className="bg-muted/40 text-left text-xs  text-muted-foreground">
+                    <thead className="bg-muted/40 text-left text-xs text-muted-foreground">
                         <tr><th className="px-4 py-2.5">Received</th><th className="px-4 py-2.5">From</th><th className="px-4 py-2.5">Type</th><th className="px-4 py-2.5">Topic</th><th className="px-4 py-2.5">Status</th><th className="px-4 py-2.5"></th></tr>
                     </thead>
                     <tbody className="divide-y">

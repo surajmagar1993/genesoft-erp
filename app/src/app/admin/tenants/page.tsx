@@ -51,7 +51,7 @@ export default async function TenantsPage(props: {
                         {total} Total Businesses
                     </Badge>
                     <Link href="/admin/tenants/new">
-                        <Button className="gap-2 shadow-sm font-semibold">
+                        <Button className="gap-2 shadow-sm">
                             <Plus className="h-4 w-4" />
                             New tenant
                         </Button>
@@ -101,7 +101,7 @@ export default async function TenantsPage(props: {
                                                 {planName((tenant.plan || "FREE") as PlanTier)}
                                             </Badge>
                                             {tenant.isTrial && (
-                                                <span className="text-xs text-amber-700 dark:text-amber-400 font-semibold">
+                                                <span className="text-xs text-warning font-semibold">
                                                     {trialActive(tenant.isTrial, tenant.trialEndsAt) ? "Trial Active" : "Trial Ended"}
                                                 </span>
                                             )}
@@ -109,7 +109,7 @@ export default async function TenantsPage(props: {
                                     </TableCell>
                                     <TableCell>
                                         <div className="flex items-center gap-2">
-                                            <div className={`h-2.5 w-2.5 rounded-full ${tenant.isActive ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                                            <div className={`h-2.5 w-2.5 rounded-full ${tenant.isActive ? 'bg-success' : 'bg-danger'}`} />
                                             <span className="text-sm font-medium">
                                                 {tenant.isActive ? "Active" : "Suspended"}
                                             </span>

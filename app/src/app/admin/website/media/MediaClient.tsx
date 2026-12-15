@@ -75,16 +75,16 @@ export function MediaClient({ media }: { media: Media[] }) {
                                     value={alts[m.id] ?? ""}
                                     onChange={(e) => setAlts((a) => ({ ...a, [m.id]: e.target.value }))}
                                     onBlur={() => alts[m.id] !== m.alt && run(async () => { unwrap(await updateMediaAlt(m.id, alts[m.id])); toast.success("Alt text saved") })}
-                                    className="h-8 text-xs"
+                                    className="h-8"
                                 />
                                 <div className="flex items-center justify-between text-xs text-muted-foreground">
                                     <span>{(m.bytes / 1024).toFixed(0)} KB</span>
                                     <span className="flex gap-1">
-                                        <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Copy link" onClick={() => { navigator.clipboard.writeText(m.url); toast.success("Link copied") }}><Copy className="h-3.5 w-3.5" /></Button>
+                                        <Button variant="ghost" size="icon-sm" aria-label="Copy link" onClick={() => { navigator.clipboard.writeText(m.url); toast.success("Link copied") }}><Copy className="h-3.5 w-3.5" /></Button>
                                         <Button
                                             variant="ghost"
-                                            size="icon"
-                                            className="h-7 w-7 text-destructive"
+ size="icon-sm"
+                                            className="text-destructive"
                                             aria-label="Delete image"
                                             disabled={busy}
                                             onClick={async () => await confirmAction("Delete this image?") && run(async () => { unwrap(await deleteMedia(m.id)); toast.success("Deleted"); router.refresh() })}
