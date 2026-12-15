@@ -31,11 +31,11 @@ const typeConfig: Record<CommunicationType, {
   color: string
   dotColor: string
 }> = {
-  NOTE:    { label: "Note",    icon: StickyNote,    color: "bg-slate-100 text-slate-700 border-slate-200",    dotColor: "bg-slate-500"    },
-  CALL:    { label: "Call",    icon: Phone,         color: "bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200",       dotColor: "bg-blue-500"     },
-  EMAIL:   { label: "Email",   icon: Mail,          color: "bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border-purple-200", dotColor: "bg-purple-500"   },
-  MEETING: { label: "Meeting", icon: Users,         color: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200",   dotColor: "bg-amber-500"    },
-  TASK:    { label: "Task",    icon: CheckSquare,   color: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200", dotColor: "bg-emerald-500" },
+  NOTE:    { label: "Note",    icon: StickyNote,    color: "bg-muted text-foreground border-border",    dotColor: "bg-muted"    },
+  CALL:    { label: "Call",    icon: Phone,         color: "bg-info-tint text-info border-info/30",       dotColor: "bg-info"     },
+  EMAIL:   { label: "Email",   icon: Mail,          color: "bg-info-tint text-info border-info/30", dotColor: "bg-info"   },
+  MEETING: { label: "Meeting", icon: Users,         color: "bg-warning-tint text-warning border-warning/30",   dotColor: "bg-warning"    },
+  TASK:    { label: "Task",    icon: CheckSquare,   color: "bg-success-tint text-success border-success/30", dotColor: "bg-success" },
 }
 
 interface Props {
@@ -183,7 +183,7 @@ export default function EntityCommunications({ entityId, entityType, initialLogs
               <div key={log.id} className="flex gap-3 group">
                 {/* Timeline connector */}
                 <div className="flex flex-col items-center">
-                  <div className={`h-8 w-8 rounded-full flex items-center justify-center border-2 ${config.color} flex-shrink-0 z-10 bg-white`}>
+                  <div className={`h-8 w-8 rounded-full flex items-center justify-center border-2 ${config.color} flex-shrink-0 z-10 bg-card`}>
                     <Icon className="h-3.5 w-3.5" />
                   </div>
                   {!isLast && (
@@ -193,7 +193,7 @@ export default function EntityCommunications({ entityId, entityType, initialLogs
 
                 {/* Content */}
                 <Card className="flex-1 mb-3 shadow-none border-border/50 hover:bg-muted/30 transition-colors">
-                  <CardContent className="p-3">
+                  <CardContent>
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
@@ -218,8 +218,8 @@ export default function EntityCommunications({ entityId, entityType, initialLogs
                         <DropdownMenuTrigger asChild>
                           <Button
                             variant="ghost"
-                            size="icon"
-                            className="h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0"
+ size="icon-sm"
+                            className="opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0"
                            aria-label="More actions">
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>

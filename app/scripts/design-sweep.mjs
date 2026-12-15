@@ -110,10 +110,38 @@ function sweepText(src) {
     changed++
     return `${card}${gap}<CardContent${kept.length ? ` className="${kept.join(" ")}"` : ""}`
   })
+  // same for CardHeader straight inside a padded Card, and a "p-4 pt-0" CardContent under a header
+  s = s.replace(/(<Card\b(?:=>|[^>])*?>)(\s*)<CardHeader className="([^"]*)"/g, (m, card, gap, cls) => {
+    if (/className="[^"]*\b(p-0|py-0)\b/.test(card)) return m
+    const list = cls.split(/\s+/).filter(Boolean)
+    const kept = list.filter(c => !/^p-[3-6]$/.test(c))
+    if (kept.length === list.length) return m
+    changed++
+    return `${card}${gap}<CardHeader${kept.length ? ` className="${kept.join(" ")}"` : ""}`
+  })
+  s = s.replace(/<CardContent className="([^"]*)"/g, (m, cls, at) => {
+    const list = cls.split(/\s+/).filter(Boolean)
+    if (!list.includes("pt-0") || !list.some(c => /^p-[3-6]$/.test(c))) return m
+    const card = s.slice(0, at).match(/<Card\b(?:=>|[^>])*?>(?![\s\S]*<Card\b[\s>])/)
+    if (!card || /className="[^"]*\b(p-0|py-0)\b/.test(card[0])) return m
+    const kept = list.filter(c => c !== "pt-0" && !/^p-[3-6]$/.test(c))
+    changed++
+    return kept.length ? `<CardContent className="${kept.join(" ")}"` : "<CardContent"
+  })
+  // Card's own py-4 and gap-4 already space its parts: CardContent drops extra pt-1…6 / pb-1…6 (not in a p-0/py-0 Card)
+  s = s.replace(/<CardContent className="([^"]*)"/g, (m, cls, at) => {
+    const list = cls.split(/\s+/).filter(Boolean)
+    if (!list.some(c => /^p[tb]-[1-6]$/.test(c)) || list.some(c => /^(border-t|p-\d+)$/.test(c))) return m
+    const card = s.slice(0, at).match(/<Card\b(?:=>|[^>])*?>(?![\s\S]*<Card\b[\s>])/)
+    if (!card || /className="[^"]*\b(p-0|py-0)\b/.test(card[0])) return m
+    const kept = list.filter(c => !/^p[tb]-[1-6]$/.test(c))
+    changed++
+    return kept.length ? `<CardContent className="${kept.join(" ")}"` : "<CardContent"
+  })
   // card titles are never below 14px (stat card titles: text-sm font-medium)
   s = s.replace(/<CardTitle className="([^"]*)"/g, (m, cls) => /(?<![\w-])text-xs(?![\w-])/.test(cls) ? (changed++, `<CardTitle className="${cls.replace(/(?<![\w-])text-xs(?![\w-])/, "text-sm")}"`) : m)
   // money icons follow the business currency: no dollar sign
-  s = s.replace(/<DollarSign\b/g, () => (changed++, "<Banknote")).replace(/^(\s*)DollarSign,$/m, "$1Banknote,").replace(/\bDollarSign\b(?=[^\n]*from "lucide-react")/, "Banknote")
+  s = s.replace(/<DollarSign\b/g, () => (changed++, "<Banknote")).replace(/import\s*\{[^}]*\}\s*from "lucide-react"/, imp => imp.includes("Banknote") ? imp.replace(/\bDollarSign,\s*/, "") : imp.replace(/\bDollarSign\b/, "Banknote"))
   // drop removed classes with the space before them (or after, at the start of a string)
   s = s.replace(/([ \t]*)\u0000([ \t]*)/g, (m, a, b) => (a && b ? " " : ""))
   // a solid status fill takes text-background (white in light mode, dark in dark mode), never text-white
@@ -190,6 +218,12 @@ if (process.argv.includes("--check")) {
   eq(b('<Card key={i} className="shadow-sm">\n  <CardContent className="p-4">'), '<Card key={i} className="shadow-sm">\n  <CardContent>')
   eq(b('<Card className="p-0">\n  <CardContent className="p-4">'), '<Card className="p-0">\n  <CardContent className="p-4">')
   eq(b('<Card>\n  <CardContent className="p-4 space-y-2">'), '<Card>\n  <CardContent className="space-y-2">')
+  eq(b('<Card>\n  <CardContent className="pt-4 pb-3">'), '<Card>\n  <CardContent>')
+  eq(b('<Card>\n  <CardContent className="pt-2 border-t">'), '<Card>\n  <CardContent className="pt-2 border-t">')
+  eq(b('<Card className="py-0">\n  <CardContent className="pt-4 pb-3">'), '<Card className="py-0">\n  <CardContent className="pt-4 pb-3">')
+  eq(b('import {\n  Plus, DollarSign, Eye,\n} from "lucide-react"\n<DollarSign />'), 'import {\n  Plus, Banknote, Eye,\n} from "lucide-react"\n<Banknote />')
+  eq(b('<Card>\n  <CardHeader className="p-4 pb-2">\n  <CardContent className="p-4 pt-0 text-xs">'), '<Card>\n  <CardHeader className="pb-2">\n  <CardContent className="text-xs">')
+  eq(b('<Card className="p-0">\n  <CardHeader className="p-4">\n  <CardContent className="p-4 pt-0">'), '<Card className="p-0">\n  <CardHeader className="p-4">\n  <CardContent className="p-4 pt-0">')
   eq(b('<CardTitle className="text-xs font-medium text-muted-foreground">'), '<CardTitle className="text-sm font-medium text-muted-foreground">')
   eq(t("h-8 w-8 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600"), '<div className="shrink-0 text-muted-foreground">')
   eq(t("rounded-full px-2 py-0.5 bg-emerald-50 text-emerald-700 text-xs"), '<div className="rounded-full px-2 py-0.5 bg-success-tint text-success text-xs">')

@@ -241,7 +241,7 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           <Card>
-            <CardContent className="pt-6 space-y-4">
+            <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Vendor *</Label>
@@ -385,7 +385,7 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
           </Card>
 
           <Card>
-            <CardContent className="pt-6">
+            <CardContent>
               <Label>Notes / terms</Label>
               <Textarea aria-label="Notes / terms"
                 className="mt-2" 
@@ -524,7 +524,7 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
           </Card>
           
           <Card>
-            <CardContent className="pt-6">
+            <CardContent>
               <p className="text-xs leading-relaxed text-muted-foreground">
                 {isIndia
                   ? "Recording bills accurately helps in claiming Input Tax Credit (ITC) during GST filing. Ensure vendor GSTIN is captured in the contact profile."

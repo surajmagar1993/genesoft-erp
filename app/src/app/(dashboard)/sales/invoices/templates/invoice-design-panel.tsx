@@ -57,7 +57,7 @@ export function InvoiceDesignPanel({ design, onChange, templateColor, canEdit }:
 
     return (
         <Card className="border shadow-xs">
-            <CardHeader className="p-4 border-b bg-muted/30">
+            <CardHeader className="border-b bg-muted/30">
                 <CardTitle className="text-base font-semibold flex items-center gap-2">
                     <SlidersHorizontal className="h-4 w-4 text-primary" /> Customise
                 </CardTitle>

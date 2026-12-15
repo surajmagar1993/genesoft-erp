@@ -52,7 +52,7 @@ export default async function CRMPage() {
   const stats = await getCRMStats();
 
   return (
-    <div className="flex-1 space-y-4 p-2 sm:p-4 md:p-6 lg:p-8 pt-4">
+    <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">CRM dashboard</h1>
         <div className="flex items-center space-x-2">
@@ -145,7 +145,7 @@ export default async function CRMPage() {
         <Link href="/crm/contacts">
           <Card className="bg-card border-border hover:bg-accent transition-colors cursor-pointer group">
             <CardHeader>
-              <Users className="h-8 w-8 text-muted-foreground" />
+              <Users className="h-5 w-5 text-muted-foreground" />
               <CardTitle className="pt-2 text-foreground">Customers</CardTitle>
               <CardContent className="p-0 text-muted-foreground text-sm">People and businesses you sell to</CardContent>
             </CardHeader>
@@ -154,7 +154,7 @@ export default async function CRMPage() {
         <Link href="/crm/leads">
           <Card className="bg-card border-border hover:bg-accent transition-colors cursor-pointer group">
             <CardHeader>
-              <Target className="h-8 w-8 text-muted-foreground" />
+              <Target className="h-5 w-5 text-muted-foreground" />
               <CardTitle className="pt-2 text-foreground">Leads</CardTitle>
               <CardContent className="p-0 text-muted-foreground text-sm">Track business opportunities</CardContent>
             </CardHeader>
@@ -163,7 +163,7 @@ export default async function CRMPage() {
         <Link href="/crm/deals">
           <Card className="bg-card border-border hover:bg-accent transition-colors cursor-pointer group">
             <CardHeader>
-              <Handshake className="h-8 w-8 text-muted-foreground" />
+              <Handshake className="h-5 w-5 text-muted-foreground" />
               <CardTitle className="pt-2 text-foreground">Deals</CardTitle>
               <CardContent className="p-0 text-muted-foreground text-sm">Monitor your pipeline</CardContent>
             </CardHeader>
@@ -172,7 +172,7 @@ export default async function CRMPage() {
         <Link href="/crm/contacts?type=COMPANY">
           <Card className="bg-card border-border hover:bg-accent transition-colors cursor-pointer group">
             <CardHeader>
-              <Building2 className="h-8 w-8 text-muted-foreground" />
+              <Building2 className="h-5 w-5 text-muted-foreground" />
               <CardTitle className="pt-2 text-foreground">Business customers</CardTitle>
               <CardContent className="p-0 text-muted-foreground text-sm">Customers that are companies</CardContent>
             </CardHeader>
@@ -186,7 +186,7 @@ export default async function CRMPage() {
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle className="text-foreground">Recent leads</CardTitle>
             <Link href="/crm/leads/new">
-              <Button size="sm" variant="outline" className="bg-card border-border text-muted-foreground hover:bg-accent text-xs">
+              <Button size="sm" variant="outline">
                 Add lead
               </Button>
             </Link>
@@ -223,7 +223,7 @@ export default async function CRMPage() {
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle className="text-foreground">Recent deals</CardTitle>
             <Link href="/crm/deals/new">
-              <Button size="sm" variant="outline" className="bg-card border-border text-muted-foreground hover:bg-accent text-xs">
+              <Button size="sm" variant="outline">
                 Add deal
               </Button>
             </Link>

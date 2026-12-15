@@ -204,7 +204,7 @@ export function PurchaseOrderForm({ data, vendorId = "" }: { data: PurchaseOverv
                 </Card>
 
                 <Card>
-                    <CardContent className="grid gap-4 pt-6 sm:grid-cols-2">
+                    <CardContent className="grid gap-4 sm:grid-cols-2">
                         <div className="space-y-1.5">
                             <Label htmlFor="po-notes">Delivery notes</Label>
                             <Textarea id="po-notes" rows={3} placeholder="Delivery or freight instructions (optional)" value={notes} onChange={(e) => setNotes(e.target.value)} />

@@ -127,7 +127,7 @@ export function TemplatesClient({ defaultTemplate: initialDefault, initialDesign
                             }`}
                             onClick={() => setPreviewTemplate(key)}
                         >
-                            <CardHeader className="p-4 pb-2">
+                            <CardHeader className="pb-2">
                                 <div className="flex items-center justify-between gap-1 mb-2">
                                     <div
                                         className="h-8 w-8 rounded-lg flex items-center justify-center text-white shadow-2xs"
@@ -154,7 +154,7 @@ export function TemplatesClient({ defaultTemplate: initialDefault, initialDesign
                                 </CardDescription>
                             </CardHeader>
 
-                            <CardContent className="p-4 pt-0 space-y-3">
+                            <CardContent className="space-y-3">
                                 <p className="text-xs text-muted-foreground line-clamp-3 leading-relaxed">
                                     {meta.description}
                                 </p>
@@ -207,7 +207,7 @@ export function TemplatesClient({ defaultTemplate: initialDefault, initialDesign
 
             {/* Live Interactive Preview Canvas */}
             <Card className="border shadow-xs overflow-hidden">
-                <CardHeader className="p-4 border-b bg-muted/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <CardHeader className="border-b bg-muted/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
                         <div className="flex items-center gap-2">
                             <CardTitle className="text-base font-semibold">

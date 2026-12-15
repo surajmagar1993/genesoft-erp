@@ -148,7 +148,7 @@ export default function ReceivableClient({ summary, debtors }: ReceivableClientP
             <CardTitle>Aging analysis</CardTitle>
             <CardDescription>Breakdown of debt by age</CardDescription>
           </CardHeader>
-          <CardContent className="pt-6">
+          <CardContent>
             <div className="space-y-6">
               {agingBuckets.map((bucket) => (
                 <div key={bucket.label} className="space-y-2">

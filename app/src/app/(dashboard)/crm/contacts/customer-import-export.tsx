@@ -57,10 +57,10 @@ export function CustomerImportExport() {
     return (
         <>
             <input ref={fileRef} type="file" accept=".csv,text/csv" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => e.target.files?.[0] && importFile(e.target.files[0])} />
-            <Button variant="outline" size="icon" className="h-9 w-9" aria-label="Import customers from CSV" title="Import from CSV" disabled={busy !== null} onClick={() => fileRef.current?.click()}>
+            <Button variant="outline" size="icon" aria-label="Import customers from CSV" title="Import from CSV" disabled={busy !== null} onClick={() => fileRef.current?.click()}>
                 {busy === "import" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Upload className="h-4 w-4" aria-hidden="true" />}
             </Button>
-            <Button variant="outline" size="icon" className="h-9 w-9" aria-label="Export all customers to CSV" title="Export all to CSV" disabled={busy !== null} onClick={exportAll}>
+            <Button variant="outline" size="icon" aria-label="Export all customers to CSV" title="Export all to CSV" disabled={busy !== null} onClick={exportAll}>
                 {busy === "export" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Download className="h-4 w-4" aria-hidden="true" />}
             </Button>
         </>

@@ -118,11 +118,11 @@ export default function CustomerDetailsClient({ contact, ledger, transactions, i
                 <dl className="grid grid-cols-2 gap-3 border-t pt-3 text-sm sm:grid-cols-4">
                     <div>
                         <dt className="text-xs text-muted-foreground">Receivables</dt>
-                        <dd className={cn("text-base font-semibold tabular-nums", summary.outstandingBalance > 0 && "text-amber-700 dark:text-amber-400")}>{ledger.restricted ? "—" : money(summary.outstandingBalance)}</dd>
+                        <dd className={cn("text-base font-semibold tabular-nums", summary.outstandingBalance > 0 && "text-warning")}>{ledger.restricted ? "—" : money(summary.outstandingBalance)}</dd>
                     </div>
                     <div>
                         <dt className="text-xs text-muted-foreground">Overdue</dt>
-                        <dd className={cn("text-base font-semibold tabular-nums", (summary.overdueAmount ?? 0) > 0 && "text-red-700 dark:text-red-400")}>{ledger.restricted || summary.overdueAmount === null ? "—" : money(summary.overdueAmount)}</dd>
+                        <dd className={cn("text-base font-semibold tabular-nums", (summary.overdueAmount ?? 0) > 0 && "text-danger")}>{ledger.restricted || summary.overdueAmount === null ? "—" : money(summary.overdueAmount)}</dd>
                     </div>
                     <div>
                         <dt className="text-xs text-muted-foreground">Unused credits</dt>
@@ -282,7 +282,7 @@ function TransactionSection({ title, rows, dueLabel, statusLabel = "Status", ope
         <section aria-labelledby={id} className="rounded-lg border bg-card">
             <div className="flex items-center justify-between gap-2 px-4 py-3">
                 <h3 id={id} className="text-base font-semibold">{title} <span className="text-sm font-normal text-muted-foreground">({rows.length})</span></h3>
-                {newHref ? <Button asChild size="sm" variant="outline" className="h-8"><Link href={newHref}>New</Link></Button> : null}
+                {newHref ? <Button asChild size="sm" variant="outline"><Link href={newHref}>New</Link></Button> : null}
             </div>
             {rows.length === 0 ? (
                 <p className="border-t px-4 py-4 text-sm text-muted-foreground">None yet.</p>
@@ -349,13 +349,13 @@ function Statement({ entries: newestFirst, currency, customerName }: { entries: 
                 <div className="flex flex-wrap items-end gap-2">
                     <div className="space-y-1">
                         <Label htmlFor="st-from" className="text-xs">From</Label>
-                        <Input id="st-from" type="date" className="h-9 w-40" value={from} onChange={(e) => setFrom(e.target.value)} />
+                        <Input id="st-from" type="date" className="w-40" value={from} onChange={(e) => setFrom(e.target.value)} />
                     </div>
                     <div className="space-y-1">
                         <Label htmlFor="st-to" className="text-xs">To</Label>
-                        <Input id="st-to" type="date" className="h-9 w-40" value={to} onChange={(e) => setTo(e.target.value)} />
+                        <Input id="st-to" type="date" className="w-40" value={to} onChange={(e) => setTo(e.target.value)} />
                     </div>
-                    <Button size="sm" variant="outline" className="h-9" onClick={download} disabled={!shown.length && !from}>
+                    <Button variant="outline" onClick={download} disabled={!shown.length && !from}>
                         <Download className="mr-1.5 h-4 w-4" aria-hidden="true" /> Download CSV
                     </Button>
                 </div>
@@ -392,7 +392,7 @@ function Statement({ entries: newestFirst, currency, customerName }: { entries: 
                                 </TableCell>
                                 <TableCell className="text-right tabular-nums">{e.debit > 0 ? formatCurrency(e.debit, currency) : "—"}</TableCell>
                                 <TableCell className="text-right tabular-nums">{e.credit > 0 ? formatCurrency(e.credit, currency) : "—"}</TableCell>
-                                <TableCell className={cn("text-right font-semibold tabular-nums", e.balance > 0 && "text-amber-700 dark:text-amber-400")}>{formatCurrency(e.balance, currency)}</TableCell>
+                                <TableCell className={cn("text-right font-semibold tabular-nums", e.balance > 0 && "text-warning")}>{formatCurrency(e.balance, currency)}</TableCell>
                             </TableRow>
                         ))}
                         <TableRow className="border-t-2 bg-muted/40 font-semibold">

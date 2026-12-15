@@ -37,17 +37,17 @@ import {
 import { createTask, updateTask, deleteTask, type Task, type TaskStatus, type TaskPriority } from "@/app/actions/crm/tasks"
 
 const statusConfig: Record<TaskStatus, { label: string; color: string; icon: React.ElementType }> = {
-    TODO: { label: "To do", color: "bg-slate-500/10 text-slate-500 border-slate-500/20", icon: ListTodo },
-    IN_PROGRESS: { label: "In progress", color: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20", icon: Activity },
-    COMPLETED: { label: "Completed", color: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20", icon: CheckCircle2 },
-    CANCELLED: { label: "Cancelled", color: "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20", icon: History },
+    TODO: { label: "To do", color: "bg-muted text-muted-foreground border-border", icon: ListTodo },
+    IN_PROGRESS: { label: "In progress", color: "bg-info-tint text-info border-info/20", icon: Activity },
+    COMPLETED: { label: "Completed", color: "bg-success-tint text-success border-success/20", icon: CheckCircle2 },
+    CANCELLED: { label: "Cancelled", color: "bg-danger-tint text-danger border-danger/20", icon: History },
 }
 
 const priorityConfig: Record<TaskPriority, { label: string; color: string }> = {
     LOW: { label: "Low", color: "text-muted-foreground bg-muted" },
-    MEDIUM: { label: "Medium", color: "text-amber-700 dark:text-amber-400 bg-amber-400/10" },
-    HIGH: { label: "High", color: "text-orange-700 dark:text-orange-400 bg-orange-500/10" },
-    URGENT: { label: "Urgent", color: "text-red-700 dark:text-red-400 bg-red-500/10 border-red-500" },
+    MEDIUM: { label: "Medium", color: "text-warning bg-warning-tint" },
+    HIGH: { label: "High", color: "text-warning bg-warning-tint" },
+    URGENT: { label: "Urgent", color: "text-danger bg-danger-tint border-danger/60" },
 }
 
 interface Props {
@@ -262,10 +262,10 @@ export default function TasksClient({ initialTasks, total }: Props) {
                             className={`cursor-pointer transition-colors hover:bg-accent/50 ${filterStatus === key ? "ring-2 ring-primary" : "border-border/50"}`}
                             onClick={() => handleStatusFilter(filterStatus === key ? "all" : key)}
                         >
-                            <CardContent className="pt-4 pb-3">
+                            <CardContent>
                                 <div className="flex items-center gap-2">
                                     <Icon className="h-4 w-4 text-muted-foreground" />
-                                    <p className="text-xs text-muted-foreground font-medium">{cfg.label}</p>
+                                    <p className="text-sm text-muted-foreground font-medium">{cfg.label}</p>
                                 </div>
                                 <p className="text-2xl font-semibold mt-1">{count}</p>
                             </CardContent>
@@ -324,12 +324,12 @@ export default function TasksClient({ initialTasks, total }: Props) {
                                             <Button 
                                                 variant="ghost" 
                                                 size="icon" 
-                                                className={`h-8 w-8 rounded-full transition-colors ${task.status === "COMPLETED" ? "text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20" : "text-muted-foreground hover:text-emerald-500"}`}
+                                                className={`h-8 w-8 rounded-full transition-colors ${task.status === "COMPLETED" ? "text-success bg-success-tint hover:bg-success-tint" : "text-muted-foreground hover:text-success"}`}
                                                 onClick={() => handleStatusUpdate(task.id, task.status === "COMPLETED" ? "TODO" : "COMPLETED")}
                                                 disabled={pendingId === task.id} aria-label="Mark done">
                                                 {pendingId === task.id 
                                                     ? <Loader2 className="h-4 w-4 animate-spin" />
-                                                    : task.status === "COMPLETED" ? <CheckCircle2 className="h-5 w-5" /> : <div className="h-5 w-5 rounded-full border-2 border-muted-foreground/30 group-hover:border-emerald-500/50" />}
+                                                    : task.status === "COMPLETED" ? <CheckCircle2 className="h-5 w-5" /> : <div className="h-5 w-5 rounded-full border-2 border-muted-foreground/30 group-hover:border-success/50" />}
                                             </Button>
                                         </TableCell>
                                         <TableCell>
@@ -356,7 +356,7 @@ export default function TasksClient({ initialTasks, total }: Props) {
                                         <TableCell className="pr-6">
                                             <DropdownMenu>
                                                 <DropdownMenuTrigger asChild>
-                                                    <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="More actions">
+                                                    <Button variant="ghost" size="icon-sm" aria-label="More actions">
                                                         <MoreHorizontal className="h-4 w-4" />
                                                     </Button>
                                                 </DropdownMenuTrigger>
@@ -368,7 +368,7 @@ export default function TasksClient({ initialTasks, total }: Props) {
                                                         <Pencil className="mr-2 h-4 w-4" /> Edit details
                                                     </DropdownMenuItem>
                                                     <DropdownMenuSeparator />
-                                                    <DropdownMenuItem className="text-red-700 dark:text-red-400" onClick={() => handleDelete(task.id)}>
+                                                    <DropdownMenuItem className="text-danger" onClick={() => handleDelete(task.id)}>
                                                         <Trash2 className="mr-2 h-4 w-4" /> Delete task
                                                     </DropdownMenuItem>
                                                 </DropdownMenuContent>

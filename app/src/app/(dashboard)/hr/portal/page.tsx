@@ -23,7 +23,7 @@ export default async function EmployeePortalPage() {
         return (
             <div className="p-8 max-w-2xl mx-auto text-center space-y-4">
                 <Card className="p-8 border-dashed">
-                    <CardContent className="space-y-4 pt-4">
+                    <CardContent className="space-y-4">
                         <div className="h-12 w-12 rounded-full flex items-center justify-center mx-auto text-muted-foreground">
                             <UserX className="h-6 w-6" />
                         </div>

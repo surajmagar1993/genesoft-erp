@@ -510,7 +510,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                             {b.available === null ? `${b.used} days taken` : `${b.available} / ${b.total} days`}
                                         </CardTitle>
                                     </CardHeader>
-                                    <CardContent className="space-y-2 p-4 pt-1">
+                                    <CardContent className="space-y-2">
                                         {b.total !== null && b.total > 0 && <Progress value={Math.min(100, (b.used / b.total) * 100)} className="h-2" aria-label={`${b.name} used`} />}
                                         <div className="flex justify-between text-xs text-muted-foreground">
                                             <span>Used: {b.used}d</span>

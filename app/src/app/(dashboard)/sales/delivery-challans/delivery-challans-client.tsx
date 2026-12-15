@@ -392,13 +392,13 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
             {/* Telemetry KPI Cards */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <Card className="shadow-sm">
-                    <CardHeader className="p-4 pb-2 flex flex-row items-center justify-between space-y-0">
+                    <CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Total challans
                         </CardTitle>
                         <FileText className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
-                    <CardContent className="p-4 pt-0">
+                    <CardContent>
                         <div className="text-2xl font-semibold text-foreground">
                             {initialData.stats.totalChallansCount}
                         </div>
@@ -409,13 +409,13 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                 </Card>
 
                 <Card className="shadow-sm">
-                    <CardHeader className="p-4 pb-2 flex flex-row items-center justify-between space-y-0">
+                    <CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             In transit
                         </CardTitle>
                         <Navigation className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
-                    <CardContent className="p-4 pt-0">
+                    <CardContent>
                         <div className="text-2xl font-semibold text-warning">
                             {initialData.stats.inTransitCount}
                         </div>
@@ -426,13 +426,13 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                 </Card>
 
                 <Card className="shadow-sm">
-                    <CardHeader className="p-4 pb-2 flex flex-row items-center justify-between space-y-0">
+                    <CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Delivered
                         </CardTitle>
                         <CheckCircle2 className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
-                    <CardContent className="p-4 pt-0">
+                    <CardContent>
                         <div className="text-2xl font-semibold text-success">
                             {initialData.stats.deliveredCount}
                         </div>
@@ -443,13 +443,13 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                 </Card>
 
                 <Card className="shadow-sm">
-                    <CardHeader className="p-4 pb-2 flex flex-row items-center justify-between space-y-0">
+                    <CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Total dispatched
                         </CardTitle>
                         <Banknote className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
-                    <CardContent className="p-4 pt-0">
+                    <CardContent>
                         <div className="text-2xl font-semibold text-foreground">
                             {formatCurrency(initialData.stats.totalDispatchedValue)}
                         </div>

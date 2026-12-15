@@ -18,7 +18,7 @@ import {
     DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent,
 } from "@/components/ui/dropdown-menu"
 import {
-    Plus, Search, MoreHorizontal, DollarSign, TrendingUp, Eye, Pencil, Trash2,
+    Plus, Search, MoreHorizontal, Banknote, TrendingUp, Eye, Pencil, Trash2,
     ArrowRight, Calendar, LayoutGrid, List, Loader2,
 } from "lucide-react"
 import { deleteDeal, updateDeal, type Deal, type DealStage } from "@/app/actions/crm/deals"
@@ -26,12 +26,12 @@ import { toast } from "sonner"
 import { RequireRole } from "@/components/auth/role-context"
 
 const stages: { key: DealStage; label: string; dotColor: string }[] = [
-    { key: "PROSPECTING", label: "Prospecting", dotColor: "bg-slate-500" },
-    { key: "QUALIFICATION", label: "Qualification", dotColor: "bg-blue-500" },
-    { key: "PROPOSAL", label: "Proposal", dotColor: "bg-purple-500" },
-    { key: "NEGOTIATION", label: "Negotiation", dotColor: "bg-amber-500" },
-    { key: "CLOSED_WON", label: "Closed won", dotColor: "bg-emerald-500" },
-    { key: "CLOSED_LOST", label: "Closed lost", dotColor: "bg-red-500" },
+    { key: "PROSPECTING", label: "Prospecting", dotColor: "bg-muted" },
+    { key: "QUALIFICATION", label: "Qualification", dotColor: "bg-info" },
+    { key: "PROPOSAL", label: "Proposal", dotColor: "bg-info" },
+    { key: "NEGOTIATION", label: "Negotiation", dotColor: "bg-warning" },
+    { key: "CLOSED_WON", label: "Closed won", dotColor: "bg-success" },
+    { key: "CLOSED_LOST", label: "Closed lost", dotColor: "bg-danger" },
 ]
 
 const stageProbability: Record<DealStage, number> = {
@@ -123,7 +123,7 @@ export default function DealsClient({ initialDeals, total, page, pageSize }: Pro
     const DealActions = ({ deal }: { deal: Deal }) => (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8" disabled={pendingId === deal.id} aria-label="More actions">
+                <Button variant="ghost" size="icon-sm" disabled={pendingId === deal.id} aria-label="More actions">
                     {pendingId === deal.id
                         ? <Loader2 className="h-4 w-4 animate-spin" />
                         : <MoreHorizontal className="h-4 w-4" />}
@@ -145,7 +145,7 @@ export default function DealsClient({ initialDeals, total, page, pageSize }: Pro
                     </DropdownMenuSubContent>
                 </DropdownMenuSub>
                 <DropdownMenuSeparator />
-                <RequireRole min="MANAGER"><DropdownMenuItem className="text-red-700 dark:text-red-400" onClick={() => handleDelete(deal.id)}>
+                <RequireRole min="MANAGER"><DropdownMenuItem className="text-danger" onClick={() => handleDelete(deal.id)}>
                     <Trash2 className="mr-2 h-4 w-4" />Delete
                 </DropdownMenuItem></RequireRole>
             </DropdownMenuContent>
@@ -160,15 +160,16 @@ export default function DealsClient({ initialDeals, total, page, pageSize }: Pro
                     <p className="text-muted-foreground mt-1">Track your sales pipeline and revenue</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                    <div className="flex gap-1 rounded-md border p-0.5 bg-background">
-                        <Button variant={viewMode === "table" ? "secondary" : "ghost"} size="sm" className="h-8 px-2" onClick={() => { setViewMode("table"); updateUrl({ view: "table" }) }}>
-                            <List className="h-4 w-4 mr-1.5" /> Table
-                        </Button>
-                        <Button variant={viewMode === "kanban" ? "secondary" : "ghost"} size="sm" className="h-8 px-2" onClick={() => { setViewMode("kanban"); updateUrl({ view: "kanban" }) }}>
-                            <LayoutGrid className="h-4 w-4 mr-1.5" /> Kanban
-                        </Button>
-                    </div>
-                    <Button size="sm" onClick={() => router.push("/crm/deals/new")}>
+                    <ChoiceGroup
+                        label="View"
+                        value={viewMode}
+                        options={[
+                            { value: "table", label: <><List className="h-4 w-4" /> Table</> },
+                            { value: "kanban", label: <><LayoutGrid className="h-4 w-4" /> Kanban</> },
+                        ]}
+                        onChange={(v) => { setViewMode(v); updateUrl({ view: v }) }}
+                    />
+                    <Button onClick={() => router.push("/crm/deals/new")}>
                         <Plus className="h-4 w-4 mr-2" /> New deal
                     </Button>
                 </div>
@@ -177,20 +178,20 @@ export default function DealsClient({ initialDeals, total, page, pageSize }: Pro
             {/* Metrics */}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 <Card>
-                    <CardContent className="pt-4 pb-3">
-                        <div className="flex items-center gap-2"><DollarSign className="h-4 w-4 text-muted-foreground" /><p className="text-xs text-muted-foreground font-medium">Active pipeline</p></div>
-                        <p className="text-2xl font-semibold mt-1 text-emerald-700 dark:text-emerald-400">{formatCurrency(activePipelineVal)}</p>
+                    <CardContent>
+                        <div className="flex items-center gap-2"><Banknote className="h-4 w-4 text-muted-foreground" /><p className="text-sm text-muted-foreground font-medium">Active pipeline</p></div>
+                        <p className="text-2xl font-semibold mt-1 tabular-nums">{formatCurrency(activePipelineVal)}</p>
                     </CardContent>
                 </Card>
                 <Card>
-                    <CardContent className="pt-4 pb-3">
-                        <div className="flex items-center gap-2"><DollarSign className="h-4 w-4 text-muted-foreground" /><p className="text-xs text-muted-foreground font-medium">Closed won</p></div>
-                        <p className="text-2xl font-semibold text-primary mt-1">{formatCurrency(closedWonVal)}</p>
+                    <CardContent>
+                        <div className="flex items-center gap-2"><Banknote className="h-4 w-4 text-muted-foreground" /><p className="text-sm text-muted-foreground font-medium">Closed won</p></div>
+                        <p className="text-2xl font-semibold text-primary mt-1 tabular-nums">{formatCurrency(closedWonVal)}</p>
                     </CardContent>
                 </Card>
                 <Card>
-                    <CardContent className="pt-4 pb-3">
-                        <div className="flex items-center gap-2"><TrendingUp className="h-4 w-4 text-muted-foreground" /><p className="text-xs text-muted-foreground font-medium">Total deals</p></div>
+                    <CardContent>
+                        <div className="flex items-center gap-2"><TrendingUp className="h-4 w-4 text-muted-foreground" /><p className="text-sm text-muted-foreground font-medium">Total deals</p></div>
                         <p className="text-2xl font-semibold mt-1 tabular-nums">{total}</p>
                     </CardContent>
                 </Card>
@@ -207,14 +208,13 @@ export default function DealsClient({ initialDeals, total, page, pageSize }: Pro
                     value={filterStage}
                     options={[{ value: "all", label: "All" }, ...stages.map((s) => ({ value: s.key as string, label: s.label }))]}
                     onChange={(v) => { setFilterStage(v); updateUrl({ stage: v }) }}
-                    itemClassName="h-7 rounded-full px-3 text-xs"
                 />
             </div>
 
             {/* VIEWS */}
             {viewMode === "table" ? (
                 <Card>
-                    <CardContent className="pt-6">
+                    <CardContent>
                         <Table>
                             <TableHeader>
                                 <TableRow>
@@ -284,10 +284,10 @@ export default function DealsClient({ initialDeals, total, page, pageSize }: Pro
                                     {colDeals.map((deal) => (
                                         <Card
                                             key={deal.id}
-                                            className="group cursor-pointer hover:border-primary/50 transition shadow-sm"
+                                            className="group cursor-pointer transition shadow-sm"
                                             onClick={() => router.push(`/crm/deals/${deal.id}`)}
                                         >
-                                            <CardContent className="p-3">
+                                            <CardContent>
                                                 <div className="flex justify-between items-start mb-1">
                                                     <p className="font-medium text-sm leading-tight line-clamp-2">{deal.title}</p>
                                                     <div onClick={(e) => e.stopPropagation()}>

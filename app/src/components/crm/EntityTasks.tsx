@@ -122,9 +122,9 @@ export default function EntityTasks({ entityId, entityType, initialTasks }: Prop
               ) : (
                   tasks.map((task) => (
                       <Card key={task.id} className="bg-card/50 hover:bg-card transition-colors shadow-none border-border/50">
-                          <CardContent className="p-4 flex items-center justify-between gap-4">
+                          <CardContent className="flex items-center justify-between gap-4">
                               <div className="flex items-center gap-3 min-w-0">
-                                  <div className={`h-2 w-2 rounded-full flex-shrink-0 ${task.status === "COMPLETED" ? "bg-emerald-500" : "bg-blue-500"}`} />
+                                  <div className={`h-2 w-2 rounded-full flex-shrink-0 ${task.status === "COMPLETED" ? "bg-success" : "bg-info"}`} />
                                   <div className="truncate">
                                       <p className={`text-sm font-medium truncate ${task.status === "COMPLETED" ? "line-through text-muted-foreground" : ""}`}>
                                           {task.title}

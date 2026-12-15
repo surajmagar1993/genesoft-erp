@@ -90,28 +90,28 @@ export default function PaymentsClient({ initialPayments }: Props) {
 
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 <Card className="bg-success-tint border-success/20">
-                    <CardContent className="pt-4 pb-3">
+                    <CardContent>
                         <div className="flex items-center gap-2">
                             <Banknote className="h-4 w-4 text-muted-foreground" />
-                            <p className="text-xs text-muted-foreground font-medium">Total inbound</p>
+                            <p className="text-sm text-muted-foreground font-medium">Total inbound</p>
                         </div>
                         <p className="text-2xl font-semibold mt-1 text-success">{formatMoney(totalInbound)}</p>
                     </CardContent>
                 </Card>
                 <Card className="bg-warning-tint border-warning/20">
-                    <CardContent className="pt-4 pb-3">
+                    <CardContent>
                         <div className="flex items-center gap-2">
                             <Banknote className="h-4 w-4 text-muted-foreground" />
-                            <p className="text-xs text-muted-foreground font-medium">Total outbound</p>
+                            <p className="text-sm text-muted-foreground font-medium">Total outbound</p>
                         </div>
                         <p className="text-2xl font-semibold mt-1 text-warning">{formatMoney(totalOutbound)}</p>
                     </CardContent>
                 </Card>
                 <Card>
-                    <CardContent className="pt-4 pb-3">
+                    <CardContent>
                         <div className="flex items-center gap-2">
                             <Calendar className="h-4 w-4 text-muted-foreground" />
-                            <p className="text-xs text-muted-foreground font-medium">Net Cash Flow (MoM)</p>
+                            <p className="text-sm text-muted-foreground font-medium">Net Cash Flow (MoM)</p>
                         </div>
                         <p className={`text-2xl font-semibold mt-1 ${thisMonthPayments >= 0 ? 'text-info' : 'text-destructive'}`}>
                             {formatMoney(thisMonthPayments)}
@@ -119,10 +119,10 @@ export default function PaymentsClient({ initialPayments }: Props) {
                     </CardContent>
                 </Card>
                 <Card>
-                    <CardContent className="pt-4 pb-3">
+                    <CardContent>
                         <div className="flex items-center gap-2">
                             <Receipt className="h-4 w-4 text-muted-foreground" />
-                            <p className="text-xs text-muted-foreground font-medium">Total transactions</p>
+                            <p className="text-sm text-muted-foreground font-medium">Total transactions</p>
                         </div>
                         <p className="text-2xl font-semibold mt-1">{payments.length}</p>
                     </CardContent>
@@ -131,7 +131,7 @@ export default function PaymentsClient({ initialPayments }: Props) {
 
             {/* Search & Ledger */}
             <Card>
-                <CardContent className="pt-6">
+                <CardContent>
                     <div className="flex gap-4 items-center justify-between mb-6">
                         <div className="relative max-w-sm w-full">
                             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />

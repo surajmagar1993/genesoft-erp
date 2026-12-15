@@ -130,7 +130,7 @@ export function DealForm({ initialData, mode }: DealFormProps) {
             </div>
 
             <Card>
-                <CardContent className="pt-6 space-y-6">
+                <CardContent className="space-y-6">
                     <div className="space-y-4">
                         <div className="space-y-2">
                             <Label htmlFor="deal-title">Deal title <span className="text-destructive" aria-hidden="true">*</span></Label>

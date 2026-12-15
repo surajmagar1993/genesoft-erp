@@ -22,11 +22,11 @@ import { PageHeader } from "@/components/ui/page-header"
 import { RequireRole } from "@/components/auth/role-context"
 
 const statusConfig: Record<LeadStatus, { label: string; color: string; icon: React.ElementType }> = {
-    NEW: { label: "New", color: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20", icon: Sparkles },
-    CONTACTED: { label: "Contacted", color: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20", icon: PhoneCall },
-    QUALIFIED: { label: "Qualified", color: "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20", icon: Target },
-    CONVERTED: { label: "Converted", color: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20", icon: CheckCircle2 },
-    LOST: { label: "Lost", color: "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20", icon: XCircle },
+    NEW: { label: "New", color: "bg-info-tint text-info border-info/20", icon: Sparkles },
+    CONTACTED: { label: "Contacted", color: "bg-warning-tint text-warning border-warning/20", icon: PhoneCall },
+    QUALIFIED: { label: "Qualified", color: "bg-info-tint text-info border-info/20", icon: Target },
+    CONVERTED: { label: "Converted", color: "bg-success-tint text-success border-success/20", icon: CheckCircle2 },
+    LOST: { label: "Lost", color: "bg-danger-tint text-danger border-danger/20", icon: XCircle },
 }
 
 interface Props {
@@ -76,7 +76,7 @@ export default function LeadsClient({ initialLeads, total, page, pageSize }: Pro
     }, [searchQuery])
 
     const scoreColor = (score: number) =>
-        score >= 80 ? "text-emerald-700 dark:text-emerald-400" : score >= 50 ? "text-amber-700 dark:text-amber-400" : "text-red-700 dark:text-red-400"
+        score >= 80 ? "text-success" : score >= 50 ? "text-warning" : "text-danger"
 
     const handleDelete = (id: string) => {
         setPendingId(id)
@@ -123,10 +123,10 @@ export default function LeadsClient({ initialLeads, total, page, pageSize }: Pro
                                 updateUrl({ status: newStatus })
                             }}
                         >
-                            <CardContent className="pt-4 pb-3">
+                            <CardContent>
                                 <div className="flex items-center gap-2">
                                     <Icon className="h-4 w-4 text-muted-foreground" />
-                                    <p className="text-xs text-muted-foreground font-medium">{cfg.label}</p>
+                                    <p className="text-sm text-muted-foreground font-medium">{cfg.label}</p>
                                 </div>
                                 <p className="text-2xl font-semibold mt-1">
                                     {isActive ? total : initialLeads.filter(l => l.status === key).length}
@@ -139,7 +139,7 @@ export default function LeadsClient({ initialLeads, total, page, pageSize }: Pro
 
             {/* Search */}
             <Card>
-                <CardContent className="pt-6">
+                <CardContent>
                     <div className="relative max-w-sm">
                         {isPending ? (
                             <Loader2 className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground animate-spin" />
@@ -214,7 +214,7 @@ export default function LeadsClient({ initialLeads, total, page, pageSize }: Pro
                                         <TableCell>
                                             <DropdownMenu>
                                                 <DropdownMenuTrigger asChild>
-                                                    <Button variant="ghost" size="icon" className="h-8 w-8" disabled={pendingId === lead.id} aria-label="More actions">
+                                                    <Button variant="ghost" size="icon-sm" disabled={pendingId === lead.id} aria-label="More actions">
                                                         {pendingId === lead.id
                                                             ? <Loader2 className="h-4 w-4 animate-spin" />
                                                             : <MoreHorizontal className="h-4 w-4" />}
@@ -233,7 +233,7 @@ export default function LeadsClient({ initialLeads, total, page, pageSize }: Pro
                                                         </DropdownMenuItem>
                                                     )}
                                                     <DropdownMenuSeparator />
-                                                    <RequireRole min="MANAGER"><DropdownMenuItem className="text-red-700 dark:text-red-400" onClick={() => handleDelete(lead.id)}>
+                                                    <RequireRole min="MANAGER"><DropdownMenuItem className="text-danger" onClick={() => handleDelete(lead.id)}>
                                                         <Trash2 className="mr-2 h-4 w-4" />Delete
                                                     </DropdownMenuItem></RequireRole>
                                                 </DropdownMenuContent>

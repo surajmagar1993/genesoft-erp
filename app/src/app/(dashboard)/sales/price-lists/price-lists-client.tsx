@@ -704,7 +704,7 @@ export default function PriceListsClient({
                                         {pl.itemCount} specific product override rule{pl.itemCount !== 1 ? "s" : ""}
                                     </CardDescription>
                                 </CardHeader>
-                                <CardContent className="space-y-2 pt-2">
+                                <CardContent className="space-y-2">
                                     {pl.items.length === 0 ? (
                                         <p className="text-xs text-muted-foreground py-4 text-center">
                                             No product-specific volume breaks. Uses {pl.defaultDiscount}% baseline discount.

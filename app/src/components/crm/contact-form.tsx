@@ -337,7 +337,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
 
                             {form.type === "COMPANY" ? (
                                 <div className="space-y-2">
-                                    <Label htmlFor="companyName">Company name <span className="text-red-700 dark:text-red-400">*</span></Label>
+                                    <Label htmlFor="companyName">Company name <span className="text-danger">*</span></Label>
                                     <Input
                                         id="companyName"
                                         value={form.companyName}
@@ -348,7 +348,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                             ) : (
                                 <div className="grid grid-cols-2 gap-4">
                                     <div className="space-y-2">
-                                        <Label htmlFor="firstName">First name <span className="text-red-700 dark:text-red-400">*</span></Label>
+                                        <Label htmlFor="firstName">First name <span className="text-danger">*</span></Label>
                                         <Input
                                             id="firstName"
                                             value={form.firstName}
@@ -556,7 +556,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                                     <div className="space-y-0.5">
                                         <div className="flex items-center gap-2">
                                             <Label htmlFor="isTaxExempt" className="text-base font-medium cursor-pointer">Tax exemption status</Label>
-                                            {form.isTaxExempt && <Badge variant="secondary" className="bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200">Exempt (0.00%)</Badge>}
+                                            {form.isTaxExempt && <Badge variant="secondary" className="bg-success-tint text-success border-success/30">Exempt (0.00%)</Badge>}
                                         </div>
                                         <p className="text-xs text-muted-foreground">
                                             {businessInIndia
@@ -572,7 +572,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                                 </div>
 
                                 {form.isTaxExempt && (
-                                    <div className="grid grid-cols-2 gap-4 p-4 bg-emerald-50/50 border border-emerald-200/60 rounded-lg">
+                                    <div className="grid grid-cols-2 gap-4 p-4 bg-success-tint border border-success/60 rounded-lg">
                                         <div className="space-y-2">
                                             <Label htmlFor="taxExemptionReason">Exemption category / reason</Label>
                                             <Select
@@ -602,7 +602,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                                                 placeholder={businessInIndia ? "Enter certificate, LUT or registration reference" : "Enter certificate or registration reference"}
                                             />
                                         </div>
-                                        <p className="col-span-2 text-xs text-emerald-800 dark:text-emerald-300">
+                                        <p className="col-span-2 text-xs text-success">
                                             ℹ Invoices created for this customer will automatically assess 0.00% tax and display a statutory exemption notice.
                                         </p>
                                     </div>

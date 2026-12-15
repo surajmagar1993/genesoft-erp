@@ -138,7 +138,7 @@ export default function PayableClient({ summary, creditors }: PayableClientProps
             <CardTitle>Aging analysis</CardTitle>
             <CardDescription>Accounts payable breakdown by age</CardDescription>
           </CardHeader>
-          <CardContent className="pt-6">
+          <CardContent>
             <div className="space-y-6">
               {agingBuckets.map((bucket) => (
                 <div key={bucket.label} className="space-y-2">

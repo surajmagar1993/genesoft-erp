@@ -22,11 +22,11 @@ import type { CommunicationLog } from "@/app/actions/crm/communications"
 import { errorMessage } from "@/lib/utils";
 
 const statusConfig: Record<LeadStatus, { label: string; color: string; icon: React.ElementType }> = {
-    NEW: { label: "New", color: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20", icon: Sparkles },
-    CONTACTED: { label: "Contacted", color: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20", icon: PhoneCall },
-    QUALIFIED: { label: "Qualified", color: "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20", icon: Target },
-    CONVERTED: { label: "Converted", color: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20", icon: CheckCircle2 },
-    LOST: { label: "Lost", color: "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20", icon: XCircle },
+    NEW: { label: "New", color: "bg-info-tint text-info border-info/20", icon: Sparkles },
+    CONTACTED: { label: "Contacted", color: "bg-warning-tint text-warning border-warning/20", icon: PhoneCall },
+    QUALIFIED: { label: "Qualified", color: "bg-info-tint text-info border-info/20", icon: Target },
+    CONVERTED: { label: "Converted", color: "bg-success-tint text-success border-success/20", icon: CheckCircle2 },
+    LOST: { label: "Lost", color: "bg-danger-tint text-danger border-danger/20", icon: XCircle },
 }
 
 interface Props {
@@ -115,7 +115,7 @@ export default function LeadDetailClient({ lead, initialTasks, initialLogs }: Pr
         {/* Left Column: Main Tabs */}
         <div className="lg:col-span-2 space-y-6">
           <Tabs defaultValue="overview" className="w-full">
-            <TabsList className="w-full max-w-[520px] bg-muted/50 border shadow-sm">
+            <TabsList className="self-start">
               <TabsTrigger value="overview" className="data-[state=active]:bg-background data-[state=active]:shadow-sm">Overview</TabsTrigger>
               <TabsTrigger value="notes" className="data-[state=active]:bg-background data-[state=active]:shadow-sm">Notes</TabsTrigger>
               <TabsTrigger value="tasks" className="data-[state=active]:bg-background data-[state=active]:shadow-sm">Tasks & activity</TabsTrigger>
@@ -127,7 +127,7 @@ export default function LeadDetailClient({ lead, initialTasks, initialLogs }: Pr
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base font-semibold">Lead details</CardTitle>
                 </CardHeader>
-                <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+                <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-5">
                     <div className="flex items-center gap-3">
                       <div className="p-2 bg-primary/5 rounded-lg border border-primary/10">
@@ -209,7 +209,7 @@ export default function LeadDetailClient({ lead, initialTasks, initialLogs }: Pr
                   <CardTitle className="text-base">Communication log</CardTitle>
                   <CardDescription>Track all calls, emails, meetings, and notes for this lead</CardDescription>
                 </CardHeader>
-                <CardContent className="pt-6">
+                <CardContent>
                    <EntityCommunications entityId={lead.id} entityType="lead" initialLogs={initialLogs} />
                 </CardContent>
               </Card>
@@ -221,7 +221,7 @@ export default function LeadDetailClient({ lead, initialTasks, initialLogs }: Pr
                   <CardTitle className="text-base">Pending activities</CardTitle>
                   <CardDescription>Track follow-ups and meetings for this lead</CardDescription>
                 </CardHeader>
-                <CardContent className="pt-6">
+                <CardContent>
                    <EntityTasks entityId={lead.id} entityType="lead" initialTasks={initialTasks} />
                 </CardContent>
               </Card>
@@ -252,7 +252,7 @@ export default function LeadDetailClient({ lead, initialTasks, initialLogs }: Pr
              </CardHeader>
              <CardContent>
                 <div className="flex flex-col items-center justify-center py-4 bg-background rounded-xl border border-primary/10 shadow-sm">
-                   <span className={`text-5xl font-semibold ${currentScore >= 70 ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}`}>
+                   <span className={`text-5xl font-semibold ${currentScore >= 70 ? 'text-success' : 'text-warning'}`}>
                      {currentScore}<span className="text-2xl">%</span>
                    </span>
                    <p className="text-xs text-muted-foreground font-semibold mt-2">Conversion probability</p>
@@ -282,14 +282,14 @@ export default function LeadDetailClient({ lead, initialTasks, initialLogs }: Pr
              <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-semibold">Recommended playbook</CardTitle>
              </CardHeader>
-             <CardContent className="space-y-4 pt-1">
+             <CardContent className="space-y-4">
                 <div className="space-y-2">
                    <div className="flex items-start gap-2">
-                      <div className="h-5 w-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs shrink-0 mt-0.5">1</div>
+                      <div className="h-5 w-5 rounded-full bg-success text-background flex items-center justify-center text-xs shrink-0 mt-0.5">1</div>
                       <p className="text-xs leading-relaxed">Schedule initial discovery call to identify core pain points.</p>
                    </div>
                    <div className="flex items-start gap-2">
-                      <div className="h-5 w-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs shrink-0 mt-0.5">2</div>
+                      <div className="h-5 w-5 rounded-full bg-muted text-muted-foreground flex items-center justify-center text-xs shrink-0 mt-0.5">2</div>
                       <p className="text-xs leading-relaxed text-muted-foreground">Send professional proposal with &quot;Retail Business&quot; case study.</p>
                    </div>
                 </div>
