@@ -341,7 +341,7 @@ export default function PriceListsClient({
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Active rate cards
                         </CardTitle>
-                        <div className="p-2 rounded-lg">
+                        <div className="shrink-0 text-muted-foreground">
                             <Tag className="h-4 w-4" />
                         </div>
                     </CardHeader>
@@ -361,7 +361,7 @@ export default function PriceListsClient({
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Product price rules
                         </CardTitle>
-                        <div className="p-2 rounded-lg">
+                        <div className="shrink-0 text-muted-foreground">
                             <Layers className="h-4 w-4" />
                         </div>
                     </CardHeader>
@@ -381,7 +381,7 @@ export default function PriceListsClient({
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Avg tier discount
                         </CardTitle>
-                        <div className="p-2 rounded-lg text-muted-foreground">
+                        <div className="shrink-0 text-muted-foreground">
                             <TrendingDown className="h-4 w-4" />
                         </div>
                     </CardHeader>
@@ -401,7 +401,7 @@ export default function PriceListsClient({
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Assigned accounts
                         </CardTitle>
-                        <div className="p-2 rounded-lg text-muted-foreground">
+                        <div className="shrink-0 text-muted-foreground">
                             <Users className="h-4 w-4" />
                         </div>
                     </CardHeader>

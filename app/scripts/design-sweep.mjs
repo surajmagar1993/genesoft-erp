@@ -78,7 +78,7 @@ function sweepText(src) {
     const drop = []
     if (name === "Button") {
       if (size === "icon" && has("h-9") && has("w-9")) drop.push("h-9", "w-9")
-      else if (size === "icon" && has("h-8") && has("w-8")) { next = "icon-sm"; drop.push("h-8", "w-8") }
+      else if (size === "icon" && ((has("h-8") && has("w-8")) || (has("h-7") && has("w-7")))) { next = "icon-sm"; drop.push("h-8", "w-8", "h-7", "w-7") }
       else if (size === "sm" && (has("h-8") || has("h-7"))) drop.push("h-8", "h-7", "text-xs")
       else if (size === "sm" && has("h-9")) { next = "default"; drop.push("h-9", "text-xs") }
       else if (size === "default" && has("h-9")) drop.push("h-9")
@@ -110,6 +110,10 @@ function sweepText(src) {
     changed++
     return `${card}${gap}<CardContent${kept.length ? ` className="${kept.join(" ")}"` : ""}`
   })
+  // card titles are never below 14px (stat card titles: text-sm font-medium)
+  s = s.replace(/<CardTitle className="([^"]*)"/g, (m, cls) => /(?<![\w-])text-xs(?![\w-])/.test(cls) ? (changed++, `<CardTitle className="${cls.replace(/(?<![\w-])text-xs(?![\w-])/, "text-sm")}"`) : m)
+  // money icons follow the business currency: no dollar sign
+  s = s.replace(/<DollarSign\b/g, () => (changed++, "<Banknote")).replace(/^(\s*)DollarSign,$/m, "$1Banknote,").replace(/\bDollarSign\b(?=[^\n]*from "lucide-react")/, "Banknote")
   // drop removed classes with the space before them (or after, at the start of a string)
   s = s.replace(/([ \t]*)\u0000([ \t]*)/g, (m, a, b) => (a && b ? " " : ""))
   // a solid status fill takes text-background (white in light mode, dark in dark mode), never text-white
@@ -118,6 +122,26 @@ function sweepText(src) {
   s = s.replace(/(?<![\w-])hover:bg-(success|warning|danger|info)(?![\w/-])/g, (m, t) => `hover:bg-${t}/90`)
   // coloured icon tiles (banned): the icon stays, quiet; cards don't light up on hover
   s = s.replace(/(["'`])(p-[1-3](?:\.5)? rounded-(?:lg|md|xl|full)) bg-(?:success|warning|danger|info|primary)(?:-tint|\/\d+) text-(?:success|warning|danger|info|primary)(?: border border-(?:success|warning|danger|info|primary)\/\d+)?\1/g, (m, q, keep) => (changed++, `${q}${keep} text-muted-foreground${q}`))
+  // same for tiles written in another order (h-8 w-8 / size-8 / p-2 … rounded … bg-tint … text-colour)
+  s = s.replace(/(["'`])([^"'`\n]*)\1/g, (m, q, body) => {
+    const c = body.split(/\s+/)
+    const tile = c.some(x => /^(size-\d+|p-[1-3](\.5)?)$/.test(x) || (/^h-(6|7|8|9|10|11|12)$/.test(x) && c.includes(x.replace("h-", "w-"))))
+    const round = c.some(x => /^rounded-(md|lg|xl|full)$/.test(x))
+    const bg = c.findIndex(x => /^bg-(success|warning|danger|info|primary)(-tint|\/\d+)$/.test(x))
+    const tx = c.findIndex(x => /^text-(success|warning|danger|info|primary)$/.test(x))
+    if (!tile || !round || bg < 0 || tx < 0 || c.some(x => /^(px-|text-(xs|sm))/.test(x))) return m
+    changed++
+    return q + c.filter((x, i) => i !== bg && i !== tx && !/^border-(success|warning|danger|info|primary)\//.test(x)).concat("text-muted-foreground").join(" ").replace(/\s+(?=text-muted-foreground$)/, " ") + q
+  })
+  // an emptied tile (no fill left) is just a box around a 16px icon: keep the icon's colour, lose the box
+  s = s.replace(/(["'`])([^"'`\n]*)\1/g, (m, q, body) => {
+    const c = body.split(/\s+/).filter(Boolean)
+    const box = x => /^(size-\d+|[hw]-(6|7|8|9|10|11|12)|p-[1-3](\.5)?|rounded-(md|lg|xl|full)|flex|items-center|justify-center|shrink-0)$/.test(x)
+    if (!c.includes("text-muted-foreground") || !c.some(x => /^rounded-/.test(x)) || !c.some(x => /^(size-|h-|p-)/.test(x))) return m
+    if (!c.every(x => box(x) || x === "text-muted-foreground")) return m
+    changed++
+    return q + "shrink-0 text-muted-foreground" + q
+  })
   s = s.replace(/[ \t]hover:border-(?:success|warning|danger|info|primary)\/\d+(?![\w/-])/g, () => (changed++, ""))
   // tidy class strings: doubled spaces left by removals, duplicate classes
   s = s.replace(/(className=|cn\(|clsx\()?(["'`])([^"'`\n]*)\2/g, (m, pre, q, body) => {
@@ -161,11 +185,14 @@ if (process.argv.includes("--check")) {
   eq(b('<Input\n    value={x}\n    onChange={(e) => f(e)}\n    className="h-9 text-xs font-mono"\n/>'), '<Input\n    value={x}\n    onChange={(e) => f(e)}\n    className="font-mono"\n/>')
   eq(b('<SelectTrigger className="h-7 text-xs">'), '<SelectTrigger size="sm">')
   eq(b('<Input className="h-7 text-xs" />'), '<Input className="h-8" />')
-  eq(t("p-2 rounded-lg bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400"), '<div className="p-2 rounded-lg text-muted-foreground">')
-  eq(t("p-2 rounded-lg bg-primary/10 text-primary border border-primary/20"), '<div className="p-2 rounded-lg text-muted-foreground">')
+  eq(t("p-2 rounded-lg bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400"), '<div className="shrink-0 text-muted-foreground">')
+  eq(t("p-2 rounded-lg bg-primary/10 text-primary border border-primary/20"), '<div className="shrink-0 text-muted-foreground">')
   eq(b('<Card key={i} className="shadow-sm">\n  <CardContent className="p-4">'), '<Card key={i} className="shadow-sm">\n  <CardContent>')
   eq(b('<Card className="p-0">\n  <CardContent className="p-4">'), '<Card className="p-0">\n  <CardContent className="p-4">')
   eq(b('<Card>\n  <CardContent className="p-4 space-y-2">'), '<Card>\n  <CardContent className="space-y-2">')
+  eq(b('<CardTitle className="text-xs font-medium text-muted-foreground">'), '<CardTitle className="text-sm font-medium text-muted-foreground">')
+  eq(t("h-8 w-8 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600"), '<div className="shrink-0 text-muted-foreground">')
+  eq(t("rounded-full px-2 py-0.5 bg-emerald-50 text-emerald-700 text-xs"), '<div className="rounded-full px-2 py-0.5 bg-success-tint text-success text-xs">')
   eq(t("from-indigo-500 to-blue-600"), '<div className="from-indigo-500 to-blue-600">')
   console.log("check ok"); process.exit(0)
 }

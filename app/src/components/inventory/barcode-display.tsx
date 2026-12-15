@@ -119,7 +119,7 @@ export function BarcodeDisplay({
   return (
     <div className={`inline-flex flex-col items-center gap-1 group ${className}`}>
       <div
-        className="cursor-pointer transition-transform hover:scale-[1.02] flex items-center justify-center overflow-hidden rounded bg-white p-1 text-slate-900 shadow-sm border border-slate-200 dark:border-slate-800"
+        className="cursor-pointer flex items-center justify-center overflow-hidden rounded light bg-card p-1 text-foreground shadow-sm border border-border"
         onClick={() => setIsZoomOpen(true)}
         title="Click to view full barcode"
       >
@@ -139,7 +139,7 @@ export function BarcodeDisplay({
             onClick={handleCopy}
             title="Copy barcode value"
           >
-            {copied ? <Check className="h-3 w-3 text-emerald-700 dark:text-emerald-400" /> : <Copy className="h-3 w-3" />}
+            {copied ? <Check className="h-3 w-3 text-success" /> : <Copy className="h-3 w-3" />}
           </Button>
           <Button
             type="button"
@@ -166,15 +166,15 @@ export function BarcodeDisplay({
 
       {/* Enlarged Dialog Modal */}
       <Dialog open={isZoomOpen} onOpenChange={setIsZoomOpen}>
-        <DialogContent className="max-w-md bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+        <DialogContent className="max-w-md bg-card border-border">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-slate-900 dark:text-slate-100">
-              {type === "QR" ? <QrIcon className="h-5 w-5 text-indigo-700 dark:text-indigo-400" /> : <BarcodeIcon className="h-5 w-5 text-indigo-700 dark:text-indigo-400" />}
+            <DialogTitle className="flex items-center gap-2 text-foreground">
+              {type === "QR" ? <QrIcon className="h-5 w-5 text-info" /> : <BarcodeIcon className="h-5 w-5 text-info" />}
               <span>{type === "QR" ? "QR Code" : "Code-128 Barcode"}</span>
             </DialogTitle>
           </DialogHeader>
 
-          <div className="flex flex-col items-center justify-center p-6 bg-white dark:bg-slate-950 rounded-xl border border-slate-100 dark:border-slate-800 my-2">
+          <div className="flex flex-col items-center justify-center p-6 bg-card rounded-xl border border-border my-2">
             <div
               dangerouslySetInnerHTML={{
                 __html:
@@ -191,19 +191,19 @@ export function BarcodeDisplay({
               className="flex items-center justify-center p-2"
             />
             {altText && (
-              <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 mt-3 text-center">
+              <p className="text-sm font-semibold text-foreground mt-3 text-center">
                 {altText}
               </p>
             )}
-            <p className="text-xs font-mono text-slate-500 mt-1">{cleanValue}</p>
+            <p className="text-xs font-mono text-muted-foreground mt-1">{cleanValue}</p>
           </div>
 
           <div className="flex items-center justify-between pt-2">
             <Button variant="outline" size="sm" onClick={handleCopy} className="gap-1.5">
-              {copied ? <Check className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}
               {copied ? "Copied" : "Copy Code"}
             </Button>
-            <Button variant="default" size="sm" onClick={handleDownloadSvg} className="gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white">
+            <Button variant="default" size="sm" onClick={handleDownloadSvg} className="gap-1.5 bg-info hover:bg-info/90 text-background">
               <Download className="h-3.5 w-3.5" />
               Download SVG
             </Button>

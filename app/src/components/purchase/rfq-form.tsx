@@ -112,7 +112,7 @@ export function RfqForm({ data }: { data: RfqOverviewData }) {
                             <div key={l.key} className="space-y-3 rounded-lg border p-3">
                                 <div className="flex items-center justify-between">
                                     <span className="text-xs font-semibold text-muted-foreground">Item {i + 1}</span>
-                                    <Button type="button" variant="ghost" size="icon" className="h-7 w-7" disabled={lines.length <= 1} aria-label={`Remove item ${i + 1}`} onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))}>
+                                    <Button type="button" variant="ghost" size="icon-sm" disabled={lines.length <= 1} aria-label={`Remove item ${i + 1}`} onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))}>
                                         <Trash2 className="h-4 w-4" />
                                     </Button>
                                 </div>

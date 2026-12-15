@@ -7,7 +7,7 @@ import {
     ShoppingCart,
     Truck,
     Building2,
-    DollarSign,
+    Banknote,
     CheckCircle2,
     AlertCircle,
     Plus,
@@ -324,7 +324,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
         switch (status) {
             case "DRAFT":
                 return (
-                    <Badge variant="outline" className="border-gray-500/40 text-gray-600 dark:text-gray-400">
+                    <Badge variant="outline" className="border-border text-muted-foreground">
                         Draft
                     </Badge>
                 )
@@ -336,7 +336,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                 )
             case "APPROVED":
                 return (
-                    <Badge variant="outline" className="border-amber-500/40 bg-amber-50/50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400">
+                    <Badge variant="outline" className="border-warning/40 bg-warning-tint text-warning ">
                         Approved
                     </Badge>
                 )
@@ -348,13 +348,13 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                 )
             case "RECEIVED":
                 return (
-                    <Badge variant="outline" className="border-emerald-500/40 bg-emerald-50/50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
+                    <Badge variant="outline" className="border-success/40 bg-success-tint text-success ">
                         Received
                     </Badge>
                 )
             case "CANCELLED":
                 return (
-                    <Badge variant="outline" className="border-red-500/40 bg-red-50/50 text-red-700 dark:bg-red-950/40 dark:text-red-400">
+                    <Badge variant="outline" className="border-danger/40 bg-danger-tint text-danger ">
                         Cancelled
                     </Badge>
                 )
@@ -369,7 +369,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div>
                     <div className="flex items-center gap-2">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                        <div className="shrink-0 text-muted-foreground">
                             <Truck className="h-5 w-5" />
                         </div>
                         <div>
@@ -428,8 +428,8 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Procurement spend
                         </CardTitle>
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
-                            <DollarSign className="h-4 w-4" />
+                        <div className="shrink-0 text-muted-foreground">
+                            <Banknote className="h-4 w-4" />
                         </div>
                     </CardHeader>
                     <CardContent>
@@ -464,7 +464,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Pending receipts
                         </CardTitle>
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400">
+                        <div className="shrink-0 text-muted-foreground">
                             <Boxes className="h-4 w-4" />
                         </div>
                     </CardHeader>
@@ -515,7 +515,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                             <Boxes className="h-4 w-4" />
                             <span>Pending receipts</span>
                             {pendingReceiptOrders.length > 0 && (
-                                <Badge variant="secondary" className="ml-1 px-1.5 py-0 text-xs bg-amber-500/20 text-amber-700 dark:text-amber-400">
+                                <Badge variant="secondary" className="ml-1 px-1.5 py-0 text-xs bg-warning-tint text-warning">
                                     {pendingReceiptOrders.length}
                                 </Badge>
                             )}
@@ -673,8 +673,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                                             <div className="flex items-center justify-end gap-1">
                                                                 <Button
                                                                     variant="ghost"
-                                                                    size="icon"
-                                                                    className="h-8 w-8"
+ size="icon-sm"
                                                                     onClick={() => handleOpenViewDetails(order)}
                                                                     title="View PO details"
                                                                 >
@@ -687,7 +686,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                                                         <Button
                                                                             variant="outline"
                                                                             size="sm"
-                                                                            className="h-8 px-2"
+                                                                            className="px-2"
                                                                             disabled={isActionPending}
                                                                         >
                                                                             {isActionPending ? (
@@ -753,7 +752,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                                                                     onClick={() =>
                                                                                         handleStatusTransition(order.id, "CANCELLED")
                                                                                     }
-                                                                                    className="text-red-700 dark:text-red-400"
+                                                                                    className="text-danger"
                                                                                 >
                                                                                     <Ban className="mr-2 h-4 w-4" />
                                                                                     <span>Cancel order</span>
@@ -794,7 +793,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                         <CardContent>
                             {pendingReceiptOrders.length === 0 ? (
                                 <div className="flex flex-col items-center justify-center py-12 text-center">
-                                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 mb-4">
+                                    <div className="flex h-12 w-12 items-center justify-center rounded-full mb-4 text-muted-foreground">
                                         <CheckCircle2 className="h-6 w-6" />
                                     </div>
                                     <h3 className="text-lg font-medium">All orders received</h3>
@@ -814,7 +813,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                         return (
                                             <div
                                                 key={order.id}
-                                                className="rounded-lg border p-4 transition-colors hover:border-primary/40"
+                                                className="rounded-lg border p-4 transition-colors"
                                             >
                                                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                                                     <div className="space-y-1">
@@ -891,8 +890,8 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                                                 <span
                                                                     className={
                                                                         remaining === 0
-                                                                            ? "text-emerald-700 dark:text-emerald-400 font-medium"
-                                                                            : "text-amber-700 dark:text-amber-400 font-medium"
+                                                                            ? "text-success font-medium"
+                                                                            : "text-warning font-medium"
                                                                     }
                                                                 >
                                                                     {item.receivedQty} / {item.quantity} rcvd
@@ -1024,7 +1023,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                                         <span
                                                             className={
                                                                 vendor.balance > 0
-                                                                    ? "text-red-700 dark:text-red-400"
+                                                                    ? "text-danger"
                                                                     : "text-muted-foreground"
                                                             }
                                                         >
@@ -1081,7 +1080,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                         value={receiveWarehouseId}
                                         onValueChange={setReceiveWarehouseId}
                                     >
-                                        <SelectTrigger aria-label="Select warehouse" className="h-8 mt-1 text-xs">
+                                        <SelectTrigger size="sm" aria-label="Select warehouse" className="mt-1">
                                             <SelectValue placeholder="Select warehouse" />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -1122,7 +1121,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                                         min="0"
                                                         max={remaining}
                                                         step="any"
-                                                        className="w-24 h-8 text-xs text-right font-medium"
+                                                        className="w-24 h-8 text-right font-medium"
                                                         value={receiveQuantities[item.id] || "0"}
                                                         onChange={(e) =>
                                                             setReceiveQuantities((prev) => ({
@@ -1230,7 +1229,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                 />
                             </div>
 
-                            <div className="rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300 flex items-start gap-2">
+                            <div className="rounded-md border border-warning/30 bg-warning-tint p-3 text-xs text-warning flex items-start gap-2">
                                 <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                                 <span>
                                     Converting to a Bill will register this transaction under Accounts Payable (Finance module) and increment the outstanding balance for this vendor.
@@ -1381,9 +1380,9 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                                                         <span
                                                             className={
                                                                 item.receivedQty >= item.quantity
-                                                                    ? "text-emerald-700 dark:text-emerald-400 font-semibold"
+                                                                    ? "text-success font-semibold"
                                                                     : item.receivedQty > 0
-                                                                    ? "text-amber-700 dark:text-amber-400 font-semibold"
+                                                                    ? "text-warning font-semibold"
                                                                     : "text-muted-foreground"
                                                             }
                                                         >

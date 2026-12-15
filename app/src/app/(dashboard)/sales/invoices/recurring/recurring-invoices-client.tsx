@@ -222,7 +222,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-border/40 pb-5">
                 <div>
                     <div className="flex items-center gap-2.5">
-                        <div className="p-2 rounded-lg text-muted-foreground">
+                        <div className="shrink-0 text-muted-foreground">
                             <Repeat className="h-6 w-6" />
                         </div>
                         <div>
@@ -285,7 +285,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Monthly Run Rate (MRR)
                         </CardTitle>
-                        <div className="p-2 rounded-lg text-muted-foreground">
+                        <div className="shrink-0 text-muted-foreground">
                             <Banknote className="h-4 w-4" />
                         </div>
                     </CardHeader>
@@ -325,7 +325,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Invoices generated
                         </CardTitle>
-                        <div className="p-2 rounded-lg text-muted-foreground">
+                        <div className="shrink-0 text-muted-foreground">
                             <Receipt className="h-4 w-4" />
                         </div>
                     </CardHeader>

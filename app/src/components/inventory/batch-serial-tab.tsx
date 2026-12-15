@@ -475,13 +475,13 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
         <div className="space-y-6">
             {/* Top Telemetry KPI Ribbon */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <Card className="border-l-4 border-l-blue-500 shadow-sm bg-gradient-to-br from-card to-blue-50/20 dark:to-blue-950/20">
+                <Card className="border-l-4 border-l-info/60 shadow-sm bg-gradient-to-br from-card to-blue-50/20">
                     <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
                         <CardTitle className="text-sm font-medium text-muted-foreground">Active Lots</CardTitle>
-                        <Layers className="h-4 w-4 text-blue-700 dark:text-blue-400" />
+                        <Layers className="h-4 w-4 text-info" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-foreground">
+                        <div className="text-2xl font-semibold text-foreground">
                             {data.telemetry.activeBatches}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1.5">
@@ -490,13 +490,13 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                     </CardContent>
                 </Card>
 
-                <Card className="border-l-4 border-l-amber-500 shadow-sm bg-gradient-to-br from-card to-amber-50/20 dark:to-amber-950/20">
+                <Card className="border-l-4 border-l-warning/60 shadow-sm bg-gradient-to-br from-card to-amber-50/20">
                     <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
                         <CardTitle className="text-sm font-medium text-muted-foreground">Expiring Soon (&le;30d)</CardTitle>
-                        <Clock className="h-4 w-4 text-amber-700 dark:text-amber-400" />
+                        <Clock className="h-4 w-4 text-warning" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-amber-700 dark:text-amber-400">
+                        <div className="text-2xl font-semibold text-warning">
                             {data.telemetry.expiringSoonBatches}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -505,13 +505,13 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                     </CardContent>
                 </Card>
 
-                <Card className="border-l-4 border-l-rose-500 shadow-sm bg-gradient-to-br from-card to-rose-50/20 dark:to-rose-950/20">
+                <Card className="border-l-4 border-l-danger/60 shadow-sm bg-gradient-to-br from-card to-rose-50/20">
                     <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
                         <CardTitle className="text-sm font-medium text-muted-foreground">Expired / Recalled</CardTitle>
-                        <ShieldAlert className="h-4 w-4 text-rose-700 dark:text-rose-400" />
+                        <ShieldAlert className="h-4 w-4 text-danger" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-rose-700 dark:text-rose-400 flex items-center gap-2">
+                        <div className="text-2xl font-semibold text-danger flex items-center gap-2">
                             <span>{data.telemetry.expiredBatches}</span>
                             {data.telemetry.recalledBatches > 0 && (
                                 <Badge variant="destructive" className="text-xs font-normal px-1.5 py-0">
@@ -525,19 +525,19 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                     </CardContent>
                 </Card>
 
-                <Card className="border-l-4 border-l-purple-500 shadow-sm bg-gradient-to-br from-card to-purple-50/20 dark:to-purple-950/20">
+                <Card className="border-l-4 border-l-info/60 shadow-sm bg-gradient-to-br from-card to-purple-50/20">
                     <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
                         <CardTitle className="text-sm font-medium text-muted-foreground">Serialized Units</CardTitle>
-                        <QrIcon className="h-4 w-4 text-purple-700 dark:text-purple-400" />
+                        <QrIcon className="h-4 w-4 text-info" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-foreground">
+                        <div className="text-2xl font-semibold text-foreground">
                             {data.telemetry.totalSerials}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1 flex items-center gap-2">
-                            <span className="text-emerald-700 dark:text-emerald-400 font-medium">{data.telemetry.availableSerials} available</span>
+                            <span className="text-success font-medium">{data.telemetry.availableSerials} available</span>
                             <span>&bull;</span>
-                            <span className="text-indigo-700 dark:text-indigo-400 font-medium">{data.telemetry.soldSerials} sold</span>
+                            <span className="text-info font-medium">{data.telemetry.soldSerials} sold</span>
                         </p>
                     </CardContent>
                 </Card>
@@ -562,7 +562,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                             </Badge>
                         </TabsTrigger>
                         <TabsTrigger value="watchdog" className="gap-2 text-xs sm:text-sm">
-                            <AlertTriangle className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" />
+                            <AlertTriangle className="h-3.5 w-3.5 text-warning" />
                             Watchdog
                             {(expiredBatchesList.length > 0 || criticalExpiringList.length > 0 || recalledBatchesList.length > 0) && (
                                 <Badge variant="destructive" className="ml-1 text-xs px-1 py-0">
@@ -571,7 +571,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                             )}
                         </TabsTrigger>
                         <TabsTrigger value="traceability" className="gap-2 text-xs sm:text-sm">
-                            <SearchCheck className="h-3.5 w-3.5 text-indigo-700 dark:text-indigo-400" />
+                            <SearchCheck className="h-3.5 w-3.5 text-info" />
                             Traceability
                         </TabsTrigger>
                     </TabsList>
@@ -584,7 +584,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                         onClick={() => setIsCreateBatchOpen(true)}
                         className="gap-1.5 border-dashed"
                     >
-                        <Plus className="h-4 w-4 text-blue-700 dark:text-blue-400" />
+                        <Plus className="h-4 w-4 text-info" />
                         New Lot
                     </Button>
                     <Button
@@ -593,7 +593,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                         onClick={() => setIsCreateSerialsOpen(true)}
                         className="gap-1.5 border-dashed"
                     >
-                        <BarcodeIcon className="h-4 w-4 text-purple-700 dark:text-purple-400" />
+                        <BarcodeIcon className="h-4 w-4 text-info" />
                         Register Serials
                     </Button>
                     <Button
@@ -604,7 +604,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                             onRefresh?.()
                         }}
                         disabled={isPending}
-                        className="h-8 w-8 p-0"
+                        className="w-8 p-0"
                         title="Refresh roster"
                     >
                         <RefreshCw className={`h-4 w-4 ${isPending ? "animate-spin" : ""}`} />
@@ -626,12 +626,12 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                     placeholder="Search Lot #, SKU, or Product..."
                                     value={batchSearch}
                                     onChange={(e) => setBatchSearch(e.target.value)}
-                                    className="pl-8 h-9 text-xs sm:text-sm"
+                                    className="pl-8 sm:text-sm"
                                 />
                             </div>
 
                             <Select value={batchStatusFilter} onValueChange={setBatchStatusFilter}>
-                                <SelectTrigger aria-label="Filter by status" className="w-full sm:w-44 h-9 text-xs">
+                                <SelectTrigger aria-label="Filter by status" className="w-full sm:w-44">
                                     <SelectValue placeholder="All Statuses" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -645,7 +645,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                             </Select>
 
                             <Select value={batchWarehouseFilter} onValueChange={setBatchWarehouseFilter}>
-                                <SelectTrigger aria-label="Filter by facility" className="w-full sm:w-44 h-9 text-xs">
+                                <SelectTrigger aria-label="Filter by facility" className="w-full sm:w-44">
                                     <SelectValue placeholder="All Facilities" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -661,10 +661,10 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
 
                         <div className="flex items-center gap-2 self-end sm:self-auto">
                             <Button
-                                size="sm"
+
                                 variant="outline"
                                 onClick={exportBatchesCsv}
-                                className="gap-1.5 h-9 text-xs"
+                                className="gap-1.5"
                             >
                                 <Download className="h-3.5 w-3.5" />
                                 Export CSV
@@ -712,7 +712,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                                                 title="Copy Batch Number"
                                                             >
                                                                 {copiedId === b.id ? (
-                                                                    <Check className="h-3 w-3 text-emerald-700 dark:text-emerald-400" />
+                                                                    <Check className="h-3 w-3 text-success" />
                                                                 ) : (
                                                                     <Copy className="h-3 w-3" />
                                                                 )}
@@ -767,9 +767,9 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                                                     <span
                                                                         className={`text-xs font-medium ${
                                                                             isExpired
-                                                                                ? "text-rose-700 dark:text-rose-400"
+                                                                                ? "text-danger"
                                                                                 : isExpiringSoon
-                                                                                ? "text-amber-700 dark:text-amber-400"
+                                                                                ? "text-warning"
                                                                                 : "text-muted-foreground"
                                                                         }`}
                                                                     >
@@ -790,8 +790,8 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                                                 variant="outline"
                                                                 className={`text-xs px-2 py-0.5 border ${
                                                                     isExpiringSoon
-                                                                        ? "border-amber-500 bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
-                                                                        : "border-emerald-500 bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+                                                                        ? "border-warning/60 bg-warning-tint text-warning "
+                                                                        : "border-success/60 bg-success-tint text-success "
                                                                 }`}
                                                             >
                                                                 {isExpiringSoon ? "Expiring Soon" : "Active"}
@@ -803,7 +803,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                                             </Badge>
                                                         )}
                                                         {b.status === "RECALLED" && (
-                                                            <Badge variant="destructive" className="text-xs px-2 py-0.5 bg-rose-700 animate-pulse">
+                                                            <Badge variant="destructive" className="text-xs px-2 py-0.5 bg-danger animate-pulse">
                                                                 Recalled
                                                             </Badge>
                                                         )}
@@ -836,7 +836,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                                             <Button
                                                                 size="sm"
                                                                 variant="ghost"
-                                                                className="h-8 px-2 text-xs"
+                                                                className="px-2"
                                                                 onClick={() => {
                                                                     setAdjustBatchTarget(b)
                                                                     setAdjustQty(0)
@@ -851,7 +851,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                                                 <RequireRole min="MANAGER"><Button
                                                                     size="sm"
                                                                     variant="ghost"
-                                                                    className="h-8 px-2 text-xs text-rose-700 dark:text-rose-400 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950"
+                                                                    className="px-2 text-danger hover:text-danger hover:bg-danger-tint"
                                                                     onClick={() => {
                                                                         setRecallBatchTarget(b)
                                                                         setRecallReason("")
@@ -865,7 +865,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                                             <Button
                                                                 size="sm"
                                                                 variant="ghost"
-                                                                className="h-8 px-2 text-xs text-indigo-700 dark:text-indigo-400 hover:text-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-950"
+                                                                className="px-2 text-info hover:text-info hover:bg-info-tint"
                                                                 onClick={() => {
                                                                     setTraceQuery(b.batchNumber)
                                                                     setSubTab("traceability")
@@ -902,12 +902,12 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                     placeholder="Search Serial #, SKU, or Batch..."
                                     value={serialSearch}
                                     onChange={(e) => setSerialSearch(e.target.value)}
-                                    className="pl-8 h-9 text-xs sm:text-sm"
+                                    className="pl-8 sm:text-sm"
                                 />
                             </div>
 
                             <Select value={serialStatusFilter} onValueChange={setSerialStatusFilter}>
-                                <SelectTrigger aria-label="Filter by status" className="w-full sm:w-44 h-9 text-xs">
+                                <SelectTrigger aria-label="Filter by status" className="w-full sm:w-44">
                                     <SelectValue placeholder="All Statuses" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -922,7 +922,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                             </Select>
 
                             <Select value={serialProductFilter} onValueChange={setSerialProductFilter}>
-                                <SelectTrigger aria-label="Filter by product" className="w-full sm:w-48 h-9 text-xs">
+                                <SelectTrigger aria-label="Filter by product" className="w-full sm:w-48">
                                     <SelectValue placeholder="All Products" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -938,10 +938,10 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
 
                         <div className="flex items-center gap-2 self-end sm:self-auto">
                             <Button
-                                size="sm"
+
                                 variant="outline"
                                 onClick={exportSerialsCsv}
-                                className="gap-1.5 h-9 text-xs"
+                                className="gap-1.5"
                             >
                                 <Download className="h-3.5 w-3.5" />
                                 Export CSV
@@ -985,7 +985,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                                                 title="Copy Serial Number"
                                                             >
                                                                 {copiedId === s.id ? (
-                                                                    <Check className="h-3 w-3 text-emerald-700 dark:text-emerald-400" />
+                                                                    <Check className="h-3 w-3 text-success" />
                                                                 ) : (
                                                                     <Copy className="h-3 w-3" />
                                                                 )}
@@ -993,7 +993,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                                         </div>
                                                         <button
                                                             onClick={() => setLabelPreviewSerial(s)}
-                                                            className="text-xs text-indigo-700 dark:text-indigo-400 hover:underline flex items-center gap-1 mt-0.5"
+                                                            className="text-xs text-info hover:underline flex items-center gap-1 mt-0.5"
                                                         >
                                                             <BarcodeIcon className="h-3 w-3" />
                                                             View Label
@@ -1037,27 +1037,27 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                                             value={s.status}
                                                             onValueChange={(val: SerialStatus) => handleSerialStatusChange(s.id, val)}
                                                         >
-                                                            <SelectTrigger className="h-7 text-xs w-32">
+                                                            <SelectTrigger size="sm" className="w-32">
                                                                 <SelectValue />
                                                             </SelectTrigger>
                                                             <SelectContent>
                                                                 <SelectItem value="AVAILABLE">
-                                                                    <span className="text-emerald-700 dark:text-emerald-400 font-medium">● Available</span>
+                                                                    <span className="text-success font-medium">● Available</span>
                                                                 </SelectItem>
                                                                 <SelectItem value="ALLOCATED">
-                                                                    <span className="text-blue-700 dark:text-blue-400 font-medium">● Allocated</span>
+                                                                    <span className="text-info font-medium">● Allocated</span>
                                                                 </SelectItem>
                                                                 <SelectItem value="SOLD">
-                                                                    <span className="text-purple-700 dark:text-purple-400 font-medium">● Sold</span>
+                                                                    <span className="text-info font-medium">● Sold</span>
                                                                 </SelectItem>
                                                                 <SelectItem value="DEFECTIVE">
-                                                                    <span className="text-rose-700 dark:text-rose-400 font-medium">● Defective</span>
+                                                                    <span className="text-danger font-medium">● Defective</span>
                                                                 </SelectItem>
                                                                 <SelectItem value="MAINTENANCE">
-                                                                    <span className="text-amber-700 dark:text-amber-400 font-medium">● Maintenance</span>
+                                                                    <span className="text-warning font-medium">● Maintenance</span>
                                                                 </SelectItem>
                                                                 <SelectItem value="RETURNED">
-                                                                    <span className="text-slate-600 dark:text-slate-400 font-medium">● Returned</span>
+                                                                    <span className="text-muted-foreground font-medium">● Returned</span>
                                                                 </SelectItem>
                                                             </SelectContent>
                                                         </Select>
@@ -1085,7 +1085,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                                         <Button
                                                             size="sm"
                                                             variant="ghost"
-                                                            className="h-8 px-2 text-xs text-indigo-700 dark:text-indigo-400 hover:text-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-950"
+                                                            className="px-2 text-info hover:text-info hover:bg-info-tint"
                                                             onClick={() => {
                                                                 setTraceQuery(s.serialNumber)
                                                                 setSubTab("traceability")
@@ -1115,19 +1115,19 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                 <div className="space-y-6">
                     {/* Critical Alert Banner if Recalls Exist */}
                     {recalledBatchesList.length > 0 && (
-                        <div className="bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 rounded-xl p-4 flex items-start gap-3">
-                            <ShieldAlert className="h-5 w-5 text-rose-700 dark:text-rose-400 mt-0.5 flex-shrink-0" />
+                        <div className="bg-danger-tint border border-danger/30 rounded-xl p-4 flex items-start gap-3">
+                            <ShieldAlert className="h-5 w-5 text-danger mt-0.5 flex-shrink-0" />
                             <div className="flex-1">
-                                <h4 className="font-semibold text-rose-900 dark:text-rose-200 text-sm">
+                                <h4 className="font-semibold text-danger text-sm">
                                     Active Quarantine &amp; Safety Recalls ({recalledBatchesList.length} Lots)
                                 </h4>
-                                <p className="text-xs text-rose-700 dark:text-rose-300 mt-1">
+                                <p className="text-xs text-danger mt-1">
                                     The following lots have been flagged with safety or quality recall alerts. Ensure these units are quarantined immediately from dispatch aisles.
                                 </p>
                                 <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                                     {recalledBatchesList.map((rb) => (
-                                        <div key={rb.id} className="bg-card p-2.5 rounded-lg border border-rose-200 dark:border-rose-800 text-xs">
-                                            <div className="font-bold text-rose-700 dark:text-rose-400 font-mono">
+                                        <div key={rb.id} className="bg-card p-2.5 rounded-lg border border-danger/30 text-xs">
+                                            <div className="font-semibold text-danger font-mono">
                                                 {rb.batchNumber}
                                             </div>
                                             <div className="font-medium text-foreground truncate">{rb.productName}</div>
@@ -1135,7 +1135,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                                 {rb.currentQty} units remaining at {rb.warehouseName}
                                             </div>
                                             {rb.notes && (
-                                                <div className="text-xs text-rose-700 dark:text-rose-300 mt-1 italic">
+                                                <div className="text-xs text-danger mt-1 italic">
                                                     {rb.notes}
                                                 </div>
                                             )}
@@ -1149,10 +1149,10 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                     {/* Expiry Risk Tiers */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         {/* Tier 1: Expired (Needs Disposal) */}
-                        <Card className="border-t-4 border-t-rose-500 shadow-sm">
+                        <Card className="border-t-4 border-t-danger/60 shadow-sm">
                             <CardHeader className="pb-3">
                                 <div className="flex items-center justify-between">
-                                    <CardTitle className="text-sm font-semibold flex items-center gap-1.5 text-rose-700 dark:text-rose-400">
+                                    <CardTitle className="text-sm font-semibold flex items-center gap-1.5 text-danger">
                                         <XCircle className="h-4 w-4" />
                                         Expired Lots (&gt;0 Units)
                                     </CardTitle>
@@ -1167,15 +1167,15 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                             <CardContent className="space-y-3">
                                 {expiredBatchesList.length === 0 ? (
                                     <div className="text-center py-6 text-xs text-muted-foreground">
-                                        <CheckCircle2 className="h-6 w-6 text-emerald-700 dark:text-emerald-400 mx-auto mb-1 opacity-70" />
+                                        <CheckCircle2 className="h-6 w-6 text-success mx-auto mb-1 opacity-70" />
                                         No expired inventory on hand.
                                     </div>
                                 ) : (
                                     expiredBatchesList.map((b) => (
                                         <div key={b.id} className="p-3 bg-muted/40 rounded-lg border text-xs space-y-1.5">
                                             <div className="flex items-center justify-between">
-                                                <span className="font-mono font-bold text-foreground">{b.batchNumber}</span>
-                                                <span className="text-xs text-rose-700 dark:text-rose-400 font-medium">
+                                                <span className="font-mono font-semibold text-foreground">{b.batchNumber}</span>
+                                                <span className="text-xs text-danger font-medium">
                                                     {b.daysToExpiry ? `${Math.abs(b.daysToExpiry)}d ago` : "Expired"}
                                                 </span>
                                             </div>
@@ -1187,7 +1187,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                             <Button
                                                 size="sm"
                                                 variant="outline"
-                                                className="w-full text-xs h-7 text-rose-700 dark:text-rose-400 border-rose-200 hover:bg-rose-50 dark:hover:bg-rose-950 mt-1"
+                                                className="w-full text-danger border-danger/30 hover:bg-danger-tint mt-1"
                                                 onClick={() => {
                                                     setAdjustBatchTarget(b)
                                                     setAdjustQty(b.currentQty)
@@ -1204,14 +1204,14 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                         </Card>
 
                         {/* Tier 2: Critical (&le;15 Days) */}
-                        <Card className="border-t-4 border-t-amber-500 shadow-sm">
+                        <Card className="border-t-4 border-t-warning/60 shadow-sm">
                             <CardHeader className="pb-3">
                                 <div className="flex items-center justify-between">
-                                    <CardTitle className="text-sm font-semibold flex items-center gap-1.5 text-amber-700 dark:text-amber-400">
+                                    <CardTitle className="text-sm font-semibold flex items-center gap-1.5 text-warning">
                                         <AlertTriangle className="h-4 w-4" />
                                         Critical Shelf-Life (&le;15d)
                                     </CardTitle>
-                                    <Badge variant="outline" className="text-xs border-amber-500 text-amber-700 dark:text-amber-300">
+                                    <Badge variant="outline" className="text-xs border-warning/60 text-warning">
                                         {criticalExpiringList.length}
                                     </Badge>
                                 </div>
@@ -1222,15 +1222,15 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                             <CardContent className="space-y-3">
                                 {criticalExpiringList.length === 0 ? (
                                     <div className="text-center py-6 text-xs text-muted-foreground">
-                                        <CheckCircle2 className="h-6 w-6 text-emerald-700 dark:text-emerald-400 mx-auto mb-1 opacity-70" />
+                                        <CheckCircle2 className="h-6 w-6 text-success mx-auto mb-1 opacity-70" />
                                         No lots in critical shelf-life window.
                                     </div>
                                 ) : (
                                     criticalExpiringList.map((b) => (
                                         <div key={b.id} className="p-3 bg-muted/40 rounded-lg border text-xs space-y-1.5">
                                             <div className="flex items-center justify-between">
-                                                <span className="font-mono font-bold text-foreground">{b.batchNumber}</span>
-                                                <span className="text-xs text-amber-700 dark:text-amber-400 font-bold">
+                                                <span className="font-mono font-semibold text-foreground">{b.batchNumber}</span>
+                                                <span className="text-xs text-warning font-semibold">
                                                     {b.daysToExpiry}d left
                                                 </span>
                                             </div>
@@ -1243,7 +1243,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                                 <Button
                                                     size="sm"
                                                     variant="outline"
-                                                    className="w-full text-xs h-7"
+                                                    className="w-full"
                                                     onClick={() => {
                                                         setAdjustBatchTarget(b)
                                                         setAdjustQty(0)
@@ -1254,7 +1254,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                                 <RequireRole min="MANAGER"><Button
                                                     size="sm"
                                                     variant="ghost"
-                                                    className="text-xs h-7 text-rose-700 dark:text-rose-400 hover:text-rose-700"
+                                                    className="text-danger hover:text-danger"
                                                     onClick={() => {
                                                         setRecallBatchTarget(b)
                                                         setRecallReason("Preemptive shelf-life quarantine")
@@ -1270,10 +1270,10 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                         </Card>
 
                         {/* Tier 3: Warning (16-30 Days) */}
-                        <Card className="border-t-4 border-t-blue-500 shadow-sm">
+                        <Card className="border-t-4 border-t-info/60 shadow-sm">
                             <CardHeader className="pb-3">
                                 <div className="flex items-center justify-between">
-                                    <CardTitle className="text-sm font-semibold flex items-center gap-1.5 text-blue-700 dark:text-blue-400">
+                                    <CardTitle className="text-sm font-semibold flex items-center gap-1.5 text-info">
                                         <Clock className="h-4 w-4" />
                                         Warning Window (16-30d)
                                     </CardTitle>
@@ -1288,15 +1288,15 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                             <CardContent className="space-y-3">
                                 {warningExpiringList.length === 0 ? (
                                     <div className="text-center py-6 text-xs text-muted-foreground">
-                                        <CheckCircle2 className="h-6 w-6 text-emerald-700 dark:text-emerald-400 mx-auto mb-1 opacity-70" />
+                                        <CheckCircle2 className="h-6 w-6 text-success mx-auto mb-1 opacity-70" />
                                         No lots in 16-30 day warning window.
                                     </div>
                                 ) : (
                                     warningExpiringList.map((b) => (
                                         <div key={b.id} className="p-3 bg-muted/40 rounded-lg border text-xs space-y-1.5">
                                             <div className="flex items-center justify-between">
-                                                <span className="font-mono font-bold text-foreground">{b.batchNumber}</span>
-                                                <span className="text-xs text-blue-700 dark:text-blue-400 font-medium">
+                                                <span className="font-mono font-semibold text-foreground">{b.batchNumber}</span>
+                                                <span className="text-xs text-info font-medium">
                                                     {b.daysToExpiry}d left
                                                 </span>
                                             </div>
@@ -1320,10 +1320,10 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
             {subTab === "traceability" && (
                 <div className="space-y-6">
                     {/* Investigator Search Card */}
-                    <Card className="shadow-sm border-indigo-200 dark:border-indigo-900 bg-gradient-to-br from-card via-card to-indigo-50/20 dark:to-indigo-950/20">
+                    <Card className="shadow-sm border-info/30 bg-gradient-to-br from-card via-card to-indigo-50/20">
                         <CardHeader>
                             <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                                <SearchCheck className="h-5 w-5 text-indigo-700 dark:text-indigo-400" />
+                                <SearchCheck className="h-5 w-5 text-info" />
                                 Universal Traceability Investigator
                             </CardTitle>
                             <CardDescription>
@@ -1344,7 +1344,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                 <Button
                                     type="submit"
                                     disabled={isSearchingTrace || !traceQuery.trim()}
-                                    className="w-full sm:w-auto gap-2 bg-indigo-600 hover:bg-indigo-700 text-white"
+                                    className="w-full sm:w-auto gap-2 bg-info hover:bg-info/90 text-background"
                                 >
                                     {isSearchingTrace ? (
                                         <RefreshCw className="h-4 w-4 animate-spin" />
@@ -1368,11 +1368,11 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                             <div className="flex items-center gap-2">
                                                 <Badge
                                                     variant="secondary"
-                                                    className="bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 uppercase text-xs font-mono"
+                                                    className="bg-info-tint text-info uppercase text-xs font-mono"
                                                 >
                                                     {traceResult.type === "SERIAL" ? "Serialized Unit" : "Production Lot"}
                                                 </Badge>
-                                                <h3 className="text-xl font-bold font-mono text-foreground">
+                                                <h3 className="text-xl font-semibold font-mono text-foreground">
                                                     {traceResult.type === "SERIAL"
                                                         ? traceResult.serial?.serialNumber
                                                         : traceResult.batch?.batchNumber}
@@ -1387,7 +1387,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                             {traceResult.type === "SERIAL" && (
                                                 <Badge
                                                     variant="outline"
-                                                    className="text-xs font-semibold px-2.5 py-1 border-emerald-500 text-emerald-700 dark:text-emerald-300"
+                                                    className="text-xs font-semibold px-2.5 py-1 border-success/60 text-success"
                                                 >
                                                     Status: {traceResult.serial?.status}
                                                 </Badge>
@@ -1395,7 +1395,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                             {traceResult.type === "BATCH" && (
                                                 <Badge
                                                     variant="outline"
-                                                    className="text-xs font-semibold px-2.5 py-1 border-blue-500 text-blue-700 dark:text-blue-300"
+                                                    className="text-xs font-semibold px-2.5 py-1 border-info/60 text-info"
                                                 >
                                                     Status: {traceResult.batch?.status}
                                                 </Badge>
@@ -1508,7 +1508,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                 <Card className="shadow-sm">
                                     <CardHeader className="pb-3">
                                         <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                                            <Hash className="h-4 w-4 text-purple-700 dark:text-purple-400" />
+                                            <Hash className="h-4 w-4 text-info" />
                                             Registered Serials in Lot ({traceResult.batch.serialsList.length})
                                         </CardTitle>
                                     </CardHeader>
@@ -1536,7 +1536,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                             <Card className="shadow-sm">
                                 <CardHeader className="pb-3">
                                     <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                                        <History className="h-4 w-4 text-blue-700 dark:text-blue-400" />
+                                        <History className="h-4 w-4 text-info" />
                                         Stock Movement &amp; Custody Audit Logs
                                     </CardTitle>
                                     <CardDescription className="text-xs">
@@ -1557,11 +1557,11 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                                 >
                                                     <div className="p-1.5 bg-background rounded border mt-0.5">
                                                         {m.type === "IN" ? (
-                                                            <ArrowDownLeft className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
+                                                            <ArrowDownLeft className="h-4 w-4 text-success" />
                                                         ) : m.type === "OUT" ? (
-                                                            <ArrowUpRight className="h-4 w-4 text-rose-700 dark:text-rose-400" />
+                                                            <ArrowUpRight className="h-4 w-4 text-danger" />
                                                         ) : (
-                                                            <SlidersHorizontal className="h-4 w-4 text-blue-700 dark:text-blue-400" />
+                                                            <SlidersHorizontal className="h-4 w-4 text-info" />
                                                         )}
                                                     </div>
                                                     <div className="flex-1">
@@ -1600,7 +1600,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                 <DialogContent className="sm:max-w-[550px]">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <Layers className="h-5 w-5 text-blue-700 dark:text-blue-400" />
+                            <Layers className="h-5 w-5 text-info" />
                             Register Production Lot / Batch
                         </DialogTitle>
                         <DialogDescription>
@@ -1742,7 +1742,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                             >
                                 Cancel
                             </Button>
-                            <Button type="submit" disabled={isPending} className="bg-blue-600 hover:bg-blue-700 text-white">
+                            <Button type="submit" disabled={isPending} className="bg-info hover:bg-info/90 text-background">
                                 {isPending ? <RefreshCw className="h-4 w-4 animate-spin mr-2" /> : null}
                                 Save Lot
                             </Button>
@@ -1758,7 +1758,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                 <DialogContent className="sm:max-w-[550px]">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <BarcodeIcon className="h-5 w-5 text-purple-700 dark:text-purple-400" />
+                            <BarcodeIcon className="h-5 w-5 text-info" />
                             Register Unit Serial Numbers
                         </DialogTitle>
                         <DialogDescription>
@@ -1852,7 +1852,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                         type="button"
                                         size="sm"
                                         variant={serialMode === "RANGE" ? "default" : "ghost"}
-                                        className="h-7 text-xs px-2.5"
+                                        className="px-2.5"
                                         onClick={() => setSerialMode("RANGE")}
                                     >
                                         Sequential Range
@@ -1861,7 +1861,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                         type="button"
                                         size="sm"
                                         variant={serialMode === "MANUAL" ? "default" : "ghost"}
-                                        className="h-7 text-xs px-2.5"
+                                        className="px-2.5"
                                         onClick={() => setSerialMode("MANUAL")}
                                     >
                                         Manual / Scan List
@@ -1877,7 +1877,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                             <Input aria-label="Prefix"
                                                 value={newSerials.prefix}
                                                 onChange={(e) => setNewSerials({ ...newSerials, prefix: e.target.value })}
-                                                className="font-mono uppercase text-xs h-8"
+                                                className="font-mono uppercase h-8"
                                             />
                                         </div>
                                         <div className="space-y-1">
@@ -1887,7 +1887,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                                 min="1"
                                                 value={newSerials.startNumber}
                                                 onChange={(e) => setNewSerials({ ...newSerials, startNumber: Number(e.target.value) })}
-                                                className="text-xs h-8"
+                                                className="h-8"
                                             />
                                         </div>
                                         <div className="space-y-1">
@@ -1898,7 +1898,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                                 max="500"
                                                 value={newSerials.count}
                                                 onChange={(e) => setNewSerials({ ...newSerials, count: Number(e.target.value) })}
-                                                className="text-xs h-8"
+                                                className="h-8"
                                             />
                                         </div>
                                     </div>
@@ -1937,7 +1937,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                             >
                                 Cancel
                             </Button>
-                            <Button type="submit" disabled={isPending} className="bg-purple-600 hover:bg-purple-700 text-white">
+                            <Button type="submit" disabled={isPending} className="bg-info hover:bg-info/90 text-background">
                                 {isPending ? <RefreshCw className="h-4 w-4 animate-spin mr-2" /> : null}
                                 Register Serials
                             </Button>
@@ -1953,11 +1953,11 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                 <DialogContent className="sm:max-w-[450px]">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <SlidersHorizontal className="h-5 w-5 text-blue-700 dark:text-blue-400" />
+                            <SlidersHorizontal className="h-5 w-5 text-info" />
                             Adjust Lot Stock
                         </DialogTitle>
                         <DialogDescription>
-                            Update quantity for lot <span className="font-mono font-bold">{adjustBatchTarget?.batchNumber}</span>
+                            Update quantity for lot <span className="font-mono font-semibold">{adjustBatchTarget?.batchNumber}</span>
                         </DialogDescription>
                     </DialogHeader>
 
@@ -1974,7 +1974,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                 </div>
                                 <div className="flex justify-between">
                                     <span className="text-muted-foreground">Current Lot Qty:</span>
-                                    <span className="font-bold text-foreground">{adjustBatchTarget.currentQty} units</span>
+                                    <span className="font-semibold text-foreground">{adjustBatchTarget.currentQty} units</span>
                                 </div>
                             </div>
 
@@ -1985,7 +1985,6 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                         type="button"
                                         size="sm"
                                         variant={adjustDirection === "DEDUCT" ? "default" : "outline"}
-                                        className="text-xs h-8"
                                         onClick={() => setAdjustDirection("DEDUCT")}
                                     >
                                         Reduce / Write Off (-)
@@ -1994,7 +1993,6 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                         type="button"
                                         size="sm"
                                         variant={adjustDirection === "ADD" ? "default" : "outline"}
-                                        className="text-xs h-8"
                                         onClick={() => setAdjustDirection("ADD")}
                                     >
                                         Add Stock (+)
@@ -2050,22 +2048,22 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
             <Dialog open={!!recallBatchTarget} onOpenChange={(open) => !open && setRecallBatchTarget(null)}>
                 <DialogContent className="sm:max-w-[450px]">
                     <DialogHeader>
-                        <DialogTitle className="flex items-center gap-2 text-rose-700 dark:text-rose-400">
+                        <DialogTitle className="flex items-center gap-2 text-danger">
                             <Ban className="h-5 w-5" />
                             Issue Emergency Lot Recall
                         </DialogTitle>
                         <DialogDescription>
-                            This will quarantine Lot <span className="font-mono font-bold">{recallBatchTarget?.batchNumber}</span> across all warehouse pick lists.
+                            This will quarantine Lot <span className="font-mono font-semibold">{recallBatchTarget?.batchNumber}</span> across all warehouse pick lists.
                         </DialogDescription>
                     </DialogHeader>
 
                     {recallBatchTarget && (
                         <form onSubmit={handleRecallBatch} className="space-y-4 py-2">
-                            <div className="p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 rounded-lg text-xs space-y-1">
-                                <div className="font-semibold text-rose-900 dark:text-rose-200">
+                            <div className="p-3 bg-danger-tint border border-danger/30 rounded-lg text-xs space-y-1">
+                                <div className="font-semibold text-danger">
                                     Quarantine Notice
                                 </div>
-                                <p className="text-rose-700 dark:text-rose-300">
+                                <p className="text-danger">
                                     {recallBatchTarget.currentQty} units of {recallBatchTarget.productName} in {recallBatchTarget.warehouseName} will be flagged as RECALLED.
                                 </p>
                             </div>
@@ -2108,7 +2106,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                 <DialogContent className="sm:max-w-[420px]">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <BarcodeIcon className="h-5 w-5 text-indigo-700 dark:text-indigo-400" />
+                            <BarcodeIcon className="h-5 w-5 text-info" />
                             Asset Barcode Label
                         </DialogTitle>
                         <DialogDescription>
@@ -2118,7 +2116,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
 
                     {labelPreviewSerial && (
                         <div className="space-y-4 py-2">
-                            <div className="p-4 bg-white dark:bg-zinc-900 rounded-xl border flex flex-col items-center justify-center text-center space-y-2">
+                            <div className="p-4 bg-card rounded-xl border flex flex-col items-center justify-center text-center space-y-2">
                                 <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                                     {labelPreviewSerial.productName}
                                 </span>
@@ -2149,7 +2147,7 @@ export function BatchSerialTab({ data, onRefresh }: BatchSerialTabProps) {
                                     onClick={() => {
                                         window.print()
                                     }}
-                                    className="gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white"
+                                    className="gap-1.5 bg-info hover:bg-info/90 text-background"
                                 >
                                     <Printer className="h-4 w-4" />
                                     Print Label
