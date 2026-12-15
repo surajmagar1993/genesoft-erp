@@ -264,7 +264,7 @@ export function AdminShell({
     children: React.ReactNode
 }) {
     return (
-        <SidebarProvider data-density="compact">
+        <SidebarProvider>
             <SkipLink />
             <ConfirmHost />
             <IdleWatcher />

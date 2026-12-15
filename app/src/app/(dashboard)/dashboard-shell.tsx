@@ -595,7 +595,7 @@ export function DashboardShell({
         : null
 
     return (
-        <SidebarProvider data-density="compact">
+        <SidebarProvider>
             <SkipLink />
             <ConfirmHost />
             <IdleWatcher />

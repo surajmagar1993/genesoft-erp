@@ -40,6 +40,15 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  /* Status colours (DESIGN.md): text-success, bg-success-tint, border-success/30 … */
+  --color-success: var(--success);
+  --color-success-tint: var(--success-tint);
+  --color-warning: var(--warning);
+  --color-warning-tint: var(--warning-tint);
+  --color-danger: var(--danger);
+  --color-danger-tint: var(--danger-tint);
+  --color-info: var(--info);
+  --color-info-tint: var(--info-tint);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -104,6 +113,15 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  /* Status: each colour is 4.5:1 or more as text on white, on its own tint, and as a fill under white text */
+  --success: #12743A;
+  --success-tint: #E8F5EC;
+  --warning: #A15C07;
+  --warning-tint: #FDF3E1;
+  --danger: #B91C1C;
+  --danger-tint: #FDECEC;
+  --info: #1D4ED8;
+  --info-tint: #E8EFFD;
 }
 
 .dark {
@@ -139,6 +157,15 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+  /* Status in dark mode: 6:1 or more on the page, cards and their own tint (as text; fills take dark text) */
+  --success: #4ADE80;
+  --success-tint: #0F2A1A;
+  --warning: #FBBF24;
+  --warning-tint: #2E2208;
+  --danger: #F87171;
+  --danger-tint: #33130F;
+  --info: #7DA7F7;
+  --info-tint: #111D38;
 }
 
 @layer base {
@@ -182,12 +209,8 @@
 @layer base {
     .site strong, .site b { font-weight: 600; }
 }
-/* App and Super Admin screens are compact (owner decision 2026-12-07): on desktop the root size drops to 15px,
-   so every rem-based text, button, input and gap shrinks by the same step. Phones keep 16px: smaller form text
-   makes iOS zoom in on focus. Pixel sizes (charts, logos) stay as they are. */
-@media (min-width: 768px) {
-  html:has([data-density="compact"]) { font-size: 93.75%; }
-}
+/* App sizes follow DESIGN.md "Standard" (owner decision 2026-12-15): 16px root everywhere, body 14px, nothing under 12px.
+   The 15px compact root of 2026-12-07 was dropped. */
 .site.dark {
   --s-bg: #121110;
   --s-card: #1B1A18;

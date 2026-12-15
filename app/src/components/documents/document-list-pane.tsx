@@ -31,10 +31,10 @@ export interface DocRow {
 export type StatusTone = "muted" | "info" | "success" | "warning" | "danger"
 const TONE: Record<StatusTone, string> = {
     muted: "text-muted-foreground",
-    info: "text-sky-700 dark:text-sky-400",
-    success: "text-emerald-700 dark:text-emerald-400",
-    warning: "text-amber-700 dark:text-amber-400",
-    danger: "text-red-700 dark:text-red-400",
+    info: "text-info",
+    success: "text-success",
+    warning: "text-warning",
+    danger: "text-danger",
 }
 
 export interface ListView { key: string; label: string }
