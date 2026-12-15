@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
-import { syncInvoiceSerials, type InvoiceSerialLine } from "@/lib/serial-stock"
+import { commitSerialStock, lockItem, SerialError, syncInvoiceSerials, type InvoiceSerialLine } from "@/lib/serial-stock"
+import { serialMove } from "@/lib/serials"
 
 type Db = Prisma.TransactionClient | typeof prisma
 
@@ -67,12 +68,14 @@ async function shiftStock(db: Db, tenantId: string, productId: string, warehouse
 export async function moveRentalStock(
     db: Db,
     tenantId: string,
-    asset: { productId: string | null; warehouseId: string | null; assetCode: string },
+    asset: { productId: string | null; warehouseId: string | null; assetCode: string; serialNumber?: string | null },
     reference: string,
     direction: "out" | "back"
 ): Promise<void> {
     if (!asset.productId) return
     const outReason = `Rental out ${asset.assetCode}`
+    const item = await db.product.findFirst({ where: { id: asset.productId, tenantId }, select: { tracksSerials: true } })
+    if (item?.tracksSerials) return moveRentalSerial(db, tenantId, { ...asset, productId: asset.productId }, reference, direction, outReason)
     const moves = await db.stockMovement.findMany({
         where: { tenantId, productId: asset.productId, referenceNo: reference, reason: { in: [outReason, `Rental return ${asset.assetCode}`] } },
         select: { reason: true, warehouseId: true },
@@ -85,6 +88,25 @@ export async function moveRentalStock(
     } else if (direction === "back" && isOut) {
         await shiftStock(db, tenantId, asset.productId, outs[outs.length - 1].warehouseId, 1, `Rental return ${asset.assetCode}`, reference, "Rentals")
     }
+}
+
+/**
+ * moveRentalStock for an item with serial numbers (SERIAL_ITEMS_PLAN.md Step 6): the unit is the item's
+ * serial with the same number; it goes on rent (ALLOCATED) and comes back, and stock is recounted from
+ * the serials. The movement keeps the rental reason, so the once-per-reference check above still holds.
+ */
+async function moveRentalSerial(db: Db, tenantId: string, asset: { productId: string; assetCode: string; serialNumber?: string | null }, reference: string, direction: "out" | "back", outReason: string) {
+    await lockItem(db, tenantId, asset.productId)
+    const serial = asset.serialNumber
+        ? await db.productSerial.findFirst({ where: { tenantId, productId: asset.productId, serialNumber: { equals: asset.serialNumber, mode: "insensitive" } }, select: { id: true, serialNumber: true, status: true } })
+        : null
+    if (!serial) throw new SerialError(`${asset.assetCode}: its serial number isn't in its item's stock. Add it on the item's page first.`)
+    if (direction === "out" && serial.status === "ALLOCATED") return
+    if (direction === "back" && serial.status !== "ALLOCATED") return
+    const move = serialMove(serial.serialNumber, serial.status, direction === "out" ? "RENT_OUT" : "RENT_BACK")
+    if ("problem" in move) throw new SerialError(`${asset.assetCode}: ${move.problem}`)
+    await db.productSerial.update({ where: { id: serial.id }, data: { status: move.to } })
+    await commitSerialStock(db, tenantId, asset.productId, { reason: direction === "out" ? outReason : `Rental return ${asset.assetCode}`, reference, performedBy: "Rentals" })
 }
 
 const LIVE_INVOICE = ["SENT", "VIEWED", "PARTIALLY_PAID", "PAID", "OVERDUE"]
@@ -101,7 +123,7 @@ export async function syncInvoiceStock(tenantId: string, ref: { invoiceId?: stri
     const inv = ref.invoiceId
         ? await db.invoice.findFirst({
               where: { id: ref.invoiceId, tenantId },
-              select: { invoiceNumber: true, status: true, type: true, kind: true, items: { select: { id: true, productId: true, quantity: true, serialNumbers: true, product: { select: { type: true, tracksSerials: true } } } } },
+              select: { invoiceNumber: true, status: true, type: true, kind: true, contactId: true, invoiceDate: true, items: { select: { id: true, productId: true, quantity: true, serialNumbers: true, product: { select: { type: true, tracksSerials: true } } } } },
           })
         : null
     const number = inv?.invoiceNumber ?? ref.invoiceNumber
@@ -130,7 +152,7 @@ export async function syncInvoiceStock(tenantId: string, ref: { invoiceId?: stri
             target.set(i.productId, (target.get(i.productId) || 0) + Number(i.quantity))
         }
     }
-    await syncInvoiceSerials(db, tenantId, number, serialLines)
+    await syncInvoiceSerials(db, tenantId, number, serialLines, inv ? { contactId: inv.contactId, date: inv.invoiceDate } : undefined)
 
     const current = new Map<string, number>()
     const lastWarehouse = new Map<string, string>()

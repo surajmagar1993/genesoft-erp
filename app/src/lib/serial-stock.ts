@@ -185,7 +185,7 @@ export type InvoiceSerialLine = { id: string; productId: string; quantity: numbe
  * picked from units in stock and saved on the line, so the printed invoice names every unit. Units the
  * invoice no longer sells come back into stock. Units a credit note took back stay counted on the line.
  */
-export async function syncInvoiceSerials(db: Db, tenantId: string, number: string, lines: InvoiceSerialLine[]): Promise<void> {
+export async function syncInvoiceSerials(db: Db, tenantId: string, number: string, lines: InvoiceSerialLine[], sale?: { contactId: string | null; date: Date }): Promise<void> {
     const soldHere = await db.productSerial.findMany({ where: { tenantId, soldRef: number, status: "SOLD" }, select: { id: true, productId: true } })
     const productIds = [...new Set([...lines.map((l) => l.productId), ...soldHere.map((s) => s.productId)])].sort()
     if (productIds.length === 0) return
@@ -194,6 +194,8 @@ export async function syncInvoiceSerials(db: Db, tenantId: string, number: strin
 
     const target = new Set<string>()
     const taken = new Set<string>()
+    // Units on rent bought by the customer renting them (Step 5): serial id → its open hire
+    const fromRent = new Map<string, { hireId: string; assetId: string }>()
     for (const line of lines) {
         const name = names.get(line.productId)!
         if (!Number.isInteger(line.quantity) || line.quantity < 0) throw new SerialError(`${name} is counted by serial number: its quantity must be a whole number`)
@@ -210,7 +212,11 @@ export async function syncInvoiceSerials(db: Db, tenantId: string, number: strin
             taken.add(f.id)
             // Taken back by a credit note: still this line's unit, but no longer sold
             if (f.status === "RETURNED" && f.soldRef?.startsWith("CN:")) continue
-            if (!(f.status === "SOLD" && f.soldRef === number)) {
+            if (f.status === "ALLOCATED") {
+                const hire = await db.rentalHire.findFirst({ where: { tenantId, returnedAt: null, asset: { productId: line.productId, serialNumber: { equals: f.serialNumber, mode: "insensitive" } } }, select: { id: true, assetId: true, contactId: true } })
+                if (!hire || hire.contactId !== sale?.contactId) throw new SerialError(`Serial ${f.serialNumber} is on rent with another customer`)
+                fromRent.set(f.id, { hireId: hire.id, assetId: hire.assetId })
+            } else if (!(f.status === "SOLD" && f.soldRef === number)) {
                 const move = serialMove(f.serialNumber, f.status, "SELL")
                 if ("problem" in move) throw new SerialError(move.problem)
             }
@@ -235,7 +241,24 @@ export async function syncInvoiceSerials(db: Db, tenantId: string, number: strin
     const sell = [...target].filter((id) => !soldHere.some((s) => s.id === id))
     const unsell = soldHere.filter((s) => !target.has(s.id)).map((s) => s.id)
     if (sell.length) await db.productSerial.updateMany({ where: { tenantId, id: { in: sell } }, data: { status: "SOLD", soldRef: number } })
-    if (unsell.length) await db.productSerial.updateMany({ where: { tenantId, id: { in: unsell } }, data: { status: "AVAILABLE", soldRef: null } })
+    // A rented unit sold: its hire ends on the invoice date and the rental unit is retired
+    const soldNote = `Sold on ${number}`
+    for (const [, r] of fromRent) {
+        await db.rentalHire.update({ where: { id: r.hireId }, data: { returnedAt: sale!.date, returnNotes: soldNote } })
+        await db.rentalAsset.updateMany({ where: { id: r.assetId, tenantId }, data: { status: "RETIRED" } })
+    }
+    if (unsell.length) {
+        // Back where they were: on rent again with the customer when the sale had ended a hire, else in stock
+        const rows = await db.productSerial.findMany({ where: { id: { in: unsell } }, select: { id: true, productId: true, serialNumber: true } })
+        for (const row of rows) {
+            const hire = await db.rentalHire.findFirst({ where: { tenantId, returnNotes: soldNote, asset: { productId: row.productId, serialNumber: { equals: row.serialNumber, mode: "insensitive" } } }, select: { id: true, assetId: true } })
+            if (hire) {
+                await db.rentalHire.update({ where: { id: hire.id }, data: { returnedAt: null, returnNotes: null } })
+                await db.rentalAsset.updateMany({ where: { id: hire.assetId, tenantId }, data: { status: "RENTED" } })
+            }
+            await db.productSerial.update({ where: { id: row.id }, data: { status: hire ? "ALLOCATED" : "AVAILABLE", soldRef: null } })
+        }
+    }
     if (!sell.length && !unsell.length) return
     const changed = await db.productSerial.findMany({ where: { id: { in: [...sell, ...unsell] } }, select: { productId: true, serialNumber: true } })
     for (const productId of new Set(changed.map((c) => c.productId))) {

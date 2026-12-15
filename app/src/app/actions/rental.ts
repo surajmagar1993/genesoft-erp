@@ -8,7 +8,7 @@ import { assertTenantRefs } from "@/lib/tenant-refs"
 import { revalidatePath } from "next/cache"
 import { safeAction } from "@/lib/safe-action"
 import { parseSerialList } from "@/lib/serial-list"
-import { AssetCondition, RentalAssetStatus } from "@prisma/client"
+import { AssetCondition, RentalAssetStatus, type Prisma } from "@prisma/client"
 
 /** Module access checked by the tenant helpers (src/lib/access.ts) */
 const MODULE = "sales" as const
@@ -167,9 +167,9 @@ async function _createRentalAsset(input: CreateRentalAssetInput) {
     if (!input.name.trim() || !input.category.trim()) {
         throw new Error("Asset name and category are required")
     }
-    if (input.productId && !(await prisma.product.findFirst({ where: { id: input.productId, tenantId, type: "PRODUCT", isActive: true }, select: { id: true } }))) {
-        throw new Error("Choose an active stock item (not a service)")
-    }
+    const fromItem = input.productId ? await prisma.product.findFirst({ where: { id: input.productId, tenantId, type: "PRODUCT", isActive: true }, select: { id: true, name: true, tracksSerials: true } }) : null
+    if (input.productId && !fromItem) throw new Error("Choose an active stock item (not a service)")
+    if (fromItem?.tracksSerials) await assertItemSerialsInStock(prisma, tenantId, fromItem, input.serialNumber?.trim() ? [input.serialNumber.trim()] : [])
     // A unit goes out only through a rental invoice: one made "Rented" here would have no hire and could never come back
     if (input.status === RentalAssetStatus.RENTED) throw new Error("A new unit can't start as Rented. Rent it on a rental invoice.")
 
@@ -252,9 +252,10 @@ async function _createRentalUnitsBulk(input: BulkUnitsInput) {
 
     const created = await prisma.$transaction(async (tx) => {
         if (productId) {
-            const item = await tx.product.findFirst({ where: { id: productId, tenantId, type: "PRODUCT", isActive: true }, select: { stockQty: true, serialNo: true } })
+            const item = await tx.product.findFirst({ where: { id: productId, tenantId, type: "PRODUCT", isActive: true }, select: { id: true, name: true, stockQty: true, serialNo: true, tracksSerials: true } })
             if (!item) throw new Error("Choose an active stock item (not a service)")
             if (item.serialNo?.trim()) throw new Error("This item carries its own serial number: it is one piece, not a batch")
+            if (item.tracksSerials) await assertItemSerialsInStock(tx, tenantId, item, serials)
             const held = await tx.rentalAsset.count({ where: { tenantId, productId, status: { notIn: ["RETIRED", "RENTED"] } } })
             const room = Math.floor(Number(item.stockQty)) - held
             if (serials.length > room) throw new Error(`This item has room for ${Math.max(0, room)} more unit${room === 1 ? "" : "s"} (one unit for each piece in stock)`)
@@ -264,10 +265,10 @@ async function _createRentalUnitsBulk(input: BulkUnitsInput) {
         // A serial recorded on an inventory item or in Batch & serial belongs to that item's piece, not a new unit
         const [onItem, inBatch] = await Promise.all([
             tx.product.findFirst({ where: { tenantId, serialNo: { in: serials, mode: "insensitive" } }, select: { serialNo: true, name: true } }),
-            tx.productSerial.findFirst({ where: { tenantId, serialNumber: { in: serials, mode: "insensitive" } }, select: { serialNumber: true, product: { select: { name: true } } } }),
+            tx.productSerial.findFirst({ where: { tenantId, serialNumber: { in: serials, mode: "insensitive" } }, select: { serialNumber: true, product: { select: { id: true, name: true } } }, ...(productId ? { where: { tenantId, productId: { not: productId }, serialNumber: { in: serials, mode: "insensitive" } } } : {}) }),
         ])
         if (onItem) throw new Error(`${onItem.serialNo} is the serial number of ${onItem.name} in inventory`)
-        if (inBatch) throw new Error(`${inBatch.serialNumber} is the serial number of ${inBatch.product.name} in inventory`)
+        if (inBatch && inBatch.product.id !== productId) throw new Error(`${inBatch.serialNumber} is the serial number of ${inBatch.product.name} in inventory`)
         const codes: string[] = []
         for (const serialNumber of serials) {
             const u = await tx.rentalAsset.create({
@@ -288,6 +289,18 @@ export async function getBulkUnitItems() {
 }
 export async function createRentalUnitsBulk(...args: Parameters<typeof _createRentalUnitsBulk>) {
     return safeAction(() => _createRentalUnitsBulk(...args))
+}
+
+/**
+ * A rental unit of an item with serial numbers is one of its serials in stock (SERIAL_ITEMS_PLAN.md
+ * Step 6): each serial must be recorded for the item and in stock, never typed freely.
+ */
+async function assertItemSerialsInStock(db: Prisma.TransactionClient | typeof prisma, tenantId: string, item: { id: string; name: string }, serials: string[]) {
+    if (serials.length === 0) throw new Error(`${item.name} tracks serial numbers: enter the unit's serial number`)
+    const found = await db.productSerial.findMany({ where: { tenantId, productId: item.id, status: { in: ["AVAILABLE", "RETURNED"] }, serialNumber: { in: serials, mode: "insensitive" } }, select: { serialNumber: true } })
+    const have = new Set(found.map((f) => f.serialNumber.toLowerCase()))
+    const missing = serials.filter((x) => !have.has(x.toLowerCase()))
+    if (missing.length) throw new Error(`Not in ${item.name}'s stock: ${missing.slice(0, 5).join(", ")}${missing.length > 5 ? "…" : ""}. Stock them in on the item's page first.`)
 }
 
 /** A serial number belongs to one unit of the business (unique in the database too): say which unit has it */

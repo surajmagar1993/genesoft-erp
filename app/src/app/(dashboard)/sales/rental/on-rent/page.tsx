@@ -83,6 +83,7 @@ export default async function UnitsOnRentPage({ searchParams }: { searchParams: 
                                 <TableHead>Out since</TableHead>
                                 <TableHead>Paid until</TableHead>
                                 <TableHead>Rental invoice</TableHead>
+                                <TableHead><span className="sr-only">Sell</span></TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -99,6 +100,14 @@ export default async function UnitsOnRentPage({ searchParams }: { searchParams: 
                                         </TableCell>
                                         <TableCell className="whitespace-nowrap">
                                             {u.invoiceId ? <Link className="font-mono text-sm underline underline-offset-2" href={`/sales/rental/invoices/${u.invoiceId}`}>{u.invoiceNumber}</Link> : "—"}
+                                        </TableCell>
+                                        <TableCell className="whitespace-nowrap text-right">
+                                            {/* The renting customer buys the unit: a sales invoice for it ends the hire when issued */}
+                                            {u.sellProductId && (
+                                                <Link className="text-sm underline underline-offset-2" href={`/sales/invoices/new?${new URLSearchParams({ customerId: u.contactId, productId: u.sellProductId, serial: u.serialNumber ?? "" })}`} aria-label={`Sell ${u.serialNumber} to ${u.customer}`}>
+                                                    Sell to customer
+                                                </Link>
+                                            )}
                                         </TableCell>
                                     </TableRow>
                                 )

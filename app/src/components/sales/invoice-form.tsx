@@ -208,6 +208,8 @@ interface InvoiceFormProps {
   regime?: InvoiceTaxRegime
   /** A new invoice for this customer (from the customer's page: ?customerId=) */
   presetContactId?: string
+  /** A new invoice for one catalog item (and the serial of the unit), e.g. selling a rented unit */
+  presetLine?: { productId: string; serial: string }
 }
 
 /** The form with these terms and the due date they give (Custom keeps the typed date) */
@@ -215,7 +217,7 @@ function withTerms<T extends Pick<InvoiceFormData, "invoiceDate" | "validUntil">
   return { ...f, paymentTerms, validUntil: dueDateFor(paymentTerms, f.invoiceDate) ?? f.validUntil }
 }
 
-export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products = [], onSave, regime = INDIA_REGIME, presetContactId }: InvoiceFormProps) {
+export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products = [], onSave, regime = INDIA_REGIME, presetContactId, presetLine }: InvoiceFormProps) {
   const isIndia = regime.mode === "IN_GST"
   const taxLabel = regime.taxLabel
   const formatCurrency = (amount: number) =>
@@ -267,6 +269,19 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
     pickContact(presetContactId)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once when the customer list arrives
   }, [contacts, presetContactId, initialData])
+
+  // …and the item once the catalog has loaded
+  const presetLineDone = useRef(false)
+  useEffect(() => {
+    if (presetLineDone.current || initialData || !presetLine || !products.length || !form.lineItems[0]) return
+    presetLineDone.current = true
+    const p = products.find((x) => x.id === presetLine.productId)
+    if (!p) return
+    const rate = (regime.standardRates.includes(p.taxRate) ? p.taxRate : regime.defaultRate) as GstRate
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one prefill when the catalog (loaded after mount) arrives
+    setForm((f) => ({ ...f, lineItems: [{ ...f.lineItems[0], productId: p.id, productName: p.name, unitPrice: p.unitPrice, hsnSac: p.hsnSacCode, gstRate: rate, qty: 1, serialNumbers: presetLine.serial ? [presetLine.serial] : [] }, ...f.lineItems.slice(1)] }))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once when the catalog arrives
+  }, [products, presetLine, initialData])
 
   useEffect(() => {
     if (initialData) {

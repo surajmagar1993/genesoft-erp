@@ -6,6 +6,7 @@ import { adjustStock } from "@/app/actions/inventory"
 import { createProduct, getProductsForDocuments, updateProduct } from "@/app/actions/sales/products"
 import { createInvoice, deleteInvoice, getInvoiceById, updateInvoice, type CreateInvoicePayload } from "@/app/actions/sales/invoices"
 import { createCreditNote, voidCreditNote } from "@/app/actions/sales/credit-notes"
+import { saveRentalInvoice, receiveRentalUnits } from "@/lib/rental-invoices"
 import { actAs, createCustomer, createTestTenant } from "./helpers"
 
 const failure = (r: unknown) => { try { unwrap(r as never); return "" } catch (e) { return e instanceof Error ? e.message : String(e) } }
@@ -186,5 +187,54 @@ describe("serial items", () => {
         expect((await deleteInvoice(inv.id!)).error).toBeNull()
         expect(await status()).toEqual({ SN1: "AVAILABLE", SN2: "AVAILABLE", SN3: "AVAILABLE", SN4: "AVAILABLE" })
         expect((await stockOf(item.id!)).total).toBe(4)
+    })
+
+    it("rentals use the item's serials; the renting customer can buy a unit on rent, and cancelling puts it back on rent", async () => {
+        const { tenant, main } = await setup()
+        const renter = await createCustomer(tenant.id)
+        const other = await createCustomer(tenant.id)
+        const item = await createProduct({ type: "PRODUCT", name: "Laptop", unit_price: 50000, tracks_serials: true })
+        unwrap(await addItemSerials(item.id!, { warehouseId: main.id, serials: "L1\nL2\nL3" }))
+        const status = async () => Object.fromEntries((await prisma.productSerial.findMany({ where: { productId: item.id! }, select: { serialNumber: true, status: true } })).map((s) => [s.serialNumber, s.status]))
+        const rental = (contactId: string, quantity: number, serials?: string[]) => ({
+            contactId, invoiceDate: "2026-12-01", paymentTerms: "NET_15" as const, period: { kind: "MONTH" as const, from: "2026-12-01" },
+            lines: [{ model: { productId: item.id! }, quantity, rate: 2000, serials }], issue: true,
+        })
+
+        // A serial not in the item's stock can't be rented; two units go out by serial
+        await expect(saveRentalInvoice(tenant.id, rental(renter.id, 1, ["NEW-9"]))).rejects.toThrow(/isn't recorded for Laptop/)
+        await saveRentalInvoice(tenant.id, rental(renter.id, 2))
+        expect(await status()).toEqual({ L1: "ALLOCATED", L2: "ALLOCATED", L3: "AVAILABLE" })
+        expect((await stockOf(item.id!)).total).toBe(1)
+        await expect(saveRentalInvoice(tenant.id, rental(renter.id, 2))).rejects.toThrow()
+
+        // L1 comes back
+        const l1 = await prisma.rentalAsset.findFirstOrThrow({ where: { tenantId: tenant.id, serialNumber: "L1" } })
+        await receiveRentalUnits(tenant.id, { returnDate: "2026-12-10", units: [{ assetId: l1.id, condition: "GOOD" }] })
+        expect(await status()).toMatchObject({ L1: "AVAILABLE", L2: "ALLOCATED" })
+        expect((await stockOf(item.id!)).total).toBe(2)
+
+        // The renter buys L2 while it is on rent: another customer can't
+        const blank = { hsn_sac: "", cgst_percent: 0, sgst_percent: 0, igst_percent: 0, cgst_amount: 0, sgst_amount: 0, igst_amount: 0 }
+        const sale = (contactId: string, status: "SENT" | "CANCELLED" = "SENT"): CreateInvoicePayload => ({
+            invoice_number: "INV-SALE-1", customer_name: "Buyer", customer_email: "", invoice_date: "2026-12-15", valid_until: "", reference: "", status,
+            discount: 0, discount_type: "PERCENT", notes: "", terms_and_conditions: "", supplier_gstin: "", customer_gstin: "", supplier_state: "", place_of_supply: "Maharashtra",
+            supply_type: "intra", contact_id: contactId,
+            line_items: [{ ...blank, product_id: item.id!, product_name: "Laptop", description: "", qty: 1, unit_price: 40000, tax_percent: 18, serial_numbers: ["L2"] }],
+        })
+        expect((await createInvoice(sale(other.id))).error).toMatch(/on rent with another customer/)
+        const sold = await createInvoice(sale(renter.id))
+        expect(sold.error).toBeNull()
+        const l2 = await prisma.rentalAsset.findFirstOrThrow({ where: { tenantId: tenant.id, serialNumber: "L2" } })
+        expect(await status()).toMatchObject({ L2: "SOLD" })
+        expect(l2.status).toBe("RETIRED")
+        expect(await prisma.rentalHire.findFirstOrThrow({ where: { assetId: l2.id } })).toMatchObject({ returnNotes: "Sold on INV-SALE-1" })
+        expect((await stockOf(item.id!)).total).toBe(2) // it had already left stock when it went on rent
+
+        // Cancelling the sale: back on rent with the customer
+        await updateInvoice({ ...sale(renter.id, "CANCELLED"), id: sold.id! } as never)
+        expect(await status()).toMatchObject({ L2: "ALLOCATED" })
+        expect((await prisma.rentalAsset.findUniqueOrThrow({ where: { id: l2.id } })).status).toBe("RENTED")
+        expect(await prisma.rentalHire.findFirstOrThrow({ where: { assetId: l2.id } })).toMatchObject({ returnedAt: null, returnNotes: null })
     })
 })

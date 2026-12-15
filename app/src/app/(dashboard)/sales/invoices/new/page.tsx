@@ -18,7 +18,11 @@ export default function NewInvoicePage() {
 function NewInvoiceFormWrapper() {
     const router = useRouter()
     // From a customer's page: "New transaction → Invoice"
-    const presetContactId = useSearchParams().get("customerId") || undefined
+    const params = useSearchParams()
+    const presetContactId = params.get("customerId") || undefined
+    // From Units on rent: "Sell to customer" (the item and the unit's serial)
+    const presetProductId = params.get("productId")
+    const presetLine = presetProductId ? { productId: presetProductId, serial: params.get("serial") || "" } : undefined
     const [regime, setRegime] = useState<InvoiceTaxRegime | null>(null)
     useEffect(() => { getInvoiceTaxRegime().then(setRegime) }, [])
     const [nextInvoiceNum, setNextInvoiceNum] = useState<string>("")
@@ -111,5 +115,5 @@ function NewInvoiceFormWrapper() {
         return true
     }
 
-    return regime ? <InvoiceForm products={products} onSave={handleSave} nextInvoiceNumber={nextInvoiceNum} contacts={contacts} regime={regime} presetContactId={presetContactId} /> : <div className="p-8 text-sm text-muted-foreground">Loading…</div>
+    return regime ? <InvoiceForm products={products} onSave={handleSave} nextInvoiceNumber={nextInvoiceNum} contacts={contacts} regime={regime} presetContactId={presetContactId} presetLine={presetLine} /> : <div className="p-8 text-sm text-muted-foreground">Loading…</div>
 }

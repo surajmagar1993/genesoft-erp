@@ -10,6 +10,7 @@ import { assertCreditLimit } from "@/lib/credit-limit"
 import { recordContactTransaction } from "@/lib/contact-ledger"
 import { syncLedgerIn } from "@/lib/ledger"
 import { moveRentalStock } from "@/lib/stock"
+import { serialKey } from "@/lib/serials"
 import { dueDateFor, type PaymentTerms } from "@/lib/payment-terms"
 import { roundMoney } from "@/lib/gst-engine"
 import { fireWorkflowEvent } from "@/lib/workflow-engine"
@@ -68,9 +69,20 @@ async function itemsOf(tx: Tx, tenantId: string, model: RentalModel) {
     if ("assetName" in model) return []
     return tx.product.findMany({
         where: { tenantId, type: "PRODUCT", isActive: true, ...("modelNo" in model ? { modelNo: ci(model.modelNo) } : { id: model.productId }) },
-        select: { id: true, name: true, category: true, description: true, serialNo: true, stockQty: true },
+        select: { id: true, name: true, category: true, description: true, serialNo: true, stockQty: true, tracksSerials: true },
         orderBy: [{ serialNo: "asc" }, { name: "asc" }, { id: "asc" }],
     })
+}
+
+/**
+ * Items with serial numbers (SERIAL_ITEMS_PLAN.md Step 6): a unit of one can go out only while its serial
+ * is in the item's stock. Returns a test for a unit (true for units of other items).
+ */
+async function serialUnitTest(tx: Tx, tenantId: string, items: { id: string; tracksSerials: boolean }[]): Promise<(u: { productId: string | null; serialNumber: string | null }) => boolean> {
+    const tracked = new Set(items.filter((i) => i.tracksSerials).map((i) => i.id))
+    if (tracked.size === 0) return () => true
+    const onHand = new Set((await tx.productSerial.findMany({ where: { tenantId, productId: { in: [...tracked] }, status: { in: ["AVAILABLE", "RETURNED"] } }, select: { serialNumber: true } })).map((x) => serialKey(x.serialNumber)))
+    return (u) => !u.productId || !tracked.has(u.productId) || (!!u.serialNumber && onHand.has(serialKey(u.serialNumber)))
 }
 
 function unitsWhere(tenantId: string, model: RentalModel, productIds: string[]): Prisma.RentalAssetWhereInput {
@@ -103,15 +115,17 @@ async function newUnit(tx: Tx, tenantId: string, from: { id: string; name: strin
 async function pickUnits(tx: Tx, tenantId: string, model: RentalModel, count: number, exclude: Set<string>, rate: number): Promise<Unit[]> {
     const items = await itemsOf(tx, tenantId, model)
     const productIds = items.map((i) => i.id)
+    const canGo = await serialUnitTest(tx, tenantId, items)
     const picked: Unit[] = []
     const take = (u: Unit[]) => {
-        for (const x of u) if (picked.length < count && !exclude.has(x.id)) { picked.push(x); exclude.add(x.id) }
+        for (const x of u) if (picked.length < count && !exclude.has(x.id) && canGo(x)) { picked.push(x); exclude.add(x.id) }
     }
     const free = (serial: boolean) =>
         tx.rentalAsset.findMany({
             where: { ...unitsWhere(tenantId, model, productIds), status: "AVAILABLE", serialNumber: serial ? { not: null } : null, id: { notIn: [...exclude] } },
             orderBy: { assetCode: "asc" },
-            take: count,
+            // Units of serial items may be skipped (serial sold or written off): look past `count`
+            take: items.some((i) => i.tracksSerials) ? undefined : count,
             select: UNIT,
         })
 
@@ -129,7 +143,7 @@ async function pickUnits(tx: Tx, tenantId: string, model: RentalModel, count: nu
     }
     if (picked.length < count && items.length) {
         // Batch & serial: many serials under one item
-        const serials = await tx.productSerial.findMany({ where: { tenantId, productId: { in: productIds }, status: "AVAILABLE" }, orderBy: { serialNumber: "asc" }, select: { productId: true, serialNumber: true } })
+        const serials = await tx.productSerial.findMany({ where: { tenantId, productId: { in: productIds }, status: { in: ["AVAILABLE", "RETURNED"] } }, orderBy: { serialNumber: "asc" }, select: { productId: true, serialNumber: true } })
         const taken = new Set((await tx.rentalAsset.findMany({ where: { tenantId, serialNumber: { in: serials.map((s) => s.serialNumber) } }, select: { serialNumber: true } })).map((a) => a.serialNumber))
         for (const s of serials) {
             if (picked.length >= count) break
@@ -140,6 +154,7 @@ async function pickUnits(tx: Tx, tenantId: string, model: RentalModel, count: nu
     if (picked.length < count) take(await free(false))
     for (const item of items) {
         if (picked.length >= count) break
+        if (item.tracksSerials) continue // a unit of a serial item is always one of its serials
         // No serial left: one unit per piece in stock that isn't a rental unit already (rented ones have left stock)
         const inStock = await tx.rentalAsset.count({ where: { tenantId, productId: item.id, status: { notIn: ["RETIRED", "RENTED"] } } })
         const spare = Math.floor(Number(item.stockQty)) - inStock
@@ -166,6 +181,7 @@ async function unitForSerial(tx: Tx, tenantId: string, model: RentalModel, seria
         // Only a free unit can go on a new invoice (pickUnits takes the same ones)
         if (unit.status !== "AVAILABLE") throw new Error(`${unit.serialNumber} is ${UNIT_STATE[unit.status] ?? "not available"}`)
         if (!ofModel(unit.productId, unit.name)) throw notThis(unit.name)
+        if (!(await serialUnitTest(tx, tenantId, items))(unit)) throw new Error(`${unit.serialNumber} isn't in stock (sold, written off or in maintenance)`)
         const { status: _status, ...free } = unit
         return free
     }
@@ -178,10 +194,12 @@ async function unitForSerial(tx: Tx, tenantId: string, model: RentalModel, seria
     const entry = await tx.productSerial.findFirst({ where: { tenantId, serialNumber: ci(s) }, select: { serialNumber: true, status: true, product: { select: { id: true, name: true, category: true, description: true, stockQty: true } } } })
     if (entry) {
         if (!productIds.includes(entry.product.id)) throw notThis(entry.product.name)
-        if (entry.status !== "AVAILABLE" || !(Number(entry.product.stockQty) > 0)) throw new Error(`${s} isn't in stock`)
+        if (!["AVAILABLE", "RETURNED"].includes(entry.status) || !(Number(entry.product.stockQty) > 0)) throw new Error(`${s} isn't in stock`)
         return newUnit(tx, tenantId, entry.product, entry.serialNumber, rate)
     }
-    // A new serial: on a free unit of this model that has none, else on a new unit from spare stock
+    // A new serial: on a free unit of this model that has none, else on a new unit from spare stock.
+    // Never for serial items: their units are their recorded serials
+    if (items.length && items.every((i) => i.tracksSerials)) throw new Error(`${s} isn't recorded for ${items[0].name}. Stock it in on the item's page first.`)
     const bare = await tx.rentalAsset.findFirst({
         where: { ...unitsWhere(tenantId, model, productIds), status: "AVAILABLE", serialNumber: null, id: { notIn: [...exclude] } },
         orderBy: { assetCode: "asc" },
@@ -189,7 +207,7 @@ async function unitForSerial(tx: Tx, tenantId: string, model: RentalModel, seria
     })
     if (bare) return tx.rentalAsset.update({ where: { id: bare.id }, data: { serialNumber: s }, select: UNIT })
     for (const i of items) {
-        if (i.serialNo?.trim()) continue // one piece with its own serial already
+        if (i.serialNo?.trim() || i.tracksSerials) continue // one piece with its own serial already
         const held = await tx.rentalAsset.count({ where: { tenantId, productId: i.id, status: { notIn: ["RETIRED", "RENTED"] } } })
         if (Math.floor(Number(i.stockQty)) - held > 0) return newUnit(tx, tenantId, i, s, rate)
     }

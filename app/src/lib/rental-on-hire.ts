@@ -19,6 +19,8 @@ export interface UnitOnHire {
     paidUntil: string
     invoiceId: string | null
     invoiceNumber: string | null
+    /** The item to sell this unit as, when it is a serial of an item with serial numbers (Step 5) */
+    sellProductId: string | null
 }
 
 export async function unitsOnHire(tenantId: string): Promise<UnitOnHire[]> {
@@ -26,7 +28,7 @@ export async function unitsOnHire(tenantId: string): Promise<UnitOnHire[]> {
         where: { tenantId, returnedAt: null },
         select: {
             id: true, assetId: true, contactId: true, outDate: true, paidUntil: true,
-            asset: { select: { assetCode: true, serialNumber: true, name: true } },
+            asset: { select: { assetCode: true, serialNumber: true, name: true, product: { select: { id: true, tracksSerials: true } } } },
             contact: { select: { displayName: true } },
         },
     })
@@ -48,6 +50,7 @@ export async function unitsOnHire(tenantId: string): Promise<UnitOnHire[]> {
                 hireId: h.id, assetId: h.assetId, assetCode: h.asset.assetCode, serialNumber: h.asset.serialNumber, name: h.asset.name,
                 contactId: h.contactId, customer: h.contact.displayName, outDate: dayOf(h.outDate), paidUntil,
                 invoiceId: inv?.id ?? null, invoiceNumber: inv?.invoiceNumber ?? null,
+                sellProductId: h.asset.product?.tracksSerials && h.asset.serialNumber ? h.asset.product.id : null,
             }
         })
         .sort((a, b) => a.customer.localeCompare(b.customer) || a.paidUntil.localeCompare(b.paidUntil) || (a.serialNumber ?? a.assetCode).localeCompare(b.serialNumber ?? b.assetCode, "en", { numeric: true }))
