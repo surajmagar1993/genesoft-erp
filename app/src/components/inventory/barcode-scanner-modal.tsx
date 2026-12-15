@@ -335,7 +335,7 @@ export function BarcodeScannerModal({
               <Button
                 type="button"
                 variant="default"
-                className="gap-2 font-semibold text-xs"
+                className="gap-2"
                 onClick={() => handleLookup(manualCode)}
                 disabled={isLoading}
               >
@@ -345,7 +345,7 @@ export function BarcodeScannerModal({
               <Button
                 type="button"
                 variant={cameraActive ? "destructive" : "outline"}
-                className="gap-2 text-xs"
+                className="gap-2"
                 onClick={cameraActive ? stopCamera : startCamera}
               >
                 {cameraActive ? <CameraOff className="h-4 w-4" /> : <Camera className="h-4 w-4 text-muted-foreground" />}
@@ -471,7 +471,7 @@ export function BarcodeScannerModal({
                       type="button"
                       variant="default"
 
-                      className="flex-1 gap-1.5 bg-success hover:bg-success/90 text-background font-semibold"
+                      className="flex-1 gap-1.5 bg-success hover:bg-success/90 text-background"
                       onClick={() => handleQuickAction("IN")}
                       disabled={isSubmittingAction}
                     >
@@ -482,7 +482,7 @@ export function BarcodeScannerModal({
                       type="button"
                       variant="outline"
 
-                      className="flex-1 gap-1.5 text-danger border-danger/30 hover:bg-danger-tint font-semibold"
+                      className="flex-1 gap-1.5 text-danger border-danger/30 hover:bg-danger-tint"
                       onClick={() => handleQuickAction("OUT")}
                       disabled={isSubmittingAction}
                     >

@@ -41,7 +41,7 @@ function AccessMatrix({ value, onChange, disabled, planModules }: { value: Modul
             <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="text-muted-foreground">Set all:</span>
                 {ACCESS_LEVELS.map((l) => (
-                    <Button key={l.value} type="button" size="sm" variant="outline" className="h-7 text-xs" disabled={disabled} onClick={() => setAll(l.value)}>
+                    <Button key={l.value} type="button" size="sm" variant="outline" disabled={disabled} onClick={() => setAll(l.value)}>
                         {l.label}
                     </Button>
                 ))}
@@ -57,7 +57,7 @@ function AccessMatrix({ value, onChange, disabled, planModules }: { value: Modul
                             <p className="text-xs text-muted-foreground truncate">{notInPlan ? "Not on your plan. Upgrade in Billing to use it." : m.description}</p>
                         </div>
                         <Select value={value[m.key]} disabled={disabled || notInPlan} onValueChange={(v) => onChange({ ...value, [m.key]: v as AccessLevel })}>
-                            <SelectTrigger className="h-8 w-[130px] shrink-0" aria-label={`${m.label} access`}>
+                            <SelectTrigger size="sm" className="w-[130px] shrink-0" aria-label={`${m.label} access`}>
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -251,7 +251,7 @@ export default function TeamTab({ initialMembers, invites, planModules = {} }: {
                                             <TableCell>
                                                 <Badge variant={m.isAdmin ? "default" : "outline"}>{m.role === "SUPER_ADMIN" ? "Platform" : m.isAdmin ? "Admin" : "Member"}</Badge>
                                             </TableCell>
-                                            <TableCell className="text-xs text-muted-foreground max-w-[360px]">{summarizeAccess(m.role, m.access)}</TableCell>
+                                            <TableCell className="text-xs text-muted-foreground max-w-[360px] whitespace-normal">{summarizeAccess(m.role, Object.fromEntries(Object.entries(m.access).map(([k, v]) => [k, isParkedModule(k) ? "NONE" : v])) as ModuleAccess)}</TableCell>
                                             <TableCell>
                                                 <Switch
                                                     checked={m.isActive}
@@ -261,7 +261,7 @@ export default function TeamTab({ initialMembers, invites, planModules = {} }: {
                                                 />
                                             </TableCell>
                                             <TableCell className="text-right">
-                                                <Button size="sm" variant="outline" className="h-8" disabled={locked} onClick={() => openEdit(m)}>
+                                                <Button size="sm" variant="outline" disabled={locked} onClick={() => openEdit(m)}>
                                                     <ShieldCheck className="mr-1.5 h-3.5 w-3.5" />
                                                     Access
                                                 </Button>
@@ -311,13 +311,13 @@ export default function TeamTab({ initialMembers, invites, planModules = {} }: {
                                             </TableCell>
                                             <TableCell className="text-right">
                                                 <div className="flex justify-end gap-1">
-                                                    <Button size="icon" variant="ghost" className="h-8 w-8" title="Copy link" disabled={i.expired} onClick={() => copy(i.inviteUrl)}>
+                                                    <Button size="icon-sm" variant="ghost" title="Copy link" disabled={i.expired} onClick={() => copy(i.inviteUrl)}>
                                                         <Copy className="h-4 w-4" />
                                                     </Button>
-                                                    <Button size="icon" variant="ghost" className="h-8 w-8" title="New link (the old one stops working)" disabled={pendingId === i.id} onClick={() => handleResend(i)}>
+                                                    <Button size="icon-sm" variant="ghost" title="New link (the old one stops working)" disabled={pendingId === i.id} onClick={() => handleResend(i)}>
                                                         <RefreshCw className="h-4 w-4" />
                                                     </Button>
-                                                    <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive" title="Cancel invitation" disabled={pendingId === i.id} onClick={() => handleRevoke(i)}>
+                                                    <Button size="icon-sm" variant="ghost" className="text-destructive" title="Cancel invitation" disabled={pendingId === i.id} onClick={() => handleRevoke(i)}>
                                                         <X className="h-4 w-4" />
                                                     </Button>
                                                 </div>

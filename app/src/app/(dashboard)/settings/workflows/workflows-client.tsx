@@ -1,5 +1,6 @@
 "use client"
 
+import { ChoiceGroup } from "@/components/ui/choice-group"
 import { confirmAction } from "@/components/confirm-dialog"
 import { useState, useTransition } from "react"
 import {
@@ -473,7 +474,7 @@ export function WorkflowsClient({
                             <h1 className="text-xl font-semibold tracking-tight text-foreground flex items-center gap-2">
                                 Workflow automation
                             </h1>
-                            <p className="text-xs text-muted-foreground mt-0.5">
+                            <p className="text-muted-foreground mt-1">
                                 Rules that act when something happens in your business
                             </p>
                         </div>
@@ -485,7 +486,7 @@ export function WorkflowsClient({
                         variant="outline"
                         size="sm"
                         onClick={() => setIsRecipesOpen(true)}
-                        className="gap-2 border-primary/30 hover:bg-primary/5 text-xs font-semibold"
+                        className="gap-2 border-primary/30 hover:bg-primary/5"
                     >
                         <Sparkles className="h-3.5 w-3.5 text-muted-foreground" />
                         Browse recipes
@@ -493,7 +494,7 @@ export function WorkflowsClient({
                     <Button
                         size="sm"
                         onClick={handleOpenNew}
-                        className="gap-2 text-xs font-semibold shadow-sm bg-primary text-primary-foreground hover:bg-primary/90"
+                        className="gap-2 shadow-sm"
                     >
                         <Plus className="h-3.5 w-3.5" />
                         New workflow
@@ -501,7 +502,7 @@ export function WorkflowsClient({
                 </div>
             </div>
 
-            <div className="flex items-start gap-3 rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300">
+            <div className="flex items-start gap-3 rounded-md border border-warning/50 bg-warning-tint p-3 text-xs text-warning">
                 <ShieldAlert className="h-4 w-4 mt-0.5 shrink-0" />
                 <p>
                     Active rules run automatically when their event happens. Overdue invoices and due bills are checked once a day. &quot;Update status&quot; actions only run in the simulator for now.
@@ -511,11 +512,11 @@ export function WorkflowsClient({
             {/* KPI Ribbon */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <Card className="border border-border/60 shadow-sm">
-                    <CardContent className="p-4 flex items-center justify-between">
+                    <CardContent className="flex items-center justify-between">
                         <div>
-                            <p className="text-xs font-semibold text-muted-foreground">Total workflows</p>
+                            <p className="text-sm font-medium text-muted-foreground">Total workflows</p>
                             <h3 className="text-2xl font-semibold mt-1 text-foreground">{stats.totalRules}</h3>
-                            <p className="text-xs text-muted-foreground mt-0.5">
+                            <p className="text-xs text-muted-foreground mt-1">
                                 {stats.activeRules} active · {stats.totalRules - stats.activeRules} paused
                             </p>
                         </div>
@@ -524,11 +525,11 @@ export function WorkflowsClient({
                 </Card>
 
                 <Card className="border border-border/60 shadow-sm">
-                    <CardContent className="p-4 flex items-center justify-between">
+                    <CardContent className="flex items-center justify-between">
                         <div>
-                            <p className="text-xs font-semibold text-muted-foreground">Active automations</p>
+                            <p className="text-sm font-medium text-muted-foreground">Active automations</p>
                             <h3 className="text-2xl font-semibold mt-1 text-foreground tabular-nums">{stats.activeRules}</h3>
-                            <p className="text-xs text-muted-foreground mt-0.5">
+                            <p className="text-xs text-muted-foreground mt-1">
                                 Switched on
                             </p>
                         </div>
@@ -537,11 +538,11 @@ export function WorkflowsClient({
                 </Card>
 
                 <Card className="border border-border/60 shadow-sm">
-                    <CardContent className="p-4 flex items-center justify-between">
+                    <CardContent className="flex items-center justify-between">
                         <div>
-                            <p className="text-xs font-semibold text-muted-foreground">Dispatched runs</p>
+                            <p className="text-sm font-medium text-muted-foreground">Dispatched runs</p>
                             <h3 className="text-2xl font-semibold mt-1 text-foreground">{stats.totalExecutions}</h3>
-                            <p className="text-xs text-muted-foreground mt-0.5">
+                            <p className="text-xs text-muted-foreground mt-1">
                                 Last 30 days
                             </p>
                         </div>
@@ -550,13 +551,13 @@ export function WorkflowsClient({
                 </Card>
 
                 <Card className="border border-border/60 shadow-sm">
-                    <CardContent className="p-4 flex items-center justify-between">
+                    <CardContent className="flex items-center justify-between">
                         <div>
-                            <p className="text-xs font-semibold text-muted-foreground">Success rate</p>
+                            <p className="text-sm font-medium text-muted-foreground">Success rate</p>
                             <h3 className="text-2xl font-semibold mt-1 text-foreground tabular-nums">{stats.totalExecutions > 0 ? `${stats.successRate}%` : "—"}</h3>
                             {stats.totalExecutions > 0 && (
                                 <div className="w-24 h-1.5 bg-muted rounded-full overflow-hidden mt-1.5">
-                                    <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${stats.successRate}%` }}></div>
+                                    <div className="h-full bg-success rounded-full" style={{ width: `${stats.successRate}%` }}></div>
                                 </div>
                             )}
                         </div>
@@ -567,16 +568,16 @@ export function WorkflowsClient({
 
             {/* Main Tabs */}
             <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-                <TabsList className="bg-muted/60 p-1 border border-border/50">
-                    <TabsTrigger value="rules" className="gap-2 text-xs font-semibold">
+                <TabsList>
+                    <TabsTrigger value="rules" className="gap-2">
                         <Layers className="h-3.5 w-3.5" />
                         Active workflows ({rules.length})
                     </TabsTrigger>
-                    <TabsTrigger value="history" className="gap-2 text-xs font-semibold">
+                    <TabsTrigger value="history" className="gap-2">
                         <Activity className="h-3.5 w-3.5" />
                         Execution audit log ({executions.length})
                     </TabsTrigger>
-                    <TabsTrigger value="simulator" className="gap-2 text-xs font-semibold">
+                    <TabsTrigger value="simulator" className="gap-2">
                         <Terminal className="h-3.5 w-3.5" />
                         Rule simulator & dry run
                     </TabsTrigger>
@@ -592,24 +593,16 @@ export function WorkflowsClient({
                                 placeholder="Search workflows by name or code..."
                                 value={searchQuery}
                                 onChange={e => setSearchQuery(e.target.value)}
-                                className="pl-9 h-9 text-xs"
+                                className="pl-9"
                             />
                         </div>
 
-                        <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0">
-                            {(["ALL", "SALES", "CRM", "INVENTORY", "FINANCE", "HR", "SUPPORT"] as const).map(cat => (
-                                <Button
-                                    key={cat}
-                                    variant={selectedCategory === cat ? "default" : "outline"}
-                                    size="sm"
-                                    onClick={() => setSelectedCategory(cat)}
-                                    aria-pressed={selectedCategory === cat}
-                                    className="h-8 px-2.5 text-xs font-medium"
-                                >
-                                    {chipLabel(cat)}
-                                </Button>
-                            ))}
-                        </div>
+                        <ChoiceGroup
+                            label="Category"
+                            value={selectedCategory}
+                            options={(["ALL", "SALES", "CRM", "INVENTORY", "FINANCE", "HR", "SUPPORT"] as const).map(cat => ({ value: cat, label: chipLabel(cat) }))}
+                            onChange={setSelectedCategory}
+                        />
                     </div>
 
                     {/* Rules Grid */}
@@ -621,10 +614,10 @@ export function WorkflowsClient({
                                 {searchQuery ? "No workflows match your search filters." : "Create your first workflow or start from a recipe."}
                             </p>
                             <div className="flex items-center justify-center gap-2">
-                                <Button size="sm" onClick={() => setIsRecipesOpen(true)} variant="outline" className="text-xs">
+                                <Button size="sm" onClick={() => setIsRecipesOpen(true)} variant="outline">
                                     <Sparkles className="h-3.5 w-3.5 mr-1 text-muted-foreground" /> Browse recipes
                                 </Button>
-                                <Button size="sm" onClick={handleOpenNew} className="text-xs">
+                                <Button size="sm" onClick={handleOpenNew}>
                                     <Plus className="h-3.5 w-3.5 mr-1" /> New workflow
                                 </Button>
                             </div>
@@ -639,7 +632,7 @@ export function WorkflowsClient({
                                         key={rule.id}
                                         className={rule.isActive ? undefined : "opacity-80"}
                                     >
-                                        <CardHeader className="p-4 pb-3">
+                                        <CardHeader className="pb-3">
                                             <div className="flex items-center justify-between gap-2">
                                                 <div className="flex items-center gap-2">
                                                     <span className="font-mono text-xs font-semibold text-muted-foreground px-1.5 py-0.5 rounded bg-muted">
@@ -660,7 +653,7 @@ export function WorkflowsClient({
                                                     />
                                                     <DropdownMenu>
                                                         <DropdownMenuTrigger asChild>
-                                                            <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground" aria-label="Settings">
+                                                            <Button variant="ghost" size="icon-sm" className="text-muted-foreground" aria-label="Settings">
                                                                 <Settings2 className="h-3.5 w-3.5" />
                                                             </Button>
                                                         </DropdownMenuTrigger>
@@ -680,7 +673,7 @@ export function WorkflowsClient({
                                                             <DropdownMenuSeparator />
                                                             <DropdownMenuItem
                                                                 onClick={() => handleDeleteRule(rule.id)}
-                                                                className="text-red-700 dark:text-red-400 focus:text-red-600"
+                                                                className="text-danger focus:text-danger"
                                                             >
                                                                 <Trash2 className="h-3.5 w-3.5 mr-2" /> Delete workflow
                                                             </DropdownMenuItem>
@@ -766,21 +759,15 @@ export function WorkflowsClient({
 
                 {/* TAB 2: EXECUTION AUDIT LOG */}
                 <TabsContent value="history" className="space-y-4">
-                    <div className="flex items-center justify-between gap-3 bg-card border border-border/60 p-3 rounded-xl shadow-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="flex items-center gap-2">
-                            <span className="text-xs font-semibold text-muted-foreground">Status</span>
-                            {(["ALL", "SUCCESS", "SKIPPED", "FAILED"] as const).map(st => (
-                                <Button
-                                    key={st}
-                                    variant={executionStatusFilter === st ? "default" : "outline"}
-                                    size="sm"
-                                    onClick={() => setExecutionStatusFilter(st)}
-                                    aria-pressed={executionStatusFilter === st}
-                                    className="h-7 px-2.5 text-xs font-medium"
-                                >
-                                    {chipLabel(st)}
-                                </Button>
-                            ))}
+                            <span className="text-sm text-muted-foreground">Status</span>
+                            <ChoiceGroup
+                                label="Status"
+                                value={executionStatusFilter}
+                                options={(["ALL", "SUCCESS", "SKIPPED", "FAILED"] as const).map(st => ({ value: st, label: chipLabel(st) }))}
+                                onChange={setExecutionStatusFilter}
+                            />
                         </div>
 
                         <span className="text-xs text-muted-foreground">
@@ -792,7 +779,7 @@ export function WorkflowsClient({
                         <div className="p-12 text-center rounded-2xl border border-dashed border-border/70 bg-card/50">
                             <Activity className="h-8 w-8 text-muted-foreground/50 mx-auto mb-2" />
                             <h4 className="text-sm font-semibold">No execution records found</h4>
-                            <p className="text-xs text-muted-foreground mt-0.5">
+                            <p className="text-xs text-muted-foreground mt-1">
                                 Run a test simulation or wait for live triggers to fire.
                             </p>
                         </div>
@@ -833,17 +820,17 @@ export function WorkflowsClient({
                                                 </td>
                                                 <td className="px-4 py-3">
                                                     {exec.status === "SUCCESS" && (
-                                                        <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 text-xs">
+                                                        <Badge className="bg-success-tint text-success border border-success/30 text-xs">
                                                             SUCCESS
                                                         </Badge>
                                                     )}
                                                     {exec.status === "SKIPPED" && (
-                                                        <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 text-xs">
+                                                        <Badge className="bg-warning-tint text-warning border border-warning/30 text-xs">
                                                             SKIPPED
                                                         </Badge>
                                                     )}
                                                     {exec.status === "FAILED" && (
-                                                        <Badge className="bg-red-500/15 text-red-700 dark:text-red-400 border border-red-500/30 text-xs">
+                                                        <Badge className="bg-danger-tint text-danger border border-danger/30 text-xs">
                                                             FAILED
                                                         </Badge>
                                                     )}
@@ -856,7 +843,7 @@ export function WorkflowsClient({
                                                             setInspectExecution(exec)
                                                             setIsInspectOpen(true)
                                                         }}
-                                                        className="h-7 text-xs gap-1"
+                                                        className="gap-1"
                                                     >
                                                         <Eye className="h-3 w-3" /> Inspect
                                                     </Button>
@@ -876,7 +863,7 @@ export function WorkflowsClient({
                         {/* Left: Configuration & Mock Input */}
                         <div className="lg:col-span-6 space-y-4">
                             <Card className="border-border/60 shadow-sm">
-                                <CardHeader className="p-4 pb-3 border-b border-border/50">
+                                <CardHeader className="pb-3 border-b border-border/50">
                                     <CardTitle className="text-sm font-semibold flex items-center gap-2">
                                         <Sliders className="h-4 w-4 text-muted-foreground" />
                                         Simulation setup
@@ -913,7 +900,7 @@ export function WorkflowsClient({
                                                 variant="ghost"
                                                 size="sm"
                                                 onClick={() => handleSelectSimWorkflow(simSelectedWorkflowId)}
-                                                className="h-6 text-xs gap-1 text-muted-foreground"
+                                                className="h-6 gap-1 text-muted-foreground"
                                             >
                                                 <RotateCcw className="h-3 w-3" /> Reset mock
                                             </Button>
@@ -929,7 +916,7 @@ export function WorkflowsClient({
                                     <Button
                                         onClick={handleRunSimulation}
                                         disabled={isPending || !simSelectedWorkflowId}
-                                        className="w-full gap-2 text-xs font-semibold shadow-sm bg-primary text-primary-foreground hover:bg-primary/90"
+                                        className="w-full gap-2 shadow-sm"
                                     >
                                         <Play className="h-3.5 w-3.5" />
                                         {isPending ? "Evaluating Rule Engine..." : "Run Test Simulation"}
@@ -941,7 +928,7 @@ export function WorkflowsClient({
                         {/* Right: Evaluation Output & Pipeline Trace */}
                         <div className="lg:col-span-6 space-y-4">
                             <Card className="border-border/60 shadow-sm bg-card/60 h-full flex flex-col">
-                                <CardHeader className="p-4 pb-3 border-b border-border/50">
+                                <CardHeader className="pb-3 border-b border-border/50">
                                     <CardTitle className="text-sm font-semibold flex items-center gap-2">
                                         <Terminal className="h-4 w-4 text-muted-foreground" />
                                         Simulator execution trace
@@ -965,10 +952,10 @@ export function WorkflowsClient({
                                             <div
                                                 className={`p-3 rounded-xl border flex items-center justify-between ${
                                                     simResult.status === "SUCCESS"
-                                                        ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
+                                                        ? "bg-success-tint border-success/30 text-success"
                                                         : simResult.status === "SKIPPED"
-                                                        ? "bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-300"
-                                                        : "bg-red-500/10 border-red-500/30 text-red-700 dark:text-red-300"
+                                                        ? "bg-warning-tint border-warning/30 text-warning"
+                                                        : "bg-danger-tint border-danger/30 text-danger"
                                                 }`}
                                             >
                                                 <div className="flex items-center gap-2">
@@ -1003,7 +990,7 @@ export function WorkflowsClient({
                                                                 key={i}
                                                                 className="p-2.5 rounded-lg border border-border/60 bg-muted/20 flex items-start gap-2.5 text-xs"
                                                             >
-                                                                <div className="p-1 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 mt-0.5">
+                                                                <div className="p-1 rounded bg-success-tint text-success mt-0.5">
                                                                     <CheckCircle2 className="h-3.5 w-3.5" />
                                                                 </div>
                                                                 <div className="space-y-0.5">
@@ -1048,7 +1035,7 @@ export function WorkflowsClient({
                                     value={formName}
                                     onChange={e => setFormName(e.target.value)}
                                     placeholder="Enter workflow name"
-                                    className="h-8 text-xs"
+                                    className="h-8"
                                 />
                             </div>
                             <div className="space-y-1">
@@ -1057,7 +1044,7 @@ export function WorkflowsClient({
                                     value={formDescription}
                                     onChange={e => setFormDescription(e.target.value)}
                                     placeholder="Enter description"
-                                    className="h-8 text-xs"
+                                    className="h-8"
                                 />
                             </div>
                         </div>
@@ -1078,7 +1065,7 @@ export function WorkflowsClient({
                                     }
                                 }}
                             >
-                                <SelectTrigger aria-label="Choose an event trigger" className="text-xs h-9 bg-background">
+                                <SelectTrigger aria-label="Choose an event trigger" className="bg-background">
                                     <SelectValue placeholder="Choose an event trigger" />
                                 </SelectTrigger>
                                 <SelectContent className="text-xs max-h-60">
@@ -1112,7 +1099,7 @@ export function WorkflowsClient({
                                     variant="outline"
                                     size="sm"
                                     onClick={addCondition}
-                                    className="h-6 text-xs gap-1"
+                                    className="h-6 gap-1"
                                 >
                                     <Plus className="h-3 w-3" /> Add condition
                                 </Button>
@@ -1130,7 +1117,7 @@ export function WorkflowsClient({
                                                 value={cond.field}
                                                 onValueChange={val => updateCondition(i, "field", val)}
                                             >
-                                                <SelectTrigger className="w-36 h-7 text-xs">
+                                                <SelectTrigger size="sm" className="w-36">
                                                     <SelectValue />
                                                 </SelectTrigger>
                                                 <SelectContent className="text-xs">
@@ -1146,7 +1133,7 @@ export function WorkflowsClient({
                                                 value={cond.operator}
                                                 onValueChange={val => updateCondition(i, "operator", val)}
                                             >
-                                                <SelectTrigger aria-label="Equals (==)" className="w-32 h-7 text-xs">
+                                                <SelectTrigger size="sm" aria-label="Equals (==)" className="w-32">
                                                     <SelectValue />
                                                 </SelectTrigger>
                                                 <SelectContent className="text-xs">
@@ -1162,15 +1149,15 @@ export function WorkflowsClient({
                                                 value={String(cond.value)}
                                                 onChange={e => updateCondition(i, "value", e.target.value)}
                                                 placeholder="Comparison value"
-                                                className="h-7 text-xs flex-1"
+                                                className="flex-1 h-8"
                                             />
 
                                             <Button
                                                 type="button"
                                                 variant="ghost"
-                                                size="icon"
+ size="icon-sm"
                                                 onClick={() => removeCondition(i)}
-                                                className="h-7 w-7 text-red-700 dark:text-red-400 hover:text-red-600"
+                                                className="text-danger hover:text-danger"
                                              aria-label="Delete">
                                                 <Trash2 className="h-3.5 w-3.5" />
                                             </Button>
@@ -1191,7 +1178,7 @@ export function WorkflowsClient({
                                     variant="outline"
                                     size="sm"
                                     onClick={addAction}
-                                    className="h-6 text-xs gap-1"
+                                    className="h-6 gap-1"
                                 >
                                     <Plus className="h-3 w-3" /> Add action
                                 </Button>
@@ -1209,7 +1196,7 @@ export function WorkflowsClient({
                                                     value={act.actionType}
                                                     onValueChange={(val: ActionType) => updateActionType(i, val)}
                                                 >
-                                                    <SelectTrigger aria-label="In-app notification" className="w-48 h-7 text-xs font-semibold">
+                                                    <SelectTrigger size="sm" aria-label="In-app notification" className="w-48 font-semibold">
                                                         <SelectValue />
                                                     </SelectTrigger>
                                                     <SelectContent className="text-xs">
@@ -1228,7 +1215,7 @@ export function WorkflowsClient({
                                                     variant="ghost"
                                                     size="icon"
                                                     onClick={() => removeAction(i)}
-                                                    className="h-6 w-6 text-red-700 dark:text-red-400"
+                                                    className="h-6 w-6 text-danger"
                                                  aria-label="Delete">
                                                     <Trash2 className="h-3 w-3" />
                                                 </Button>
@@ -1244,7 +1231,7 @@ export function WorkflowsClient({
                                                         value={act.params.recipientRole || "ADMIN"}
                                                         onValueChange={val => updateActionParam(i, "recipientRole", val)}
                                                     >
-                                                        <SelectTrigger aria-label="Recipient role" className="h-7 text-xs">
+                                                        <SelectTrigger size="sm" aria-label="Recipient role">
                                                             <SelectValue />
                                                         </SelectTrigger>
                                                         <SelectContent className="text-xs">
@@ -1263,7 +1250,7 @@ export function WorkflowsClient({
                                                         value={act.params.message || ""}
                                                         onChange={e => updateActionParam(i, "message", e.target.value)}
                                                         placeholder="Notification text"
-                                                        className="h-7 text-xs"
+                                                        className="h-8"
                                                     />
                                                 </div>
                                             </div>
@@ -1277,7 +1264,7 @@ export function WorkflowsClient({
                                                         value={act.params.emailSubject || ""}
                                                         onChange={e => updateActionParam(i, "emailSubject", e.target.value)}
                                                         placeholder="Enter subject line"
-                                                        className="h-7 text-xs"
+                                                        className="h-8"
                                                     />
                                                 </div>
                                                 <div>
@@ -1301,7 +1288,7 @@ export function WorkflowsClient({
                                                         value={act.params.taskTitle || ""}
                                                         onChange={e => updateActionParam(i, "taskTitle", e.target.value)}
                                                         placeholder="Task title"
-                                                        className="h-7 text-xs"
+                                                        className="h-8"
                                                     />
                                                 </div>
                                                 <div>
@@ -1310,7 +1297,7 @@ export function WorkflowsClient({
                                                         value={act.params.taskPriority || "MEDIUM"}
                                                         onValueChange={val => updateActionParam(i, "taskPriority", val)}
                                                     >
-                                                        <SelectTrigger aria-label="Priority" className="h-7 text-xs">
+                                                        <SelectTrigger size="sm" aria-label="Priority">
                                                             <SelectValue />
                                                         </SelectTrigger>
                                                         <SelectContent className="text-xs">
@@ -1331,7 +1318,7 @@ export function WorkflowsClient({
                                                     value={act.params.webhookUrl || ""}
                                                     onChange={e => updateActionParam(i, "webhookUrl", e.target.value)}
                                                     placeholder="Your endpoint (must start with https://)"
-                                                    className="h-7 text-xs font-mono"
+                                                    className="font-mono h-8"
                                                 />
                                             </div>
                                         )}
@@ -1343,7 +1330,7 @@ export function WorkflowsClient({
                                                     value={act.params.newStatus || ""}
                                                     onChange={e => updateActionParam(i, "newStatus", e.target.value)}
                                                     placeholder="Enter new status code"
-                                                    className="h-7 text-xs font-mono"
+                                                    className="font-mono h-8"
                                                 />
                                             </div>
                                         )}
@@ -1369,7 +1356,6 @@ export function WorkflowsClient({
                             variant="outline"
                             size="sm"
                             onClick={() => setIsBuilderOpen(false)}
-                            className="text-xs"
                         >
                             Cancel
                         </Button>
@@ -1377,7 +1363,6 @@ export function WorkflowsClient({
                             size="sm"
                             onClick={handleSaveRule}
                             disabled={isPending}
-                            className="text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90"
                         >
                             {editingRuleId ? "Save Changes" : "Create Workflow"}
                         </Button>
@@ -1410,7 +1395,7 @@ export function WorkflowsClient({
                                             {rec.actions.length} Actions
                                         </Badge>
                                     </div>
-                                    <CardTitle className="text-xs font-semibold mt-1.5">{rec.name}</CardTitle>
+                                    <CardTitle className="text-sm font-semibold mt-1.5">{rec.name}</CardTitle>
                                     <CardDescription className="text-xs line-clamp-2">
                                         {rec.description}
                                     </CardDescription>
@@ -1421,7 +1406,7 @@ export function WorkflowsClient({
                                         size="sm"
                                         onClick={() => handleInstallRecipe(rec.name)}
                                         disabled={isPending}
-                                        className="h-7 text-xs font-semibold gap-1.5"
+                                        className="gap-1.5"
                                     >
                                         <Plus className="h-3.5 w-3.5" /> Install recipe
                                     </Button>
@@ -1467,7 +1452,7 @@ export function WorkflowsClient({
                             </div>
 
                             {inspectExecution.errorDetails && (
-                                <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300">
+                                <div className="p-3 rounded-lg border text-muted-foreground">
                                     <p className="font-semibold text-xs">Audit Diagnostic Note:</p>
                                     <p className="text-xs mt-0.5">{inspectExecution.errorDetails}</p>
                                 </div>
@@ -1481,7 +1466,7 @@ export function WorkflowsClient({
                                     inspectExecution.executedActions.map((act, i) => (
                                         <div key={i} className="p-2.5 rounded-lg border border-border/60 bg-muted/20 text-xs">
                                             <span className="font-mono font-semibold text-xs text-primary">{act.actionType}</span>
-                                            <p className="text-xs text-muted-foreground mt-0.5">{act.summary}</p>
+                                            <p className="text-xs text-muted-foreground mt-1">{act.summary}</p>
                                         </div>
                                     ))
                                 )}

@@ -530,7 +530,7 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                     </TabsList>
                     {PARKED_MODULES_ENABLED && (
                         <Link href="/purchase/rfq">
-                            <Button variant="ghost" size="sm" className="text-xs text-muted-foreground hover:text-primary gap-1.5">
+                            <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-primary gap-1.5">
                                 <FileText className="h-3.5 w-3.5 text-primary" />
                                 RFQ tenders
                             </Button>

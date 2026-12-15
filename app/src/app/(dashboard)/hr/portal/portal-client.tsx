@@ -370,20 +370,20 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
             {/* Navigation Workspace Tabs */}
             <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
                 <TabsList className="bg-muted/60 p-1">
-                    <TabsTrigger value="attendance" className="flex items-center gap-1.5 text-xs">
+                    <TabsTrigger value="attendance" className="flex items-center gap-1.5">
                         <Clock className="h-3.5 w-3.5" /> Shift &amp; clock desk
                     </TabsTrigger>
-                    <TabsTrigger value="leaves" className="flex items-center gap-1.5 text-xs">
+                    <TabsTrigger value="leaves" className="flex items-center gap-1.5">
                         <CalendarDays className="h-3.5 w-3.5" /> Leave Management ({leaveRequests.length})
                     </TabsTrigger>
-                    <TabsTrigger value="payslips" className="flex items-center gap-1.5 text-xs">
+                    <TabsTrigger value="payslips" className="flex items-center gap-1.5">
                         <FileText className="h-3.5 w-3.5" /> Payslips &amp; Salary ({payslips.length})
                     </TabsTrigger>
-                    <TabsTrigger value="tasks" className="flex items-center gap-1.5 text-xs">
+                    <TabsTrigger value="tasks" className="flex items-center gap-1.5">
                         <CheckSquare className="h-3.5 w-3.5" /> My Deliverables ({tasks.length})
                     </TabsTrigger>
                     {showFiles && (
-                        <TabsTrigger value="files" className="flex items-center gap-1.5 text-xs">
+                        <TabsTrigger value="files" className="flex items-center gap-1.5">
                             <FolderOpen className="h-3.5 w-3.5" /> {data.employee.id === files?.ownId ? "My tasks & files" : "Files"}
                         </TabsTrigger>
                     )}

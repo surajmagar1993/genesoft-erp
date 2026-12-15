@@ -477,7 +477,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                     <Button 
                         variant="outline" 
                         size="sm" 
-                        className="gap-2 font-semibold"
+                        className="gap-2"
                         onClick={() => setIsScannerOpen(true)}
                     >
                         <ScanLine className="h-4 w-4" />
@@ -486,7 +486,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                     <Button 
                         variant="outline" 
                         size="sm" 
-                        className="gap-2 font-semibold"
+                        className="gap-2"
                         onClick={() => {
                             setSelectedProductsForLabel(initialData.products)
                             setIsLabelPrinterOpen(true)
@@ -551,7 +551,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                     <Button 
                         variant="outline" 
                         size="sm" 
-                        className="border-warning/40 hover:bg-warning-tint text-xs shrink-0"
+                        className="border-warning/40 hover:bg-warning-tint shrink-0"
                         onClick={() => setActiveTab("alerts")}
                     >
                         Review reorder alerts
@@ -730,8 +730,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                             {(searchQuery || warehouseFilter !== "all" || statusFilter !== "all") && (
                                 <Button 
                                     variant="ghost" 
-                                    size="sm" 
-                                    className="text-xs"
+                                    size="sm"
                                     onClick={() => {
                                         setSearchQuery("")
                                         setWarehouseFilter("all")
@@ -1198,7 +1197,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchS
                             <CardContent>
                                 <Button 
                                     variant="outline" 
-                                    className="w-full gap-2 font-semibold"
+                                    className="w-full gap-2"
                                     onClick={() => {
                                         setSelectedProductsForLabel(initialData.products)
                                         setIsLabelPrinterOpen(true)

@@ -284,7 +284,7 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
                                     <Button 
                                         variant="outline" 
                                         size="sm" 
-                                        className="w-full text-xs text-warning border-warning/30 hover:bg-warning-tint" 
+                                        className="w-full text-warning border-warning/30 hover:bg-warning-tint" 
                                         onClick={() => router.push("/finance/tds")}
                                     >
                                         <Percent className="mr-1.5 h-3.5 w-3.5 text-muted-foreground" />

@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { buttonVariants } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Building2, Globe, ShieldCheck, CreditCard, Zap, Users, Database, History } from "lucide-react"
@@ -56,7 +57,7 @@ export default async function SettingsPage({
                 </div>
                 <Link
                     href="/settings/workflows"
-                    className="inline-flex items-center gap-2 px-3.5 py-2 bg-primary text-primary-foreground text-xs font-semibold rounded-lg hover:bg-primary/90 transition-colors shadow-sm"
+                    className={buttonVariants()}
                 >
                     <Zap className="h-4 w-4" />
                     Workflow automation
@@ -70,7 +71,7 @@ export default async function SettingsPage({
             )}
 
             <Tabs defaultValue={(initialTab === "team" || initialTab === "data") && !isAdmin ? "organization" : initialTab} className="space-y-4">
-                <TabsList className="bg-muted/50 p-1">
+                <TabsList>
                     <TabsTrigger value="organization" className="flex items-center gap-2">
                         <Building2 className="h-4 w-4" /> Organization & branding
                     </TabsTrigger>

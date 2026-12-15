@@ -138,6 +138,16 @@ function sweepText(src) {
     changed++
     return kept.length ? `<CardContent className="${kept.join(" ")}"` : "<CardContent"
   })
+  // buttons and tabs carry their own type (14px, medium): no text-xs / font-semibold, no restated primary colours
+  s = s.replace(/<(Button|TabsTrigger)\b(?:=>|[^>])*?>/g, tag => tag.replace(/className="([^"]*)"/, (m, cls) => {
+    const drop = new Set(["text-xs", "font-semibold"])
+    if (tag.startsWith("<Button") && !/\bvariant=/.test(tag)) ["bg-primary", "text-primary-foreground", "hover:bg-primary/90"].forEach(c => drop.add(c))
+    const list = cls.split(/\s+/).filter(Boolean)
+    const kept = list.filter(c => !drop.has(c))
+    if (kept.length === list.length) return m
+    changed++
+    return kept.length ? `className="${kept.join(" ")}"` : "className=\"\""
+  }).replace(/\s*className=""/, ""))
   // card titles are never below 14px (stat card titles: text-sm font-medium)
   s = s.replace(/<CardTitle className="([^"]*)"/g, (m, cls) => /(?<![\w-])text-xs(?![\w-])/.test(cls) ? (changed++, `<CardTitle className="${cls.replace(/(?<![\w-])text-xs(?![\w-])/, "text-sm")}"`) : m)
   // money icons follow the business currency: no dollar sign
@@ -219,6 +229,8 @@ if (process.argv.includes("--check")) {
   eq(b('<Card className="p-0">\n  <CardContent className="p-4">'), '<Card className="p-0">\n  <CardContent className="p-4">')
   eq(b('<Card>\n  <CardContent className="p-4 space-y-2">'), '<Card>\n  <CardContent className="space-y-2">')
   eq(b('<Card>\n  <CardContent className="pt-4 pb-3">'), '<Card>\n  <CardContent>')
+  eq(b('<Button size="sm" className="gap-2 text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90">'), '<Button size="sm" className="gap-2">')
+  eq(b('<TabsTrigger value="a" className="text-xs font-semibold">'), '<TabsTrigger value="a">')
   eq(b('<Card>\n  <CardContent className="pt-2 border-t">'), '<Card>\n  <CardContent className="pt-2 border-t">')
   eq(b('<Card className="py-0">\n  <CardContent className="pt-4 pb-3">'), '<Card className="py-0">\n  <CardContent className="pt-4 pb-3">')
   eq(b('import {\n  Plus, DollarSign, Eye,\n} from "lucide-react"\n<DollarSign />'), 'import {\n  Plus, Banknote, Eye,\n} from "lucide-react"\n<Banknote />')

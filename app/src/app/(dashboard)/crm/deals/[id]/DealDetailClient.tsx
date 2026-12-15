@@ -139,7 +139,7 @@ export default function DealDetailClient({ deal: initialDeal, contact, company, 
         <div className="flex flex-wrap items-center gap-2">
           <Button
             size="sm"
-            className="bg-primary shadow-sm"
+            className="shadow-sm"
             onClick={() => router.push(`/sales/quotes/new?dealId=${deal.id}&customer=${encodeURIComponent(deal.contact_name || "")}`)}
           >
             <FileText className="h-4 w-4 mr-1.5" /> Create quote

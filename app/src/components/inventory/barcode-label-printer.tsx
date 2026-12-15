@@ -480,7 +480,7 @@ export function BarcodeLabelPrinter({
               <Button
                 variant="default"
                 size="sm"
-                className="gap-2 font-semibold px-5"
+                className="gap-2 px-5"
                 onClick={handlePrint}
                 disabled={labelItems.length === 0}
               >

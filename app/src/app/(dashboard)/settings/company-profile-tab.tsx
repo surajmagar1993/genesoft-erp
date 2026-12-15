@@ -186,8 +186,8 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
     return (
         <div className="space-y-6">
             {statusMsg && (
-                <Alert variant={statusMsg.type === "error" ? "destructive" : "default"} className={statusMsg.type === "success" ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-300" : ""}>
-                    {statusMsg.type === "error" ? <AlertCircle className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />}
+                <Alert variant={statusMsg.type === "error" ? "destructive" : "default"} className={statusMsg.type === "success" ? "border-success/60 bg-success-tint text-success" : ""}>
+                    {statusMsg.type === "error" ? <AlertCircle className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4 text-success" />}
                     <AlertDescription className="font-medium">{statusMsg.text}</AlertDescription>
                 </Alert>
             )}
@@ -208,7 +208,7 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
                         </div>
                     </CardHeader>
 
-                    <CardContent className="pt-6 space-y-4">
+                    <CardContent className="space-y-4">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label htmlFor="entityName">
@@ -456,7 +456,7 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
                             </CardDescription>
                         </CardHeader>
 
-                        <CardContent className="pt-6 space-y-5">
+                        <CardContent className="space-y-5">
                             {/* Logo Display */}
                             <div className="h-44 w-full rounded-xl border-2 border-dashed border-muted-foreground/25 bg-muted/10 flex flex-col items-center justify-center p-4 relative overflow-hidden group">
                                 {logoUrl ? (

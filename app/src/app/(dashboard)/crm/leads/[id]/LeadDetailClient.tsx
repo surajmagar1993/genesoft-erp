@@ -103,7 +103,6 @@ export default function LeadDetailClient({ lead, initialTasks, initialLogs }: Pr
                 size="sm" 
                 onClick={handleConvert} 
                 disabled={isConverting}
-                className="bg-primary"
             >
               {isConverting ? "Converting..." : "Convert to deal"}
             </Button>

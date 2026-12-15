@@ -156,7 +156,7 @@ export default function TaxConfigClient() {
                                 checked={newGroup.is_default} 
                                 onChange={e => setNewGroup({...newGroup, is_default: e.target.checked})}
                                 id="is_default"
-                                className="rounded border-gray-300 text-primary focus:ring-primary h-4 w-4"
+                                className="rounded border-border text-primary focus:ring-primary h-4 w-4"
                             />
                             <label htmlFor="is_default" className="text-sm font-medium leading-none cursor-pointer">
                                 Set as default for new products

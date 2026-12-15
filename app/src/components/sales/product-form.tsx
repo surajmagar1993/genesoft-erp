@@ -243,7 +243,7 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
                                             type="button"
                                             variant={previewBarcodeType === "CODE128" ? "default" : "ghost"}
                                             size="sm"
-                                            className="h-6 text-xs px-2"
+                                            className="h-6 px-2"
                                             onClick={() => setPreviewBarcodeType("CODE128")}
                                         >
                                             1D
@@ -252,7 +252,7 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
                                             type="button"
                                             variant={previewBarcodeType === "QR" ? "default" : "ghost"}
                                             size="sm"
-                                            className="h-6 text-xs px-2"
+                                            className="h-6 px-2"
                                             onClick={() => setPreviewBarcodeType("QR")}
                                         >
                                             QR

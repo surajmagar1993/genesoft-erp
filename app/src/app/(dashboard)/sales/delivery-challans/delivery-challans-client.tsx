@@ -382,7 +382,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                 </div>
                 <Button
                     onClick={() => setIsCreateModalOpen(true)}
-                    className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow"
+                    className="gap-2 shadow"
                 >
                     <Plus className="h-4 w-4" />
                     Issue delivery challan
@@ -1061,7 +1061,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                         <Button
                             onClick={handleConvertToInvoice}
                             disabled={isPending}
-                            className="gap-2 font-semibold"
+                            className="gap-2"
                         >
                             {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
                             Generate Tax Invoice

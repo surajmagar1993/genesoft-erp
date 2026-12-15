@@ -554,7 +554,6 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                             variant="outline"
                             size="sm"
                             onClick={handleOpenWhatsAppDirect}
-                            className="text-xs"
                         >
                             <ExternalLink className="h-3.5 w-3.5 mr-1" />
                             Open Web
@@ -573,7 +572,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                                 size="sm"
                                 onClick={handleSendWhatsApp}
                                 disabled={isSendingWhatsApp || !whatsAppPhone}
-                                className="bg-success hover:bg-success/90 text-background font-semibold text-xs gap-1"
+                                className="bg-success hover:bg-success/90 text-background gap-1"
                             >
                                 {isSendingWhatsApp && <Loader2 className="h-3 w-3 animate-spin" />}
                                 Send WhatsApp
