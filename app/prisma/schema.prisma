@@ -403,6 +403,8 @@ model Product {
   stockQty         Decimal     @default(0) @map("stock_qty") @db.Decimal(15, 2)
   imageUrl         String?     @map("image_url")
   isActive         Boolean     @default(true) @map("is_active")
+  /// One item per model; each unit is a product_serials row and stock is the count of those on hand
+  tracksSerials    Boolean     @default(false) @map("tracks_serials")
   createdAt        DateTime    @default(now()) @map("created_at")
   updatedAt        DateTime    @updatedAt @map("updated_at")
 
@@ -3706,7 +3708,8 @@ model ProductSerial {
   batch         ProductBatch?  @relation(fields: [batchId], references: [id], onUpdate: NoAction)
   purchaseOrder PurchaseOrder? @relation(fields: [purchaseOrderId], references: [id], onUpdate: NoAction)
 
-  @@unique([tenantId, productId, serialNumber], map: "product_serials_tenant_product_serial_key")
+  /// A serial belongs to one item in the business (also checked ignoring case in code, like rental units)
+  @@unique([tenantId, serialNumber], map: "product_serials_tenant_serial_key")
   @@index([productId])
   @@index([warehouseId])
   @@index([batchId])
