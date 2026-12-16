@@ -19,9 +19,6 @@ import {
 import {
     Check,
     Sparkles,
-    Zap,
-    Shield,
-    Crown,
     ArrowRight,
     Receipt,
     Printer,
@@ -51,6 +48,7 @@ import { useRouter } from "next/navigation"
 import { errorMessage, formatCurrency } from "@/lib/utils";
 
 // Invoice dates as stored (UTC), the same on the server and in every browser
+const sentence = (v: string) => v.charAt(0) + v.slice(1).toLowerCase()
 const docDate = (d: string) => new Date(d).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" })
 
 /** The parts of the workspace record this tab reads */
@@ -254,9 +252,9 @@ export default function BillingTab({ settings, pricing, planFeatures, mode = "bi
             : null
 
     return (
-        <div className="space-y-8">
+        <div className="space-y-4">
             {intendedPlan && canBuy && (
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-primary/30 bg-primary/5 p-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3">
                     <div className="flex items-start gap-3 text-sm">
                         <Sparkles className="h-5 w-5 mt-0.5 shrink-0 text-muted-foreground" />
                         <p>
@@ -272,7 +270,7 @@ export default function BillingTab({ settings, pricing, planFeatures, mode = "bi
             {/* Current Plan Summary Header */}
             <Card>
                 <CardHeader>
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                         <div className="space-y-1">
                             <div className="flex items-center gap-2">
                                 <CardTitle className="text-base">
@@ -293,13 +291,13 @@ export default function BillingTab({ settings, pricing, planFeatures, mode = "bi
                                 {trialActive ? (
                                     <span className="flex items-center gap-1.5 text-warning font-semibold">
                                         <Clock className="h-4 w-4" />
-                                        PRO Trial Active &bull; {trialDaysRemaining} {trialDaysRemaining === 1 ? "day" : "days"} remaining (ends{" "}
-                                        {new Date(settings?.trial_ends_at ?? "").toLocaleDateString()})
+                                        Pro trial &bull; {trialDaysRemaining} {trialDaysRemaining === 1 ? "day" : "days"} left (ends{" "}
+                                        {settings?.trial_ends_at ? docDate(settings.trial_ends_at) : ""})
                                     </span>
                                 ) : settings?.is_trial && currentPlan === "FREE" ? (
                                     <span className="flex items-center gap-1.5 text-muted-foreground">
                                         <Clock className="h-4 w-4" />
-                                        Trial ended{settings.trial_ends_at ? ` on ${new Date(settings.trial_ends_at).toLocaleDateString()}` : ""} &bull; You&apos;re on the Free plan. Choose a plan below to get more.
+                                        Trial ended{settings.trial_ends_at ? ` on ${docDate(settings.trial_ends_at)}` : ""} &bull; You&apos;re on the Free plan. Choose a plan below to get more.
                                     </span>
                                 ) : currentPlan === "FREE" ? (
                                     <span className="flex items-center gap-1.5 text-muted-foreground">
@@ -309,40 +307,33 @@ export default function BillingTab({ settings, pricing, planFeatures, mode = "bi
                                 ) : (
                                     <span className="flex items-center gap-1.5 text-success">
                                         <CheckCircle2 className="h-4 w-4" />
-                                        Active subscription &bull; Next renewal on{" "}
-                                        {subSettings?.renewalDate
-                                            ? new Date(subSettings.renewalDate).toLocaleDateString()
-                                            : "Scheduled cycle"}
+                                        {subSettings?.renewalDate ? <>Active &bull; renew by {docDate(subSettings.renewalDate)}</> : "Active"}
                                     </span>
                                 )}
                             </CardDescription>
                         </div>
 
-                        {/* Right Summary Badge */}
-                        <div className="flex items-center gap-3">
-                            {trialActive && (
-                                <div className="text-right bg-card/60 p-2.5 rounded-lg border border-primary/20">
-                                    <p className="text-xs font-semibold text-muted-foreground">
-                                        Trial days left
-                                    </p>
-                                    <p className="text-2xl font-semibold text-primary leading-none mt-0.5">
-                                        {trialDaysRemaining}
-                                    </p>
-                                </div>
-                            )}
+                        <div className="flex flex-wrap items-center gap-3">
+                            <ChoiceGroup
+                                label="Billing cycle"
+                                value={billingCycle}
+                                options={[{ value: "MONTHLY", label: "Monthly" }, { value: "ANNUAL", label: "Annual" }]}
+                                onChange={setBillingCycle}
+                            />
+                            <span className="text-sm text-success">Annual saves 20%</span>
                         </div>
                     </div>
                 </CardHeader>
 
                 {/* Scheduled Downgrade Notice Banner */}
                 {scheduledDowngrade && (
-                    <div className="mx-4 p-3.5 rounded-lg bg-warning-tint border border-warning/30 text-xs text-warning flex items-center justify-between">
+                    <div className="mx-4 mb-3 px-3 py-2 rounded-lg bg-warning-tint border border-warning/30 text-xs text-warning flex items-center justify-between">
                         <div className="flex items-center gap-2">
                             <AlertTriangle className="h-4 w-4 text-warning" />
                             <span>
                                 <strong>Scheduled downgrade:</strong> Your account will switch to{" "}
                                 <strong>{scheduledDowngrade.targetPlan}</strong> on{" "}
-                                {new Date(scheduledDowngrade.effectiveDate).toLocaleDateString()}. You will retain current features until then.
+                                {docDate(scheduledDowngrade.effectiveDate)}. You will retain current features until then.
                             </span>
                         </div>
                         <Button
@@ -357,19 +348,8 @@ export default function BillingTab({ settings, pricing, planFeatures, mode = "bi
                 )}
             </Card>
 
-            {/* Billing Frequency Switcher with 20% Discount Badge */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 py-2">
-                <ChoiceGroup
-                    label="Billing cycle"
-                    value={billingCycle}
-                    options={[{ value: "MONTHLY", label: "Monthly billing" }, { value: "ANNUAL", label: "Annual billing" }]}
-                    onChange={setBillingCycle}
-                />
-                <span className="text-sm text-success">Annual billing saves 20%</span>
-            </div>
-
             {/* 4 Plan Tier Cards Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
                 {tierKeys.map((tier) => {
                     const plan = PLAN_TIERS[tier]
                     const isCurrent = tier === currentPlan
@@ -396,14 +376,9 @@ export default function BillingTab({ settings, pricing, planFeatures, mode = "bi
                             }`}
                         >
 
-                            <CardHeader className="pb-4">
-                                <div className="flex items-center justify-between mb-2">
-                                    <div className="shrink-0 text-muted-foreground">
-                                        {tier === "FREE" && <Zap className="h-5 w-5" />}
-                                        {tier === "BASIC" && <Sparkles className="h-5 w-5" />}
-                                        {tier === "PRO" && <Shield className="h-5 w-5" />}
-                                        {tier === "ENTERPRISE" && <Crown className="h-5 w-5" />}
-                                    </div>
+                            <CardHeader className="pb-2">
+                                <div className="flex items-start justify-between gap-2">
+                                    <CardTitle className="text-base font-semibold">{plan.name}</CardTitle>
                                     {isPick ? (
                                         <Badge variant="outline" className="text-xs font-semibold">
                                             Your pick
@@ -414,31 +389,24 @@ export default function BillingTab({ settings, pricing, planFeatures, mode = "bi
                                         </Badge>
                                     )}
                                 </div>
-
-                                <CardTitle className="text-lg font-semibold">{plan.name}</CardTitle>
-                                <div className="flex items-baseline gap-1 mt-2">
-                                    <span className="text-2xl font-semibold tracking-tight">{priceLabel}</span>
-                                </div>
-                                <CardDescription className="text-xs mt-1 min-h-[36px] line-clamp-2">
+                                <span className="text-xl font-semibold tracking-tight">{priceLabel}</span>
+                                <CardDescription className="text-xs min-h-[32px] line-clamp-2">
                                     {plan.description}
                                 </CardDescription>
                             </CardHeader>
 
-                            <CardContent className="flex-1 space-y-4">
-                                <div className="h-px bg-border/60 w-full" />
-                                <div className="space-y-2.5 text-xs">
+                            <CardContent className="flex-1 pb-3">
+                                <div className="space-y-1.5 text-xs border-t border-border/60 pt-3">
                                     {(planFeatures?.[tier] ?? plan.features).map((f) => (
-                                        <div key={f} className="flex items-start gap-2.5">
-                                            <div className="mt-0.5 rounded-full bg-success-tint p-0.5 shrink-0">
-                                                <Check className="h-3 w-3 text-success stroke-[3]" />
-                                            </div>
+                                        <div key={f} className="flex items-start gap-2">
+                                            <Check className="h-3.5 w-3.5 mt-0.5 shrink-0 text-success" />
                                             <span className="text-muted-foreground">{f}</span>
                                         </div>
                                     ))}
                                 </div>
                             </CardContent>
 
-                            <CardFooter className="pt-4 border-t border-border/40">
+                            <CardFooter className="pt-0">
                                 <Button
                                     className={`w-full ${
                                         isCurrent
@@ -482,18 +450,9 @@ export default function BillingTab({ settings, pricing, planFeatures, mode = "bi
 
             {/* Platform Subscription Invoices Ledger */}
             {mode === "billing" && <Card className="border-primary/10 shadow-sm overflow-hidden">
-                <CardHeader className="bg-muted/20 border-b">
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                                <Receipt className="h-5 w-5 text-muted-foreground" />
-                                Platform subscription receipts & invoices
-                            </CardTitle>
-                            <CardDescription className="text-xs mt-1">
-                                Download official tax invoices and payment receipts for your ERP platform subscription.
-                            </CardDescription>
-                        </div>
-                    </div>
+                <CardHeader className="border-b [.border-b]:pb-3">
+                    <CardTitle className="text-base font-semibold">Subscription invoices</CardTitle>
+                    <CardDescription className="text-xs">Tax invoices and payment receipts for your Genesoft plan.</CardDescription>
                 </CardHeader>
 
                 <CardContent className="p-0">
@@ -515,10 +474,8 @@ export default function BillingTab({ settings, pricing, planFeatures, mode = "bi
                                         <TableCell className="font-mono text-sm text-foreground">
                                             {inv.invoiceNumber}
                                         </TableCell>
-                                        <TableCell className="text-xs">
-                                            <Badge variant="outline" className="text-xs font-semibold">
-                                                {inv.tier} &bull; {inv.billingCycle}
-                                            </Badge>
+                                        <TableCell>
+                                            {sentence(inv.tier)} &middot; {sentence(inv.billingCycle)}
                                         </TableCell>
                                         <TableCell className="text-xs text-muted-foreground">
                                             {docDate(inv.periodStart)} &rarr; {docDate(inv.periodEnd)}
@@ -527,12 +484,7 @@ export default function BillingTab({ settings, pricing, planFeatures, mode = "bi
                                             {formatCurrency(inv.totalAmount, inv.currency)}
                                         </TableCell>
                                         <TableCell>
-                                            <Badge
-                                                variant="outline"
-                                                className="bg-success-tint text-success border-success/20 text-xs font-semibold"
-                                            >
-                                                {inv.status}
-                                            </Badge>
+                                            <span className="text-success">{sentence(inv.status)}</span>
                                         </TableCell>
                                         <TableCell className="text-right pr-6">
                                             <Button
