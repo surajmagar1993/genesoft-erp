@@ -134,7 +134,7 @@ components:
   table-cell:
     typography: "{typography.body}"
     height: "40px"
-    padding: "10px 12px"
+    padding: "10px 12px (4px top and bottom in a cell holding a button, so rows with row actions stay 40px)"
   status-pill:
     typography: "{typography.small}"
     rounded: "{rounded.full}"

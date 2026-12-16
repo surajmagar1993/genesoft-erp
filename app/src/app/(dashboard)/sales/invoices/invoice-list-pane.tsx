@@ -72,8 +72,8 @@ export function InvoiceListPane({ invoices, total, page, pageSize, selectedId }:
             selectedId={selectedId}
             views={[...INVOICE_VIEWS]}
             filters={[{ key: "type", label: "Filter by type", allLabel: "All types", options: [{ value: "TAX_INVOICE", label: "Tax invoices" }, { value: "PROFORMA", label: "Proforma" }] }]}
-            searchLabel="Search invoices"
-            searchPlaceholder="Search number or customer"
+            searchLabel="Search invoices by number or customer"
+            searchPlaceholder="Number or customer"
             newHref="/sales/invoices/new"
             headerActions={
                 <Button asChild variant="outline" size="icon" aria-label="Invoice templates">

@@ -100,7 +100,8 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cn(
-        "px-3 py-2.5 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
+        // A cell holding a button (32px row actions) pads less, so the row stays 40px like text rows
+        "px-3 py-2.5 align-middle whitespace-nowrap [&:has(button,a[data-slot=button])]:py-1 [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
         className
       )}
       {...props}

@@ -156,6 +156,20 @@ export function DocumentListPane(props: Props) {
         })
     }
 
+    const filterSelect = (f: ListFilter, width: string) => {
+        const value = searchParams.get(f.key) ?? ""
+        return (
+            <Select key={f.key} value={value} onValueChange={(v) => setParam(f.key, v)}>
+                {/* Label given directly: Radix leaves SelectValue blank until its options mount */}
+                <SelectTrigger aria-label={f.label} className={width}><SelectValue placeholder={f.allLabel}>{f.options.find((o) => o.value === value)?.label ?? f.allLabel}</SelectValue></SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="all">{f.allLabel}</SelectItem>
+                    {f.options.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+                </SelectContent>
+            </Select>
+        )
+    }
+
     return (
         <div className="flex h-full flex-col gap-3">
             <h1 className="sr-only">{title}</h1>
@@ -179,21 +193,17 @@ export function DocumentListPane(props: Props) {
                 </div>
             </div>
 
-            <div className="relative">
-                <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" aria-hidden="true" />
-                <Input type="search" aria-label={searchLabel} placeholder={searchPlaceholder} className="pl-8" value={search} onChange={(e) => setSearch(e.target.value)} />
+            {/* One filter sits beside the search box; two or more get their own row */}
+            <div className="flex gap-2">
+                <div className="relative min-w-0 flex-1">
+                    <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                    <Input type="search" aria-label={searchLabel} placeholder={searchPlaceholder} className="pl-8" value={search} onChange={(e) => setSearch(e.target.value)} />
+                </div>
+                {filters.length === 1 && filterSelect(filters[0], "w-28 shrink-0")}
             </div>
-            {filters.length > 0 && (
-                <div className={cn("grid gap-2", filters.length > 1 && "grid-cols-2")}>
-                    {filters.map((f) => (
-                        <Select key={f.key} value={searchParams.get(f.key) ?? ""} onValueChange={(v) => setParam(f.key, v)}>
-                            <SelectTrigger aria-label={f.label} className="w-full"><SelectValue placeholder={f.allLabel} /></SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="all">{f.allLabel}</SelectItem>
-                                {f.options.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
-                            </SelectContent>
-                        </Select>
-                    ))}
+            {filters.length > 1 && (
+                <div className="grid grid-cols-2 gap-2">
+                    {filters.map((f) => filterSelect(f, "w-full"))}
                 </div>
             )}
 
