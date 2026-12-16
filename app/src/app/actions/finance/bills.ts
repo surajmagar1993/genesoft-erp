@@ -293,7 +293,7 @@ async function _createBill(data: BillData) {
         })
     }
   } catch (e) {
-    console.error("Failed to notify:", e)
+    await reportCaught(e, "bill created: notify", { tenantId, billId: bill.id })
   }
 
   // 3. LEDGER INTEGRATION (AP)

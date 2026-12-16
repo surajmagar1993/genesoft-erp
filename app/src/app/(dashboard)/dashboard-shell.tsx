@@ -95,6 +95,7 @@ import { NotificationsDropdown } from '@/components/notifications-dropdown'
 import Script from "next/script"
 import { getTaxJurisdiction, isTaxRouteApplicable, tallyExportAvailable } from "@/lib/tax-jurisdiction"
 import { COMPLIANCE_MODULES_ENABLED, isComplianceRoute, PARKED_MODULES_ENABLED, isParkedRoute } from "@/lib/features"
+import { PlanBanner, type PlanBannerData } from "@/components/plan-banner"
 import { getAnnouncement } from "@/app/actions/announcement"
 
 const STATUTORY_TAX_ROUTES = [
@@ -236,6 +237,8 @@ export interface ShellInitial {
     tenantName: string
     tenantLogoUrl: string
     announcement: string | null
+    /** Trial or renewal reminder (admins only) */
+    planBanner: PlanBannerData | null
     userName: string
     userEmail: string
 }
@@ -632,6 +635,7 @@ export function DashboardShell({
                             </button>
                         </div>
                     )}
+                    {initial.planBanner && <PlanBanner banner={initial.planBanner} />}
                     {viewOnlyModule && (
                         <div className="mb-4 p-3 rounded-lg bg-muted border text-muted-foreground text-xs font-medium flex items-center gap-2">
                             <Eye className="h-4 w-4 shrink-0" />

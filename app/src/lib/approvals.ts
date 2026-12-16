@@ -4,6 +4,8 @@ import { resolveAccess, isAdminRole, type ModuleKey } from "@/lib/access"
 import { readTeam } from "@/lib/team-settings"
 import { roundMoney } from "@/lib/gst-engine"
 import { toBaseRate } from "@/lib/exchange-rates"
+import { reportCaught } from "@/lib/error-reporting"
+import { after } from "next/server"
 
 /**
  * Approval chains (Phase 6 Step 4). Each business sets rules per document type: from an amount, 1–3 levels, each
@@ -73,18 +75,46 @@ export async function approversFor(db: Db, tenantId: string, docType: ApprovalDo
     return mgr && users.some((u) => u.id === mgr) ? [mgr] : users.filter((u) => isAdminRole(u.role)).map((u) => u.id)
 }
 
-/** Whether a user may decide the waiting level: never their own document, unless they're an admin and the only approver */
-export async function canDecide(db: Db, req: { tenantId: string; docType: string; steps: unknown; currentStep: number; submittedBy: string | null }, userId: string): Promise<{ ok: boolean; ownOnlyApprover: boolean }> {
-    if (!isApprovalDoc(req.docType)) return { ok: false, ownOnlyApprover: false }
+/** Who may decide the waiting level (user ids; the submitter included only where canDecide allows it) */
+export async function decidersFor(db: Db, req: { tenantId: string; docType: string; steps: unknown; currentStep: number; submittedBy: string | null }): Promise<string[]> {
+    if (!isApprovalDoc(req.docType)) return []
     const step = cleanSteps(req.steps)[req.currentStep]
-    if (!step) return { ok: false, ownOnlyApprover: false }
-    let ids = await approversFor(db, req.tenantId, req.docType, step, req.submittedBy)
+    if (!step) return []
+    const ids = await approversFor(db, req.tenantId, req.docType, step, req.submittedBy)
     // Nobody but the submitter could decide this level (the named person submitted it, or has left): admins decide it,
     // so a document can never get stuck
-    if (!ids.some((id) => id !== req.submittedBy)) {
-        const admins = (await db.user.findMany({ where: { tenantId: req.tenantId, isActive: true }, select: { id: true, role: true } })).filter((u) => isAdminRole(u.role)).map((u) => u.id)
-        ids = [...new Set([...ids, ...admins])]
+    if (ids.some((id) => id !== req.submittedBy)) return ids
+    const admins = (await db.user.findMany({ where: { tenantId: req.tenantId, isActive: true }, select: { id: true, role: true } })).filter((u) => isAdminRole(u.role)).map((u) => u.id)
+    return [...new Set([...ids, ...admins])]
+}
+
+/**
+ * Tells the people who may decide a waiting request's current level (never its submitter) in the bell. Reads the
+ * request from the database, so one opened in a transaction that rolled back tells nobody. Never throws.
+ */
+export async function notifyApprovalWaiting(tenantId: string, requestId: string): Promise<void> {
+    try {
+        const r = await prisma.approvalRequest.findFirst({ where: { id: requestId, tenantId, status: "PENDING" } })
+        if (!r || !isApprovalDoc(r.docType)) return
+        const to = (await decidersFor(prisma, r)).filter((id) => id !== r.submittedBy)
+        if (!to.length) return
+        const doc = APPROVAL_DOCS[r.docType].one
+        const levels = cleanSteps(r.steps).length
+        await prisma.notification.createMany({
+            data: to.map((userId) => ({
+                type: "system", tenantId, userId, isRead: false, link: "/approvals",
+                title: `A ${doc} is waiting for your approval`,
+                description: levels > 1 ? `Level ${r.currentStep + 1} of ${levels}. Open Approvals to approve or reject it.` : "Open Approvals to approve or reject it.",
+            })),
+        })
+    } catch (err) {
+        await reportCaught(err, "approval waiting: notify approvers", { tenantId, requestId })
     }
+}
+
+/** Whether a user may decide the waiting level: never their own document, unless they're an admin and the only approver */
+export async function canDecide(db: Db, req: { tenantId: string; docType: string; steps: unknown; currentStep: number; submittedBy: string | null }, userId: string): Promise<{ ok: boolean; ownOnlyApprover: boolean }> {
+    const ids = await decidersFor(db, req)
     if (!ids.includes(userId)) return { ok: false, ownOnlyApprover: false }
     if (userId !== req.submittedBy) return { ok: true, ownOnlyApprover: false }
     const role = (await db.user.findUnique({ where: { id: userId }, select: { role: true } }))?.role
@@ -120,7 +150,10 @@ export async function gate(db: Db, d: { tenantId: string; docType: ApprovalDoc; 
     if (last?.status === "APPROVED" && amount >= 0 && Number(last.amount) === amount) return "OK"
     if (last?.status === "PENDING" && Number(last.amount) === amount) return "WAITING"
     await cancelApprovals(db, d.tenantId, d.docType, d.docId)
-    await db.approvalRequest.create({ data: { tenantId: d.tenantId, docType: d.docType, docId: d.docId, amount, steps: cleanSteps(rule.steps) as never, submittedBy: d.submittedBy } })
+    const req = await db.approvalRequest.create({ data: { tenantId: d.tenantId, docType: d.docType, docId: d.docId, amount, steps: cleanSteps(rule.steps) as never, submittedBy: d.submittedBy }, select: { id: true } })
+    // After the response, so after the caller's transaction has committed (gate often runs inside one)
+    const notify = () => notifyApprovalWaiting(d.tenantId, req.id)
+    try { after(notify) } catch { void notify() } // outside a request (scripts): straight away
     return "WAITING"
 }
 

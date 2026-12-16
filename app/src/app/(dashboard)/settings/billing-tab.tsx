@@ -70,6 +70,10 @@ interface BillingTabProps {
     pricing?: EffectivePricing
     /** Feature bullets per plan from Admin → Pricing & Plans */
     planFeatures?: Partial<Record<PlanTier, string[]>>
+    /** "choose": the Choose your plan page (no receipts, a way back to the trial) */
+    mode?: "billing" | "choose"
+    /** Admins buy; other members see the plans only (the server refuses them anyway) */
+    canBuy?: boolean
 }
 
 type RazorpayResponse = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }
@@ -80,7 +84,7 @@ declare global {
     }
 }
 
-export default function BillingTab({ settings, pricing, planFeatures }: BillingTabProps) {
+export default function BillingTab({ settings, pricing, planFeatures, mode = "billing", canBuy = true }: BillingTabProps) {
     const router = useRouter()
     const currentPlan: PlanTier = (settings?.plan as PlanTier) || "FREE"
     const currency = settings?.currency_code || settings?.currencyCode || null
@@ -251,7 +255,7 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
 
     return (
         <div className="space-y-8">
-            {intendedPlan && (
+            {intendedPlan && canBuy && (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-primary/30 bg-primary/5 p-4">
                     <div className="flex items-start gap-3 text-sm">
                         <Sparkles className="h-5 w-5 mt-0.5 shrink-0 text-muted-foreground" />
@@ -372,6 +376,7 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
                     const currentRank = getTierRank(currentPlan)
                     const thisRank = getTierRank(tier)
                     const isUpgrade = thisRank > currentRank
+                    const isPick = tier === intendedPlan
                     const price = billingCycle === "ANNUAL" ? catalog.annual[tier] : catalog.monthly[tier]
                     const priceLabel =
                         price === 0
@@ -385,7 +390,7 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
                         <Card
                             key={tier}
                             className={`flex flex-col relative overflow-hidden transition-colors ${
-                                isCurrent
+                                isCurrent || isPick
                                     ? "border-primary shadow-md ring-2 ring-primary/30"
                                     : "border-border/60"
                             }`}
@@ -399,7 +404,11 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
                                         {tier === "PRO" && <Shield className="h-5 w-5" />}
                                         {tier === "ENTERPRISE" && <Crown className="h-5 w-5" />}
                                     </div>
-                                    {plan.badge && (
+                                    {isPick ? (
+                                        <Badge variant="outline" className="text-xs font-semibold">
+                                            Your pick
+                                        </Badge>
+                                    ) : plan.badge && (
                                         <Badge variant="outline" className="text-xs font-semibold">
                                             {plan.badge}
                                         </Badge>
@@ -439,11 +448,13 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
                                             : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
                                     }`}
                                     variant={isCurrent ? "outline" : isUpgrade ? "default" : "secondary"}
-                                    disabled={isCurrent}
+                                    disabled={isCurrent || !canBuy}
                                     onClick={() => handleOpenPlanChange(tier)}
                                 >
                                     {isCurrent
-                                        ? "Current Plan"
+                                        ? "Current plan"
+                                        : !canBuy
+                                        ? "Ask your admin"
                                         : isUpgrade
                                         ? `Upgrade to ${plan.name.split(" ")[0]}`
                                         : `Downgrade to ${plan.name.split(" ")[0]}`}
@@ -454,8 +465,23 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
                 })}
             </div>
 
+            {mode === "choose" && (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-muted-foreground">
+                    <p>
+                        {!canBuy
+                            ? "Only your workspace admins can change the plan. Ask one of them to choose it."
+                            : trialActive
+                            ? "Not sure yet? Keep using everything in the free trial and choose later from Settings → Billing."
+                            : "You can change your plan any time from Settings → Billing."}
+                    </p>
+                    <Button variant="outline" onClick={() => router.push("/reports")}>
+                        {trialActive && canBuy ? "Continue with the free trial" : "Go to the dashboard"}
+                    </Button>
+                </div>
+            )}
+
             {/* Platform Subscription Invoices Ledger */}
-            <Card className="border-primary/10 shadow-sm overflow-hidden">
+            {mode === "billing" && <Card className="border-primary/10 shadow-sm overflow-hidden">
                 <CardHeader className="bg-muted/20 border-b">
                     <div className="flex items-center justify-between">
                         <div>
@@ -530,7 +556,7 @@ export default function BillingTab({ settings, pricing, planFeatures }: BillingT
                         </TableBody>
                     </Table>
                 </CardContent>
-            </Card>
+            </Card>}
 
             {/* INTERACTIVE PLAN CHANGE & PRORATION MODAL */}
             <Dialog open={isChangeModalOpen} onOpenChange={setIsChangeModalOpen}>

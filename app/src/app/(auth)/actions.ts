@@ -1,5 +1,6 @@
 'use server'
 
+import { planPromptPath } from '@/lib/trial-reminders'
 import type { Prisma } from "@prisma/client"
 import { revalidatePath } from 'next/cache'
 import { appUrl } from "@/lib/app-url"
@@ -61,7 +62,7 @@ export async function login(formData: FormData) {
     })
 
     revalidatePath('/', 'layout')
-    const home = profile?.role === 'SUPER_ADMIN' ? '/admin/dashboard' : '/reports'
+    const home = profile?.role === 'SUPER_ADMIN' ? '/admin/dashboard' : (await planPromptPath(user.id)) ?? '/reports'
 
     // Accounts with an authenticator app enter its code next
     const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()

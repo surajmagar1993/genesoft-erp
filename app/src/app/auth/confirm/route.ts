@@ -3,6 +3,7 @@ import { safeNextPath } from "@/lib/safe-next"
 import type { EmailOtpType } from "@supabase/supabase-js"
 import { createClient } from "@/lib/supabase/server"
 import { sendWelcomeEmailOnce } from "@/lib/welcome-email"
+import { planPromptPath } from "@/lib/trial-reminders"
 
 export const dynamic = "force-dynamic"
 
@@ -43,7 +44,12 @@ export async function GET(request: NextRequest) {
     // A confirmed sign-up: welcome the new business owner (once, after the response)
     if (type === "signup" || type === "email" || code) {
         const { data } = await supabase.auth.getUser()
-        if (data.user) after(() => sendWelcomeEmailOnce(data.user!.id))
+        if (data.user) {
+            after(() => sendWelcomeEmailOnce(data.user!.id))
+            // A new business owner lands on Choose your plan once
+            const plans = next === "/reports" ? await planPromptPath(data.user.id) : null
+            if (plans) return NextResponse.redirect(new URL(plans, origin))
+        }
     }
 
     return NextResponse.redirect(new URL(next, origin))

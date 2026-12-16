@@ -11,6 +11,8 @@ import { prisma } from "@/lib/prisma"
 import { createNotification } from "@/app/actions/notifications"
 import { assertWithinLimit, PlanLimitError } from "@/lib/plan-limits"
 import { toActionResult } from "@/lib/action-result"
+import { reportCaught } from "@/lib/error-reporting"
+import { getCurrentUser } from "@/lib/current-user"
 
 /** Module access checked by the tenant helpers (src/lib/access.ts) */
 const MODULE = "crm" as const
@@ -207,7 +209,7 @@ export async function createLead(
         tenantId,
       })
     } catch (notifyError) {
-      console.error("Failed to create notification:", notifyError)
+      await reportCaught(notifyError, "lead created: notify", { tenantId, leadId: lead.id })
     }
   }
 
@@ -268,7 +270,7 @@ async function _convertLeadToDeal(leadId: string) {
   const tenantId = await getTenantWriterId(MODULE)
 
   const { countryCode, currencyCode } = await getTenantDefaults(tenantId)
-  return await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+  const result = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
     // 1. Fetch lead
     const lead = await tx.lead.findUnique({
       where: { id: leadId, tenantId },
@@ -316,29 +318,19 @@ async function _convertLeadToDeal(leadId: string) {
       }
     })
 
-    // 5. Create Notification
-    try {
-      const { data: { user } } = await (await createClient()).auth.getUser()
-      if (user) {
-        await tx.notification.create({
-          data: {
-            tenantId,
-            userId: user.id,
-            type: "lead",
-            title: "Lead Converted",
-            description: `Lead "${lead.title}" was successfully converted to a deal.`,
-            link: `/crm/deals/${deal.id}`
-          }
-        })
-      }
-    } catch (e) {
-      console.warn("Notification skipped during conversion:", e)
-    }
-
-    revalidatePath("/crm/leads")
-    revalidatePath("/crm/deals")
-    revalidatePath("/crm/contacts")
-
-    return { success: true, dealId: deal.id }
+    return { success: true, dealId: deal.id, leadTitle: lead.title }
   })
+
+  // After the conversion is saved: a failed notice mustn't undo it (inside the transaction it would abort it)
+  const user = await getCurrentUser()
+  if (user) {
+    await prisma.notification.create({
+      data: { tenantId, userId: user.id, type: "lead", title: "Lead converted", description: `Lead "${result.leadTitle}" was converted to a deal.`, link: `/crm/deals/${result.dealId}` },
+    }).catch((err) => reportCaught(err, "lead converted: notify", { tenantId, leadId }))
+  }
+
+  revalidatePath("/crm/leads")
+  revalidatePath("/crm/deals")
+  revalidatePath("/crm/contacts")
+  return { success: true, dealId: result.dealId }
 }

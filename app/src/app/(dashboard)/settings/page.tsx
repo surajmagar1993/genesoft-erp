@@ -157,7 +157,7 @@ export default async function SettingsPage({
 
                 {/* Billing Settings */}
                 <TabsContent value="billing">
-                    <BillingTab settings={settings} pricing={billingPricing} planFeatures={planFeatures} />
+                    <BillingTab settings={settings} pricing={billingPricing} planFeatures={planFeatures} canBuy={isAdmin} />
                 </TabsContent>
 
                 {/* Team & Access (workspace admins only) */}

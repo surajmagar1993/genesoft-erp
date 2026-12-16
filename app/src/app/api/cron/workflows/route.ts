@@ -5,6 +5,7 @@ import { runWorkflowEvent } from "@/lib/workflow-engine"
 import { generateInvoiceFromProfile } from "@/lib/recurring-runner"
 import { pruneSystemLogs, reportCaught } from "@/lib/error-reporting"
 import { expireLapsedPlans } from "@/lib/plan-expiry"
+import { sendTrialReminders } from "@/lib/trial-reminders"
 import { applyDueSalaryRevisions } from "@/lib/salary"
 import { runDueRecurringPurchases } from "@/lib/recurring-purchases"
 
@@ -33,7 +34,7 @@ const TIME_BUDGET_MS = (maxDuration - 45) * 1000
 /**
  * The daily job. Money first, so a slow later step can't stop it:
  *  1. recurring invoices whose run date has come;
- *  2. paid plans that weren't renewed, and scheduled downgrades;
+ *  2. paid plans that weren't renewed, and scheduled downgrades; trial reminders;
  *  3. time-based workflow triggers: INVOICE_OVERDUE (unpaid past its due date)
  *     and BILL_DUE (unpaid, due within 7 days or overdue), once per document;
  *  4. salary revisions, recurring bills and expenses, log pruning.
@@ -87,6 +88,10 @@ export async function GET(req: Request) {
     } catch (err) {
         await failed(err, "plan expiry")
     }
+
+    // Trials ending soon or just ended: bell + email to the admins, once each
+    const trialReminders = await sendTrialReminders(now)
+    failures += trialReminders.failed
 
     // 3. Time-based workflow triggers
     let fired = 0
@@ -201,6 +206,7 @@ export async function GET(req: Request) {
         recurringFailed,
         plansDowngraded: plans.downgraded,
         plansExpired: plans.expired,
+        trialReminders: trialReminders.sent,
         logsPruned,
     })
 }

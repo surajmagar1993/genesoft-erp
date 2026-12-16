@@ -474,6 +474,12 @@ export const COOKIE_ITEMS = [
         purpose: "Remembers which sections of the side menu you keep open.",
         lasts: "Until you clear your browser data",
         needed: "Preference",
+    },    {
+        name: "genesoft:dismissed-announcement, plan-banner-dismissed",
+        kind: "Local storage",
+        purpose: "Remembers a notice you closed (a platform announcement, or a trial or plan reminder for the rest of that day).",
+        lasts: "Until you clear your browser data",
+        needed: "Preference",
     },
 ]
 

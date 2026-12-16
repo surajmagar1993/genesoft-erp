@@ -12,7 +12,7 @@ import { assertOpenPeriodIn } from "@/lib/period-lock"
 import { roundMoney } from "@/lib/gst-engine"
 import { isUuid } from "@/lib/utils"
 import { reportCaught } from "@/lib/error-reporting"
-import { APPROVAL_DOCS, approvalStatus, canDecide, cleanSteps, isApprovalDoc, type ApprovalDoc, type ApprovalStatus, type ApprovalStep } from "@/lib/approvals"
+import { APPROVAL_DOCS, approvalStatus, canDecide, cleanSteps, notifyApprovalWaiting, isApprovalDoc, type ApprovalDoc, type ApprovalStatus, type ApprovalStep } from "@/lib/approvals"
 
 /**
  * Approval chains. No single MODULE: rules are workspace settings (admins); deciding is open to whoever the rule
@@ -182,6 +182,8 @@ async function _decideApproval(requestId: string, action: "APPROVED" | "REJECTED
         await putBillOnStatement(tenantId, result.postBill) // on the supplier's statement, as for a bill opened directly
     }
     await logTenantAudit(tenantId, action === "APPROVED" ? "APPROVAL_APPROVED" : "APPROVAL_REJECTED", { target: { type: result.docType.toLowerCase(), id: result.docId }, metadata: { requestId, note: why } })
+    // The next level's approvers hear it's their turn
+    if (result.status === "PENDING") await notifyApprovalWaiting(tenantId, requestId)
     // The submitter hears the outcome once it's final
     if (result.status !== "PENDING" && result.submittedBy && result.submittedBy !== me) {
         // The decision is saved; a failed notice mustn't look like a failed decision
