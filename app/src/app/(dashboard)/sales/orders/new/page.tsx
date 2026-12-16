@@ -63,5 +63,5 @@ export default function NewOrderPage() {
         }
     }
 
-    return <><title>New sales order | Genesoft ERP</title><OrderForm onSave={handleSave} initialData={preset} /></>
+    return <OrderForm onSave={handleSave} initialData={preset} />
 }

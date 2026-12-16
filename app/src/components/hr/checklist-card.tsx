@@ -123,7 +123,7 @@ export function ChecklistCard({ employeeId, kind, hr, templates, defaultStart, t
                                     return (
                                         <li key={i.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
                                             <input type="checkbox" id={`ci-${i.id}`} className="h-4 w-4 accent-[var(--primary)]" checked={i.done} disabled={!i.canTick || busy || !!i.waivedReason} onChange={(e) => tick(i, e.target.checked)} />
-                                            <label htmlFor={`ci-${i.id}`} className={`min-w-0 flex-1 ${i.done || i.waivedReason ? "text-muted-foreground line-through" : ""}`}>{i.title}</label>
+                                            <label htmlFor={`ci-${i.id}`} className={`min-w-40 flex-1 ${i.done || i.waivedReason ? "text-muted-foreground line-through" : ""}`}>{i.title}</label>
                                             <span className="text-xs text-muted-foreground">{i.ownerLabel}</span>
                                             {i.dueDate && <span className={`text-xs tabular-nums ${overdue ? "font-medium text-destructive" : "text-muted-foreground"}`}>{overdue ? "Overdue · " : "Due "}{date(i.dueDate)}</span>}
                                             {i.waivedReason && <span className="w-full pl-7 text-xs text-muted-foreground">Not needed: {i.waivedReason}</span>}

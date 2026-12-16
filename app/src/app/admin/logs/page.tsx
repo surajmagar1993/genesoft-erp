@@ -6,6 +6,8 @@ import { Terminal, Activity, AlertTriangle, Building2, CheckCircle2 as CheckCirc
 import { format } from "date-fns"
 import { PruneLogsButton } from "@/components/admin/prune-logs-button"
 
+export const metadata = { title: "System logs | Super Admin" }
+
 export default async function SystemLogsPage() {
     const logs = await getRecentSystemLogs()
     const errorCount = logs.filter((l) => l.level === "ERROR" || l.level === "FATAL").length

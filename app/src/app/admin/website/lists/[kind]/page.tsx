@@ -5,6 +5,8 @@ import { ITEM_KINDS, itemKindDef, type ItemKind } from "@/lib/site-cms-shared"
 import { cn } from "@/lib/utils"
 import { ItemsClient } from "./ItemsClient"
 
+export const metadata = { title: "Website list | Super Admin" }
+
 export const dynamic = "force-dynamic"
 
 export default async function WebsiteListPage({ params }: { params: Promise<{ kind: string }> }) {

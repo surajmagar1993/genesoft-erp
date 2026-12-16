@@ -426,7 +426,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                                 disabled={isPending}
                                 value={paymentFormsState.reference || ""}
                                 onChange={(e) => setPaymentFormsState((s: CreatePaymentPayload) => ({ ...s, reference: e.target.value }))}
-                                placeholder="TRX-93821731"
+                                placeholder="Bank or payment reference"
                             />
                         </div>
 

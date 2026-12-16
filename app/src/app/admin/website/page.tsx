@@ -5,6 +5,8 @@ import { Badge } from "@/components/ui/badge"
 import { getWebsiteOverview } from "@/app/actions/website"
 import { pageDef } from "@/lib/site-cms-shared"
 
+export const metadata = { title: "Website overview | Super Admin" }
+
 export const dynamic = "force-dynamic"
 
 export default async function WebsiteOverviewPage() {

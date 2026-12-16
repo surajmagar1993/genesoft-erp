@@ -1279,7 +1279,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                         <div className="space-y-1">
                             <Label htmlFor="att-emp">Employee</Label>
                             <Select value={attEmployeeId} onValueChange={setAttEmployeeId}>
-                                <SelectTrigger id="att-emp">
+                                <SelectTrigger id="att-emp" className="w-full">
                                     <SelectValue placeholder="Select employee" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1309,7 +1309,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                     value={attStatus}
                                     onValueChange={(val) => setAttStatus(val as AttendanceStatus)}
                                 >
-                                    <SelectTrigger id="att-st">
+                                    <SelectTrigger id="att-st" className="w-full">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -1396,7 +1396,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                         <div className="space-y-1">
                             <Label htmlFor="lv-emp">Employee</Label>
                             <Select value={leaveEmployeeId} onValueChange={setLeaveEmployeeId}>
-                                <SelectTrigger id="lv-emp">
+                                <SelectTrigger id="lv-emp" className="w-full">
                                     <SelectValue placeholder="Select employee" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1417,7 +1417,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                                 </p>
                             ) : (
                                 <Select value={leaveTypeId} onValueChange={(v) => { setLeaveTypeId(v); if (!initialData.leaveTypes.find((t) => t.id === v)?.allowHalfDay) setLeaveHalfDay(false) }}>
-                                    <SelectTrigger id="lv-tp">
+                                    <SelectTrigger id="lv-tp" className="w-full">
                                         <SelectValue placeholder="Choose a leave type" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -1464,7 +1464,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                             <Label htmlFor="lv-rsn">Reason for leave</Label>
                             <Textarea
                                 id="lv-rsn"
-                                placeholder="Explain time-off requirements..."
+                                placeholder="Reason for the leave"
                                 value={leaveReason}
                                 onChange={(e) => setLeaveReason(e.target.value)}
                                 rows={3}
@@ -1537,7 +1537,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                         <div className="space-y-1">
                             <Label htmlFor="d-mgr">Department head / manager</Label>
                             <Select value={deptManagerId} onValueChange={setDeptManagerId}>
-                                <SelectTrigger id="d-mgr">
+                                <SelectTrigger id="d-mgr" className="w-full">
                                     <SelectValue placeholder="Select manager" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1616,7 +1616,7 @@ export function HRClient({ initialData, payrollData, parts }: HRClientProps) {
                         <div className="space-y-1">
                             <Label htmlFor="des-dept">Department</Label>
                             <Select value={desigDeptId} onValueChange={setDesigDeptId}>
-                                <SelectTrigger id="des-dept">
+                                <SelectTrigger id="des-dept" className="w-full">
                                     <SelectValue placeholder="Select department" />
                                 </SelectTrigger>
                                 <SelectContent>

@@ -432,11 +432,17 @@ export function calculateSubscriptionProration(params: CalculateProrationParams)
     }
 
     // Feature difference
-    const currentDef = PLAN_TIERS[currentPlan]
-    const targetDef = PLAN_TIERS[targetPlan]
-
-    const unlockedFeatures = targetDef.features.filter((f) => !currentDef.features.includes(f))
-    const reducedFeatures = currentDef.features.filter((f) => !targetDef.features.includes(f))
+    // Each plan lists "Everything in <the plan below>" plus its own extras, so what
+    // changes is the extras of every plan between the two
+    const extrasBetween = (low: number, high: number) =>
+        (Object.keys(PLAN_TIERS) as PlanTier[])
+            .filter((t) => getTierRank(t) > low && getTierRank(t) <= high)
+            .sort((a, b) => getTierRank(a) - getTierRank(b))
+            .flatMap((t) => PLAN_TIERS[t].features.filter((f) => !/^Everything in /.test(f)))
+    const fromRank = getTierRank(currentPlan)
+    const toRank = getTierRank(targetPlan)
+    const unlockedFeatures = toRank > fromRank ? extrasBetween(fromRank, toRank) : []
+    const reducedFeatures = toRank < fromRank ? extrasBetween(toRank, fromRank) : []
 
     return {
         currentPlan,

@@ -96,7 +96,7 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                         </Badge>
                     </div>
                     <p className="text-sm text-muted-foreground mt-0.5">
-                        Track SaaS subscription tiers, MRR/ARR monetization telemetry, and issued B2B billing receipts.
+                        Plans businesses are on, monthly and yearly revenue, and the plan invoices issued to them.
                     </p>
                 </div>
                 <div className="flex items-center gap-2">

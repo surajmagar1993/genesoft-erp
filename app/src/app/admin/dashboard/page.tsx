@@ -9,6 +9,8 @@ import { DashboardCharts } from "./DashboardCharts"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 
+export const metadata = { title: "Admin dashboard | Super Admin" }
+
 
 // Named on the server, so the browser renders the same text (no hydration mismatch)
 const regionNames = new Intl.DisplayNames("en", { type: "region" })

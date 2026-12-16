@@ -180,7 +180,7 @@ export function VendorCreditDetails({ credit, listQuery }: { credit: VendorCredi
                         <div className="space-y-2">
                             <Label htmlFor="vc-bill">Bill</Label>
                             <Select value={apply.billId} onValueChange={(v) => { const b = credit.openBills.find((x) => x.id === v); setApply({ billId: v, amount: b ? String(Math.min(b.due, credit.remaining)) : apply.amount }) }}>
-                                <SelectTrigger id="vc-bill"><SelectValue placeholder="Choose an unpaid bill" /></SelectTrigger>
+                                <SelectTrigger id="vc-bill" className="w-full"><SelectValue placeholder="Choose an unpaid bill" /></SelectTrigger>
                                 <SelectContent>{credit.openBills.map((b) => <SelectItem key={b.id} value={b.id}>{b.number} · {money(b.due)} due</SelectItem>)}</SelectContent>
                             </Select>
                         </div>

@@ -1028,7 +1028,7 @@ export default function PriceListsClient({
                                 disabled={isPending}
                                 className=""
                             >
-                                {isPending ? "Creating..." : "Create Rate Card"}
+                                {isPending ? "Creating…" : "Create rate card"}
                             </Button>
                         </DialogFooter>
                     </form>
@@ -1101,7 +1101,7 @@ export default function PriceListsClient({
                                     type="number"
                                     min="1"
                                     required
-                                    placeholder="1 for base rate, 10, 50, etc."
+                                    placeholder="Minimum quantity for this price"
                                     value={overrideForm.minQuantity}
                                     onChange={(e) =>
                                         setOverrideForm({ ...overrideForm, minQuantity: e.target.value })
@@ -1157,7 +1157,7 @@ export default function PriceListsClient({
                                 disabled={isPending}
                                 className=""
                             >
-                                {isPending ? "Saving..." : "Save Override"}
+                                {isPending ? "Saving…" : "Save rule"}
                             </Button>
                         </DialogFooter>
                     </form>
@@ -1232,7 +1232,7 @@ export default function PriceListsClient({
                                 disabled={isPending}
                                 className=""
                             >
-                                {isPending ? "Mapping..." : "Confirm Assignment"}
+                                {isPending ? "Assigning…" : "Assign"}
                             </Button>
                         </DialogFooter>
                     </form>

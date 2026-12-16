@@ -4,6 +4,8 @@ import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { listPagesAdmin } from "@/app/actions/website"
 
+export const metadata = { title: "Website pages | Super Admin" }
+
 export const dynamic = "force-dynamic"
 
 export default async function WebsitePagesPage() {

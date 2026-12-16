@@ -355,7 +355,7 @@ export function LedgerClient({
                                         <TableRow key={i}>
                                             <TableCell>
                                                 <Select value={l.accountId} onValueChange={(v) => setObLines(obLines.map((x, j) => (j === i ? { ...x, accountId: v } : x)))}>
-                                                    <SelectTrigger aria-label="Choose an account"><SelectValue placeholder="Choose an account" /></SelectTrigger>
+                                                    <SelectTrigger aria-label="Choose an account" className="w-full"><SelectValue placeholder="Choose an account" /></SelectTrigger>
                                                     <SelectContent>
                                                         {data.accounts.map((a) => (
                                                             <SelectItem key={a.id} value={a.id}>{a.code} · {a.name}</SelectItem>

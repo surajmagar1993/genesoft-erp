@@ -56,7 +56,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
         description: string
     }>({
         name: "",
-        category: "Heavy Machinery",
+        category: "",
         assetCode: "",
         serialNumber: "",
         dailyRate: 0,
@@ -125,7 +125,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                 setIsNewAssetOpen(false)
                 setNewAsset({
                     name: "",
-                    category: "Heavy Machinery",
+                    category: "",
                     assetCode: "",
                     serialNumber: "",
                     dailyRate: 0,
@@ -467,7 +467,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                             <div className="space-y-1.5">
                                 <Label>Asset code (optional)</Label>
                                 <Input aria-label="Asset Code (Optional)"
-                                    placeholder="Enter asset code, or leave blank for the next number"
+                                    placeholder="Blank for the next number"
                                     value={newAsset.assetCode}
                                     onChange={e => setNewAsset(prev => ({ ...prev, assetCode: e.target.value }))}
                                 />
@@ -528,7 +528,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                                     value={newAsset.warehouseId}
                                     onValueChange={val => setNewAsset(prev => ({ ...prev, warehouseId: val }))}
                                 >
-                                    <SelectTrigger aria-label="Depot warehouse">
+                                    <SelectTrigger aria-label="Depot warehouse" className="w-full">
                                         <SelectValue placeholder="Select facility depot" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -559,7 +559,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                         </Button>
                         <Button onClick={handleCreateAsset} disabled={isPending}>
                             {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                            Register Asset
+                            Register asset
                         </Button>
                     </DialogFooter>
                 </DialogContent>

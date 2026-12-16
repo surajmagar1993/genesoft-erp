@@ -782,7 +782,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchD
                                                             format="CODE128" 
                                                             width={90} 
                                                             height={24}
-                                                            showValue={true}
+                                                            showValue={false}
                                                             allowCopy={true}
                                                             allowZoom={true}
                                                             className="p-0.5"
@@ -1858,7 +1858,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchD
                         <div className="space-y-2">
                             <Label className="text-xs font-medium">Product item *</Label>
                             <Select value={adjustProductId} onValueChange={setAdjustProductId}>
-                                <SelectTrigger aria-label="Product item" className="text-xs">
+                                <SelectTrigger aria-label="Product item" className="w-full text-xs">
                                     <SelectValue placeholder="Select product" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1875,7 +1875,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchD
                             <div className="space-y-2">
                                 <Label className="text-xs font-medium">Facility / warehouse *</Label>
                                 <Select value={adjustWarehouseId} onValueChange={setAdjustWarehouseId}>
-                                    <SelectTrigger aria-label="Facility / warehouse" className="text-xs">
+                                    <SelectTrigger aria-label="Facility / warehouse" className="w-full text-xs">
                                         <SelectValue placeholder="Select warehouse" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -1889,7 +1889,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchD
                             <div className="space-y-2">
                                 <Label className="text-xs font-medium">Adjustment type *</Label>
                                 <Select value={adjustType} onValueChange={(val) => setAdjustType(val as typeof adjustType)}>
-                                    <SelectTrigger aria-label="Adjustment type" className="text-xs">
+                                    <SelectTrigger aria-label="Adjustment type" className="w-full text-xs">
                                         <SelectValue placeholder="Select type" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -1906,7 +1906,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchD
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label className="text-xs font-medium">
-                                    {adjustType === "ADJUSTMENT" ? "Actual Count Counted *" : "Quantity Delta *"}
+                                    {adjustType === "ADJUSTMENT" ? "Counted quantity *" : "Quantity *"}
                                 </Label>
                                 <Input 
                                     type="number" 
@@ -1916,16 +1916,16 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchD
                                     value={adjustQty}
                                     onChange={(e) => setAdjustQty(e.target.value)}
                                     required
-                                    className="text-xs font-mono"
+                                    className="text-xs"
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label className="text-xs font-medium">Reference # (Optional)</Label>
-                                <Input aria-label="Reference # (Optional)" 
-                                    placeholder="PO-2026-001 or AUDIT-04" 
+                                <Label className="text-xs font-medium">Reference (optional)</Label>
+                                <Input aria-label="Reference (optional)" 
+                                    placeholder="Enter reference" 
                                     value={adjustReference}
                                     onChange={(e) => setAdjustReference(e.target.value)}
-                                    className="text-xs font-mono"
+                                    className="text-xs"
                                 />
                             </div>
                         </div>
@@ -1933,7 +1933,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchD
                         <div className="space-y-2">
                             <Label className="text-xs font-medium">Reason / operational notes</Label>
                             <Textarea aria-label="Reason / operational notes" 
-                                placeholder="Explain the context for this inventory modification..."
+                                placeholder="Reason for this adjustment"
                                 value={adjustReason}
                                 onChange={(e) => setAdjustReason(e.target.value)}
                                 rows={2}
@@ -1945,11 +1945,11 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchD
                         {adjustQty && activeAdjustProduct && (
                             <div className="p-3 bg-muted/60 rounded-lg text-xs space-y-1">
                                 <div className="flex justify-between">
-                                    <span className="text-muted-foreground">Current Depot Balance:</span>
-                                    <span className="font-mono font-medium">{currentWarehouseStock} {activeAdjustProduct.unit}</span>
+                                    <span className="text-muted-foreground">Current balance:</span>
+                                    <span className="font-medium tabular-nums">{currentWarehouseStock} {activeAdjustProduct.unit}</span>
                                 </div>
                                 <div className="flex justify-between text-primary font-semibold">
-                                    <span>New Depot Balance:</span>
+                                    <span>New balance:</span>
                                     <span className="tabular-nums">{previewNewQty()} {activeAdjustProduct.unit}</span>
                                 </div>
                             </div>
@@ -1972,7 +1972,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchD
                                 className="gap-2"
                             >
                                 {isSubmittingAdjust && <Loader2 className="h-4 w-4 animate-spin" />}
-                                Commit Adjustment
+                                Save adjustment
                             </Button>
                         </DialogFooter>
                     </form>
@@ -1992,7 +1992,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchD
                         <div className="space-y-2">
                             <Label className="text-xs font-medium">Product item *</Label>
                             <Select value={transferProductId} onValueChange={setTransferProductId}>
-                                <SelectTrigger aria-label="Product item" className="text-xs">
+                                <SelectTrigger aria-label="Product item" className="w-full text-xs">
                                     <SelectValue placeholder="Select product" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -2009,7 +2009,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchD
                             <div className="space-y-2">
                                 <Label className="text-xs font-medium">Origin facility *</Label>
                                 <Select value={transferFromWarehouseId} onValueChange={setTransferFromWarehouseId}>
-                                    <SelectTrigger aria-label="Origin facility" className="text-xs">
+                                    <SelectTrigger aria-label="Origin facility" className="w-full text-xs">
                                         <SelectValue placeholder="Source" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -2023,7 +2023,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchD
                             <div className="space-y-2">
                                 <Label className="text-xs font-medium">Destination facility *</Label>
                                 <Select value={transferToWarehouseId} onValueChange={setTransferToWarehouseId}>
-                                    <SelectTrigger aria-label="Destination facility" className="text-xs">
+                                    <SelectTrigger aria-label="Destination facility" className="w-full text-xs">
                                         <SelectValue placeholder="Destination" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -2052,16 +2052,16 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchD
                                     value={transferQty}
                                     onChange={(e) => setTransferQty(e.target.value)}
                                     required
-                                    className="text-xs font-mono"
+                                    className="text-xs"
                                 />
                             </div>
                             <div className="space-y-2">
                                 <Label className="text-xs font-medium">Waybill / transfer ref</Label>
                                 <Input aria-label="Waybill / transfer ref" 
-                                    placeholder="TRF-2026-09" 
+                                    placeholder="Enter transfer reference" 
                                     value={transferReference}
                                     onChange={(e) => setTransferReference(e.target.value)}
-                                    className="text-xs font-mono"
+                                    className="text-xs"
                                 />
                             </div>
                         </div>
@@ -2093,7 +2093,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchD
                                 className="gap-2"
                             >
                                 {isSubmittingTransfer && <Loader2 className="h-4 w-4 animate-spin" />}
-                                Execute Transfer
+                                Transfer stock
                             </Button>
                         </DialogFooter>
                     </form>

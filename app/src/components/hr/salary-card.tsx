@@ -67,7 +67,7 @@ export function SalaryCard({ employeeId, revisionLetterTemplateId }: { employeeI
             <p className="text-xs text-muted-foreground">Monthly gross salary. Payroll pays each month at the salary in force on its last day; months already paid keep their pay.</p>
 
             {open && (
-                <form className="grid gap-3 rounded-md border p-3 sm:grid-cols-3" onSubmit={(e) => { e.preventDefault(); save() }}>
+                <form className="grid gap-3 rounded-md border p-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save() }}>
                     <div className="grid gap-1.5">
                         <Label htmlFor="rev-date">Starts on</Label>
                         <Input id="rev-date" type="date" value={form.effectiveDate} onChange={(e) => setForm({ ...form, effectiveDate: e.target.value })} required />
@@ -76,11 +76,11 @@ export function SalaryCard({ employeeId, revisionLetterTemplateId }: { employeeI
                         <Label htmlFor="rev-amount">New monthly gross salary ({data?.currency})</Label>
                         <Input id="rev-amount" type="number" min="0.01" step="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} placeholder="Enter the new salary" required />
                     </div>
-                    <div className="grid gap-1.5">
+                    <div className="grid gap-1.5 sm:col-span-2">
                         <Label htmlFor="rev-reason">Reason (optional)</Label>
                         <Input id="rev-reason" value={form.reason} maxLength={300} onChange={(e) => setForm({ ...form, reason: e.target.value })} placeholder="Enter the reason" />
                     </div>
-                    <div className="flex flex-wrap gap-2 sm:col-span-3">
+                    <div className="flex flex-wrap gap-2 sm:col-span-2">
                         <Button type="submit" size="sm" disabled={busy}>{busy && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" />} Save revision</Button>
                         <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => setOpen(false)}>Cancel</Button>
                     </div>

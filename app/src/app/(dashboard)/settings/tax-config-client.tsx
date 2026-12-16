@@ -168,7 +168,7 @@ export default function TaxConfigClient() {
                 </Card>
             )}
 
-            <div className="grid gap-4 md:grid-cols-2">
+            {taxGroups.length > 0 && <div className="grid gap-4 md:grid-cols-2">
                 {taxGroups.map((group) => (
                     <Card key={group.id} className="relative group transition border-border/60">
                         <CardHeader className="pb-2">
@@ -204,7 +204,7 @@ export default function TaxConfigClient() {
                         </CardContent>
                     </Card>
                 ))}
-            </div>
+            </div>}
 
             {taxGroups.length === 0 && !isAdding && (
                 <div className="py-10 text-center border border-dashed rounded-xl bg-accent/5 space-y-3">
@@ -212,7 +212,7 @@ export default function TaxConfigClient() {
                         <CheckCircle2 className="h-8 w-8 opacity-20" />
                     </div>
                     <div className="max-w-xs mx-auto">
-                        <p className="font-semibold text-muted-foreground">No tax groups configured.</p>
+                        <p className="font-semibold text-muted-foreground">No tax groups yet</p>
                         <p className="text-xs text-muted-foreground mt-1">Add your tax rates to start generating quotes with accurate totals.</p>
                     </div>
                     <Button onClick={() => setIsAdding(true)} variant="outline">Set up your first tax group</Button>

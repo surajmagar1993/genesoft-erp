@@ -544,7 +544,7 @@ export default function BillingTab({ settings, pricing, planFeatures, mode = "bi
                                 <div className="text-right">
                                     <span className="text-xs font-semibold text-muted-foreground">To</span>
                                     <div className="font-semibold text-sm text-primary">
-                                        {PLAN_TIERS[targetPlan].name} ({billingCycle})
+                                        {PLAN_TIERS[targetPlan].name} ({billingCycle === "ANNUAL" ? "annual" : "monthly"})
                                     </div>
                                 </div>
                             </div>
@@ -555,7 +555,7 @@ export default function BillingTab({ settings, pricing, planFeatures, mode = "bi
                                     Proration breakdown
                                 </div>
                                 <div className="flex items-center justify-between text-muted-foreground">
-                                    <span>Target plan fee ({billingCycle}):</span>
+                                    <span>New plan fee ({billingCycle === "ANNUAL" ? "per year" : "per month"}):</span>
                                     <span className="font-semibold tabular-nums text-foreground">
                                         {prorationQuote.symbol}
                                         {prorationQuote.targetPlanGross.toFixed(2)}
@@ -607,7 +607,7 @@ export default function BillingTab({ settings, pricing, planFeatures, mode = "bi
                                             onChange={() => setDowngradeImmediate(true)}
                                         />
                                         <span>
-                                            <strong>Switch immediately</strong> (Unused quota will be reset)
+                                            <strong>Switch immediately</strong> (the change applies now)
                                         </span>
                                     </label>
                                 </div>
@@ -616,7 +616,7 @@ export default function BillingTab({ settings, pricing, planFeatures, mode = "bi
                             {/* Feature Diff Info */}
                             {prorationQuote.unlockedFeatures.length > 0 && (
                                 <div className="space-y-1.5 text-xs">
-                                    <span className="font-semibold text-success">New Capabilities Unlocked:</span>
+                                    <span className="font-semibold text-success">You get</span>
                                     <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
                                         {prorationQuote.unlockedFeatures.slice(0, 3).map((f) => (
                                             <li key={f}>{f}</li>
@@ -627,7 +627,7 @@ export default function BillingTab({ settings, pricing, planFeatures, mode = "bi
 
                             {prorationQuote.reducedFeatures.length > 0 && (
                                 <div className="space-y-1.5 text-xs">
-                                    <span className="font-semibold text-danger">Features Reduced or Removed:</span>
+                                    <span className="font-semibold text-danger">You lose</span>
                                     <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
                                         {prorationQuote.reducedFeatures.slice(0, 3).map((f) => (
                                             <li key={f}>{f}</li>
@@ -654,14 +654,14 @@ export default function BillingTab({ settings, pricing, planFeatures, mode = "bi
                             {isProcessing ? (
                                 <>
                                     <RotateCcw className="h-4 w-4 animate-spin" />
-                                    Updating Subscription...
+                                    Updating plan…
                                 </>
                             ) : (
                                 <>
                                     <Check className="h-4 w-4" />
                                     {needsPayment
-                                        ? `Pay ${prorationQuote!.symbol}${prorationQuote!.netPayableToday.toLocaleString()} & Upgrade`
-                                        : "Confirm & Activate"}
+                                        ? `Pay ${prorationQuote!.symbol}${prorationQuote!.netPayableToday.toLocaleString()} and upgrade`
+                                        : prorationQuote?.isDowngrade ? "Confirm downgrade" : "Confirm"}
                                 </>
                             )}
                         </Button>
@@ -710,7 +710,7 @@ export default function BillingTab({ settings, pricing, planFeatures, mode = "bi
                                     <div className="text-right">
                                         <span className="font-semibold text-xs text-muted-foreground">Coverage</span>
                                         <div className="font-semibold text-sm">
-                                            {PLAN_TIERS[selectedInvoice.tier].name} ({selectedInvoice.billingCycle})
+                                            {PLAN_TIERS[selectedInvoice.tier].name} ({sentence(selectedInvoice.billingCycle)})
                                         </div>
                                         <div className="text-muted-foreground">
                                             {docDate(selectedInvoice.periodStart)} &rarr; {docDate(selectedInvoice.periodEnd)}

@@ -82,7 +82,7 @@ export function ActivityLogTable({
                                     </Badge>
                                 </TableCell>
                                 <TableCell className="text-sm">{r.actorEmail === "billing@system" ? "Billing system" : r.actorEmail || "Unknown"}</TableCell>
-                                <TableCell className="max-w-md text-xs text-muted-foreground">{details(r.metadata) || "—"}</TableCell>
+                                <TableCell className="max-w-md whitespace-normal break-words text-xs text-muted-foreground">{details(r.metadata) || "—"}</TableCell>
                             </TableRow>
                         ))
                     )}

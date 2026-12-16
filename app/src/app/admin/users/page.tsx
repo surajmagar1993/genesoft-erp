@@ -2,6 +2,8 @@ import { isUuid } from "@/lib/utils"
 import { getTenantTeams } from "@/app/actions/saas/admin"
 import { UsersClient } from "./UsersClient"
 
+export const metadata = { title: "Users | Super Admin" }
+
 export const dynamic = "force-dynamic"
 
 export default async function AdminUsersPage(props: {

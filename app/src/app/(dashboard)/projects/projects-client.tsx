@@ -777,7 +777,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                             const meta = colTitles[colKey]
 
                             return (
-                                <div key={colKey} className={`flex flex-col rounded-lg border ${meta.border} bg-card/60 p-3 min-h-60`}>
+                                <div key={colKey} className={`flex flex-col rounded-lg border ${meta.border} bg-card/60 p-3`}>
                                     <div className="flex items-center justify-between pb-3 border-b mb-3">
                                         <div className="flex items-center gap-2">
                                             <span className="font-semibold text-sm">{meta.title}</span>
@@ -1398,7 +1398,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                 value={newTask.projectId}
                                 onValueChange={(val) => setNewTask(t => ({ ...t, projectId: val, milestoneId: "" }))}
                             >
-                                <SelectTrigger aria-label="Project">
+                                <SelectTrigger aria-label="Project" className="w-full">
                                     <SelectValue placeholder="Select project" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1440,7 +1440,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                     value={newTask.assignedEmployeeId}
                                     onValueChange={(val) => setNewTask(t => ({ ...t, assignedEmployeeId: val === "unassigned" ? "" : val }))}
                                 >
-                                    <SelectTrigger aria-label="Assignee">
+                                    <SelectTrigger aria-label="Assignee" className="w-full">
                                         <SelectValue placeholder="Select employee" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -1460,7 +1460,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                     value={newTask.priority}
                                     onValueChange={(val) => setNewTask(t => ({ ...t, priority: val as ProjectPriority }))}
                                 >
-                                    <SelectTrigger aria-label="Priority">
+                                    <SelectTrigger aria-label="Priority" className="w-full">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -1502,7 +1502,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                             </Button>
                             <Button type="submit" disabled={isPending}>
                                 {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                                Add Task
+                                Add task
                             </Button>
                         </DialogFooter>
                     </form>
@@ -1528,7 +1528,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                 value={newMilestone.projectId}
                                 onValueChange={(val) => setNewMilestone(m => ({ ...m, projectId: val }))}
                             >
-                                <SelectTrigger aria-label="Project">
+                                <SelectTrigger aria-label="Project" className="w-full">
                                     <SelectValue placeholder="Select project" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1579,7 +1579,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                     value={newMilestone.status}
                                     onValueChange={(val) => setNewMilestone(m => ({ ...m, status: val as MilestoneStatus }))}
                                 >
-                                    <SelectTrigger aria-label="Status">
+                                    <SelectTrigger aria-label="Status" className="w-full">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -1624,7 +1624,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                 value={newMember.projectId}
                                 onValueChange={(val) => setNewMember(m => ({ ...m, projectId: val }))}
                             >
-                                <SelectTrigger aria-label="Project">
+                                <SelectTrigger aria-label="Project" className="w-full">
                                     <SelectValue placeholder="Select project" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1643,7 +1643,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                 value={newMember.employeeId}
                                 onValueChange={(val) => setNewMember(m => ({ ...m, employeeId: val }))}
                             >
-                                <SelectTrigger aria-label="Employee">
+                                <SelectTrigger aria-label="Employee" className="w-full">
                                     <SelectValue placeholder="Select employee" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1711,7 +1711,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                 value={newTimeLog.projectId}
                                 onValueChange={(val) => setNewTimeLog(t => ({ ...t, projectId: val, taskId: "" }))}
                             >
-                                <SelectTrigger aria-label="Project">
+                                <SelectTrigger aria-label="Project" className="w-full">
                                     <SelectValue placeholder="Select project" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1730,7 +1730,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                 value={newTimeLog.taskId}
                                 onValueChange={(val) => setNewTimeLog(t => ({ ...t, taskId: val === "general" ? "" : val }))}
                             >
-                                <SelectTrigger aria-label="Linked task">
+                                <SelectTrigger aria-label="Linked task" className="w-full">
                                     <SelectValue placeholder="General (No specific task)" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1753,7 +1753,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                     value={newTimeLog.employeeId}
                                     onValueChange={(val) => setNewTimeLog(t => ({ ...t, employeeId: val }))}
                                 >
-                                    <SelectTrigger aria-label="Employee">
+                                    <SelectTrigger aria-label="Employee" className="w-full">
                                         <SelectValue placeholder="Select staff" />
                                     </SelectTrigger>
                                     <SelectContent>

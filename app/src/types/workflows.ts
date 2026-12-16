@@ -92,160 +92,160 @@ export interface TriggerMeta {
 export const TRIGGER_CATALOG: TriggerMeta[] = [
     {
         event: "INVOICE_OVERDUE",
-        label: "Invoice Overdue",
+        label: "Invoice overdue",
         category: "SALES",
         entityType: "INVOICE",
         description: "Fires when a customer invoice passes its payment due date without full settlement.",
         fields: [
-            { key: "total", label: "Invoice Amount", type: "number" },
-            { key: "balanceDue", label: "Balance Due", type: "number" },
-            { key: "daysOverdue", label: "Days Overdue", type: "number" },
-            { key: "customerName", label: "Customer Name", type: "string" },
+            { key: "total", label: "Invoice amount", type: "number" },
+            { key: "balanceDue", label: "Balance due", type: "number" },
+            { key: "daysOverdue", label: "Days overdue", type: "number" },
+            { key: "customerName", label: "Customer name", type: "string" },
             { key: "status", label: "Status", type: "string" }
         ]
     },
     {
         event: "INVOICE_CREATED",
-        label: "Invoice Generated",
+        label: "Invoice generated",
         category: "SALES",
         entityType: "INVOICE",
         description: "Fires immediately when a new commercial sales or tax invoice is saved or issued.",
         fields: [
-            { key: "total", label: "Total Amount", type: "number" },
-            { key: "customerName", label: "Customer Name", type: "string" },
+            { key: "total", label: "Total amount", type: "number" },
+            { key: "customerName", label: "Customer name", type: "string" },
             { key: "status", label: "Status", type: "string" }
         ]
     },
     {
         event: "PAYMENT_RECEIVED",
-        label: "Payment Settled",
+        label: "Payment settled",
         category: "SALES",
         entityType: "PAYMENT",
         description: "Fires when customer settles funds by bank, cash, card or UPI.",
         fields: [
-            { key: "amount", label: "Amount Paid", type: "number" },
-            { key: "paymentMethod", label: "Payment Gateway", type: "string" },
-            { key: "customerName", label: "Customer Name", type: "string" }
+            { key: "amount", label: "Amount paid", type: "number" },
+            { key: "paymentMethod", label: "Payment gateway", type: "string" },
+            { key: "customerName", label: "Customer name", type: "string" }
         ]
     },
     {
         event: "DEAL_WON",
-        label: "Deal Closed / Won",
+        label: "Deal closed / won",
         category: "CRM",
         entityType: "DEAL",
         description: "Fires when a pipeline deal or opportunity transitions to the WON stage.",
         fields: [
-            { key: "amount", label: "Deal Value", type: "number" },
-            { key: "dealName", label: "Opportunity Name", type: "string" },
-            { key: "stage", label: "Pipeline Stage", type: "string" }
+            { key: "amount", label: "Deal value", type: "number" },
+            { key: "dealName", label: "Opportunity name", type: "string" },
+            { key: "stage", label: "Pipeline stage", type: "string" }
         ]
     },
     {
         event: "LEAD_CREATED",
-        label: "New Lead Captured",
+        label: "New lead captured",
         category: "CRM",
         entityType: "LEAD",
         description: "Fires when a new lead is added.",
         fields: [
-            { key: "source", label: "Lead Source", type: "string" },
-            { key: "leadScore", label: "Lead Score", type: "number" },
+            { key: "source", label: "Lead source", type: "string" },
+            { key: "leadScore", label: "Lead score", type: "number" },
             { key: "company", label: "Company", type: "string" }
         ]
     },
     {
         event: "STOCK_LOW",
-        label: "Low Stock Alert",
+        label: "Low stock alert",
         category: "INVENTORY",
         entityType: "INVENTORY",
         description: "Fires when warehouse quantity on hand drops below reorder point.",
         fields: [
-            { key: "stock", label: "Current Stock", type: "number" },
-            { key: "reorderLevel", label: "Reorder Point", type: "number" },
-            { key: "category", label: "Product Category", type: "string" },
+            { key: "stock", label: "Current stock", type: "number" },
+            { key: "reorderLevel", label: "Reorder point", type: "number" },
+            { key: "category", label: "Product category", type: "string" },
             { key: "sku", label: "Product SKU", type: "string" }
         ]
     },
     {
         event: "STOCK_OUT",
-        label: "Stock Depleted (Out of Stock)",
+        label: "Stock depleted (out of stock)",
         category: "INVENTORY",
         entityType: "INVENTORY",
         description: "Fires when physical inventory count reaches zero.",
         fields: [
-            { key: "stock", label: "Current Stock", type: "number" },
+            { key: "stock", label: "Current stock", type: "number" },
             { key: "sku", label: "Product SKU", type: "string" }
         ]
     },
     {
         event: "EXPENSE_SUBMITTED",
-        label: "Expense Filed for Approval",
+        label: "Expense filed for approval",
         category: "FINANCE",
         entityType: "EXPENSE",
         description: "Fires when employee or contractor submits an operational expense claim.",
         fields: [
-            { key: "amount", label: "Claim Amount", type: "number" },
-            { key: "category", label: "Expense Category", type: "string" },
-            { key: "payee", label: "Merchant / Payee", type: "string" }
+            { key: "amount", label: "Claim amount", type: "number" },
+            { key: "category", label: "Expense category", type: "string" },
+            { key: "payee", label: "Merchant / payee", type: "string" }
         ]
     },
     {
         event: "BILL_DUE",
-        label: "Vendor Bill Payment Due",
+        label: "Vendor bill payment due",
         category: "FINANCE",
         entityType: "BILL",
         description: "Fires when accounts payable supplier bill approaches settlement cutoff.",
         fields: [
-            { key: "balanceDue", label: "Pending Payable", type: "number" },
-            { key: "vendorName", label: "Supplier Name", type: "string" },
-            { key: "daysUntilDue", label: "Days Until Due", type: "number" }
+            { key: "balanceDue", label: "Pending payable", type: "number" },
+            { key: "vendorName", label: "Supplier name", type: "string" },
+            { key: "daysUntilDue", label: "Days until due", type: "number" }
         ]
     },
     {
         event: "LEAVE_REQUESTED",
-        label: "Leave Application Submitted",
+        label: "Leave application submitted",
         category: "HR",
         entityType: "HR",
         description: "Fires when an employee submits vacation, sick, or casual leave.",
         fields: [
-            { key: "daysCount", label: "Duration (Days)", type: "number" },
-            { key: "leaveType", label: "Leave Type (code: CASUAL, SICK, ANNUAL, MATERNITY, PATERNITY, UNPAID)", type: "string" },
-            { key: "leaveTypeName", label: "Leave Type Name (the business's own)", type: "string" },
-            { key: "employeeName", label: "Applicant Name", type: "string" }
+            { key: "daysCount", label: "Duration (days)", type: "number" },
+            { key: "leaveType", label: "Leave type (code: CASUAL, SICK, ANNUAL, MATERNITY, PATERNITY, UNPAID)", type: "string" },
+            { key: "leaveTypeName", label: "Leave type name (the business's own)", type: "string" },
+            { key: "employeeName", label: "Applicant name", type: "string" }
         ]
     },
     {
         event: "EMPLOYEE_JOINED",
-        label: "New Employee Onboarded",
+        label: "New employee onboarded",
         category: "HR",
         entityType: "HR",
         description: "Fires when a new team member joins the organization workforce.",
         fields: [
             { key: "department", label: "Department", type: "string" },
             { key: "designation", label: "Designation", type: "string" },
-            { key: "employeeName", label: "Employee Name", type: "string" }
+            { key: "employeeName", label: "Employee name", type: "string" }
         ]
     },
     {
         event: "TICKET_CREATED",
-        label: "Support Ticket Logged",
+        label: "Support ticket logged",
         category: "SUPPORT",
         entityType: "TICKET",
         description: "Fires when a customer submits a service ticket or issue report.",
         fields: [
-            { key: "priority", label: "Urgency / Priority", type: "string" },
-            { key: "category", label: "Ticket Category", type: "string" },
-            { key: "subject", label: "Ticket Subject", type: "string" }
+            { key: "priority", label: "Urgency / priority", type: "string" },
+            { key: "category", label: "Ticket category", type: "string" },
+            { key: "subject", label: "Ticket subject", type: "string" }
         ]
     },
     {
         event: "TICKET_ESCALATED",
-        label: "Support Ticket Escalated",
+        label: "Support ticket escalated",
         category: "SUPPORT",
         entityType: "TICKET",
         description: "Fires when SLA resolution target is breached or customer escalates.",
         fields: [
             { key: "priority", label: "Priority", type: "string" },
-            { key: "customerEmail", label: "Customer Email", type: "string" }
+            { key: "customerEmail", label: "Customer email", type: "string" }
         ]
     }
 ]

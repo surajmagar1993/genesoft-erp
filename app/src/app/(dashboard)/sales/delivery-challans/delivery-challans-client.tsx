@@ -772,7 +772,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                             <div className="space-y-1">
                                 <Label className="text-xs font-semibold">Vehicle number</Label>
                                 <Input aria-label="Vehicle number"
-                                    placeholder="MH-12-AB-1234"
+                                    placeholder="Vehicle registration number"
                                     value={vehicleNumber}
                                     onChange={(e) => setVehicleNumber(e.target.value.toUpperCase())}
                                     className="font-mono font-medium"

@@ -129,7 +129,7 @@ export default function NewAccountForm({ parentAccounts }: Props) {
                 value={form.parent_id || "none"}
                 onValueChange={v => setForm(f => ({ ...f, parent_id: v === "none" ? null : v }))}
               >
-                <SelectTrigger id="parent">
+                <SelectTrigger id="parent" className="w-full">
                   <SelectValue placeholder="No parent (root level)" />
                 </SelectTrigger>
                 <SelectContent>

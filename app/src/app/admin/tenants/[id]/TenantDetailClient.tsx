@@ -1027,7 +1027,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                     <Receipt className="h-5 w-5 text-muted-foreground" />
                                     {selectedInvoice.invoiceNumber}
                                 </DialogTitle>
-                                <p className="text-xs text-muted-foreground">Official platform B2B subscription slip</p>
+                                <p className="text-xs text-muted-foreground">Genesoft plan invoice</p>
                             </div>
                             <Button 
                                 variant="ghost" 
@@ -1042,27 +1042,27 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
 
                         <div className="space-y-3 text-xs bg-muted/20 p-4 rounded-lg border border-border/60">
                             <div className="flex justify-between py-1 border-b border-border/40">
-                                <span className="text-muted-foreground">Date:</span>
-                                <span className="font-semibold">{format(inZone(selectedInvoice.date), "PPP")}</span>
+                                <span className="text-muted-foreground">Date</span>
+                                <span className="font-semibold">{format(inZone(selectedInvoice.date), "d MMM yyyy")}</span>
                             </div>
                             <div className="flex justify-between py-1 border-b border-border/40">
-                                <span className="text-muted-foreground">Billed To:</span>
+                                <span className="text-muted-foreground">Billed to</span>
                                 <span className="font-semibold">{selectedInvoice.tenantName}</span>
                             </div>
                             <div className="flex justify-between py-1 border-b border-border/40">
-                                <span className="text-muted-foreground">Plan Tier & Cycle:</span>
+                                <span className="text-muted-foreground">Plan and cycle</span>
                                 <span className="font-semibold">{selectedInvoice.plan ? planName(selectedInvoice.plan as PlanTier) : "—"}{selectedInvoice.billingCycle ? ` (${cycleName(selectedInvoice.billingCycle)})` : ""}</span>
                             </div>
                             <div className="flex justify-between py-1 border-b border-border/40">
-                                <span className="text-muted-foreground">Subtotal:</span>
+                                <span className="text-muted-foreground">Subtotal</span>
                                 <span>{formatCurrency(Number(selectedInvoice.subtotal), selectedInvoice.currency)}</span>
                             </div>
                             <div className="flex justify-between py-1 border-b border-border/40">
-                                <span className="text-muted-foreground">Tax ({selectedInvoice.taxRate}%):</span>
+                                <span className="text-muted-foreground">Tax ({selectedInvoice.taxRate}%)</span>
                                 <span>{formatCurrency(Number(selectedInvoice.taxAmount), selectedInvoice.currency)}</span>
                             </div>
                             <div className="flex justify-between py-1.5 font-semibold text-sm text-foreground">
-                                <span>Total paid:</span>
+                                <span>Total paid</span>
                                 <span className="text-primary">{formatCurrency(Number(selectedInvoice.total), selectedInvoice.currency)}</span>
                             </div>
                         </div>

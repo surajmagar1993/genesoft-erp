@@ -3,6 +3,8 @@ import { Badge } from "@/components/ui/badge"
 import { Globe, Server, Activity, Users, Building2, ShieldCheck, Wifi } from "lucide-react"
 import { getPlatformRegions } from "@/app/actions/saas/admin"
 
+export const metadata = { title: "Regions | Super Admin" }
+
 export const dynamic = "force-dynamic"
 
 export default async function RegionsPage() {

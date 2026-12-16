@@ -4,6 +4,8 @@ import { Activity, Database, ShieldCheck, HardDrive, Mail, CreditCard, KeyRound,
 import { getDatabaseHealth, getServiceHealth } from "@/app/actions/saas/admin"
 import { formatDistanceToNow } from "date-fns"
 
+export const metadata = { title: "System health | Super Admin" }
+
 export default async function SystemHealthPage() {
     const [health, externalServices] = await Promise.all([getDatabaseHealth(), getServiceHealth()])
 

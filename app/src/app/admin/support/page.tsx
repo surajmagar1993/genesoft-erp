@@ -7,6 +7,8 @@ import { Clock, Building2, ChevronRight, CheckCircle2, Inbox } from "lucide-reac
 import { formatDistanceToNow } from "date-fns"
 import Link from "next/link"
 
+export const metadata = { title: "Support inbox | Super Admin" }
+
 export default async function SupportInboxPage() {
     const tickets = await getSupportTickets()
 

@@ -3,6 +3,8 @@ import { getTenantById } from "@/app/actions/saas/admin"
 import { notFound } from "next/navigation"
 import { TenantDetailClient } from "./TenantDetailClient"
 
+export const metadata = { title: "Business | Super Admin" }
+
 export const dynamic = "force-dynamic"
 
 export default async function TenantDetailPage(props: {

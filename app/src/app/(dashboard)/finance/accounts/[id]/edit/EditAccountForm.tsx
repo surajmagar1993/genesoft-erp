@@ -115,7 +115,7 @@ export default function EditAccountForm({ account, parentAccounts }: Props) {
             <div className="space-y-2">
               <Label htmlFor="parent">Parent account</Label>
               <Select value={form.parent_id || "none"} onValueChange={v => setForm(f => ({ ...f, parent_id: v === "none" ? null : v }))}>
-                <SelectTrigger id="parent"><SelectValue placeholder="No parent" /></SelectTrigger>
+                <SelectTrigger id="parent" className="w-full"><SelectValue placeholder="No parent" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">No parent (root level)</SelectItem>
                   {availableParents.map(p => (

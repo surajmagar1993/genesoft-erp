@@ -7,6 +7,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Building2, ShieldCheck, User } from "lucide-react"
 import { formatDistanceToNow } from "date-fns"
 
+export const metadata = { title: "Admin audit | Super Admin" }
+
 export const dynamic = "force-dynamic"
 
 export default async function AdminAuditPage() {

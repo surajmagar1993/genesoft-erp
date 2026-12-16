@@ -1019,7 +1019,7 @@ export function WorkflowsClient({
                     <DialogHeader>
                         <DialogTitle className="text-base font-semibold flex items-center gap-2">
                             <Zap className="h-4 w-4 text-muted-foreground" />
-                            {editingRuleId ? "Edit Workflow Rule" : "Create New Workflow Rule"}
+                            {editingRuleId ? "Edit workflow" : "New workflow"}
                         </DialogTitle>
                         <DialogDescription className="text-xs">
                             Define the trigger event, conditions, and automated actions for this business rule.
@@ -1076,7 +1076,7 @@ export function WorkflowsClient({
                                             </div>
                                             {TRIGGER_CATALOG.filter(t => t.category === cat).map(t => (
                                                 <SelectItem key={t.event} value={t.event} className="text-xs">
-                                                    {t.label} ({t.event})
+                                                    {t.label}
                                                 </SelectItem>
                                             ))}
                                         </div>
@@ -1092,7 +1092,7 @@ export function WorkflowsClient({
                         <div className="space-y-2 p-3 rounded-xl bg-muted/40 border border-border/60">
                             <div className="flex items-center justify-between">
                                 <Label className="text-xs font-semibold text-muted-foreground">
-                                    Step 2: Rule Criteria / Conditions ({formConditions.length})
+                                    Step 2: Conditions ({formConditions.length})
                                 </Label>
                                 <Button
                                     type="button"
@@ -1133,14 +1133,14 @@ export function WorkflowsClient({
                                                 value={cond.operator}
                                                 onValueChange={val => updateCondition(i, "operator", val)}
                                             >
-                                                <SelectTrigger size="sm" aria-label="Equals (==)" className="w-32">
+                                                <SelectTrigger size="sm" aria-label="Condition" className="w-40">
                                                     <SelectValue />
                                                 </SelectTrigger>
                                                 <SelectContent className="text-xs">
-                                                    <SelectItem value="equals">Equals (==)</SelectItem>
-                                                    <SelectItem value="not_equals">Not equals (!=)</SelectItem>
-                                                    <SelectItem value="greater_than">Greater than (&gt;)</SelectItem>
-                                                    <SelectItem value="less_than">Less than (&lt;)</SelectItem>
+                                                    <SelectItem value="equals">Equals</SelectItem>
+                                                    <SelectItem value="not_equals">Not equal to</SelectItem>
+                                                    <SelectItem value="greater_than">Greater than</SelectItem>
+                                                    <SelectItem value="less_than">Less than</SelectItem>
                                                     <SelectItem value="contains">Contains</SelectItem>
                                                 </SelectContent>
                                             </Select>
@@ -1231,7 +1231,7 @@ export function WorkflowsClient({
                                                         value={act.params.recipientRole || "ADMIN"}
                                                         onValueChange={val => updateActionParam(i, "recipientRole", val)}
                                                     >
-                                                        <SelectTrigger size="sm" aria-label="Recipient role">
+                                                        <SelectTrigger size="sm" aria-label="Recipient role" className="w-full">
                                                             <SelectValue />
                                                         </SelectTrigger>
                                                         <SelectContent className="text-xs">
@@ -1297,7 +1297,7 @@ export function WorkflowsClient({
                                                         value={act.params.taskPriority || "MEDIUM"}
                                                         onValueChange={val => updateActionParam(i, "taskPriority", val)}
                                                     >
-                                                        <SelectTrigger size="sm" aria-label="Priority">
+                                                        <SelectTrigger size="sm" aria-label="Priority" className="w-full">
                                                             <SelectValue />
                                                         </SelectTrigger>
                                                         <SelectContent className="text-xs">
@@ -1364,7 +1364,7 @@ export function WorkflowsClient({
                             onClick={handleSaveRule}
                             disabled={isPending}
                         >
-                            {editingRuleId ? "Save Changes" : "Create Workflow"}
+                            {editingRuleId ? "Save changes" : "Create workflow"}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

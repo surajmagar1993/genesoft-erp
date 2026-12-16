@@ -7,6 +7,8 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { AdminChatView } from "@/components/admin/support/admin-chat-view"
 
+export const metadata = { title: "Support ticket | Super Admin" }
+
 export default async function TicketDetailPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params
     if (!isRecordId(id)) notFound()

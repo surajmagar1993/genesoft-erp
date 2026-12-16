@@ -60,7 +60,7 @@ export function IssueLetterForm({ to, templates, initialTemplate, requestId = nu
                 <div className="grid gap-1.5">
                     <Label htmlFor="letter-template">Template</Label>
                     <select id="letter-template" className="h-9 rounded-md border bg-background px-2 text-sm" value={templateId} onChange={(e) => { setFields(null); setLoadError(null); setTemplateId(e.target.value) }}>
-                        {templates.map((t) => <option key={t.id} value={t.id}>{t.title} ({t.kindLabel})</option>)}
+                        {templates.map((t) => <option key={t.id} value={t.id}>{t.title}{t.kindLabel.toLowerCase().startsWith(t.title.toLowerCase()) ? "" : ` (${t.kindLabel})`}</option>)}
                     </select>
                 </div>
                 <div className="grid gap-1.5">

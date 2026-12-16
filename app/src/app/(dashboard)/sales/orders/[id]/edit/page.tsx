@@ -109,5 +109,5 @@ export default function EditOrderPage() {
         )
     }
 
-    return <><title>Edit sales order | Genesoft ERP</title><OrderForm initialData={initialData} onSave={handleSave} /></>
+    return <OrderForm initialData={initialData} onSave={handleSave} />
 }

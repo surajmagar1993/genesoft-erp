@@ -258,6 +258,9 @@ export function EmailTemplatesClient({ initialData }: Props) {
         }
     }
 
+    const categoryLabel = (cat: EmailTemplateCategory) =>
+        cat === "DUNNING" ? "Payment reminders" : cat.charAt(0) + cat.slice(1).toLowerCase()
+
     const categoryBadgeVariant = (cat: EmailTemplateCategory) => {
         switch (cat) {
             case "BILLING":
@@ -280,9 +283,6 @@ export function EmailTemplatesClient({ initialData }: Props) {
                 <div>
                     <div className="flex items-center gap-2">
                         <h1 className="text-xl font-semibold tracking-tight">System email templates</h1>
-                        <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 text-xs font-semibold">
-                            Transactional Engine v2.0
-                        </Badge>
                     </div>
                     <p className="text-muted-foreground mt-1 text-sm">
                         Manage platform-wide automated notification templates, dynamic merge tags, and responsive HTML layouts.
@@ -444,7 +444,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
                             size="sm"
                             onClick={() => setSelectedCategory("DUNNING")}
                         >
-                            Dunning
+                            Payment reminders
                         </Button>
                         <Button
                             variant={selectedCategory === "SUPPORT" ? "default" : "outline"}
@@ -496,7 +496,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
                                             variant="outline"
                                             className={`text-xs font-semibold px-2 py-0.5 border ${categoryBadgeVariant(t.category)}`}
                                         >
-                                            {t.category}
+                                            {categoryLabel(t.category)}
                                         </Badge>
                                     </div>
 
@@ -558,7 +558,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
                                             variant="outline"
                                             className={`text-xs border ${categoryBadgeVariant(currentTemplate.category)}`}
                                         >
-                                            {currentTemplate.category}
+                                            {categoryLabel(currentTemplate.category)}
                                         </Badge>
                                     </div>
                                     <CardDescription className="text-xs mt-1">
@@ -806,7 +806,7 @@ export function EmailTemplatesClient({ initialData }: Props) {
                                                         </span>
                                                     </div>
                                                     <div className="text-xs text-muted-foreground truncate mt-0.5">
-                                                        {mt.description} &bull; <span className="font-mono">e.g. &quot;{mt.sampleValue}&quot;</span>
+                                                        {mt.description} &bull; <span className="font-mono break-all">e.g. &quot;{mt.sampleValue}&quot;</span>
                                                     </div>
                                                 </div>
 

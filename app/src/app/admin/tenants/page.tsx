@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { trialActive } from "@/lib/trial"
 
+export const metadata = { title: "Tenants | Super Admin" }
+
 export const dynamic = "force-dynamic"
 
 export default async function TenantsPage(props: { 

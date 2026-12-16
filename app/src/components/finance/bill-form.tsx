@@ -246,7 +246,7 @@ export function BillForm({ initialData, vendors }: BillFormProps) {
                 <div className="space-y-2">
                   <Label>Vendor *</Label>
                   <Select value={vendorId} onValueChange={setVendorId}>
-                    <SelectTrigger aria-label="Vendor">
+                    <SelectTrigger aria-label="Vendor" className="w-full">
                       <SelectValue placeholder="Select a vendor" />
                     </SelectTrigger>
                     <SelectContent>
