@@ -7,7 +7,7 @@ import { COMPLIANCE_MODULES_ENABLED } from "@/lib/features"
 import { useState, useTransition, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { ArrowLeft, Download, CreditCard, Pencil, Trash2, ArrowRightLeft, ShieldCheck, Truck, Palette, Send, MoreHorizontal } from "lucide-react"
+import { ArrowLeft, Download, CreditCard, Pencil, Trash2, ArrowRightLeft, ShieldCheck, Truck, Palette, Send, MoreHorizontal, FileMinus } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -244,6 +244,14 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                                     <DropdownMenuItem onClick={() => router.push("/sales/eway-bills")}>
                                         <Truck className="mr-2 h-4 w-4" /> {ewayBillNo ? `E-way bill draft #${ewayBillNo}` : "Create e-way bill"}
                                     </DropdownMenuItem>
+                                )}
+                                {/* The credit note form takes issued tax invoices only (getCreditNotePreset); issuing one is for managers */}
+                                {invoice.type !== "PROFORMA" && !["DRAFT", "CANCELLED"].includes(invoice.status) && (
+                                    <RequireRole min="MANAGER">
+                                        <DropdownMenuItem onClick={() => router.push(`/sales/credit-notes/new?invoiceId=${encodeURIComponent(invoice.id)}`)}>
+                                            <FileMinus className="mr-2 h-4 w-4" /> Create credit note
+                                        </DropdownMenuItem>
+                                    </RequireRole>
                                 )}
                                 {(!isRental || invoice.status === "DRAFT") && (
                                     <RequireRole min="MANAGER">
