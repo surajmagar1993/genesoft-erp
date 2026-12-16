@@ -16,4 +16,14 @@ describe("amount in words", () => {
     it("never shows 100 cents", () => {
         expect(amountInWords(1.999, "USD")).toBe("Two Dollars Only")
     })
+
+    it("follows the Saudi sample's style when asked", () => {
+        expect(amountInWords(1587, "SAR", false, true)).toBe("One Thousand, Five Hundred And Eighty-Seven Riyal Only")
+        expect(amountInWords(1005.5, "SAR", false, true)).toBe("One Thousand And Five Riyal and Fifty Halala Only")
+        expect(amountInWords(2_300_040, "SAR", false, true)).toBe("Two Million, Three Hundred Thousand And Forty Riyal Only")
+        // A Saudi business invoicing in another currency keeps that currency's own name
+        expect(amountInWords(120, "USD", false, true)).toBe("One Hundred And Twenty Dollars Only")
+        // Default style unchanged
+        expect(amountInWords(1587, "SAR")).toBe("One Thousand Five Hundred Eighty Seven Riyals Only")
+    })
 })

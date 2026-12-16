@@ -17,42 +17,58 @@ const CURRENCY_WORDS: Record<string, [string, string]> = {
     SAR: ["Riyals", "Halalas"],
 }
 
-/** Words for 0–999 */
-function hundreds(n: number): string {
+/** Words for 0–999. `british`: "Five Hundred And Eighty-Seven" (the Saudi sample) */
+function hundreds(n: number, british = false): string {
     const parts: string[] = []
     if (n >= 100) parts.push(ONES[Math.floor(n / 100)], "Hundred")
     const rest = n % 100
-    if (rest >= 20) parts.push(TENS[Math.floor(rest / 10)], ONES[rest % 10])
-    else parts.push(ONES[rest])
+    if (british && n >= 100 && rest) parts.push("And")
+    if (rest >= 20) {
+        const tens = TENS[Math.floor(rest / 10)], ones = ONES[rest % 10]
+        if (british && ones) parts.push(`${tens}-${ones}`)
+        else parts.push(tens, ones)
+    } else parts.push(ONES[rest])
     return parts.filter(Boolean).join(" ")
 }
 
-function wholeToWords(n: number, indian: boolean): string {
+function wholeToWords(n: number, indian: boolean, british = false): string {
     if (n === 0) return "Zero"
     const scales: [number, string][] = indian
         ? [[10_000_000, "Crore"], [100_000, "Lakh"], [1_000, "Thousand"]]
         : [[1_000_000_000, "Billion"], [1_000_000, "Million"], [1_000, "Thousand"]]
-    const parts: string[] = []
+    const groups: string[] = []
     for (const [size, name] of scales) {
         if (n >= size) {
             // Above the largest scale the count itself can exceed 999 (e.g. 150 crore): spell it the same way
-            parts.push(wholeToWords(Math.floor(n / size), indian), name)
+            groups.push(`${wholeToWords(Math.floor(n / size), indian, british)} ${name}`)
             n %= size
         }
     }
-    if (n) parts.push(hundreds(n))
-    return parts.join(" ")
+    if (!british) {
+        if (n) groups.push(hundreds(n))
+        return groups.join(" ")
+    }
+    // "One Thousand, Five Hundred And Eighty-Seven"; "One Thousand And Five"
+    if (n && n < 100 && groups.length) return `${groups.join(", ")} And ${hundreds(n, true)}`
+    if (n) groups.push(hundreds(n, true))
+    return groups.join(", ")
 }
 
-/** `currencyFirst`: "Rupees Five Thousand Only" (the Standard layout), else "Five Thousand Rupees Only" */
-export function amountInWords(amount: number, currencyCode = "INR", currencyFirst = false): string {
+/**
+ * `currencyFirst`: "Rupees Five Thousand Only" (the Standard layout), else "Five Thousand Rupees Only".
+ * `saudiSample`: the Saudi Standard layout's style, "One Thousand, Five Hundred And Eighty-Seven Riyal Only".
+ */
+export function amountInWords(amount: number, currencyCode = "INR", currencyFirst = false, saudiSample = false): string {
     const code = (currencyCode || "").toUpperCase()
     const cents = Math.round(Math.abs(amount) * 100)
     const whole = Math.floor(cents / 100)
     const fraction = cents % 100
-    const [major, minor] = CURRENCY_WORDS[code] ?? [code, "Cents"]
+    const [plural, minorPlural] = CURRENCY_WORDS[code] ?? [code, "Cents"]
+    // The Saudi sample names the currency in the singular ("Riyal", "Halala")
+    const [major, minor] = saudiSample && code === "SAR" ? ["Riyal", "Halala"] : [plural, minorPlural]
     const indian = code === "INR"
-    let words = currencyFirst ? `${major} ${wholeToWords(whole, indian)}` : `${wholeToWords(whole, indian)} ${major}`
-    if (fraction) words += ` and ${wholeToWords(fraction, indian)} ${minor}`
+    const spell = (n: number) => wholeToWords(n, indian, saudiSample)
+    let words = currencyFirst ? `${major} ${spell(whole)}` : `${spell(whole)} ${major}`
+    if (fraction) words += ` and ${spell(fraction)} ${minor}`
     return `${words} Only`
 }

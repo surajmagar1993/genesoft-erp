@@ -273,8 +273,9 @@ export function standardInvoiceData(invoice: InvoiceDB) {
         taxGroups,
         hsnRows,
         totals: { subtotal, discount, taxTotal, total, paid, balanceDue },
-        // India sample: "Rupees Five Thousand Only"; everywhere else the usual "Five Thousand Dollars Only"
-        words: show.amountInWords ? amountInWords(total, currency, invoice.tax_mode === "IN_GST") : "",
+        // India sample: "Rupees Five Thousand Only"; Saudi sample: "One Thousand, Five Hundred And Eighty-Seven Riyal Only";
+        // everywhere else the usual "Five Thousand Dollars Only"
+        words: show.amountInWords ? amountInWords(total, currency, invoice.tax_mode === "IN_GST", isSaudi) : "",
         bankLines,
         bankOneLine,
         notes: show.notes ? (invoice.notes || "").trim() : "",
