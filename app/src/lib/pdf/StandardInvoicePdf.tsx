@@ -114,7 +114,7 @@ function IndiaPdf({ invoice, d, logo }: { invoice: InvoiceDB; d: StandardInvoice
                     <KV k={d.labels.date} v={fmtDateIndia(invoice.invoice_date)} />
                     {d.terms_label ? <KV k="Terms" v={d.terms_label} /> : null}
                     {invoice.valid_until ? <KV k={d.labels.due} v={fmtDateIndia(invoice.valid_until)} /> : null}
-                    {invoice.reference ? <KV k="P.O.#" v={invoice.reference} /> : null}
+                    {invoice.reference ? <KV k={d.labels.ref} v={invoice.reference} /> : null}
                 </View>
                 <View style={{ width: "50%", padding: 4 }}>
                     {d.isIndia && d.placeOfSupply ? <KV k="Place Of Supply" v={d.placeOfSupply} /> : null}
@@ -368,8 +368,8 @@ function SaudiPdf({ invoice, d, logo, qr }: { invoice: InvoiceDB; d: StandardInv
         [d.labels.numberSa, invoice.invoice_number, d.labels.numberAr],
         [d.labels.dateSa, fmtDateSaudi(invoice.invoice_date), d.labels.dateAr],
         ...(invoice.valid_until ? [[d.labels.dueSa, fmtDateSaudi(invoice.valid_until), d.labels.dueAr] as [string, string, string]] : []),
-        ["PO Number", invoice.reference || "", AR.poNumber],
-        ...(d.isQuote ? [] : [["Quotation Number", invoice.quotation_number || "", AR.quotationNumber] as [string, string, string]]),
+        [d.labels.refSa, invoice.reference || "", d.labels.refAr],
+        ...(d.isQuote || d.isCreditNote ? [] : [["Quotation Number", invoice.quotation_number || "", AR.quotationNumber] as [string, string, string]]),
     ]
     const itemCols: { w: string; en: string; ar: string; cell: (l: StandardLine) => string; left?: boolean }[] = [
         { w: "20%", en: "Nature of goods\nor services", ar: AR.goods, cell: (l) => [l.name, l.description, l.discountNote, l.discountNoteAr].filter(Boolean).join("\n"), left: true },

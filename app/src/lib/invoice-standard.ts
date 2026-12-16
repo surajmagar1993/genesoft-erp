@@ -16,6 +16,11 @@ export const AR = {
     taxInvoice: "فاتورة ضريبية",
     quotation: "عرض سعر",
     salesOrder: "أمر بيع",
+    creditNote: "إشعار دائن",
+    creditNoteNumber: "رقم الإشعار الدائن",
+    creditNoteDate: "تاريخ الإشعار الدائن",
+    originalInvoice: "رقم الفاتورة الأصلية",
+    totalCredit: "إجمالي الإشعار الدائن",
     orderNumber: "رقم أمر البيع",
     orderDate: "تاريخ أمر البيع",
     expectedDate: "تاريخ التسليم المتوقع",
@@ -228,17 +233,22 @@ export function standardInvoiceData(invoice: InvoiceDB) {
 
     const isQuote = invoice.doc_kind === "quote"
     const isOrder = invoice.doc_kind === "order"
-    // Quotes and sales orders use the invoice layout with their own words, and no payment rows
-    const isSalesDoc = isQuote || isOrder
+    const isCreditNote = invoice.doc_kind === "credit_note"
+    // Quotes, sales orders and credit notes use the invoice layout with their own words, and no payment rows
+    const isSalesDoc = isQuote || isOrder || isCreditNote
     const isProforma = invoice.type === "PROFORMA" && !isSalesDoc
-    const title = isQuote ? "QUOTATION" : isOrder ? "SALES ORDER" : isProforma ? "PROFORMA INVOICE" : (invoice.invoice_title || "Tax Invoice").toUpperCase()
+    const title = isQuote ? "QUOTATION" : isOrder ? "SALES ORDER" : isCreditNote ? "CREDIT NOTE" : isProforma ? "PROFORMA INVOICE" : (invoice.invoice_title || "Tax Invoice").toUpperCase()
     // The Arabic title only for the standard titles (a custom title has no translation)
-    const titleAr = isQuote ? AR.quotation : isOrder ? AR.salesOrder : isProforma ? AR.proforma : /^tax invoice$/i.test(invoice.invoice_title || "Tax Invoice") ? AR.taxInvoice : ""
+    const titleAr = isQuote ? AR.quotation : isOrder ? AR.salesOrder : isCreditNote ? AR.creditNote : isProforma ? AR.proforma : /^tax invoice$/i.test(invoice.invoice_title || "Tax Invoice") ? AR.taxInvoice : ""
+    // `ref`: the reference row (the customer's P.O., or on a credit note the invoice it credits)
+    const poRef = { ref: "P.O.#", refSa: "PO Number", refAr: AR.poNumber }
     const labels = isQuote
-        ? { number: "Quote#", date: "Quote Date", due: "Expiry Date", numberSa: "Quotation Number", dateSa: "Quotation Date", dueSa: "Valid Until", numberAr: AR.quotationNumber, dateAr: AR.quotationDate, dueAr: AR.validUntil, totalSa: "Total", totalAr: AR.total }
+        ? { number: "Quote#", date: "Quote Date", due: "Expiry Date", numberSa: "Quotation Number", dateSa: "Quotation Date", dueSa: "Valid Until", numberAr: AR.quotationNumber, dateAr: AR.quotationDate, dueAr: AR.validUntil, totalSa: "Total", totalAr: AR.total, ...poRef }
         : isOrder
-        ? { number: "Order#", date: "Order Date", due: "Expected Date", numberSa: "Order Number", dateSa: "Order Date", dueSa: "Expected Delivery", numberAr: AR.orderNumber, dateAr: AR.orderDate, dueAr: AR.expectedDate, totalSa: "Total", totalAr: AR.total }
-        : { number: "Invoice#", date: "Invoice Date", due: "Due Date", numberSa: "Invoice Number", dateSa: "Invoice Date", dueSa: "Due Date", numberAr: AR.invoiceNumber, dateAr: AR.invoiceDate, dueAr: AR.dueDate, totalSa: "Total Amount Due", totalAr: AR.totalDue }
+        ? { number: "Order#", date: "Order Date", due: "Expected Date", numberSa: "Order Number", dateSa: "Order Date", dueSa: "Expected Delivery", numberAr: AR.orderNumber, dateAr: AR.orderDate, dueAr: AR.expectedDate, totalSa: "Total", totalAr: AR.total, ...poRef }
+        : isCreditNote
+        ? { number: "Credit Note#", date: "Credit Note Date", due: "", numberSa: "Credit Note Number", dateSa: "Credit Note Date", dueSa: "", numberAr: AR.creditNoteNumber, dateAr: AR.creditNoteDate, dueAr: "", totalSa: "Total Credit", totalAr: AR.totalCredit, ref: "Invoice#", refSa: "Original Invoice Number", refAr: AR.originalInvoice }
+        : { number: "Invoice#", date: "Invoice Date", due: "Due Date", numberSa: "Invoice Number", dateSa: "Invoice Date", dueSa: "Due Date", numberAr: AR.invoiceNumber, dateAr: AR.invoiceDate, dueAr: AR.dueDate, totalSa: "Total Amount Due", totalAr: AR.totalDue, ...poRef }
 
     const bankLines = show.bankDetails && bank?.bank_name && bank.account_number
         ? [
@@ -261,6 +271,7 @@ export function standardInvoiceData(invoice: InvoiceDB) {
         isSaudi,
         isIndia,
         isQuote,
+        isCreditNote,
         isSalesDoc,
         labels,
         isInter,

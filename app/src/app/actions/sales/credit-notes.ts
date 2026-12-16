@@ -19,6 +19,8 @@ import {
 import { recordContactTransaction } from "@/lib/contact-ledger"
 import { logTenantAudit } from "@/lib/tenant-audit"
 import { safeAction } from "@/lib/safe-action"
+import { creditNoteAsInvoiceView } from "@/lib/quote-view"
+import { emailSalesDocument } from "@/lib/document-email"
 import { reportCaught } from "@/lib/error-reporting"
 import { getTenantTaxContext } from "@/lib/tenant-tax"
 import { postInvoiceStock } from "@/lib/stock"
@@ -730,4 +732,22 @@ export async function recordCreditNoteRefund(...args: Parameters<typeof _recordC
 }
 export async function voidCreditNote(...args: Parameters<typeof _voidCreditNote>) {
     return safeAction(() => _voidCreditNote(...args))
+}
+
+async function _sendCreditNoteEmail(id: string) {
+    const tenantId = await getTenantManagerId(MODULE)
+    const note = isUuid(id) ? await creditNoteAsInvoiceView(tenantId, id) : null
+    if (!note) throw new Error("Credit note not found")
+    // The view keeps the credit note's own status (ISSUED, APPLIED, VOID…)
+    if (String(note.status) === "VOID") throw new Error("A void credit note can't be emailed")
+    const { to } = await emailSalesDocument(note, {
+        label: "Credit Note",
+        intro: "Please find our credit note attached to this email.",
+        extraRows: note.reference ? [["For invoice", note.reference]] : [],
+    })
+    return { to }
+}
+/** Emails the credit note PDF to the customer (managers, like issuing one) */
+export async function sendCreditNoteEmail(...args: Parameters<typeof _sendCreditNoteEmail>) {
+    return safeAction(() => _sendCreditNoteEmail(...args))
 }

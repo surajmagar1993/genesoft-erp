@@ -182,7 +182,7 @@ export interface InvoiceDB {
   rental_from?: string | null
   rental_to?: string | null
   /** "quote" / "order" when a quotation or sales order is shown in the invoice layout (src/lib/quote-view.ts) */
-  doc_kind?: "invoice" | "quote" | "order"
+  doc_kind?: "invoice" | "quote" | "order" | "credit_note"
   /** The business's country (ISO code), which picks the invoice layout */
   country_code?: string
   tax_mode?: "IN_GST" | "SINGLE"

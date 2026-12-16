@@ -6,10 +6,10 @@ import { formatCurrency } from "@/lib/utils"
 import type { InvoiceDB } from "@/app/actions/sales/invoices"
 
 /**
- * Emails a quote or sales order (in the Standard layout, as a PDF) to its customer, from the business
+ * Emails a quote, sales order or credit note (in the Standard layout, as a PDF) to its customer, from the business
  * (their name and logo, replies to their address). Throws a message for the user when it can't send.
  */
-export async function emailSalesDocument(doc: InvoiceDB, opts: { label: string; intro: string; dueLabel: string; files?: { filename: string; content: Buffer }[] }): Promise<{ to: string }> {
+export async function emailSalesDocument(doc: InvoiceDB, opts: { label: string; intro: string; /** Leave out for documents without a due date (credit notes) */ dueLabel?: string; /** e.g. the invoice a credit note is for */ extraRows?: [string, string][]; files?: { filename: string; content: Buffer }[] }): Promise<{ to: string }> {
     const to = doc.customer_email?.trim()
     if (!to) throw new Error("The customer has no email address")
     const apiKey = process.env.RESEND_API_KEY
@@ -35,7 +35,7 @@ export async function emailSalesDocument(doc: InvoiceDB, opts: { label: string; 
             title: `${opts.label} ${doc.invoice_number}`,
             bodyContent: `<p style="margin:0 0 12px">Dear ${esc(doc.customer_name)},</p>
 <p style="margin:0 0 12px">${esc(opts.intro)}</p>
-${emailDetailsTable([[`${opts.label} number`, String(doc.invoice_number)], ["Date", day(doc.invoice_date)], [opts.dueLabel, day(doc.valid_until)], ["Total", formatCurrency(Number(doc.total ?? 0), doc.currency_code)]], true)}
+${emailDetailsTable([[`${opts.label} number`, String(doc.invoice_number)], ["Date", day(doc.invoice_date)], ...(opts.dueLabel ? [[opts.dueLabel, day(doc.valid_until)] as [string, string]] : []), ...(opts.extraRows ?? []), ["Total", formatCurrency(Number(doc.total ?? 0), doc.currency_code)]], true)}
 <p style="margin:0 0 20px;font-size:13px;color:#6B6560">${replyTo ? "If you have any questions, just reply to this email." : `If you have any questions, please contact ${esc(supplierName)}.`}</p>
 <p style="margin:0">Regards,<br><strong>${esc(supplierName)}</strong></p>`,
         }),

@@ -30,7 +30,7 @@ interface SalesDocument {
     salespersonId?: string | null
     salesperson?: { fullName: string | null; email: string } | null
     tenant: Tenant
-    items: { productName: string; description: string | null; qty: Prisma.Decimal | number; unitPrice: Prisma.Decimal | number; taxPercent: Prisma.Decimal | number; discount?: Prisma.Decimal | number; discountType?: string }[]
+    items: { productName: string; description: string | null; qty: Prisma.Decimal | number; unitPrice: Prisma.Decimal | number; taxPercent: Prisma.Decimal | number; discount?: Prisma.Decimal | number; discountType?: string; hsnSacCode?: string | null; productId?: string | null }[]
     createdAt: Date
     updatedAt: Date
 }
@@ -40,7 +40,7 @@ interface SalesDocument {
  * labels, no payment rows). The tax per line is worked out as when it is turned into an invoice; the
  * totals are the document's saved ones. Callers check the tenant first.
  */
-async function salesDocumentView(tenantId: string, kind: "quote" | "order", d: SalesDocument): Promise<InvoiceDB> {
+async function salesDocumentView(tenantId: string, kind: "quote" | "order" | "credit_note", d: SalesDocument): Promise<InvoiceDB> {
     const placeOfSupply = contactPlaceOfSupply(d.contact)
     const lines = d.items.map((i) => ({
         description: i.description?.trim() ? `${i.productName} — ${i.description}` : i.productName,
@@ -49,6 +49,8 @@ async function salesDocumentView(tenantId: string, kind: "quote" | "order", d: S
         taxRate: Number(i.taxPercent),
         discount: Number(i.discount || 0),
         discountType: i.discountType,
+        hsnSacCode: i.hsnSacCode,
+        productId: i.productId,
     }))
     const built = lines.length
         ? await buildInvoiceLines(tenantId, lines, placeOfSupply, { discount: Number(d.discount || 0), discountType: d.discountType })
@@ -84,7 +86,7 @@ async function salesDocumentView(tenantId: string, kind: "quote" | "order", d: S
     return {
         ...mapPrismaInvoiceToDB(asInvoice),
         doc_kind: kind,
-        invoice_title: kind === "quote" ? "Quotation" : "Sales Order",
+        invoice_title: kind === "quote" ? "Quotation" : kind === "order" ? "Sales Order" : "Credit Note",
         template_id: "CLASSIC",
         // Nothing invoice-only: no payment terms, payments, declaration or ZATCA QR
         payment_terms: "",
@@ -112,5 +114,38 @@ export async function orderAsInvoiceView(tenantId: string, id: string): Promise<
         ...o, number: o.orderNumber, date: o.orderDate, due: o.expectedDate, terms: o.termsAndConditions, quotationNumber,
         // Older orders made from a quote stored the quote number as their reference: it isn't the customer's P.O.
         reference: o.reference && o.reference !== quotationNumber ? o.reference : null,
+    })
+}
+
+/**
+ * A credit note in the Standard layout (titled "Credit Note", the invoice it credits as the reference,
+ * no due date or payment rows). Its lines' tax is worked out from their saved rates; totals are the saved ones.
+ */
+export async function creditNoteAsInvoiceView(tenantId: string, id: string): Promise<InvoiceDB | null> {
+    const n = await prisma.creditNote.findFirst({ where: { id, tenantId }, include: { items: true, contact: true, tenant: true, invoice: { select: { invoiceNumber: true } } } })
+    if (!n) return null
+    return salesDocumentView(tenantId, "credit_note", {
+        id: n.id,
+        number: n.creditNoteNumber,
+        status: n.status,
+        date: n.issueDate,
+        due: null,
+        currencyCode: n.currencyCode,
+        subtotal: n.subtotal,
+        taxAmount: n.taxAmount,
+        total: n.total,
+        discount: 0,
+        discountType: "FIXED",
+        notes: n.notes,
+        terms: n.terms,
+        reference: n.invoice?.invoiceNumber ?? null,
+        customerName: n.contact.displayName,
+        customerEmail: n.contact.email ?? "",
+        contactId: n.contactId,
+        contact: n.contact,
+        tenant: n.tenant,
+        items: n.items.map((i) => ({ productName: i.description, description: null, qty: i.quantity, unitPrice: i.unitPrice, taxPercent: i.taxRate, hsnSacCode: i.hsnSacCode, productId: i.productId })),
+        createdAt: n.createdAt,
+        updatedAt: n.updatedAt,
     })
 }

@@ -3,9 +3,9 @@
 import { useState, useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ArrowLeft, Ban, Banknote, FileCheck2 } from "lucide-react"
+import { ArrowLeft, Ban, Banknote, Download, FileCheck2, Mail } from "lucide-react"
 import { toast } from "sonner"
-import { applyCreditToInvoice, recordCreditNoteRefund, voidCreditNote, type CreditNoteDetail } from "@/app/actions/sales/credit-notes"
+import { applyCreditToInvoice, recordCreditNoteRefund, sendCreditNoteEmail, voidCreditNote, type CreditNoteDetail } from "@/app/actions/sales/credit-notes"
 import { StatusPill } from "@/components/documents/status-pill"
 import { RequireRole } from "@/components/auth/role-context"
 import { confirmAction } from "@/components/confirm-dialog"
@@ -65,6 +65,13 @@ export default function CreditNoteDetailsClient({ note, listQuery }: { note: Cre
             router.refresh()
         })
     }
+    const emailNote = async () => {
+        if (!(await confirmAction({ title: "Email credit note", description: `Credit note ${note.creditNoteNumber} is emailed to ${note.contactName} as a PDF.`, confirmLabel: "Send" }))) return
+        run(async () => {
+            const { to } = unwrap(await sendCreditNoteEmail(note.id))
+            toast.success(`Credit note sent to ${to}`)
+        })
+    }
     const submitRefund = (e: React.FormEvent) => {
         e.preventDefault()
         run(async () => {
@@ -104,8 +111,17 @@ export default function CreditNoteDetailsClient({ note, listQuery }: { note: Cre
                             </p>
                         </div>
                     </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Button asChild size="sm" variant="outline">
+                            <a href={`/api/credit-notes/${note.id}/pdf`} download><Download className="mr-1.5 h-4 w-4" aria-hidden="true" /> PDF</a>
+                        </Button>
                     <RequireRole min="MANAGER">
                         <div className="flex flex-wrap items-center gap-2">
+                            {note.status !== "VOID" ? (
+                                <Button size="sm" variant="outline" disabled={pending} onClick={emailNote}>
+                                    <Mail className="mr-1.5 h-4 w-4" aria-hidden="true" /> Email
+                                </Button>
+                            ) : null}
                             {canVoid ? (
                                 <Button size="sm" variant="outline" disabled={pending} onClick={voidNote} className="text-destructive hover:bg-destructive/10">
                                     <Ban className="mr-1.5 h-4 w-4" aria-hidden="true" /> Void
@@ -120,6 +136,7 @@ export default function CreditNoteDetailsClient({ note, listQuery }: { note: Cre
                             </Button>
                         </div>
                     </RequireRole>
+                    </div>
                 </div>
 
                 <dl className="grid grid-cols-2 gap-3 border-t pt-3 text-sm sm:grid-cols-4">

@@ -62,7 +62,7 @@ function IndiaLayout({ invoice, d }: { invoice: InvoiceDB; d: StandardInvoiceDat
                     <dt className="text-slate-700">{d.labels.date}</dt><dd className="font-bold">: {fmtDateIndia(invoice.invoice_date)}</dd>
                     {d.terms_label && <><dt className="text-slate-700">Terms</dt><dd className="font-bold">: {d.terms_label}</dd></>}
                     {invoice.valid_until && <><dt className="text-slate-700">{d.labels.due}</dt><dd className="font-bold">: {fmtDateIndia(invoice.valid_until)}</dd></>}
-                    {invoice.reference && <><dt className="text-slate-700">P.O.#</dt><dd className="font-bold">: {invoice.reference}</dd></>}
+                    {invoice.reference && <><dt className="text-slate-700">{d.labels.ref}</dt><dd className="font-bold">: {invoice.reference}</dd></>}
                 </dl>
                 <dl className="grid grid-cols-[9rem_1fr] content-start gap-y-0.5 px-1.5 py-1">
                     {d.isIndia && d.placeOfSupply && <><dt className="text-slate-700">Place Of Supply</dt><dd className="font-bold">: {d.placeOfSupply}</dd></>}
@@ -291,8 +291,8 @@ function SaudiLayout({ invoice, d }: { invoice: InvoiceDB; d: StandardInvoiceDat
         [d.labels.numberSa, invoice.invoice_number, d.labels.numberAr],
         [d.labels.dateSa, fmtDateSaudi(invoice.invoice_date), d.labels.dateAr],
         ...(invoice.valid_until ? [[d.labels.dueSa, fmtDateSaudi(invoice.valid_until), d.labels.dueAr] as [string, string, string]] : []),
-        ["PO Number", invoice.reference || "", AR.poNumber],
-        ...(d.isQuote ? [] : [["Quotation Number", invoice.quotation_number || "", AR.quotationNumber] as [string, string, string]]),
+        [d.labels.refSa, invoice.reference || "", d.labels.refAr],
+        ...(d.isQuote || d.isCreditNote ? [] : [["Quotation Number", invoice.quotation_number || "", AR.quotationNumber] as [string, string, string]]),
     ]
 
     return (

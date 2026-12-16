@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest"
 import { prisma } from "@/lib/prisma"
 import { unwrap } from "@/lib/action-result"
 import { createInvoice, type CreateInvoicePayload } from "@/app/actions/sales/invoices"
-import { applyCreditToInvoice, createCreditNote, getCreditNote, recordCreditNoteRefund } from "@/app/actions/sales/credit-notes"
+import { applyCreditToInvoice, createCreditNote, getCreditNote, recordCreditNoteRefund, sendCreditNoteEmail, voidCreditNote } from "@/app/actions/sales/credit-notes"
+import { creditNoteAsInvoiceView } from "@/lib/quote-view"
+import { standardInvoiceData } from "@/lib/invoice-standard"
+import { renderInvoicePdf } from "@/lib/pdf/renderInvoicePdf"
+import { GET as creditNotePdf } from "@/app/api/credit-notes/[id]/pdf/route"
 import { createPayment } from "@/app/actions/finance/payments"
 import { deleteDraftBills } from "@/app/actions/finance/bills"
 import { loadBillList } from "@/app/(dashboard)/finance/bills/bill-list-data"
@@ -66,5 +70,46 @@ describe("credit notes", () => {
         expect((await loadCreditNoteList({ view: "open" })).total).toBe(1)
         expect((await loadCreditNoteList({ view: "void" })).total).toBe(0)
         expect(await getCreditNote("not-a-uuid")).toBeNull()
+    })
+})
+
+describe("credit note PDF and email", () => {
+    it("prints in the Standard layout as a credit note for its invoice; email for managers, never a void note", async () => {
+        const { tenant, user } = await createTestTenant({ country: "IN", currency: "INR" })
+        actAs(user)
+        const customer = await createCustomer(tenant.id)
+        const inv = await createInvoice(invoice(customer.id))
+        const { id } = unwrap(await createCreditNote({ contactId: customer.id, invoiceId: inv.id!, reason: "OVERBILLING" as never, items: [{ description: "Overcharge", quantity: 2, unitPrice: 100, taxRate: 18 }] }))
+        const saved = await prisma.creditNote.findFirstOrThrow({ where: { id } })
+
+        const view = (await creditNoteAsInvoiceView(tenant.id, id))!
+        expect(view.doc_kind).toBe("credit_note")
+        const { invoiceNumber } = await prisma.invoice.findFirstOrThrow({ where: { id: inv.id! }, select: { invoiceNumber: true } })
+        expect(view.reference).toBe(invoiceNumber)
+        const d = standardInvoiceData(view)
+        expect(d.title).toBe("CREDIT NOTE")
+        expect(d.labels).toMatchObject({ number: "Credit Note#", ref: "Invoice#" })
+        expect(d.isSalesDoc).toBe(true) // no balance due or payment rows
+        expect(d.totals.total).toBe(Number(saved.total))
+        expect(d.lines[0]).toMatchObject({ name: "Overcharge", amount: 200 })
+        expect((await renderInvoicePdf(view, "CLASSIC")).subarray(0, 4).toString()).toBe("%PDF")
+
+        // Another business's note isn't found
+        const other = await createTestTenant({ country: "IN", currency: "INR" })
+        expect(await creditNoteAsInvoiceView(other.tenant.id, id)).toBeNull()
+
+        const res = await creditNotePdf(new Request("http://x"), { params: Promise.resolve({ id }) })
+        expect(res.status).toBe(200)
+        expect(res.headers.get("Content-Disposition")).toContain(`Credit-Note-${saved.creditNoteNumber}`)
+        expect((await creditNotePdf(new Request("http://x"), { params: Promise.resolve({ id: "not-a-uuid" }) })).status).toBe(404)
+
+        // The test customer has no email address: the user is told so
+        expect(await sendCreditNoteEmail(id)).toMatchObject({ success: false, error: "The customer has no email address" })
+        const clerk = await addUser(tenant.id, "USER")
+        actAs(clerk)
+        expect((await sendCreditNoteEmail(id)).success).toBe(false)
+        actAs(user)
+        unwrap(await voidCreditNote(id))
+        expect(await sendCreditNoteEmail(id)).toMatchObject({ success: false, error: "A void credit note can't be emailed" })
     })
 })
