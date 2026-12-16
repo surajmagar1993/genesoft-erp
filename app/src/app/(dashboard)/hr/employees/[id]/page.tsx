@@ -44,7 +44,7 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
     const lifecycle = planAllows(config, plan.tier, "hr") && planAllows(config, plan.tier, "lifecycle")
     const row = (k: string, v: React.ReactNode) => (v ? <div className="flex justify-between gap-3 py-1"><dt className="text-muted-foreground">{k}</dt><dd className="text-right">{v}</dd></div> : null)
     return (
-        <div className="mx-auto max-w-4xl space-y-4 p-4 pt-6 md:p-8">
+        <div className="mx-auto max-w-6xl space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-start gap-2">
                     <Button asChild variant="ghost" size="icon" aria-label="Back to employees"><Link href="/hr"><ArrowLeft className="h-4 w-4" /></Link></Button>
@@ -69,13 +69,13 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
             </section>
 
             {manager && lifecycle && (
-                <>
+                <div className="grid items-start gap-4 lg:grid-cols-2">
                     <ChecklistCard employeeId={e.id} kind="ONBOARDING" hr templates={checklistTemplates.filter((t) => t.kind === "ONBOARDING")} defaultStart={e.joiningDate.toISOString().slice(0, 10)} today={today} />
                     <SalaryCard employeeId={e.id} revisionLetterTemplateId={letterOf("SALARY_REVISION")} />
                     <EmployeeLettersCard employeeId={e.id} manager />
                     <OffboardingSection employeeId={e.id} employeeName={e.displayName} hasLeft={e.status === "RESIGNED" || e.status === "TERMINATED"} today={today} templates={checklistTemplates.filter((t) => t.kind === "OFFBOARDING")} letterTemplates={{ relieving: letterOf("RELIEVING"), experience: letterOf("EXPERIENCE") }} />
                     <EmployeeFilesCard employeeId={e.id} manager />
-                </>
+                </div>
             )}
         </div>
     )

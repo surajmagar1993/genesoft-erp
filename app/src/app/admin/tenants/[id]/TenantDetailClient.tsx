@@ -63,6 +63,8 @@ type SubscriptionMeta = {
     invoices?: unknown
     billingCycle?: string
     currentPeriodEnd?: string
+    renewalDate?: string | null
+    compedByPlatform?: boolean
     scheduledDowngrade?: { targetPlan?: string; plan?: string; effectiveDate?: string } | null
 }
 
@@ -208,7 +210,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
     }
 
     return (
-        <div className="space-y-6 max-w-6xl mx-auto px-4 pb-12">
+        <div className="space-y-6">
             {/* Header / Breadcrumb */}
             <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between border-b pb-5">
                 <div className="flex items-center gap-4 min-w-0">
@@ -237,7 +239,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                 )}
                             </div>
                             <p className="text-xs text-muted-foreground mt-0.5">
-                                Tenant ID: <span className="font-mono text-foreground font-medium">{tenant.id}</span> • Created {format(inZone(tenant.createdAt), "MMM d, yyyy")}
+                                Tenant ID: <span className="font-mono text-foreground font-medium">{tenant.id}</span> • Created {format(inZone(tenant.createdAt), "d MMM yyyy")}
                             </p>
                         </div>
                     </div>
@@ -457,14 +459,14 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                 <div className="flex justify-between py-1.5 border-b border-border/50">
                                     <span className="text-muted-foreground">Period renewal</span>
                                     <span className="font-medium">
-                                        {subMeta.currentPeriodEnd ? format(inZone(subMeta.currentPeriodEnd), "MMM d, yyyy") : "No end date"}
+                                        {(subMeta.renewalDate ?? subMeta.currentPeriodEnd) ? format(inZone((subMeta.renewalDate ?? subMeta.currentPeriodEnd)!), "d MMM yyyy") : subMeta.compedByPlatform ? "Given by the platform" : "No end date"}
                                     </span>
                                 </div>
                                 {subMeta.scheduledDowngrade && (
                                     <div className="flex justify-between py-1.5 border-b border-border/50 bg-warning-tint px-2 rounded">
                                         <span className="text-warning font-medium">Scheduled downgrade</span>
                                         <span className="text-xs font-semibold text-warning">
-                                            To {subMeta.scheduledDowngrade.targetPlan ?? subMeta.scheduledDowngrade.plan} on {format(inZone(subMeta.scheduledDowngrade.effectiveDate ?? ""), "MMM d, yyyy")}
+                                            To {subMeta.scheduledDowngrade.targetPlan ?? subMeta.scheduledDowngrade.plan} on {format(inZone(subMeta.scheduledDowngrade.effectiveDate ?? ""), "d MMM yyyy")}
                                         </span>
                                     </div>
                                 )}
@@ -483,7 +485,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                 <div className="flex justify-between py-1.5 border-b border-border/50">
                                     <span className="text-muted-foreground">Trial expiration</span>
                                     <span className={tenant.trialEndsAt ? "font-medium text-warning" : "font-medium"}>
-                                        {tenant.trialEndsAt ? format(inZone(tenant.trialEndsAt), "MMM d, yyyy (h:mm a)") : "No trial"}
+                                        {tenant.trialEndsAt ? format(inZone(tenant.trialEndsAt), "d MMM yyyy (h:mm a)") : "No trial"}
                                     </span>
                                 </div>
                             </CardContent>
@@ -532,7 +534,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                                     {inv.invoiceNumber}
                                                 </TableCell>
                                                 <TableCell className="text-xs">
-                                                    {format(inZone(inv.date), "MMM d, yyyy")}
+                                                    {format(inZone(inv.date), "d MMM yyyy")}
                                                 </TableCell>
                                                 <TableCell>
                                                     <div className="flex items-center gap-1.5">
@@ -644,7 +646,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                                 </span>
                                             </TableCell>
                                             <TableCell className="text-xs text-muted-foreground">
-                                                {format(inZone(u.createdAt), "MMM d, yyyy")}
+                                                {format(inZone(u.createdAt), "d MMM yyyy")}
                                             </TableCell>
                                         </TableRow>
                                     ))
@@ -758,7 +760,7 @@ export function TenantDetailClient({ tenant }: { tenant: TenantDetail }) {
                                     tenant.auditLogs.map((log) => (
                                         <TableRow key={log.id}>
                                             <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
-                                                {format(inZone(log.createdAt), "MMM d, yyyy (HH:mm)")}
+                                                {format(inZone(log.createdAt), "d MMM yyyy (HH:mm)")}
                                             </TableCell>
                                             <TableCell>
                                                 <Badge variant="outline" className="font-mono text-xs font-semibold">

@@ -33,10 +33,10 @@ export default async function SystemHealthPage() {
     const allOk = down.length === 0
 
     return (
-        <div className="space-y-8">
+        <div className="space-y-6">
             <div className="flex flex-col gap-2">
                 <h1 className="text-xl font-semibold tracking-tight">System infrastructure health</h1>
-                <p className="text-muted-foreground text-lg">
+                <p className="text-sm text-muted-foreground">
                     Live checks of the database and the services Genesoft depends on, run when this page loads.
                 </p>
             </div>
@@ -50,21 +50,21 @@ export default async function SystemHealthPage() {
                     "absolute top-0 left-0 w-1 h-full",
                     allOk ? "bg-success" : "bg-danger"
                 )} />
-                <CardContent className="p-6">
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-4">
+                <CardContent>
+                    <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
                             <div className={cn(
-                                "h-12 w-12 rounded-full flex items-center justify-center",
+                                "h-9 w-9 shrink-0 rounded-full flex items-center justify-center",
                                 allOk ? "bg-success-tint text-success" : "bg-danger-tint text-danger"
                             )}>
-                                <ShieldCheck className="h-6 w-6" />
+                                <ShieldCheck className="h-5 w-5" />
                             </div>
                             <div>
                                 <h2 className={cn(
-                                    "text-xl font-semibold",
+                                    "text-base font-semibold",
                                     allOk ? "text-success" : "text-danger"
                                 )}>
-                                    {allOk ? "All Checked Services Operational" : `${down.length} Service${down.length === 1 ? "" : "s"} Down: ${down.map((svc) => svc.name).join(", ")}`}
+                                    {allOk ? "All checked services operational" : `${down.length} service${down.length === 1 ? "" : "s"} down: ${down.map((svc) => svc.name).join(", ")}`}
                                 </h2>
                                 <p className="text-sm opacity-80">
                                     Checked {health.timestamp ? formatDistanceToNow(new Date(health.timestamp)) : "just now"} ago • Database size: {health.databaseSize ?? "unknown"}
@@ -119,14 +119,15 @@ export default async function SystemHealthPage() {
             </div>
 
             {/* Service Grid */}
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {services.map((service) => (
                     <Card key={service.name} className="border-primary/10 bg-card transition group overflow-hidden">
                         <CardHeader className="pb-2">
-                            <div className="flex items-center justify-between">
-                                <div className="h-8 w-8 rounded-lg flex items-center justify-center transition-transform text-muted-foreground">
-                                    <service.icon className="h-4 w-4" />
-                                </div>
+                            <div className="flex items-center justify-between gap-2">
+                                <CardTitle className="text-base flex items-center gap-2">
+                                    <service.icon className="h-4 w-4 shrink-0 text-muted-foreground" />
+                                    {service.name}
+                                </CardTitle>
                                 <Badge variant="secondary" className={cn(
                                     "border-none text-xs h-5",
                                     service.status === "Operational" ? "bg-success-tint text-success"
@@ -136,7 +137,6 @@ export default async function SystemHealthPage() {
                                     {service.status}
                                 </Badge>
                             </div>
-                            <CardTitle className="text-base mt-4">{service.name}</CardTitle>
                         </CardHeader>
                         <CardContent>
                             <div className="flex items-end justify-between gap-4">

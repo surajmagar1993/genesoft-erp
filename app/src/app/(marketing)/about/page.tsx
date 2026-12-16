@@ -30,7 +30,7 @@ export default async function AboutPage() {
                 </div>
             </section>
 
-            <section className={`${SITE_CONTAINER} grid gap-12 py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:gap-16`}>
+            <section className={`${SITE_CONTAINER} grid gap-12 py-14 md:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:gap-16`}>
                 <H2>What we do</H2>
                 <div className="flex flex-col gap-4 text-lg leading-relaxed">
                     {list(about.story).map((para) => (
@@ -39,7 +39,7 @@ export default async function AboutPage() {
                 </div>
             </section>
 
-            <section className="bg-s-band py-20">
+            <section className="bg-s-band py-14 md:py-20">
                 <div className={`${SITE_CONTAINER} flex flex-col gap-8`}>
                     <H2>What we stand for</H2>
                     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -80,7 +80,7 @@ export default async function AboutPage() {
                 </section>
             )}
 
-            <section className={`${SITE_CONTAINER} grid gap-6 py-20 lg:grid-cols-2`}>
+            <section className={`${SITE_CONTAINER} grid gap-6 py-14 md:py-20 lg:grid-cols-2`}>
                 <div className="flex flex-col gap-3 rounded-[20px] border border-s-border bg-s-card p-6">
                     <h2 className="font-display text-2xl font-semibold text-s-ink">Visit us</h2>
                     <p className="flex items-start gap-2 text-lg leading-relaxed">

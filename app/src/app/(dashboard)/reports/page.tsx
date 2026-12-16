@@ -136,7 +136,7 @@ export default async function DashboardPage() {
                     </CardHeader>
                     <CardContent>
                         {activities.length > 0 ? (
-                            <ul className="space-y-4">
+                            <ul className="space-y-2.5">
                                 {activities.map((activity, i) => (
                                     <li key={`${activity.href}-${i}`} className="flex items-start gap-3">
                                         <span

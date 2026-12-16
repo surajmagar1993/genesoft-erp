@@ -626,7 +626,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchD
 
             {/* Navigation Tabs & Main Views */}
             <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val as typeof activeTab)} className="space-y-4">
-                <TabsList className="w-full max-w-5xl">
+                <TabsList>
                     <TabsTrigger value="stocks" className="gap-2">
                         <Package className="h-4 w-4" />
                         Stock levels
@@ -737,7 +737,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchD
                     </div>
 
                     {/* Stock Products Table */}
-                    <Card>
+                    <Card className="overflow-hidden py-0">
                         <Table>
                             <TableHeader>
                                 <TableRow>
@@ -1263,7 +1263,7 @@ export function InventoryClient({ initialData, initialReportsData, initialBatchD
                     </div>
 
                     {/* Barcodes Directory Table */}
-                    <Card>
+                    <Card className="overflow-hidden py-0">
                         <Table>
                             <TableHeader>
                                 <TableRow>

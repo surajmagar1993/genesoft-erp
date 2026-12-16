@@ -1,14 +1,15 @@
 import { getRecentSystemLogs } from "@/app/actions/saas/admin"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Terminal, Activity, Filter, AlertTriangle, Building2, CheckCircle2 as CheckCircleIcon } from "lucide-react"
+import { Terminal, Activity, AlertTriangle, Building2, CheckCircle2 as CheckCircleIcon } from "lucide-react"
 import { format } from "date-fns"
 import { PruneLogsButton } from "@/components/admin/prune-logs-button"
 
 export default async function SystemLogsPage() {
     const logs = await getRecentSystemLogs()
+    const errorCount = logs.filter((l) => l.level === "ERROR" || l.level === "FATAL").length
+    const emailReady = Boolean(process.env.RESEND_API_KEY && process.env.RESEND_DOMAIN)
 
     const getLevelVariant = (level: string) => {
         switch (level) {
@@ -32,14 +33,10 @@ export default async function SystemLogsPage() {
                 </div>
                 <div className="flex flex-wrap items-center gap-4">
                     <PruneLogsButton />
-                    <div className="flex h-10 items-center justify-center rounded-lg border border-primary/10 bg-muted/20 px-4 text-xs font-semibold gap-2">
-                        <Activity className="h-3.5 w-3.5 text-muted-foreground" />
-                        Live feed active
-                    </div>
                 </div>
             </div>
 
-            <div className="grid gap-6 md:grid-cols-4">
+            <div className="grid gap-4 md:grid-cols-4 items-start">
                 {/* Stats */}
                 <Card className="md:col-span-1 border-primary/10 shadow-sm bg-card">
                     <CardHeader className="bg-muted/30 border-b">
@@ -47,16 +44,13 @@ export default async function SystemLogsPage() {
                             Health status
                         </CardTitle>
                     </CardHeader>
-                    <CardContent className="p-6 space-y-6">
+                    <CardContent className="space-y-4">
                         <div className="space-y-2">
                             <div className="flex items-center justify-between">
-                                <span className="text-xs font-semibold">Errors (24h)</span>
-                                <Badge variant="destructive" className="h-5 text-xs font-semibold">
-                                    {logs.filter((l) => l.level === 'ERROR' || l.level === 'FATAL').length} Critical
+                                <span className="text-xs font-semibold">Errors in these logs</span>
+                                <Badge variant={errorCount ? "destructive" : "secondary"} className="h-5 text-xs font-semibold">
+                                    {errorCount}
                                 </Badge>
-                            </div>
-                            <div className="h-1 w-full bg-muted rounded-full overflow-hidden">
-                                <div className="h-full bg-danger w-1/4" />
                             </div>
                         </div>
 
@@ -69,16 +63,16 @@ export default async function SystemLogsPage() {
                                 </div>
                                 <div>
                                     <p className="text-xs font-semibold leading-none">Database</p>
-                                    <p className="text-xs text-muted-foreground">Connected & healthy</p>
+                                    <p className="text-xs text-muted-foreground">Connected</p>
                                 </div>
                             </div>
                             <div className="flex items-center gap-3">
-                                <div className="h-8 w-8 rounded bg-warning-tint flex items-center justify-center text-warning">
-                                    <AlertTriangle className="h-4 w-4" />
+                                <div className={`h-8 w-8 rounded flex items-center justify-center ${emailReady ? "bg-success-tint text-success" : "bg-warning-tint text-warning"}`}>
+                                    {emailReady ? <CheckCircleIcon className="h-4 w-4" /> : <AlertTriangle className="h-4 w-4" />}
                                 </div>
                                 <div>
-                                    <p className="text-xs font-semibold leading-none">Email gateway</p>
-                                    <p className="text-xs text-muted-foreground">Latency elevated (2.4s)</p>
+                                    <p className="text-xs font-semibold leading-none">Email sending</p>
+                                    <p className="text-xs text-muted-foreground">{emailReady ? "Configured" : "Not configured (RESEND_API_KEY / RESEND_DOMAIN)"}</p>
                                 </div>
                             </div>
                         </div>
@@ -92,10 +86,6 @@ export default async function SystemLogsPage() {
                             <Terminal className="h-5 w-5 text-muted-foreground" />
                             <CardTitle>Platform audit trail</CardTitle>
                         </div>
-                        <Button variant="ghost" size="sm" className="px-2 gap-2">
-                            <Filter className="h-3.5 w-3.5" />
-                            Filter
-                        </Button>
                     </CardHeader>
                     <CardContent className="p-0">
                         <Table>
@@ -130,9 +120,15 @@ export default async function SystemLogsPage() {
                                                 </div>
                                             </TableCell>
                                             <TableCell className="max-w-[400px]">
-                                                <p className="text-xs leading-relaxed text-foreground/90 whitespace-pre-wrap break-words">
+                                                <p className="text-xs leading-relaxed text-foreground/90 whitespace-pre-wrap break-words line-clamp-3">
                                                     {log.message}
                                                 </p>
+                                                {(log.message.length > 240 || log.message.split("\n").length > 3) && (
+                                                    <details className="mt-1">
+                                                        <summary className="cursor-pointer text-xs text-muted-foreground">Full message</summary>
+                                                        <pre className="mt-1 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded bg-muted p-2 text-xs">{log.message}</pre>
+                                                    </details>
+                                                )}
                                                 {log.path && (
                                                     <span className="text-xs text-muted-foreground">
                                                         at: {log.path}

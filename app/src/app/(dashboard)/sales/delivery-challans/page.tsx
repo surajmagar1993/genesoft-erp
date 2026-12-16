@@ -7,7 +7,7 @@ import { getTenantTaxContext } from "@/lib/tenant-tax"
 export const dynamic = "force-dynamic"
 
 export const metadata = {
-    title: "Delivery Challans | Genesoft ERP",
+    title: "Delivery challans | Genesoft ERP",
     description: "Rule 55 statutory Delivery Challans management, dispatch tracking, and invoice conversion.",
 }
 

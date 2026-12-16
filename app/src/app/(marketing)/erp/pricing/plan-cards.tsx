@@ -25,7 +25,7 @@ export function PlanCards({ plans, currency, locale }: { plans: PricedPlan[]; cu
 
     return (
         <div>
-            <div className="mb-10 flex justify-center">
+            <div className="mb-8 flex justify-center">
                 <div className="inline-flex rounded-lg border border-s-border bg-s-band p-1" role="group" aria-label="Billing period">
                     {(["MONTHLY", "ANNUAL"] as const).map((c) => (
                         <button

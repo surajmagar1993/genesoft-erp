@@ -8,7 +8,7 @@ export default async function NewPurchaseOrderPage({ searchParams }: { searchPar
     const { vendor } = await searchParams
     const data = await getPurchaseOverview()
     return (
-        <div className="flex-1 p-4 pt-6 md:p-8">
+        <div className="flex-1">
             <PurchaseOrderForm data={data} vendorId={vendor} />
         </div>
     )

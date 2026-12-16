@@ -145,7 +145,7 @@ export default function EntityCommunications({ entityId, entityType, initialLogs
                 <Label htmlFor="content">Details</Label>
                 <Textarea
                   id="content"
-                  placeholder="What happened? Key points discussed..."
+                  placeholder="What happened? Key points discussed"
                   value={formData.content}
                   onChange={(e) => setFormData({ ...formData, content: e.target.value })}
                   required

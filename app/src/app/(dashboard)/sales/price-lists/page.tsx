@@ -2,7 +2,7 @@ import { getPriceListsOverview } from "@/app/actions/sales/price-lists"
 import PriceListsClient from "./price-lists-client"
 
 export const metadata = {
-    title: "Price Lists & Customer Tier Pricing | Genesoft ERP",
+    title: "Price lists | Genesoft ERP",
     description: "Manage wholesale and enterprise rate cards, volume discount breaks, and dynamic customer pricing tiers.",
 }
 

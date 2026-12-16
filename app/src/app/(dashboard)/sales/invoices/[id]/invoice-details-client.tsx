@@ -426,7 +426,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                                 disabled={isPending}
                                 value={paymentFormsState.reference || ""}
                                 onChange={(e) => setPaymentFormsState((s: CreatePaymentPayload) => ({ ...s, reference: e.target.value }))}
-                                placeholder="TRX-93821731..."
+                                placeholder="TRX-93821731"
                             />
                         </div>
 
@@ -437,7 +437,7 @@ export default function InvoiceDetailsClient({ invoice, payments: initialPayment
                                 disabled={isPending}
                                 value={paymentFormsState.notes || ""}
                                 onChange={(e) => setPaymentFormsState((s: CreatePaymentPayload) => ({ ...s, notes: e.target.value }))}
-                                placeholder="Additional details..."
+                                placeholder="Additional details"
                                 rows={2}
                             />
                         </div>

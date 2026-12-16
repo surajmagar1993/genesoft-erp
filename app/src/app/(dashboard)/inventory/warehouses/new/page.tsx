@@ -7,7 +7,7 @@ export const metadata = { title: "New warehouse | Genesoft ERP" }
 export default async function NewWarehousePage() {
     const { warehouses } = await getInventoryOverview()
     return (
-        <div className="flex-1 p-4 pt-6 md:p-8">
+        <div className="flex-1">
             <WarehouseForm warehouses={warehouses} />
         </div>
     )

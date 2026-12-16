@@ -83,7 +83,7 @@ function RegionRow({ region }: { region: PricingRegionRow }) {
                     <div key={tier} className="min-w-0">
                         <div className="mb-1 text-xs font-semibold md:hidden">{PLAN_TIERS[tier].name}</div>
                         <div className="flex items-center gap-2">
-                            <div className={cn("relative min-w-0 flex-1 transition-opacity", !d.isActive && "opacity-50")}>
+                            <div className={cn("relative min-w-0 w-full max-w-[180px] transition-opacity", !d.isActive && "opacity-50")}>
                                 <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">{symbol}</span>
                                 <Input
                                     type="number"
@@ -122,7 +122,7 @@ function RegionRow({ region }: { region: PricingRegionRow }) {
 
 export function PricingClient({ regions, planConfig, tab }: { regions: PricingRegionRow[]; planConfig: PlanConfig; tab?: string }) {
     return (
-        <div className="mx-auto max-w-7xl space-y-5 px-4 pb-12">
+        <div className="space-y-6">
             <div className="border-b pb-5">
                 <h1 className="text-xl font-semibold tracking-tight">Pricing &amp; plans</h1>
                 <p className="mt-0.5 text-sm text-muted-foreground">Prices per region, and what each plan includes.</p>

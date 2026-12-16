@@ -88,7 +88,7 @@ export function LeadsClient({ data, status, kind }: { data: Data; status: string
         })
 
     return (
-        <div className="mx-auto max-w-6xl space-y-5 px-4 pb-12">
+        <div className="space-y-6">
             <div className="border-b pb-5">
                 <h1 className="text-xl font-semibold tracking-tight">Leads inbox</h1>
                 <p className="text-sm text-muted-foreground">Everything sent from the website forms. Each one was also emailed to info@ (applications to careers@).</p>

@@ -224,7 +224,7 @@ export function DealForm({ initialData, mode }: DealFormProps) {
                             <Textarea aria-label="Notes"
                                 value={form.notes}
                                 onChange={(e) => update("notes", e.target.value)}
-                                placeholder="Add deal requirements or details here..."
+                                placeholder="Add deal requirements or details here"
                                 className="min-h-[100px]"
                             />
                         </div>

@@ -19,7 +19,7 @@ export default async function RecurringPurchasesPage() {
     return (
         <div className="mx-auto max-w-5xl space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
+                <div className="min-w-0 flex-1">
                     <h1 className="text-xl font-semibold">Recurring bills and expenses</h1>
                     <p className="text-sm text-muted-foreground">On each run day a draft is made for you to check (amounts can change); nothing goes into the books until you open the bill or approve the expense.</p>
                 </div>

@@ -13,7 +13,7 @@ export default async function WebsiteListPage({ params }: { params: Promise<{ ki
     if (!def) notFound()
     const items = await listItemsAdmin(kind as ItemKind)
     return (
-        <div className="mx-auto max-w-6xl space-y-5 px-4 pb-12">
+        <div className="space-y-6">
             <div className="border-b pb-5">
                 <h1 className="text-xl font-semibold tracking-tight">Lists</h1>
                 <p className="text-sm text-muted-foreground">Shown on the website only when published{def.confirmLabel ? " and confirmed" : ""}.</p>

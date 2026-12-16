@@ -107,13 +107,13 @@ export default function RentalsLandingPage() {
             </section>
 
             {/* From booking to invoice */}
-            <section aria-labelledby="flow-title" className="py-20">
+            <section aria-labelledby="flow-title" className="py-14 md:py-20">
                 <div className={SITE_CONTAINER}>
                     <div className="max-w-2xl">
                         <h2 id="flow-title" className="text-3xl font-semibold tracking-tight text-s-ink">From booking to invoice</h2>
                         <p className="mt-3 text-s-text">Each rental moves through the same four steps, and every step updates the next one for you.</p>
                     </div>
-                    <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <ol className="mt-8 grid md:mt-12 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                         {FLOW.map(({ icon: Icon, title, text }, i) => (
                             <li key={title} className="rounded-xl border border-s-border bg-s-card p-5">
                                 <div className="flex items-center justify-between text-s-muted">
@@ -129,10 +129,10 @@ export default function RentalsLandingPage() {
             </section>
 
             {/* Every day */}
-            <section aria-labelledby="daily-title" className="border-y border-s-border bg-s-band py-20">
+            <section aria-labelledby="daily-title" className="border-y border-s-border bg-s-band py-14 md:py-20">
                 <div className={SITE_CONTAINER}>
                     <h2 id="daily-title" className="max-w-2xl text-3xl font-semibold tracking-tight text-s-ink">What you see every morning</h2>
-                    <div className="mt-12 grid gap-8 md:grid-cols-3">
+                    <div className="mt-8 grid md:mt-12 gap-8 md:grid-cols-3">
                         {DAILY.map(({ icon: Icon, title, text }) => (
                             <div key={title}>
                                 <Icon className="h-5 w-5 text-s-muted" aria-hidden="true" />
@@ -149,7 +149,7 @@ export default function RentalsLandingPage() {
             </section>
 
             {/* FAQ */}
-            <section aria-labelledby="faq-title" className="py-20">
+            <section aria-labelledby="faq-title" className="py-14 md:py-20">
                 <div className={SITE_CONTAINER}>
                     <h2 id="faq-title" className="text-3xl font-semibold tracking-tight text-s-ink">Questions rental owners ask</h2>
                     <div className="mt-10 grid items-start gap-4 lg:grid-cols-2">
@@ -167,7 +167,7 @@ export default function RentalsLandingPage() {
             </section>
 
             {/* Closing */}
-            <section className={`${SITE_CONTAINER} pb-20`}>
+            <section className={`${SITE_CONTAINER} pb-14 md:pb-20`}>
                 <div className="rounded-2xl border border-s-border bg-s-card px-6 py-14 text-center md:px-12">
                     <h2 className="text-3xl font-semibold tracking-tight text-s-ink">See your rentals in Genesoft ERP</h2>
                     <p className="mx-auto mt-3 max-w-xl text-s-text">A short call with your own units and customers on screen, so you can judge it on real work.</p>

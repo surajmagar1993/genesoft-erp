@@ -19,7 +19,7 @@ export default async function TicketDetailPage({ params }: { params: Promise<{ i
     const messages = await getTicketMessages(ticketId)
 
     return (
-        <div className="space-y-6 max-w-4xl mx-auto px-4">
+        <div className="space-y-6 max-w-4xl">
             {/* Header */}
             <div className="flex items-center justify-between border-b pb-4">
                 <div className="flex items-center gap-4">

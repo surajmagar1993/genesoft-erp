@@ -114,7 +114,7 @@ export default function ReportsClient({
           </Select>
           <Button asChild variant="outline" className="gap-1.5">
             <Link href="/finance/tax-summary">
-              {jurisdiction.taxLabel} Summary <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              {jurisdiction.taxLabel} summary <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </Button>
           {COMPLIANCE_MODULES_ENABLED && jurisdiction.financeTaxItems.map((item) => (
@@ -151,7 +151,7 @@ export default function ReportsClient({
 
         {/* Profit & loss */}
         <TabsContent value="pnl" className="mt-4">
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <Card className="lg:col-span-2 gap-0 py-0">
               <CardHeader className="px-6 py-4">
                 <CardTitle className="text-base">Profit &amp; loss statement</CardTitle>
@@ -237,7 +237,7 @@ export default function ReportsClient({
 
         {/* Cash flow */}
         <TabsContent value="cashflow" className="mt-4">
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <Card className="gap-0 py-0">
               <CardHeader className="px-6 py-4">
                 <CardTitle className="text-base">Cash in and out</CardTitle>

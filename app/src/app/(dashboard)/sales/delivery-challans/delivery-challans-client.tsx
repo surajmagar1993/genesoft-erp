@@ -465,7 +465,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                 <div className="relative w-full sm:w-80">
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input
-                        placeholder="Search challan, recipient, vehicle..."
+                        placeholder="Search challan, recipient, vehicle"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="pl-9 bg-background text-sm"
@@ -857,7 +857,7 @@ export function DeliveryChallansClient({ initialData }: DeliveryChallansClientPr
                                                         <div className="space-y-1">
                                                             <Select onValueChange={(pId) => handleSelectProduct(index, pId)}>
                                                                 <SelectTrigger size="sm" aria-label="Pick from catalog">
-                                                                    <SelectValue placeholder="Pick from catalog..." />
+                                                                    <SelectValue placeholder="Pick from catalog" />
                                                                 </SelectTrigger>
                                                                 <SelectContent>
                                                                     {initialData.products.map(p => (

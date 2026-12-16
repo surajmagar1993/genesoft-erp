@@ -207,7 +207,7 @@ export default function TaxConfigClient() {
             </div>
 
             {taxGroups.length === 0 && !isAdding && (
-                <div className="py-20 text-center border-2 border-dashed rounded-xl bg-accent/5 space-y-4">
+                <div className="py-10 text-center border border-dashed rounded-xl bg-accent/5 space-y-3">
                     <div className="h-16 w-16 bg-accent rounded-full flex items-center justify-center mx-auto">
                         <CheckCircle2 className="h-8 w-8 opacity-20" />
                     </div>

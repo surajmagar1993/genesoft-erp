@@ -7,7 +7,6 @@ import {
   Target,
   Handshake,
   Building2,
-  TrendingUp,
   ArrowUpRight,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -140,46 +139,6 @@ export default async function CRMPage() {
       </div>
 
       {/* Module Quick Access */}
-      <h3 className="text-xl font-semibold text-foreground pt-4">Module access</h3>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Link href="/crm/contacts">
-          <Card className="bg-card border-border hover:bg-accent transition-colors cursor-pointer group">
-            <CardHeader>
-              <Users className="h-5 w-5 text-muted-foreground" />
-              <CardTitle className="pt-2 text-foreground">Customers</CardTitle>
-              <CardContent className="p-0 text-muted-foreground text-sm">People and businesses you sell to</CardContent>
-            </CardHeader>
-          </Card>
-        </Link>
-        <Link href="/crm/leads">
-          <Card className="bg-card border-border hover:bg-accent transition-colors cursor-pointer group">
-            <CardHeader>
-              <Target className="h-5 w-5 text-muted-foreground" />
-              <CardTitle className="pt-2 text-foreground">Leads</CardTitle>
-              <CardContent className="p-0 text-muted-foreground text-sm">Track business opportunities</CardContent>
-            </CardHeader>
-          </Card>
-        </Link>
-        <Link href="/crm/deals">
-          <Card className="bg-card border-border hover:bg-accent transition-colors cursor-pointer group">
-            <CardHeader>
-              <Handshake className="h-5 w-5 text-muted-foreground" />
-              <CardTitle className="pt-2 text-foreground">Deals</CardTitle>
-              <CardContent className="p-0 text-muted-foreground text-sm">Monitor your pipeline</CardContent>
-            </CardHeader>
-          </Card>
-        </Link>
-        <Link href="/crm/contacts?type=COMPANY">
-          <Card className="bg-card border-border hover:bg-accent transition-colors cursor-pointer group">
-            <CardHeader>
-              <Building2 className="h-5 w-5 text-muted-foreground" />
-              <CardTitle className="pt-2 text-foreground">Business customers</CardTitle>
-              <CardContent className="p-0 text-muted-foreground text-sm">Customers that are companies</CardContent>
-            </CardHeader>
-          </Card>
-        </Link>
-      </div>
-
       {/* Recent Activity */}
       <div className="grid gap-4 grid-cols-1 lg:grid-cols-7">
         <Card className="col-span-1 lg:col-span-4 bg-card border-border">
@@ -193,7 +152,7 @@ export default async function CRMPage() {
           </CardHeader>
           <CardContent>
             {stats.recentLeads.length === 0 ? (
-              <div className="text-muted-foreground text-sm text-center py-10">
+              <div className="text-muted-foreground text-sm text-center py-6">
                 No leads yet.{" "}
                 <Link href="/crm/leads/new" className="hover:underline">
                   Create your first lead →
@@ -230,7 +189,7 @@ export default async function CRMPage() {
           </CardHeader>
           <CardContent>
             {stats.recentDeals.length === 0 ? (
-              <div className="text-muted-foreground text-sm text-center py-10">
+              <div className="text-muted-foreground text-sm text-center py-6">
                 No deals yet.{" "}
                 <Link href="/crm/deals/new" className="hover:underline">
                   Create your first deal →
@@ -257,35 +216,6 @@ export default async function CRMPage() {
         </Card>
       </div>
 
-      {/* Pipeline Summary */}
-      <Card className="bg-card border-border">
-        <CardHeader>
-          <CardTitle className="text-foreground flex items-center gap-2">
-            <TrendingUp className="h-5 w-5 text-muted-foreground" />
-            Pipeline summary
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-            <div className="bg-card rounded-lg p-4">
-              <p className="text-muted-foreground text-xs mb-1">Total records</p>
-              <p className="text-foreground text-xl font-semibold">{stats.leads + stats.deals + stats.contacts}</p>
-            </div>
-            <div className="bg-card rounded-lg p-4">
-              <p className="text-muted-foreground text-xs mb-1">Leads</p>
-              <p className="text-xl font-semibold">{stats.leads}</p>
-            </div>
-            <div className="bg-card rounded-lg p-4">
-              <p className="text-muted-foreground text-xs mb-1">Deals</p>
-              <p className="text-xl font-semibold">{stats.deals}</p>
-            </div>
-            <div className="bg-card rounded-lg p-4">
-              <p className="text-muted-foreground text-xs mb-1">Contacts</p>
-              <p className="text-xl font-semibold tabular-nums">{stats.contacts}</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 }

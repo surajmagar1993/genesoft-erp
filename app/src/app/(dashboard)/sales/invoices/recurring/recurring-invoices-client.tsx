@@ -273,7 +273,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Active profiles
                         </CardTitle>
-                        <div className="p-2 rounded-lg">
+                        <div className="shrink-0 text-muted-foreground">
                             <Repeat className="h-4 w-4" />
                         </div>
                     </CardHeader>
@@ -313,7 +313,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                             Next run scheduled
                         </CardTitle>
-                        <div className="p-2 rounded-lg">
+                        <div className="shrink-0 text-muted-foreground">
                             <Calendar className="h-4 w-4" />
                         </div>
                     </CardHeader>
@@ -378,7 +378,7 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
                         <div className="relative w-full sm:w-80">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                             <Input
-                                placeholder="Search profile title, client, or code..."
+                                placeholder="Search profile title, client or code"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 className="pl-9 text-sm"
@@ -402,8 +402,8 @@ export default function RecurringInvoicesClient({ initialData }: RecurringInvoic
 
                     {/* Profiles Grid */}
                     {filteredProfiles.length === 0 ? (
-                        <Card className="p-12 text-center border-dashed border-border/60">
-                            <Repeat className="h-10 w-10 mx-auto text-muted-foreground/40 mb-3" />
+                        <Card className="px-6 py-6 text-center border-dashed border-border/60">
+                            <Repeat className="h-8 w-8 mx-auto text-muted-foreground/40 mb-2" />
                             <h3 className="font-semibold text-base text-foreground">No recurring profiles found</h3>
                             <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
                                 Set up a recurring schedule and invoices are created for you on each run date.

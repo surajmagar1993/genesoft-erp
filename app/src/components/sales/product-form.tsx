@@ -115,7 +115,7 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
     const { leave, trackProps } = useUnsavedChanges(form)
 
     return (
-        <div className="flex-1 space-y-6 p-4 sm:p-8 pt-6" {...trackProps}>
+        <div className="flex-1 space-y-4" {...trackProps}>
             {/* Header */}
             <div className="flex items-center gap-4">
                 <Button variant="ghost" size="icon" onClick={() => leave("/sales/products")} aria-label="Back">
@@ -123,7 +123,7 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
                 </Button>
                 <div>
                     <h1 className="text-xl font-semibold tracking-tight">
-                        {mode === "create" ? "New Product or Service" : "Edit Item"}
+                        {mode === "create" ? "New item" : "Edit item"}
                     </h1>
                     <p className="text-sm text-muted-foreground mt-1">
                         {mode === "create"
@@ -137,7 +137,7 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
             <div className="space-y-6">
 
                     {/* ── Basic Info ── */}
-                    <section aria-labelledby="sec-basic" className="rounded-lg border bg-card p-4 sm:p-6 space-y-4">
+                    <section aria-labelledby="sec-basic" className="rounded-lg border bg-card p-4 space-y-4">
 <h3 id="sec-basic" className="text-base font-semibold">1. Basic info</h3>
                         <div className="space-y-2">
                             <Label>Item type</Label>
@@ -327,7 +327,7 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
                     </section>
 
                     {/* ── Specifications ── */}
-                    <section aria-labelledby="sec-specs" className="rounded-lg border bg-card p-4 sm:p-6 space-y-4">
+                    <section aria-labelledby="sec-specs" className="rounded-lg border bg-card p-4 space-y-4">
 <h3 id="sec-specs" className="text-base font-semibold">2. Specifications</h3>
                         <div className="space-y-2">
                             <Label>Custom attributes</Label>
@@ -385,7 +385,7 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
                     </section>
 
                     {/* ── Pricing & Inventory ── */}
-                    <section aria-labelledby="sec-pricing" className="rounded-lg border bg-card p-4 sm:p-6 space-y-4">
+                    <section aria-labelledby="sec-pricing" className="rounded-lg border bg-card p-4 space-y-4">
 <h3 id="sec-pricing" className="text-base font-semibold">3. Pricing &amp; inventory</h3>
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
@@ -439,7 +439,7 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
                     </section>
 
                     {/* ── Status & Meta ── */}
-                    <section aria-labelledby="sec-meta" className="rounded-lg border bg-card p-4 sm:p-6 space-y-4">
+                    <section aria-labelledby="sec-meta" className="rounded-lg border bg-card p-4 space-y-4">
 <h3 id="sec-meta" className="text-base font-semibold">4. Status &amp; meta</h3>
                         <div className="flex items-center justify-between rounded-lg border p-4">
                             <div className="space-y-0.5">
@@ -457,7 +457,7 @@ export function ProductForm({ initialData, onSave }: ProductFormProps) {
             </div>
 
             {/* Save stays at the bottom of the screen while scrolling */}
-            <div className="sticky bottom-0 -mx-4 sm:-mx-8 border-t bg-background/95 backdrop-blur px-4 sm:px-8 py-3 flex justify-end gap-3">
+            <div className="sticky bottom-0 -mx-3 sm:-mx-4 md:-mx-6 border-t bg-background/95 backdrop-blur px-3 sm:px-4 md:px-6 py-3 flex justify-end gap-3">
                 <Button variant="outline" onClick={() => leave("/sales/products")}>
                     Cancel
                 </Button>

@@ -115,5 +115,5 @@ function NewInvoiceFormWrapper() {
         return true
     }
 
-    return regime ? <InvoiceForm products={products} onSave={handleSave} nextInvoiceNumber={nextInvoiceNum} contacts={contacts} regime={regime} presetContactId={presetContactId} presetLine={presetLine} /> : <div className="p-8 text-sm text-muted-foreground">Loading…</div>
+    return regime ? <InvoiceForm products={products} onSave={handleSave} nextInvoiceNumber={nextInvoiceNum} contacts={contacts} regime={regime} presetContactId={presetContactId} presetLine={presetLine} /> : <div className="text-sm text-muted-foreground">Loading…</div>
 }

@@ -61,7 +61,7 @@ export function Lead({ children, className }: { children: React.ReactNode; class
 /** "How we work" steps: numbered in mono, separated by hairlines (home and services pages) */
 export function ProcessSteps({ steps }: { steps: { title: string; text: string }[] }) {
     return (
-        <ol className="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        <ol className="grid grid-cols-2 gap-x-6 gap-y-6 md:gap-x-8 md:gap-y-8 lg:grid-cols-3 xl:grid-cols-6">
             {steps.map((p, i) => (
                 <li key={p.title} className="flex flex-col gap-2 border-t border-s-border pt-4">
                     <span className="font-mono text-sm tabular-nums text-s-muted">{String(i + 1).padStart(2, "0")}</span>

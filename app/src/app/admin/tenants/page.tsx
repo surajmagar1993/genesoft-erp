@@ -48,7 +48,7 @@ export default async function TenantsPage(props: {
                 </div>
                 <div className="flex items-center gap-3">
                     <Badge variant="outline" className="px-3 py-1 font-semibold border-primary/20 bg-primary/5 hidden sm:inline-flex">
-                        {total} Total Businesses
+                        {total} total businesses
                     </Badge>
                     <Link href="/admin/tenants/new">
                         <Button className="gap-2 shadow-sm">
@@ -102,7 +102,7 @@ export default async function TenantsPage(props: {
                                             </Badge>
                                             {tenant.isTrial && (
                                                 <span className="text-xs text-warning font-semibold">
-                                                    {trialActive(tenant.isTrial, tenant.trialEndsAt) ? "Trial Active" : "Trial Ended"}
+                                                    {trialActive(tenant.isTrial, tenant.trialEndsAt) ? "Trial active" : "Trial ended"}
                                                 </span>
                                             )}
                                         </div>
@@ -118,7 +118,7 @@ export default async function TenantsPage(props: {
                                     <TableCell>
                                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                             <Clock className="h-3 w-3" />
-                                            {tenant.trialEndsAt ? format(new Date(tenant.trialEndsAt), "MMM d, yyyy") : "N/A"}
+                                            {tenant.trialEndsAt ? format(new Date(tenant.trialEndsAt), "d MMM yyyy") : "N/A"}
                                         </div>
                                     </TableCell>
                                     <TableCell className="text-right pr-6">

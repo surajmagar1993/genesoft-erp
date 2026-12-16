@@ -777,7 +777,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                             const meta = colTitles[colKey]
 
                             return (
-                                <div key={colKey} className={`flex flex-col rounded-lg border ${meta.border} bg-card/60 p-3 min-h-[520px]`}>
+                                <div key={colKey} className={`flex flex-col rounded-lg border ${meta.border} bg-card/60 p-3 min-h-60`}>
                                     <div className="flex items-center justify-between pb-3 border-b mb-3">
                                         <div className="flex items-center gap-2">
                                             <span className="font-semibold text-sm">{meta.title}</span>
@@ -802,7 +802,7 @@ export function ProjectsClient({ initialData }: ProjectsClientProps) {
                                     {/* Task Cards */}
                                     <div className="flex-1 space-y-2.5 overflow-y-auto max-h-[600px] pr-1">
                                         {tasksInCol.length === 0 ? (
-                                            <div className="flex flex-col items-center justify-center h-36 border border-dashed rounded-md text-xs text-muted-foreground p-3 text-center">
+                                            <div className="flex flex-col items-center justify-center h-20 border border-dashed rounded-md text-xs text-muted-foreground p-3 text-center">
                                                 <span>No tasks</span>
                                             </div>
                                         ) : (

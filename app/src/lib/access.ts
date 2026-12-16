@@ -12,6 +12,7 @@
  * Members without saved access get levels from their old role (MANAGER →
  * FULL, USER → EDIT, VIEWER → VIEW), so nothing changes until an admin edits it.
  */
+import { isParkedModule } from "@/lib/features"
 
 export const MODULES = [
     { key: "crm", label: "CRM", description: "Contacts, companies, leads, deals, tasks" },
@@ -90,6 +91,6 @@ export function moduleForPath(pathname: string): ModuleKey | null {
 /** Short summary for lists, e.g. "CRM: Edit · Sales: Edit · Finance: View" (modules with no access left out). */
 export function summarizeAccess(role: string | null | undefined, access: ModuleAccess): string {
     if (isAdminRole(role)) return "Everything (admin)"
-    const parts = MODULES.filter((m) => access[m.key] !== "NONE").map((m) => `${m.label}: ${ACCESS_LEVELS.find((l) => l.value === access[m.key])!.label}`)
+    const parts = MODULES.filter((m) => access[m.key] !== "NONE" && !isParkedModule(m.key)).map((m) => `${m.label}: ${ACCESS_LEVELS.find((l) => l.value === access[m.key])!.label}`)
     return parts.length ? parts.join(" · ") : "No modules"
 }

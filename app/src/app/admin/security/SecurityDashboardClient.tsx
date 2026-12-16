@@ -126,7 +126,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
     }
 
     return (
-        <div className="space-y-6 max-w-6xl mx-auto px-4 pb-12">
+        <div className="space-y-6 max-w-6xl">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b pb-5">
                 <div>
@@ -433,7 +433,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                                                     {item.reason}
                                                 </TableCell>
                                                 <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
-                                                    {format(new Date(item.blockedAt), "MMM d, yyyy (HH:mm)")}
+                                                    {format(new Date(item.blockedAt), "d MMM yyyy (HH:mm)")}
                                                 </TableCell>
                                                 <TableCell className="text-right pr-6">
                                                     <Button
@@ -558,7 +558,7 @@ export function SecurityDashboardClient({ data }: SecurityDashboardClientProps) 
                                     data.securityEvents.map((evt) => (
                                         <TableRow key={evt.id} className="hover:bg-muted/30">
                                             <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
-                                                {format(new Date(evt.createdAt), "MMM d, yyyy (HH:mm)")}
+                                                {format(new Date(evt.createdAt), "d MMM yyyy (HH:mm)")}
                                             </TableCell>
                                             <TableCell>
                                                 <Badge variant="outline" className="font-mono text-xs font-semibold">

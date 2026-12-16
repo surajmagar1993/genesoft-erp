@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic"
 export default async function WebsiteOverviewPage() {
     const o = await getWebsiteOverview()
     return (
-        <div className="mx-auto max-w-7xl space-y-6 px-4 pb-12">
+        <div className="space-y-6">
             <div className="flex flex-col gap-1 border-b pb-5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                     <h1 className="text-xl font-semibold tracking-tight">Website</h1>

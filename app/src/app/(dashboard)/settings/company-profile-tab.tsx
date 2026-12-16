@@ -192,7 +192,7 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
                 </Alert>
             )}
 
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
+            <div className="grid items-start gap-4 md:grid-cols-2 lg:grid-cols-7">
                 {/* Company Profile Card */}
                 <Card className="lg:col-span-4 border shadow-sm">
                     <CardHeader className="border-b bg-muted/20 pb-4">
@@ -438,14 +438,14 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
                         <div className="pt-2 flex justify-end">
                             <Button onClick={handleSave} disabled={isSaving} className="gap-2">
                                 <Save className="h-4 w-4" />
-                                {isSaving ? "Saving Changes..." : "Save Profile"}
+                                {isSaving ? "Saving changes…" : "Save profile"}
                             </Button>
                         </div>
                     </CardContent>
                 </Card>
 
                 {/* Brand Asset / Logo Card */}
-                <Card className="lg:col-span-3 border shadow-sm flex flex-col justify-between">
+                <Card className="lg:col-span-3 border shadow-sm">
                     <div>
                         <CardHeader className="bg-primary/5 border-b pb-4">
                             <CardTitle className="text-md flex items-center gap-2">
@@ -456,7 +456,7 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
                             </CardDescription>
                         </CardHeader>
 
-                        <CardContent className="space-y-5">
+                        <CardContent className="space-y-4">
                             {/* Logo Display */}
                             <div className="h-44 w-full rounded-xl border-2 border-dashed border-muted-foreground/25 bg-muted/10 flex flex-col items-center justify-center p-4 relative overflow-hidden group">
                                 {logoUrl ? (
@@ -492,7 +492,7 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
                                     <Button
                                         type="button"
                                         variant="outline"
-                                        className="w-full gap-2 cursor-pointer"
+                                        className="flex-1 gap-2 cursor-pointer"
                                         disabled={isUploading}
                                         onClick={() => document.getElementById("logoFileInput")?.click()}
                                     >
@@ -523,10 +523,10 @@ export default function CompanyProfileTab({ initialSettings }: CompanyProfileTab
                         </CardContent>
                     </div>
 
-                    <div className="p-4 border-t bg-muted/10 flex justify-end">
+                    <div className="px-4 pt-4 border-t flex justify-end">
                         <Button onClick={handleSave} disabled={isSaving} size="sm" className="gap-2">
                             <Save className="h-4 w-4" />
-                            {isSaving ? "Saving..." : "Apply & Save Branding"}
+                            {isSaving ? "Saving..." : "Apply & save branding"}
                         </Button>
                     </div>
                 </Card>

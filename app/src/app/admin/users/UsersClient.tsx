@@ -109,7 +109,7 @@ export function UsersClient({
     const selectClass = "w-full md:w-auto"
 
     return (
-        <div className="space-y-6 max-w-7xl mx-auto px-4 pb-12">
+        <div className="space-y-6">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b pb-5">
                 <div>
@@ -183,7 +183,7 @@ export function UsersClient({
             )}
 
             {teams.map(({ tenant, members, invites }) => (
-                <Card key={tenant.id} className="border-primary/10 shadow-sm bg-card/50 overflow-hidden">
+                <Card key={tenant.id} className="gap-0 pb-0 border-primary/10 shadow-sm bg-card/50 overflow-hidden">
                     <CardHeader className="bg-muted/30 border-b pb-3">
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                             <div className="min-w-0">
@@ -193,7 +193,7 @@ export function UsersClient({
                                     {!tenant.isActive && <Badge variant="destructive" className="text-xs">Suspended</Badge>}
                                 </CardTitle>
                                 <CardDescription className="text-xs font-semibold mt-1">
-                                    {tenant.plan} · {tenant.countryCode} · {members.length} {members.length === 1 ? "user" : "users"}
+                                    {tenant.plan.charAt(0) + tenant.plan.slice(1).toLowerCase()} · {tenant.countryCode} · {members.length} {members.length === 1 ? "user" : "users"}
                                     {invites.length > 0 && ` · ${invites.length} pending ${invites.length === 1 ? "invite" : "invites"}`}
                                 </CardDescription>
                             </div>
@@ -238,14 +238,14 @@ export function UsersClient({
                                             <TableCell>
                                                 <Badge variant="outline" className={`text-xs font-semibold whitespace-nowrap ${badge.className}`}>{badge.label}</Badge>
                                             </TableCell>
-                                            <TableCell className="text-xs text-muted-foreground">{u.accessSummary}</TableCell>
+                                            <TableCell className="text-xs text-muted-foreground whitespace-normal min-w-[240px]">{u.accessSummary}</TableCell>
                                             <TableCell>
                                                 <div className="flex items-center gap-1.5">
                                                     <div className={`h-2 w-2 rounded-full ${u.isActive ? "bg-success" : "bg-danger"}`} />
                                                     <span className="text-xs font-medium">{u.isActive ? "Active" : "Suspended"}</span>
                                                 </div>
                                             </TableCell>
-                                            <TableCell className="text-xs text-muted-foreground whitespace-nowrap">{format(new Date(u.createdAt), "MMM d, yyyy")}</TableCell>
+                                            <TableCell className="text-xs text-muted-foreground whitespace-nowrap">{format(new Date(u.createdAt), "d MMM yyyy")}</TableCell>
                                             <TableCell className="text-right pr-6">
                                                 <DropdownMenu>
                                                     <DropdownMenuTrigger asChild>
@@ -300,7 +300,7 @@ export function UsersClient({
                                         <TableCell>
                                             <Badge variant="outline" className="text-xs font-semibold whitespace-nowrap">{i.role === "ADMIN" ? "Admin" : "Member"}</Badge>
                                         </TableCell>
-                                        <TableCell className="text-xs text-muted-foreground">{i.accessSummary}</TableCell>
+                                        <TableCell className="text-xs text-muted-foreground whitespace-normal min-w-[240px]">{i.accessSummary}</TableCell>
                                         <TableCell>
                                             <Badge variant={i.expired ? "destructive" : "secondary"} className="text-xs">{i.expired ? "Invite expired" : "Invited"}</Badge>
                                         </TableCell>

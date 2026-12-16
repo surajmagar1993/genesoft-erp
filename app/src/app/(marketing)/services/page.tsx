@@ -23,7 +23,7 @@ export default async function ServicesPage() {
                 <Lead className="max-w-3xl">Pick one service or combine them: the same team plans, builds, markets and supports, so nothing gets lost between suppliers.</Lead>
             </section>
 
-            <section className={`${SITE_CONTAINER} grid gap-6 pb-20 md:grid-cols-2`}>
+            <section className={`${SITE_CONTAINER} grid gap-6 pb-14 md:pb-20 md:grid-cols-2`}>
                 {SERVICES.map((s) => (
                     <article key={s.slug} className="flex flex-col gap-4 rounded-[20px] border border-s-border bg-s-card p-5 md:p-6">
                         <span className="flex text-s-muted">
@@ -47,14 +47,14 @@ export default async function ServicesPage() {
                 ))}
             </section>
 
-            <section className="bg-s-band py-20">
+            <section className="bg-s-band py-14 md:py-20">
                 <div className={`${SITE_CONTAINER} flex flex-col gap-9`}>
                     <H2>How we work</H2>
                     <ProcessSteps steps={PROCESS} />
                 </div>
             </section>
 
-            <section className={`${SITE_CONTAINER} flex flex-col items-center gap-5 py-20 text-center`}>
+            <section className={`${SITE_CONTAINER} flex flex-col items-center gap-5 py-14 md:py-20 text-center`}>
                 <H2>Not sure which service you need?</H2>
                 <Lead className="max-w-2xl">Tell us what you&apos;re trying to do. We&apos;ll suggest the simplest way to get there.</Lead>
                 <SiteButton href="/contact">Talk to us</SiteButton>

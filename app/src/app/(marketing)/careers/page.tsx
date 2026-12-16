@@ -23,7 +23,7 @@ export default async function CareersPage() {
                 <H1>Work with us</H1>
                 <Lead className="max-w-3xl">Developers, marketers and IT engineers who like solving real problems for real businesses.</Lead>
             </section>
-            <section className={`${SITE_CONTAINER} grid gap-6 pb-20 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]`}>
+            <section className={`${SITE_CONTAINER} grid gap-6 pb-14 md:pb-20 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]`}>
                 {jobs.length > 0 ? (
                     <div className="flex flex-col gap-3">
                         <H2 className="text-2xl xl:text-3xl">Open roles</H2>

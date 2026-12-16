@@ -160,7 +160,7 @@ export default function AccountsClient({ initialAccounts }: Props) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
+        <div className="min-w-0 flex-1">
           <h1 className="text-xl font-semibold tracking-tight">Chart of accounts</h1>
           <p className="text-muted-foreground">Manage your financial accounts structure</p>
         </div>
@@ -232,7 +232,7 @@ export default function AccountsClient({ initialAccounts }: Props) {
       </Card>
 
       {/* Table */}
-      <Card className="shadow-sm">
+      <Card className="shadow-sm py-0 overflow-hidden">
         <CardContent className="p-0">
           {accounts.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20">

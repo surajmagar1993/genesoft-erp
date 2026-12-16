@@ -41,7 +41,7 @@ export default async function PortfolioPage({ searchParams }: { searchParams: Pr
                     </nav>
                 )}
             </section>
-            <section className={`${SITE_CONTAINER} pb-20`}>
+            <section className={`${SITE_CONTAINER} pb-14 md:pb-20`}>
                 {items.length > 0 ? (
                     <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
                         {items.map((i) => (

@@ -31,10 +31,10 @@ export default async function SupportInboxPage() {
                 </div>
                 <div className="flex items-center gap-2">
                     <Badge variant="outline" className="bg-danger-tint text-danger border-danger/30">
-                        {tickets.filter((t) => t.status === "OPEN").length} Urgent
+                        {tickets.filter((t) => t.status === "OPEN").length} urgent
                     </Badge>
                     <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20">
-                        {tickets.length} Total Tickets
+                        {tickets.length} total tickets
                     </Badge>
                 </div>
             </div>

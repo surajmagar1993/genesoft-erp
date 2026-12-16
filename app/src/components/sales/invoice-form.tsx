@@ -401,7 +401,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
 
   const sendHint = form.customerEmail.trim() ? undefined : "Add the customer's email to send"
   return (
-    <div className="flex-1 space-y-6 p-4 sm:p-8 pt-6" {...trackProps}>
+    <div className="flex-1 space-y-4" {...trackProps}>
       {/* Header */}
       <div className="flex flex-wrap items-center gap-4">
         <Button variant="ghost" size="icon" onClick={() => leave("/sales/invoices")} aria-label="Back">
@@ -409,7 +409,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
         </Button>
         <div>
           <h1 className="text-xl font-semibold tracking-tight">
-            {mode === "create" ? "New Invoice" : "Edit Invoice"}
+            {mode === "create" ? "New invoice" : "Edit invoice"}
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
             {mode === "create"
@@ -436,7 +436,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] items-start">
         <div className="space-y-6 min-w-0">
           {/* ── 1. Customer & details ─────────────────────────────────────── */}
-          <section aria-labelledby="sec-details" className="rounded-lg border bg-card p-4 sm:p-6 space-y-5">
+          <section aria-labelledby="sec-details" className="rounded-lg border bg-card p-4 space-y-5">
             <h3 id="sec-details" className="text-base font-semibold">1. Customer &amp; invoice details</h3>
             {/* Document Type Selector (Tax Invoice vs Proforma) */}
             <div className="p-4 rounded-lg border bg-muted/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -521,7 +521,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                     value={form.contactId}
                     onValueChange={pickContact}
                   >
-                    <SelectTrigger id="contactId" aria-required="true" aria-invalid={customerError} aria-describedby={customerError ? "customer-error" : undefined}>
+                    <SelectTrigger id="contactId" className="w-full" aria-required="true" aria-invalid={customerError} aria-describedby={customerError ? "customer-error" : undefined}>
                       <SelectValue placeholder="Select a customer" />
                     </SelectTrigger>
                     <SelectContent>
@@ -618,7 +618,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="reference">Reference / PO number</Label>
                 <Input
@@ -643,7 +643,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
             {/* ── GST Section ────────────────────────────────────────────── */}
             <div className="rounded-lg border border-dashed p-4 space-y-4">
               <p className="text-xs font-semibold text-muted-foreground ">
-                {taxLabel} Details
+                {taxLabel} details
               </p>
 
               {/* GSTIN */}
@@ -711,7 +711,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                     value={form.supplierState}
                     onValueChange={(v) => update("supplierState", v)}
                   >
-                    <SelectTrigger id="supplierState">
+                    <SelectTrigger id="supplierState" className="w-full">
                       <SelectValue placeholder="Select state" />
                     </SelectTrigger>
                     <SelectContent>
@@ -729,7 +729,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
                     value={form.placeOfSupply}
                     onValueChange={(v) => update("placeOfSupply", v)}
                   >
-                    <SelectTrigger id="placeOfSupply">
+                    <SelectTrigger id="placeOfSupply" className="w-full">
                       <SelectValue placeholder="Select state" />
                     </SelectTrigger>
                     <SelectContent>
@@ -763,11 +763,11 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
           </section>
 
           {/* ── 2. Items ──────────────────────────────────────────────────── */}
-          <section aria-labelledby="sec-items" className="rounded-lg border bg-card p-4 sm:p-6 space-y-4">
+          <section aria-labelledby="sec-items" className="rounded-lg border bg-card p-4 space-y-4">
             <div className="flex items-center justify-between">
               <h3 id="sec-items" className="text-base font-semibold">2. Items</h3>
               <Button size="sm" variant="outline" onClick={addLineItem}>
-                <Plus className="h-4 w-4 mr-1" /> Add Item
+                <Plus className="h-4 w-4 mr-1" /> Add item
               </Button>
             </div>
             {isAustralia && (
@@ -783,10 +783,10 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
             {form.lineItems.length === 0 ? (
               <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-10 text-center">
                 <p className="text-sm text-muted-foreground mb-3">
-                  No items added yet. Click &quot;Add Item&quot; to start building the invoice.
+                  No items added yet. Click &quot;Add item&quot; to start building the invoice.
                 </p>
                 <Button size="sm" onClick={addLineItem}>
-                  <Plus className="h-4 w-4 mr-1" /> Add First Item
+                  <Plus className="h-4 w-4 mr-1" /> Add first item
                 </Button>
               </div>
             ) : (
@@ -978,7 +978,7 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
           </section>
 
           {/* ── 3. Notes & terms ──────────────────────────────────────────── */}
-          <section aria-labelledby="sec-terms" className="rounded-lg border bg-card p-4 sm:p-6 space-y-4">
+          <section aria-labelledby="sec-terms" className="rounded-lg border bg-card p-4 space-y-4">
             <h3 id="sec-terms" className="text-base font-semibold">3. Notes &amp; terms</h3>
             <div className="space-y-2">
               <Label htmlFor="notes">Notes (shown on the invoice)</Label>
@@ -1115,10 +1115,10 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
             ) : (
               <div className="flex justify-between"><dt className="text-muted-foreground">IGST</dt><dd>{formatCurrency(gstSummary.igstTotal)}</dd></div>
             )}
-            <div className="flex justify-between border-t pt-2 text-base font-semibold"><dt>Grand Total</dt><dd>{formatCurrency(gstSummary.grandTotal)}</dd></div>
+            <div className="flex justify-between border-t pt-2 text-base font-semibold"><dt>Grand total</dt><dd>{formatCurrency(gstSummary.grandTotal)}</dd></div>
           </dl>
           <div className="hidden lg:flex flex-col gap-2">
-            <Button onClick={() => handleSave()} disabled={saving}>{saving ? "Saving…" : mode === "create" ? "Save Invoice" : "Update Invoice"}</Button>
+            <Button onClick={() => handleSave()} disabled={saving}>{saving ? "Saving…" : mode === "create" ? "Save invoice" : "Update invoice"}</Button>
             <Button variant="secondary" onClick={() => handleSave(true)} disabled={saving || !form.customerEmail.trim()} title={sendHint}>Save and send</Button>
             {sendHint && <p className="text-xs text-muted-foreground">{sendHint}.</p>}
             <Button variant="outline" onClick={() => leave("/sales/invoices")}>Cancel</Button>
@@ -1127,9 +1127,9 @@ export function InvoiceForm({ initialData, nextInvoiceNumber, contacts, products
       </div>
 
       {/* Phones and tablets: total and Save always at the bottom of the screen */}
-      <div className="lg:hidden sticky bottom-0 -mx-4 sm:-mx-8 border-t bg-background/95 backdrop-blur px-4 py-3 flex items-center justify-between gap-3">
+      <div className="lg:hidden sticky bottom-0 -mx-3 sm:-mx-4 md:-mx-6 border-t bg-background/95 backdrop-blur px-4 py-3 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs text-muted-foreground">Grand Total</p>
+          <p className="text-xs text-muted-foreground">Grand total</p>
           <p className="font-semibold truncate">{formatCurrency(gstSummary.grandTotal)}</p>
           {sendHint && <p className="text-xs text-muted-foreground">{sendHint}.</p>}
         </div>

@@ -9,7 +9,7 @@ export default async function RegionsPage() {
     const data = await getPlatformRegions()
 
     return (
-        <div className="space-y-8 max-w-7xl mx-auto pb-12">
+        <div className="space-y-6">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b pb-5">
                 <div>
@@ -58,7 +58,7 @@ export default async function RegionsPage() {
                         <Building2 className="h-5 w-5 text-muted-foreground" />
                         <div>
                             <p className="text-xs text-muted-foreground font-semibold">Hosted tenants</p>
-                            <p className="text-2xl font-semibold">{data.totalTenants} Organizations</p>
+                            <p className="text-2xl font-semibold">{data.totalTenants} organizations</p>
                         </div>
                     </CardContent>
                 </Card>
@@ -89,7 +89,7 @@ export default async function RegionsPage() {
                                     </div>
                                 </div>
                                 <Badge className="bg-success-tint text-success border-success/20 text-xs font-semibold">
-                                    {region.status}
+                                    {region.status.charAt(0) + region.status.slice(1).toLowerCase()}
                                 </Badge>
                             </div>
                         </CardHeader>

@@ -67,7 +67,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
                 </div>
             </section>
 
-            <section className="py-16">
+            <section className="pt-8 pb-16">
                 <div className={SITE_CONTAINER}>
                     <PlanCards plans={plans} currency={pricing.currency} locale={localeForCurrency(pricing.currency)} />
                     <p className="mt-8 text-center text-sm text-s-muted">

@@ -13,7 +13,7 @@ export default async function EditRecurringProfilePage({ params }: { params: Pro
     const profile = profiles.find((p) => p.id === id)
     if (!profile) notFound()
     return (
-        <div className="flex-1 p-4 pt-6 md:p-8">
+        <div className="flex-1">
             <RecurringProfileForm customers={customers} products={products} profile={profile} />
         </div>
     )

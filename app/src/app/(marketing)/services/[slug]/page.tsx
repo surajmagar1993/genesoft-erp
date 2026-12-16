@@ -68,7 +68,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                 </aside>
             </section>
 
-            <section className="bg-s-band py-20">
+            <section className="bg-s-band py-14 md:py-20">
                 <div className={`${SITE_CONTAINER} flex flex-col gap-8`}>
                     <H2>What we {s.slug === "digital-marketing" ? "do" : s.slug === "it-support" ? "look after" : "build"}</H2>
                     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -83,7 +83,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
             </section>
 
             {s.tech && s.tech.length > 0 && (
-                <section className={`${SITE_CONTAINER} flex flex-col gap-5 py-20`}>
+                <section className={`${SITE_CONTAINER} flex flex-col gap-5 py-14 md:py-20`}>
                     <H2>Technologies</H2>
                     <p className="max-w-2xl text-lg">We pick the stack that suits your project and your team.</p>
                     <div className="flex flex-wrap gap-2.5">
@@ -94,7 +94,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                 </section>
             )}
 
-            <section className={s.tech ? "bg-s-band py-20" : "py-20"}>
+            <section className={s.tech ? "bg-s-band py-14 md:py-20" : "py-14 md:py-20"}>
                 <div className={`${SITE_CONTAINER} flex flex-col gap-8`}>
                     <H2>How we work</H2>
                     <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
@@ -110,7 +110,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
             </section>
 
             {related.length > 0 && (
-                <section className={`${SITE_CONTAINER} flex flex-col gap-8 py-20`}>
+                <section className={`${SITE_CONTAINER} flex flex-col gap-8 py-14 md:py-20`}>
                     <H2>Related work</H2>
                     <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
                         {related.map((w) => (
@@ -121,7 +121,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
             )}
 
             {s.faqs.length > 0 && (
-                <section className={`${SITE_CONTAINER} grid gap-10 py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]`}>
+                <section className={`${SITE_CONTAINER} grid gap-10 py-14 md:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]`}>
                     <H2>Questions</H2>
                     <div className="flex flex-col gap-3">
                         {s.faqs.map((f) => (
@@ -137,7 +137,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                 </section>
             )}
 
-            <section id="enquiry" className="scroll-mt-24 bg-s-band py-20">
+            <section id="enquiry" className="scroll-mt-24 bg-s-band py-14 md:py-20">
                 <div className={`${SITE_CONTAINER} grid items-start gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]`}>
                     <div className="flex flex-col gap-4">
                         <H2 className="leading-tight">Tell us about your project</H2>

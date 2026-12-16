@@ -271,8 +271,8 @@ export function AdminShell({
             <AdminSidebar />
             <SidebarInset id="main-content" tabIndex={-1} className="bg-muted/10 focus:outline-none">
                 <AdminTopBar />
-                <div className="flex-1 overflow-y-auto p-4 md:p-8">
-                    <div className="max-w-7xl mx-auto space-y-8">
+                <div className="flex-1 overflow-y-auto p-3 sm:p-4 md:p-6">
+                    <div className="space-y-6">
                         {children}
                     </div>
                 </div>

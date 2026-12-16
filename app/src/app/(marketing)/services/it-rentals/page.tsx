@@ -56,7 +56,7 @@ export default async function ItRentalsPage() {
                 </div>
             </section>
 
-            <section className={`${SITE_CONTAINER} flex flex-col gap-7 py-20`}>
+            <section className={`${SITE_CONTAINER} flex flex-col gap-7 py-14 md:py-20`}>
                 <div className="flex flex-wrap items-end justify-between gap-3">
                     <H2>What you can rent</H2>
                     <span className="text-sm text-s-muted">Prices on request. Brands and specs depend on stock.</span>
@@ -80,7 +80,7 @@ export default async function ItRentalsPage() {
                 </div>
             </section>
 
-            <section className="bg-s-band py-20">
+            <section className="bg-s-band py-14 md:py-20">
                 <div className={`${SITE_CONTAINER} flex flex-col gap-7`}>
                     <H2>How renting works</H2>
                     <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -96,7 +96,7 @@ export default async function ItRentalsPage() {
                 </div>
             </section>
 
-            <section id="quote" className={`${SITE_CONTAINER} grid scroll-mt-24 items-start gap-12 py-20 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]`}>
+            <section id="quote" className={`${SITE_CONTAINER} grid scroll-mt-24 items-start gap-12 py-14 md:py-20 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]`}>
                 <div className="flex flex-col gap-4">
                     <Eyebrow>Quote</Eyebrow>
                     <H2 className="leading-tight">Request a rental quote</H2>

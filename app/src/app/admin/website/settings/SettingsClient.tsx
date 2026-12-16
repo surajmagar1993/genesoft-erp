@@ -53,7 +53,7 @@ export function SettingsClient({ initial }: { initial: SiteSettingsData }) {
         })
 
     return (
-        <div className="mx-auto max-w-5xl space-y-6 px-4 pb-12">
+        <div className="max-w-5xl space-y-6">
             <div className="flex flex-col gap-3 border-b pb-5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                     <h1 className="text-xl font-semibold tracking-tight">Site settings</h1>

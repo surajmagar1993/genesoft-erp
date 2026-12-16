@@ -22,6 +22,9 @@ import {
     type LedgerPageData,
 } from "@/app/actions/finance/ledger"
 
+// "2026-12-16" → "16 Dec 2026"
+const ymd = (d: string) => new Date(`${d.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" })
+
 function BalancedBadge({ ok }: { ok: boolean }) {
     return ok ? (
         <span className="inline-flex items-center gap-1 text-xs font-medium text-success"><CheckCircle2 className="h-3.5 w-3.5" /> Balanced</span>
@@ -189,9 +192,9 @@ export function LedgerClient({
                                     <CardTitle className="flex items-center justify-between">
                                         Balance sheet <BalancedBadge ok={bs.balanced} />
                                     </CardTitle>
-                                    <CardDescription>As of {bs.asOf}. Financial year from {bs.fiscalYearStart}.</CardDescription>
+                                    <CardDescription>As of {ymd(bs.asOf)}. Financial year from {ymd(bs.fiscalYearStart)}.</CardDescription>
                                 </CardHeader>
-                                <CardContent className="grid gap-8 lg:grid-cols-2">
+                                <CardContent className="grid gap-6 lg:grid-cols-2">
                                     {section("Assets", bs.assets, [], bs.totalAssets)}
                                     <div className="space-y-6">
                                         {section("Liabilities", bs.liabilities, [], bs.totalLiabilities)}
@@ -216,7 +219,7 @@ export function LedgerClient({
                                     <CardTitle className="flex items-center justify-between">
                                         Trial balance <BalancedBadge ok={tb.balanced} />
                                     </CardTitle>
-                                    <CardDescription>Every account&apos;s balance as of {tb.asOf}. Total debits must equal total credits.</CardDescription>
+                                    <CardDescription>Every account&apos;s balance as of {ymd(tb.asOf)}. Total debits must equal total credits.</CardDescription>
                                 </CardHeader>
                                 <CardContent className="p-0">
                                     <Table>

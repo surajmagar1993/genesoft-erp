@@ -142,19 +142,19 @@ export default function LandingPage() {
             </section>
 
             {/* Features */}
-            <section id="features" className="scroll-mt-20 py-20">
+            <section id="features" className="scroll-mt-20 py-14 md:py-20">
                 <div className={SITE_CONTAINER}>
                     <div className="mx-auto max-w-2xl text-center">
                         <h2 className="text-3xl font-semibold tracking-tight text-s-ink xl:text-4xl">Everything a growing business runs on</h2>
                         <p className="mt-3 text-s-text xl:text-lg">One login, one set of records. Sales, stock and accounts stay in step without re-typing.</p>
                     </div>
-                    <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:gap-6">
+                    <div className="mt-8 grid gap-4 sm:grid-cols-2 md:mt-12 lg:grid-cols-4 xl:gap-6">
                         {FEATURES.map(({ icon: Icon, title, text, href }) => (
                             <div key={title} className="rounded-xl border border-s-border bg-s-card p-5 transition-shadow hover:shadow-md xl:p-6">
-                                <div className="flex text-s-muted">
-                                    <Icon className="h-5 w-5" />
-                                </div>
-                                <h3 className="mt-4 font-semibold text-s-ink">{title}</h3>
+                                <h3 className="flex items-center gap-2.5 font-semibold text-s-ink">
+                                    <Icon className="h-5 w-5 shrink-0 text-s-muted" aria-hidden="true" />
+                                    {title}
+                                </h3>
                                 <p className="mt-1.5 text-sm leading-relaxed text-s-text">{text}</p>
                                 {href && (
                                     <Link href={href} className="mt-3 inline-block text-sm font-medium text-s-orange-text underline-offset-4 hover:underline">
@@ -168,7 +168,7 @@ export default function LandingPage() {
             </section>
 
             {/* Countries */}
-            <section id="countries" className="scroll-mt-20 border-y border-s-border bg-s-band py-20">
+            <section id="countries" className="scroll-mt-20 border-y border-s-border bg-s-band py-14 md:py-20">
                 <div className={SITE_CONTAINER}>
                     <div className="mx-auto max-w-2xl text-center">
                         <h2 className="text-3xl font-semibold tracking-tight text-s-ink xl:text-4xl">The right tax for your country</h2>
@@ -176,7 +176,7 @@ export default function LandingPage() {
                             Choose your country when you sign up. Invoices, quotes and bills then use your tax, currency and number format automatically.
                         </p>
                     </div>
-                    <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="mt-8 grid md:mt-12 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         {COUNTRIES.map((c) => (
                             <div key={c.name} className="rounded-xl border border-s-border bg-s-card p-5">
                                 <div className="flex items-center justify-between">
@@ -197,10 +197,10 @@ export default function LandingPage() {
             </section>
 
             {/* Trust */}
-            <section className="py-20">
+            <section className="py-14 md:py-20">
                 <div className={SITE_CONTAINER}>
                     <h2 className="text-center text-3xl font-semibold tracking-tight text-s-ink xl:text-4xl">Built to be trusted with your business</h2>
-                    <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="mt-8 grid md:mt-12 gap-8 sm:grid-cols-2 lg:grid-cols-4">
                         {TRUST.map(({ icon: Icon, title, text }) => (
                             <div key={title}>
                                 <Icon className="h-6 w-6 text-s-orange-text" />
@@ -213,10 +213,10 @@ export default function LandingPage() {
             </section>
 
             {/* Steps */}
-            <section className="border-y border-s-border bg-s-band py-20">
+            <section className="border-y border-s-border bg-s-band py-14 md:py-20">
                 <div className={SITE_CONTAINER}>
                     <h2 className="text-center text-3xl font-semibold tracking-tight text-s-ink xl:text-4xl">Get started in three steps</h2>
-                    <ol className="mt-12 grid gap-6 md:grid-cols-3">
+                    <ol className="mt-8 grid md:mt-12 gap-6 md:grid-cols-3">
                         {STEPS.map((s) => (
                             <li key={s.n} className="rounded-xl border border-s-border bg-s-card p-5">
                                 <span className="font-mono text-sm tabular-nums text-s-muted">{String(s.n).padStart(2, "0")}</span>
@@ -229,7 +229,7 @@ export default function LandingPage() {
             </section>
 
             {/* FAQ */}
-            <section className="py-20">
+            <section className="py-14 md:py-20">
                 <div className={SITE_CONTAINER}>
                     <h2 className="text-center text-3xl font-semibold tracking-tight text-s-ink xl:text-4xl">Questions people ask</h2>
                     <div className="mt-10 grid items-start gap-4 lg:grid-cols-2">
@@ -247,7 +247,7 @@ export default function LandingPage() {
             </section>
 
             {/* CTA */}
-            <section className={`${SITE_CONTAINER} pb-20`}>
+            <section className={`${SITE_CONTAINER} pb-14 md:pb-20`}>
                 <div className="rounded-2xl border border-s-border bg-s-card px-6 py-14 text-center md:px-12 xl:py-20">
                     <h2 className="text-3xl font-semibold tracking-tight text-s-ink xl:text-4xl">Try Genesoft ERP free for 15 days</h2>
                     <p className="mx-auto mt-3 max-w-xl text-s-text">No card needed. Set up your company in minutes and send your first invoice today.</p>

@@ -13,7 +13,7 @@ export default async function EditEmployeePage({ params }: { params: Promise<{ i
     const employee = employees.find((e) => e.id === id)
     if (!employee) notFound()
     return (
-        <div className="flex-1 p-4 pt-6 md:p-8">
+        <div className="flex-1">
             <EmployeeForm departments={departments} designations={designations} employees={employees} employee={employee} />
         </div>
     )

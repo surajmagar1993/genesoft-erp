@@ -196,7 +196,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
             case RentalAssetStatus.MAINTENANCE:
                 return <Badge className="bg-warning-tint text-warning border-warning/30">Maintenance</Badge>
             default:
-                return <Badge variant="secondary">{status}</Badge>
+                return <Badge variant="secondary">{status.charAt(0) + status.slice(1).toLowerCase()}</Badge>
         }
     }
 
@@ -271,10 +271,11 @@ export function RentalClient({ initialData }: RentalClientProps) {
             <section aria-label="Rental units" className="space-y-4">
                     <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
                         <div className="flex flex-1 flex-wrap items-center gap-2 w-full sm:w-auto">
-                            <div className="relative flex-1 sm:max-w-xs">
+                            <div className="relative basis-full sm:basis-auto sm:flex-1 sm:max-w-xs">
                                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                                 <Input
-                                    placeholder="Search asset, category, serial..."
+                                    placeholder="Search unit, category or serial"
+                                    aria-label="Search units"
                                     value={assetSearch}
                                     onChange={e => setAssetSearch(e.target.value)}
                                     className="pl-8"
@@ -343,7 +344,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                                                                 S/N: {asset.serialNumber}
                                                             </span>
                                                         )}
-                                                        {asset.productName && (
+                                                        {asset.productName && asset.productName !== asset.name && (
                                                             <span className="text-xs text-muted-foreground">From item: {asset.productName}</span>
                                                         )}
                                                     </div>
@@ -528,7 +529,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                                     onValueChange={val => setNewAsset(prev => ({ ...prev, warehouseId: val }))}
                                 >
                                     <SelectTrigger aria-label="Depot warehouse">
-                                        <SelectValue placeholder="Select facility depot..." />
+                                        <SelectValue placeholder="Select facility depot" />
                                     </SelectTrigger>
                                     <SelectContent>
                                         {data.availableWarehouses.map(w => (
@@ -545,7 +546,7 @@ export function RentalClient({ initialData }: RentalClientProps) {
                             <Label>Description / specifications</Label>
                             <Textarea aria-label="Description / specifications"
                                 rows={2}
-                                placeholder="Technical specifications, capacity, maintenance schedule..."
+                                placeholder="Technical specifications, capacity, maintenance schedule"
                                 value={newAsset.description}
                                 onChange={e => setNewAsset(prev => ({ ...prev, description: e.target.value }))}
                             />

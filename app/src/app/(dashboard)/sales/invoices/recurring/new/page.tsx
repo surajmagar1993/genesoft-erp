@@ -7,7 +7,7 @@ export const metadata = { title: "New recurring profile | Genesoft ERP" }
 export default async function NewRecurringProfilePage() {
     const { customers, products } = await getRecurringInvoicesOverview()
     return (
-        <div className="flex-1 p-4 pt-6 md:p-8">
+        <div className="flex-1">
             <RecurringProfileForm customers={customers} products={products} />
         </div>
     )

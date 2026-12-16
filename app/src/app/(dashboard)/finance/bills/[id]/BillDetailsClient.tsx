@@ -256,7 +256,7 @@ export default function BillDetailsClient({ bill, listQuery = "" }: Props) {
 
             <AttachmentsCard kind="BILL" docId={bill.id} />
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 
                 {/* Information Column */}
                 <div className="md:col-span-1 space-y-6">

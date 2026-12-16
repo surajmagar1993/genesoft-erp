@@ -104,7 +104,7 @@ export function TemplatesClient({ defaultTemplate: initialDefault, initialDesign
                 <div className="flex items-center gap-2">
                     <Link href="/sales/invoices/new">
                         <Button>
-                            <FileText className="mr-1.5 h-4 w-4" /> New Invoice
+                            <FileText className="mr-1.5 h-4 w-4" /> New invoice
                         </Button>
                     </Link>
                 </div>

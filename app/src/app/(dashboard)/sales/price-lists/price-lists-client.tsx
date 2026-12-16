@@ -105,7 +105,7 @@ export default function PriceListsClient({
         type: PriceListType.SALES,
         currencyCode: "",
         pricingScheme: PricingScheme.FIXED_OVERRIDE,
-        defaultDiscount: "15",
+        defaultDiscount: "",
         targetGroup: "WHOLESALE",
         isDefault: false,
         startDate: "",
@@ -124,7 +124,7 @@ export default function PriceListsClient({
         productId: products[0]?.id || "",
         minQuantity: "1",
         customPrice: "",
-        discountPercent: "15",
+        discountPercent: "",
     })
 
     // Form State: Assign Customer
@@ -443,7 +443,7 @@ export default function PriceListsClient({
                         <div className="relative flex-1 max-w-md">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                             <Input
-                                placeholder="Search rate cards by code or name..."
+                                placeholder="Search rate cards by code or name"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 className="pl-9 bg-background"
@@ -483,7 +483,7 @@ export default function PriceListsClient({
                             <tbody className="divide-y divide-border/60">
                                 {filteredPriceLists.length === 0 ? (
                                     <tr>
-                                        <td colSpan={8} className="py-12 text-center text-muted-foreground">
+                                        <td colSpan={8} className="py-8 text-center text-muted-foreground">
                                             No price lists found matching the filters.
                                         </td>
                                     </tr>
@@ -605,7 +605,7 @@ export default function PriceListsClient({
                                 <tbody className="divide-y divide-border/60">
                                     {filteredMatrix.length === 0 ? (
                                         <tr>
-                                            <td colSpan={priceLists.length + 2} className="py-12 text-center text-muted-foreground">
+                                            <td colSpan={priceLists.length + 2} className="py-8 text-center text-muted-foreground">
                                                 No catalog products available.
                                             </td>
                                         </tr>

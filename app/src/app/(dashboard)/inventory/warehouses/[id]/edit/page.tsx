@@ -13,7 +13,7 @@ export default async function EditWarehousePage({ params }: { params: Promise<{ 
     const warehouse = warehouses.find((w) => w.id === id)
     if (!warehouse) notFound()
     return (
-        <div className="flex-1 p-4 pt-6 md:p-8">
+        <div className="flex-1">
             <WarehouseForm warehouses={warehouses} warehouse={warehouse} />
         </div>
     )

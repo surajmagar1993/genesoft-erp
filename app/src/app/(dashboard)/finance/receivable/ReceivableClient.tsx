@@ -58,9 +58,9 @@ export default function ReceivableClient({ summary, debtors }: ReceivableClientP
   }
 
   return (
-    <div className="flex flex-col gap-6 p-6">
+    <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
+        <div className="min-w-0 flex-1">
           <h1 className="text-xl font-semibold tracking-tight">Accounts receivable</h1>
           <p className="text-muted-foreground">Manage and track outstanding customer balances.</p>
         </div>
@@ -141,7 +141,7 @@ export default function ReceivableClient({ summary, debtors }: ReceivableClientP
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-7">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-7">
         {/* Aging Analysis Chart */}
         <Card className="md:col-span-3">
           <CardHeader>
@@ -149,7 +149,7 @@ export default function ReceivableClient({ summary, debtors }: ReceivableClientP
             <CardDescription>Breakdown of debt by age</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="space-y-6">
+            <div className="space-y-4">
               {agingBuckets.map((bucket) => (
                 <div key={bucket.label} className="space-y-2">
                   <div className="flex items-center justify-between text-sm">
@@ -166,7 +166,7 @@ export default function ReceivableClient({ summary, debtors }: ReceivableClientP
               ))}
             </div>
 
-            <div className="mt-8 p-4 bg-muted/50 rounded-lg text-sm text-muted-foreground">
+            <div className="mt-4 p-3 bg-muted/50 rounded-lg text-sm text-muted-foreground">
               Tip: Targeted follow-ups for the 61-90 day bucket can improve cash flow by up to 15%.
             </div>
           </CardContent>

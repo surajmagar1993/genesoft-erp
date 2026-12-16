@@ -50,7 +50,7 @@ export default function PayableClient({ summary, creditors }: PayableClientProps
   }
 
   return (
-    <div className="flex flex-col gap-6 p-6">
+    <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">Accounts payable</h1>
@@ -131,7 +131,7 @@ export default function PayableClient({ summary, creditors }: PayableClientProps
         </Card>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-7">
+      <div className="grid gap-4 md:grid-cols-7">
         {/* Aging Analysis Chart */}
         <Card className="md:col-span-3">
           <CardHeader>
@@ -139,7 +139,7 @@ export default function PayableClient({ summary, creditors }: PayableClientProps
             <CardDescription>Accounts payable breakdown by age</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="space-y-6">
+            <div className="space-y-4">
               {agingBuckets.map((bucket) => (
                 <div key={bucket.label} className="space-y-2">
                   <div className="flex items-center justify-between text-sm">
@@ -156,7 +156,7 @@ export default function PayableClient({ summary, creditors }: PayableClientProps
               ))}
             </div>
 
-            <div className="mt-8 p-4 bg-muted/50 rounded-lg text-sm text-muted-foreground">
+            <div className="mt-4 p-3 bg-muted/50 rounded-lg text-sm text-muted-foreground">
               Tip: Paying bills early can sometimes earn you &quot;Early Payment Discounts&quot; from vendors.
             </div>
           </CardContent>

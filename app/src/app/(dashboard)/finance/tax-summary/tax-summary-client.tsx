@@ -56,7 +56,7 @@ export function TaxSummaryClient({ initial, today }: { initial: TaxSummaryReport
         <div className="space-y-6">
             <div className="flex flex-col gap-1">
                 <h1 className="text-xl font-semibold tracking-tight flex items-center gap-2">
-                    <Percent className="h-6 w-6 text-primary" /> {label} Summary
+                    <Percent className="h-6 w-6 text-primary" /> {label} summary
                 </h1>
                 <p className="text-sm text-muted-foreground">
                     {label} charged on sales, less credit notes and {label} paid on purchases, for the period you choose.
@@ -111,7 +111,7 @@ export function TaxSummaryClient({ initial, today }: { initial: TaxSummaryReport
                     </CardContent>
                 </Card>
                 <Card className={report.netTaxPayable >= 0 ? "border-warning/40" : "border-success/40"}>
-                    <CardContent className="p-4">
+                    <CardContent>
                         <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground"><Scale className="h-4 w-4" /> {report.netTaxPayable >= 0 ? `Net ${label} payable` : `Net ${label} refundable / carried forward`}</div>
                         <div className="text-2xl font-semibold mt-1">{money(Math.abs(report.netTaxPayable))}</div>
                         <p className="text-xs text-muted-foreground mt-1">Sales {label} − credit notes − purchase {label}</p>

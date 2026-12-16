@@ -601,7 +601,7 @@ export async function getPriceListsOverview(): Promise<{
         }
 
         const avgDiscountPercent =
-            discountCount > 0 ? Math.round((discountSum / discountCount) * 10) / 10 : 15.0
+            discountCount > 0 ? Math.round((discountSum / discountCount) * 10) / 10 : 0
 
         const stats: PriceListsOverviewStats = {
             activeRateCards,

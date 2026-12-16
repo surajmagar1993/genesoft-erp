@@ -168,7 +168,7 @@ export function RentalInvoiceForm({ customers, presetCustomerId, options, nextNu
     )
 
     return (
-        <div className="space-y-6" {...trackProps}>
+        <div className="space-y-4" {...trackProps}>
             <div className="flex flex-wrap items-center gap-3">
                 <Button type="button" variant="ghost" size="icon" onClick={() => leave("/sales/rental")} aria-label="Back to rentals">
                     <ArrowLeft className="h-5 w-5" />
@@ -181,11 +181,11 @@ export function RentalInvoiceForm({ customers, presetCustomerId, options, nextNu
 
             <form aria-labelledby="rental-form-title" onSubmit={(e) => { e.preventDefault(); save("issue") }} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] items-start">
                 <h2 id="rental-form-title" className="sr-only">Rental invoice details</h2>
-                <div className="space-y-6 min-w-0">
-                    <section aria-labelledby="sec-customer" className="rounded-lg border bg-card p-4 sm:p-6 space-y-4">
+                <div className="space-y-4 min-w-0">
+                    <section aria-labelledby="sec-customer" className="rounded-lg border bg-card p-4 space-y-4">
                         <h3 id="sec-customer" className="text-base font-semibold">1. Customer and dates</h3>
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <div className="space-y-2 sm:col-span-2">
+                        <div className="grid gap-4 sm:grid-cols-3">
+                            <div className="space-y-2 sm:col-span-3">
                                 <Label htmlFor="contactId">Customer <span aria-hidden="true">*</span></Label>
                                 <Select
                                     value={form.contactId}
@@ -223,8 +223,9 @@ export function RentalInvoiceForm({ customers, presetCustomerId, options, nextNu
                         </div>
                     </section>
 
-                    <section aria-labelledby="sec-period" className="rounded-lg border bg-card p-4 sm:p-6 space-y-4">
+                    <section aria-labelledby="sec-period" className="rounded-lg border bg-card p-4 space-y-4">
                         <h3 id="sec-period" className="text-base font-semibold">2. Rental period</h3>
+                        <div className="grid gap-4 sm:grid-cols-3">
                         <fieldset className="space-y-2">
                             <legend className="text-sm font-medium">Bill for</legend>
                             <div className="flex flex-wrap gap-2">
@@ -236,7 +237,6 @@ export function RentalInvoiceForm({ customers, presetCustomerId, options, nextNu
                                 ))}
                             </div>
                         </fieldset>
-                        <div className="grid gap-4 sm:grid-cols-2">
                             <div className="space-y-2">
                                 <Label htmlFor="from">Starts on</Label>
                                 <Input id="from" name="from" type="date" required value={form.from} onChange={(e) => set("from", e.target.value)} />
@@ -259,7 +259,7 @@ export function RentalInvoiceForm({ customers, presetCustomerId, options, nextNu
                         </p>
                     </section>
 
-                    <section aria-labelledby="sec-items" className="rounded-lg border bg-card p-4 sm:p-6 space-y-4">
+                    <section aria-labelledby="sec-items" className="rounded-lg border bg-card p-4 space-y-4">
                         <h3 id="sec-items" className="text-base font-semibold">3. Items</h3>
                         {!options.length && (
                             <p className="text-sm text-muted-foreground">Nothing to rent yet. Add rental units in Rentals, or stock items in Items.</p>
@@ -287,7 +287,7 @@ export function RentalInvoiceForm({ customers, presetCustomerId, options, nextNu
                         </Button>
                     </section>
 
-                    <section aria-labelledby="sec-notes" className="rounded-lg border bg-card p-4 sm:p-6 space-y-4">
+                    <section aria-labelledby="sec-notes" className="rounded-lg border bg-card p-4 space-y-4">
                         <h3 id="sec-notes" className="text-base font-semibold">4. Notes and terms</h3>
                         <div className="grid gap-4 sm:grid-cols-2">
                             <div className="space-y-2">
@@ -319,7 +319,7 @@ export function RentalInvoiceForm({ customers, presetCustomerId, options, nextNu
                     </div>
                 </aside>
 
-                <div className="lg:hidden sticky bottom-0 -mx-4 sm:-mx-8 border-t bg-background/95 backdrop-blur px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div className="lg:hidden sticky bottom-0 -mx-3 sm:-mx-4 md:-mx-6 border-t bg-background/95 backdrop-blur px-4 py-3 flex flex-wrap items-center justify-between gap-3">
                     <div className="min-w-0">
                         <p className="text-xs text-muted-foreground">Total</p>
                         <p className="font-semibold tabular-nums">{money(round(subtotal + tax))}</p>

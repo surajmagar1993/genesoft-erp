@@ -137,10 +137,16 @@ export default function LeadsClient({ initialLeads, total, page, pageSize }: Pro
                 })}
             </div>
 
-            {/* Search */}
+
+            {/* Table */}
             <Card>
-                <CardContent>
-                    <div className="relative max-w-sm">
+                <CardHeader className="pb-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="flex items-baseline gap-3">
+                            <CardTitle className="text-base">All leads</CardTitle>
+                            <CardDescription>{total} leads found</CardDescription>
+                        </div>
+                    <div className="relative w-full sm:max-w-sm">
                         {isPending ? (
                             <Loader2 className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground animate-spin" />
                         ) : (
@@ -155,15 +161,6 @@ export default function LeadsClient({ initialLeads, total, page, pageSize }: Pro
                             onChange={(e) => setSearchQuery(e.target.value)} 
                         />
                     </div>
-                </CardContent>
-            </Card>
-
-            {/* Table */}
-            <Card>
-                <CardHeader className="pb-3">
-                    <div className="flex items-center justify-between">
-                        <CardTitle className="text-base">All leads</CardTitle>
-                        <CardDescription>{total} leads found</CardDescription>
                     </div>
                 </CardHeader>
                 <CardContent>

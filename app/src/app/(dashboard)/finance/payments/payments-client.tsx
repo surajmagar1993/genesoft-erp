@@ -111,7 +111,7 @@ export default function PaymentsClient({ initialPayments }: Props) {
                     <CardContent>
                         <div className="flex items-center gap-2">
                             <Calendar className="h-4 w-4 text-muted-foreground" />
-                            <p className="text-sm text-muted-foreground font-medium">Net Cash Flow (MoM)</p>
+                            <p className="text-sm text-muted-foreground font-medium">Net cash flow this month</p>
                         </div>
                         <p className={`text-2xl font-semibold mt-1 ${thisMonthPayments >= 0 ? 'text-info' : 'text-destructive'}`}>
                             {formatMoney(thisMonthPayments)}
@@ -199,7 +199,7 @@ export default function PaymentsClient({ initialPayments }: Props) {
                                                 <TableCell>
                                                     <Badge variant="ghost" className="flex w-fit items-center gap-1.5 text-xs font-semibold text-muted-foreground p-0">
                                                         {p.payment_method === "BANK_TRANSFER" ? <Banknote className="h-3 w-3" /> : <CreditCard className="h-3 w-3" />}
-                                                        {p.payment_method.replace('_', ' ')}
+                                                        {p.payment_method.charAt(0) + p.payment_method.slice(1).toLowerCase().replace(/_/g, ' ')}
                                                     </Badge>
                                                 </TableCell>
                                                 <TableCell className={`text-right font-semibold ${isOutbound ? 'text-warning' : 'text-success'}`}>

@@ -102,7 +102,7 @@ export default function NewTenantPage() {
     }
 
     return (
-        <div className="space-y-6 max-w-4xl mx-auto px-4 pb-12">
+        <div className="space-y-6 max-w-4xl">
             {/* Header & Back Navigation */}
             <div className="flex items-center gap-4">
                 <Link href="/admin/tenants">

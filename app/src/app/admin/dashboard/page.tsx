@@ -20,7 +20,7 @@ export const dynamic = "force-dynamic"
 
 export default async function AdminDashboardPage() {
     const stats = await getPlatformStats()
-    const logs = await getRecentSystemLogs()
+    const logs = await getRecentSystemLogs(1, 8)
     const charts = await getDashboardCharts()
     const health = await getDatabaseHealth()
 
@@ -113,7 +113,7 @@ export default async function AdminDashboardPage() {
                 ))}
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7 items-start">
                 {/* Recent Tenants */}
                 <Card className="lg:col-span-4 shadow-sm bg-card">
                     <CardHeader className="border-b bg-muted/20">
@@ -193,8 +193,8 @@ export default async function AdminDashboardPage() {
                                 <Activity className="h-4 w-4 text-muted-foreground" />
                             </div>
                         </CardHeader>
-                        <CardContent className="p-4">
-                            <div className="space-y-4">
+                        <CardContent>
+                            <div className="space-y-3">
                                 {logs.length > 0 ? (
                                     logs.map((log) => (
                                         <div key={log.id} className="flex gap-3 text-sm group">
@@ -203,7 +203,7 @@ export default async function AdminDashboardPage() {
                                                 log.level === 'WARN' ? 'bg-warning' : 'bg-success'
                                             }`} />
                                             <div className="space-y-1 min-w-0">
-                                                <p className="font-mono text-xs leading-tight break-words [overflow-wrap:anywhere] text-foreground transition group-hover:underline">
+                                                <p title={log.message} className="font-mono text-xs leading-tight line-clamp-2 [overflow-wrap:anywhere] text-foreground">
                                                     {log.message}
                                                 </p>
                                                 <div className="flex items-center gap-2 text-xs text-muted-foreground font-semibold">
@@ -215,12 +215,17 @@ export default async function AdminDashboardPage() {
                                         </div>
                                     ))
                                 ) : (
-                                    <div className="py-12 flex flex-col items-center justify-center text-muted-foreground gap-3">
+                                    <div className="py-6 flex flex-col items-center justify-center text-muted-foreground gap-2">
                                         <AlertCircle className="h-8 w-8 opacity-20" />
                                         <p className="text-sm font-medium">System status clear</p>
                                     </div>
                                 )}
                             </div>
+                            {logs.length > 0 && (
+                                <Button variant="ghost" size="sm" className="mt-3 w-full text-primary hover:bg-primary/5" asChild>
+                                    <Link href="/admin/logs">View all system logs</Link>
+                                </Button>
+                            )}
                         </CardContent>
                     </Card>
                 </div>

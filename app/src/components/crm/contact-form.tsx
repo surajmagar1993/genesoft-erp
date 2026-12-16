@@ -757,7 +757,7 @@ export function ContactForm({ initialData, mode }: ContactFormProps) {
                                 <textarea
                                     id="notes"
                                     className="flex min-h-[120px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-                                    placeholder="Add any internal payment terms or financial notes here..."
+                                    placeholder="Add any internal payment terms or financial notes here"
                                     value={form.notes}
                                     onChange={(e) => update("notes", e.target.value)}
                                 />

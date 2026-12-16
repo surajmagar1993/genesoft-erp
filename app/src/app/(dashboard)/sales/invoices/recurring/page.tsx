@@ -2,7 +2,7 @@ import { getRecurringInvoicesOverview } from "@/app/actions/sales/recurring-invo
 import RecurringInvoicesClient from "./recurring-invoices-client"
 
 export const metadata = {
-    title: "Recurring Invoices & Subscriptions | Genesoft ERP",
+    title: "Recurring invoices | Genesoft ERP",
     description: "Manage client retainer contracts, software subscriptions, AMC maintenance agreements, and automated cyclical billing schedules.",
 }
 

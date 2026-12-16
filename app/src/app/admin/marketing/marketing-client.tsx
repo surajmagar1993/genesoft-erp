@@ -117,7 +117,7 @@ export function MarketingClient({ initial }: { initial: MarketingOverview }) {
                 </div>
             )}
 
-            <div className="grid gap-6 lg:grid-cols-3">
+            <div className="grid gap-4 lg:grid-cols-3">
                 <Card className="lg:col-span-2">
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2"><Megaphone className="h-5 w-5 text-muted-foreground" /> Compose</CardTitle>
@@ -132,7 +132,7 @@ export function MarketingClient({ initial }: { initial: MarketingOverview }) {
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="mk-body">Message</Label>
-                            <Textarea id="mk-body" value={body} rows={14} onChange={(e) => setBody(e.target.value)} placeholder="Write the message people will receive" />
+                            <Textarea id="mk-body" className="min-h-[300px]" value={body} rows={14} onChange={(e) => setBody(e.target.value)} placeholder="Write the message people will receive" />
                         </div>
                         <div className="grid gap-4 sm:grid-cols-2">
                             <div className="space-y-2">

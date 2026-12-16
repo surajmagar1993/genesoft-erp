@@ -80,10 +80,10 @@ export default function SupportPage() {
   }
 
   return (
-    <div className="flex h-[calc(100vh-4rem)] bg-muted">
+    <div className="flex h-[calc(100dvh-6.5rem)] bg-muted">
       <title>Support | Genesoft ERP</title>
       {/* Sidebar: Ticket List */}
-      <div className="w-1/3 border-r bg-card flex flex-col">
+      <div className="w-1/3 min-w-52 shrink-0 border-r bg-card flex flex-col">
         <div className="p-4 border-b flex justify-between items-center bg-card sticky top-0 z-10">
           <div className="flex items-center gap-2">
             <LifeBuoy className="w-5 h-5 text-info" />
@@ -213,7 +213,7 @@ export default function SupportPage() {
 
         {/* New Ticket Modal (Simple Overlay) */}
         {showNewDialog && (
-          <div className="absolute inset-0 bg-white/95 z-50 flex items-center justify-center p-6 animate-in fade-in duration-200">
+          <div className="absolute inset-0 bg-background/95 z-50 flex items-center justify-center p-6 animate-in fade-in duration-200">
              <Card className="w-full max-w-lg border-none shadow-none">
                 <CardHeader>
                    <CardTitle className="text-2xl font-semibold">New support ticket</CardTitle>

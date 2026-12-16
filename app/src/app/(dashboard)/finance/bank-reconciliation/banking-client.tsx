@@ -62,7 +62,8 @@ export function BankingClient({ data }: { data: BankingPage }) {
 
     return (
         <div className="space-y-4">
-            <div className="flex flex-wrap items-end justify-between gap-3 rounded-lg border bg-card p-3">
+            <div className="space-y-3 rounded-lg border bg-card p-3">
+            <div className="flex flex-wrap items-end justify-between gap-3">
                 {data.account ? (
                     <Pick label="Bank account" className="w-72" value={data.account.id} onChange={(v) => router.push(href({ account: v }))}
                         options={data.accounts.map((a) => ({ value: a.id, label: `${a.accountName} · ${a.bankName} ••${a.accountNumber.slice(-4)}` }))} />
@@ -72,9 +73,9 @@ export function BankingClient({ data }: { data: BankingPage }) {
                     <Button variant="outline" onClick={() => setModal({ kind: "account", id: null })}><Plus className="mr-1.5 h-4 w-4" aria-hidden="true" /> Add bank account</Button>
                 </div>
             </div>
-
             {data.account && !data.account.ledger && <p className="rounded-lg border bg-muted/40 p-3 text-sm">This bank account isn&apos;t tied to a ledger account yet. Use <strong>Edit account</strong> to choose the one its payments post to.</p>}
             {data.account?.ledger && <ImportCard key={data.account.id} accountId={data.account.id} saved={data.account.csvMapping} busy={busy} run={run} onImported={(id) => router.push(href({ account: data.account!.id, statement: id }))} />}
+            </div>
 
             {data.statements.length > 0 && (
                 <nav aria-label="Statements" className="flex flex-wrap gap-2">
@@ -109,7 +110,7 @@ export function BankingClient({ data }: { data: BankingPage }) {
                         </div>
                     </Card>
 
-                    <Card>
+                    <Card className="overflow-hidden py-0">
                         <Table>
                             <TableHeader>
                                 <TableRow>
@@ -197,7 +198,7 @@ function ImportCard({ accountId, saved, busy, run, onImported }: { accountId: st
     }
 
     return (
-        <Card className="p-4">
+        <div className="border-t pt-3">
             <form className="space-y-3" onSubmit={(e) => {
                 e.preventDefault()
                 const mapping: CsvMapping = { ...m, amount: split ? undefined : m.amount, debit: split ? m.debit : undefined, credit: split ? m.credit : undefined }
@@ -245,7 +246,7 @@ function ImportCard({ accountId, saved, busy, run, onImported }: { accountId: st
                     </>
                 )}
             </form>
-        </Card>
+        </div>
     )
 }
 

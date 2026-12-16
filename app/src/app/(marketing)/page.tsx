@@ -73,7 +73,7 @@ export default async function HomePage() {
             </section>
 
             {/* Services */}
-            <section className="bg-s-band py-20 md:py-24">
+            <section className="bg-s-band py-14 md:py-24">
                 <div className={`${SITE_CONTAINER} flex flex-col gap-10`}>
                     <div className="flex flex-wrap items-end justify-between gap-4">
                         <div className="flex max-w-2xl flex-col gap-2.5">
@@ -100,7 +100,7 @@ export default async function HomePage() {
             </section>
 
             {/* Genesoft ERP */}
-            <section className="py-20 md:py-24">
+            <section className="py-14 md:py-24">
                 <div className={SITE_CONTAINER}>
                     <div className="grid items-center gap-10 rounded-[28px] bg-s-charcoal p-6 text-[#D9D4CC] md:p-10 lg:grid-cols-2">
                         <div className="flex flex-col gap-5">
@@ -130,7 +130,7 @@ export default async function HomePage() {
             </section>
 
             {/* Why us */}
-            <section className="pb-20 md:pb-24">
+            <section className="pb-14 md:pb-24">
                 <div className={`${SITE_CONTAINER} grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:gap-16`}>
                     <div className="flex flex-col gap-3">
                         <Eyebrow>Why Genesoft</Eyebrow>
@@ -148,7 +148,7 @@ export default async function HomePage() {
             </section>
 
             {/* Process */}
-            <section className="bg-s-band py-20">
+            <section className="bg-s-band py-14 md:py-20">
                 <div className={`${SITE_CONTAINER} flex flex-col gap-9`}>
                     <H2>How we work</H2>
                     <ProcessSteps steps={PROCESS} />
@@ -157,7 +157,7 @@ export default async function HomePage() {
 
             {/* Recent work: only published, client-approved case studies */}
             {work.length > 0 && (
-                <section className="py-20">
+                <section className="py-14 md:py-20">
                     <div className={`${SITE_CONTAINER} flex flex-col gap-9`}>
                         <div className="flex flex-wrap items-end justify-between gap-4">
                             <H2>Recent work</H2>
@@ -174,7 +174,7 @@ export default async function HomePage() {
 
             {/* Proof: only confirmed clients, numbers and testimonials */}
             {(clients.length > 0 || stats.length > 0 || quote) && (
-                <section className="bg-s-band py-20">
+                <section className="bg-s-band py-14 md:py-20">
                     <div className={`${SITE_CONTAINER} flex flex-col gap-10`}>
                         <H2 className="text-center">Trusted by businesses like yours</H2>
                         {clients.length > 0 && (
@@ -210,7 +210,7 @@ export default async function HomePage() {
             )}
 
             {/* IT rentals band */}
-            <section className="py-20">
+            <section className="py-14 md:py-20">
                 <div className={`${SITE_CONTAINER} grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_auto]`}>
                     <div className="flex flex-col gap-2">
                         <h2 className="font-display text-2xl font-semibold text-s-ink md:text-3xl">Need laptops or servers for a project?</h2>
@@ -221,7 +221,7 @@ export default async function HomePage() {
             </section>
 
             {/* Closing call to action */}
-            <section className="pb-20 md:pb-24">
+            <section className="pb-14 md:pb-24">
                 <div className={SITE_CONTAINER}>
                     <div className="flex flex-col items-start justify-between gap-8 rounded-[28px] border border-s-border bg-s-card p-6 md:p-10 lg:flex-row lg:items-center">
                         <div className="flex max-w-2xl flex-col gap-2.5">

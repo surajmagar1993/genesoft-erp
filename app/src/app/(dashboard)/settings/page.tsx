@@ -118,33 +118,24 @@ export default async function SettingsPage({
                             <CardTitle>Regional & localization</CardTitle>
                             <CardDescription>Configure currency and number formats.</CardDescription>
                         </CardHeader>
-                        <CardContent className="space-y-6">
-                            <div className="flex items-center justify-between p-4 rounded-xl border bg-card">
-                                <div className="space-y-1">
-                                    <p className="font-semibold text-lg">Base currency</p>
-                                    <p className="text-sm text-muted-foreground">All transactions will be normalized to this currency.</p>
+                        <CardContent>
+                            <dl className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                                <div className="rounded-lg border p-3">
+                                    <dt className="text-xs font-semibold text-muted-foreground">Base currency</dt>
+                                    <dd className="mt-1 font-semibold text-primary">{settings?.currency_code || regime.currencyCode}</dd>
+                                    <dd className="mt-1 text-xs text-muted-foreground">All transactions will be normalized to this currency.</dd>
                                 </div>
-                                <div className="px-6 py-2 rounded-lg bg-primary/10 border border-primary/20 text-primary font-mono font-semibold text-xl">
-                                    {settings?.currency_code || regime.currencyCode}
+                                <div className="rounded-lg border p-3">
+                                    <dt className="text-xs font-semibold text-muted-foreground">Business country</dt>
+                                    <dd className="mt-1 font-semibold">{regime.countryName} ({regime.countryCode})</dd>
+                                    <dd className="mt-1 text-xs text-muted-foreground">Dates look like {sampleDate}</dd>
                                 </div>
-                            </div>
-                            
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                              <Card className="border-dashed bg-muted/5 p-4 flex flex-col justify-between">
-                                 <div>
-                                    <p className="text-xs font-semibold text-muted-foreground">Business country</p>
-                                    <p className="font-semibold mt-1">{regime.countryName} ({regime.countryCode})</p>
-                                 </div>
-                                 <p className="text-xs text-muted-foreground mt-4">Dates look like {sampleDate}</p>
-                              </Card>
-                              <Card className="border-dashed bg-muted/5 p-4 flex flex-col justify-between">
-                                 <div>
-                                    <p className="text-xs font-semibold text-muted-foreground">Number format</p>
-                                    <p className="font-semibold mt-1">{regime.locale}</p>
-                                 </div>
-                                 <p className="text-xs text-muted-foreground mt-4">Example: {sampleNumber}</p>
-                              </Card>
-                            </div>
+                                <div className="rounded-lg border p-3">
+                                    <dt className="text-xs font-semibold text-muted-foreground">Number format</dt>
+                                    <dd className="mt-1 font-semibold">{regime.locale}</dd>
+                                    <dd className="mt-1 text-xs text-muted-foreground">Example: {sampleNumber}</dd>
+                                </div>
+                            </dl>
                         </CardContent>
                     </Card>
                     <div className="mt-4">

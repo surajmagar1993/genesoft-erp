@@ -85,7 +85,7 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
     }
 
     return (
-        <div className="space-y-6 max-w-7xl mx-auto px-4 pb-12">
+        <div className="space-y-6">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b pb-5">
                 <div>
@@ -166,22 +166,10 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                 </Card>
             </div>
 
-            {/* Tier Breakdown Pills */}
-            <div className="flex flex-wrap items-center gap-3 p-3.5 rounded-xl border bg-card text-xs">
-                <span className="font-semibold text-muted-foreground mr-1">Plan Distribution:</span>
-                <span className="px-2.5 py-1 rounded-full bg-muted text-foreground font-semibold border">
-                    FREE: {data.planCounts["FREE"] || 0}
-                </span>
-                <span className="px-2.5 py-1 rounded-full font-semibold border">
-                    BASIC: {data.planCounts["BASIC"] || 0}
-                </span>
-                <span className="px-2.5 py-1 rounded-full bg-success-tint text-success font-semibold border border-success/20">
-                    PRO: {data.planCounts["PRO"] || 0}
-                </span>
-                <span className="px-2.5 py-1 rounded-full font-semibold border">
-                    ENTERPRISE: {data.planCounts["ENTERPRISE"] || 0}
-                </span>
-            </div>
+            {/* Tenants per plan */}
+            <p className="text-sm text-muted-foreground">
+                Tenants per plan: Free {data.planCounts["FREE"] || 0} · Basic {data.planCounts["BASIC"] || 0} · Pro {data.planCounts["PRO"] || 0} · Enterprise {data.planCounts["ENTERPRISE"] || 0}
+            </p>
 
             {/* Navigation Tabs */}
             <div className="flex items-center gap-2 border-b">
@@ -260,7 +248,7 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                                             {t.isTrial && t.trialEndsAt ? (
                                                 <span className="text-warning font-semibold flex items-center gap-1">
                                                     <Clock className="h-3 w-3" />
-                                                    {format(new Date(t.trialEndsAt), "MMM d, yyyy")}
+                                                    {format(new Date(t.trialEndsAt), "d MMM yyyy")}
                                                 </span>
                                             ) : (
                                                 <span className="text-muted-foreground">Standard paid / non-trial</span>
@@ -268,7 +256,7 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                                         </TableCell>
 
                                         <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
-                                            {format(new Date(t.createdAt), "MMM d, yyyy")}
+                                            {format(new Date(t.createdAt), "d MMM yyyy")}
                                         </TableCell>
 
                                         <TableCell className="text-right pr-6">
@@ -333,7 +321,7 @@ export function SubscriptionsClient({ data }: SubscriptionsClientProps) {
                                                 {inv.tenantName}
                                             </TableCell>
                                             <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
-                                                {inv.issueDate && !Number.isNaN(new Date(inv.issueDate).getTime()) ? format(new Date(inv.issueDate), "MMM d, yyyy") : "—"}
+                                                {inv.issueDate && !Number.isNaN(new Date(inv.issueDate).getTime()) ? format(new Date(inv.issueDate), "d MMM yyyy") : "—"}
                                             </TableCell>
                                             <TableCell>
                                                 <div className="flex items-center gap-1.5">

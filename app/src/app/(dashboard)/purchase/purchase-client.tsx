@@ -558,11 +558,11 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                         </CardHeader>
                         <CardContent>
                             {filteredOrders.length === 0 ? (
-                                <div className="flex flex-col items-center justify-center py-12 text-center">
-                                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground mb-4">
+                                <div className="flex flex-col items-center justify-center py-6 text-center">
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-muted-foreground mb-3">
                                         <ShoppingCart className="h-6 w-6" />
                                     </div>
-                                    <h3 className="text-lg font-medium">No purchase orders found</h3>
+                                    <h3 className="text-base font-medium">No purchase orders found</h3>
                                     <p className="text-sm text-muted-foreground max-w-sm mt-1 mb-4">
                                         {searchQuery || statusFilter !== "all"
                                             ? "Try clearing your search query or status filter to see more orders."
@@ -771,11 +771,11 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                         </CardHeader>
                         <CardContent>
                             {pendingReceiptOrders.length === 0 ? (
-                                <div className="flex flex-col items-center justify-center py-12 text-center">
-                                    <div className="flex h-12 w-12 items-center justify-center rounded-full mb-4 text-muted-foreground">
+                                <div className="flex flex-col items-center justify-center py-6 text-center">
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-full mb-3 text-muted-foreground">
                                         <CheckCircle2 className="h-6 w-6" />
                                     </div>
-                                    <h3 className="text-lg font-medium">All orders received</h3>
+                                    <h3 className="text-base font-medium">All orders received</h3>
                                     <p className="text-sm text-muted-foreground max-w-sm mt-1">
                                         There are no approved purchase orders awaiting receipt intake at this time.
                                     </p>
@@ -920,11 +920,11 @@ export function PurchaseClient({ initialData, initialTab }: PurchaseClientProps)
                         </CardHeader>
                         <CardContent>
                             {filteredVendors.length === 0 ? (
-                                <div className="flex flex-col items-center justify-center py-12 text-center">
-                                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground mb-4">
+                                <div className="flex flex-col items-center justify-center py-6 text-center">
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-muted-foreground mb-3">
                                         <Building2 className="h-6 w-6" />
                                     </div>
-                                    <h3 className="text-lg font-medium">No suppliers found</h3>
+                                    <h3 className="text-base font-medium">No suppliers found</h3>
                                     <p className="text-sm text-muted-foreground max-w-sm mt-1 mb-4">
                                         {vendorSearchQuery
                                             ? "Try changing your search query to find vendors."

@@ -218,11 +218,11 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
     return (
         <div className="space-y-6">
             {/* Top Employee Profile Hero Header */}
-            <div className="rounded-xl border bg-card text-foreground p-6">
+            <div className="rounded-xl border bg-card text-foreground p-4">
 
                 <div className="flex flex-col md:flex-row md:flex-wrap items-start md:items-center justify-between gap-6">
                     <div className="flex items-center gap-4">
-                        <div className="h-16 w-16 rounded-xl bg-muted flex items-center justify-center text-muted-foreground font-semibold text-2xl">
+                        <div className="h-12 w-12 rounded-xl bg-muted flex items-center justify-center text-muted-foreground font-semibold text-xl">
                             {employee.displayName.charAt(0)}
                         </div>
                         <div>
@@ -336,11 +336,9 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                 </Card>
             </div>
 
-            <p className="text-sm"><Link href="/hr/portal/performance" className="font-medium text-primary underline-offset-4 hover:underline">My reviews and goals →</Link></p>
-
             {/* My Space: upcoming holidays, and for managers what's waiting for them */}
             {(data.upcomingHolidays.length > 0 || data.approvals) && (
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className={`grid gap-4 ${data.upcomingHolidays.length > 0 && data.approvals ? "md:grid-cols-2" : ""}`}>
                     {data.upcomingHolidays.length > 0 && (
                         <section aria-labelledby="uh-h" className="rounded-lg border bg-card p-4">
                             <h2 id="uh-h" className="text-sm font-semibold">Upcoming holidays</h2>
@@ -357,9 +355,10 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                     {data.approvals && (
                         <section aria-labelledby="wa-h" className="rounded-lg border bg-card p-4">
                             <h2 id="wa-h" className="text-sm font-semibold">Waiting for you</h2>
-                            <ul className="mt-2 divide-y text-sm">
+                            {/* Alone on its row: the three counts sit side by side instead of leaving half the row empty */}
+                            <ul className={`mt-2 text-sm ${data.upcomingHolidays.length > 0 ? "divide-y" : "divide-y sm:grid sm:grid-cols-3 sm:gap-x-8 sm:divide-y-0"}`}>
                                 {([["Leave requests", data.approvals.leaves, "/hr"], ["Comp-off requests", data.approvals.compOff, "/hr/comp-off"], ["Attendance corrections", data.approvals.corrections, "/hr/attendance"]] as const).map(([label, n, href]) => (
-                                    <li key={label} className="flex justify-between gap-2 py-1.5">
+                                    <li key={label} className={`flex justify-between gap-2 py-1.5 ${data.upcomingHolidays.length > 0 ? "" : "sm:justify-start sm:gap-3"}`}>
                                         <Link href={href} className="text-primary underline-offset-4 hover:underline">{label}</Link>
                                         <span className={n ? "font-semibold tabular-nums" : "tabular-nums text-muted-foreground"}>{n}</span>
                                     </li>
@@ -372,6 +371,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
 
             {/* Navigation Workspace Tabs */}
             <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                 <TabsList className="bg-muted/60 p-1">
                     <TabsTrigger value="attendance" className="flex items-center gap-1.5">
                         <Clock className="h-3.5 w-3.5" /> Shift &amp; clock desk
@@ -391,12 +391,14 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                         </TabsTrigger>
                     )}
                 </TabsList>
+                <Link href="/hr/portal/performance" className="text-sm font-medium text-primary underline-offset-4 hover:underline">My reviews and goals →</Link>
+                </div>
 
                 {/* ========================================================================= */}
                 {/* TAB 1: ATTENDANCE & LIVE CLOCK DESK */}
                 {/* ========================================================================= */}
                 <TabsContent value="attendance" className="space-y-4">
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                         {/* Live Digital Timeclock Widget */}
                         <Card className="shadow-xs">
                             <CardHeader className="pb-3">
@@ -412,13 +414,13 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                     {currentDateString}
                                 </CardDescription>
                             </CardHeader>
-                            <CardContent className="space-y-6">
+                            <CardContent className="space-y-4">
                                 {/* Digital Digits */}
-                                <div className="text-center py-4 bg-muted/40 rounded-xl border font-mono">
-                                    <span className="text-4xl font-semibold tracking-tight text-foreground">
+                                <div className="text-center py-3 bg-muted/40 rounded-xl border tabular-nums">
+                                    <span className="text-3xl font-semibold tracking-tight text-foreground">
                                         {currentTime || "--:--:--"}
                                     </span>
-                                    <p className="text-xs text-muted-foreground mt-1">Indian Standard Time (IST)</p>
+                                    <p className="text-xs text-muted-foreground mt-1">Time on this device</p>
                                 </div>
 
                                 {/* Today's Status */}
@@ -450,7 +452,7 @@ export function PortalClient({ initialData, files = null }: PortalClientProps) {
                                 </div>
 
                                 {/* Clock Actions */}
-                                <div className="space-y-2 pt-2">
+                                <div className="space-y-2">
                                     {!isClockedInToday ? (
                                         <Button
                                             onClick={handleClockIn}

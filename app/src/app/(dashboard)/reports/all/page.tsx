@@ -15,7 +15,7 @@ export default async function ReportsHomePage() {
     const can = (module: keyof typeof access, min: Parameters<typeof atLeast>[1]) => atLeast(access[module], min)
     const groups = REPORT_GROUPS.map((g) => ({ ...g, reports: g.reports.filter((r) => can(r.module, r.min)) })).filter((g) => g.reports.length)
     return (
-        <div className="mx-auto max-w-5xl space-y-6">
+        <div className="space-y-5">
             <div>
                 <h1 className="flex items-center gap-2 text-xl font-semibold"><BarChart3 className="h-5 w-5" aria-hidden="true" /> Reports</h1>
                 <p className="text-sm text-muted-foreground">Each report downloads as CSV and prints as a clean page.</p>
@@ -25,8 +25,8 @@ export default async function ReportsHomePage() {
             ) : (
                 groups.map((g) => (
                     <section key={g.group} aria-labelledby={`g-${g.group}`} className="space-y-2">
-                        <h2 id={`g-${g.group}`} className="text-sm font-semibold  text-muted-foreground">{g.group}</h2>
-                        <ul className="grid gap-2 sm:grid-cols-2">
+                        <h2 id={`g-${g.group}`} className="text-sm font-semibold text-muted-foreground">{g.group}</h2>
+                        <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
                             {g.reports.map((r) => (
                                 <li key={r.href}>
                                     <Link href={r.href} className="block h-full rounded-lg border bg-card p-3 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring">

@@ -209,7 +209,7 @@ export function LeadForm({ initialData, mode }: LeadFormProps) {
                             <Textarea aria-label="Notes"
                                 value={form.notes}
                                 onChange={(e) => update("notes", e.target.value)}
-                                placeholder="Add initial notes or requirements here..."
+                                placeholder="Add initial notes or requirements here"
                                 className="min-h-[100px]"
                             />
                         </div>

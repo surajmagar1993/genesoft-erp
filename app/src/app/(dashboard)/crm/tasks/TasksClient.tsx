@@ -234,7 +234,7 @@ export default function TasksClient({ initialTasks, total }: Props) {
                                 <Label htmlFor="description">Description</Label>
                                 <Textarea 
                                     id="description" 
-                                    placeholder="Add details about the task..." 
+                                    placeholder="Add details about the task" 
                                     value={formData.description}
                                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                                 />
@@ -274,25 +274,25 @@ export default function TasksClient({ initialTasks, total }: Props) {
                 })}
             </div>
 
-            {/* Search & Bulk Actions Placeholder */}
-            <div className="flex items-center gap-4">
-                <div className="relative flex-1 max-w-sm">
-                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input 
-                        placeholder="Search tasks..." 
-                        className="pl-8" 
-                        value={searchQuery} 
-                        onChange={(e) => handleSearch(e.target.value)} 
-                    />
-                </div>
-            </div>
-
             {/* Task Table */}
             <Card>
-                <CardHeader className="pb-3 px-6">
-                    <div className="flex items-center justify-between">
-                        <CardTitle className="text-base font-semibold">Active tasks</CardTitle>
-                        <CardDescription>{total} items total</CardDescription>
+                <CardHeader className="pb-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="flex items-baseline gap-3">
+                            <CardTitle className="text-base font-semibold">Active tasks</CardTitle>
+                            <CardDescription>{total} items total</CardDescription>
+                        </div>
+                        <div className="relative w-full sm:max-w-sm">
+                            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                            <Input
+                                type="search"
+                                aria-label="Search tasks"
+                                placeholder="Search tasks"
+                                className="pl-8"
+                                value={searchQuery}
+                                onChange={(e) => handleSearch(e.target.value)}
+                            />
+                        </div>
                     </div>
                 </CardHeader>
                 <CardContent className="p-0">
@@ -309,7 +309,7 @@ export default function TasksClient({ initialTasks, total }: Props) {
                     <TableBody>
                         {initialTasks.length === 0 ? (
                             <TableRow>
-                                <TableCell colSpan={5} className="h-40 text-center text-muted-foreground">
+                                <TableCell colSpan={5} className="h-28 text-center text-muted-foreground">
                                     <div className="flex flex-col items-center justify-center space-y-2">
                                         <CheckSquare className="h-10 w-10 text-muted-foreground/20" />
                                         <p>No tasks found. Create one to get started.</p>

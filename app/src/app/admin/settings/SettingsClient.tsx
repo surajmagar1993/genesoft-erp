@@ -68,7 +68,7 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
     }
 
     return (
-        <div className="space-y-6 max-w-5xl mx-auto px-4 pb-12">
+        <div className="space-y-6 max-w-5xl">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b pb-5">
                 <div>
@@ -85,7 +85,7 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <span>Last updated:</span>
                     <span className="font-semibold text-foreground">
-                        {format(inZone(initialSettings.updatedAt), "MMM d, yyyy (HH:mm)")}
+                        {format(inZone(initialSettings.updatedAt), "d MMM yyyy (HH:mm)")}
                     </span>
                 </div>
             </div>

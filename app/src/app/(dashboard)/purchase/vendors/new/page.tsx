@@ -4,7 +4,7 @@ export const metadata = { title: "New supplier | Genesoft ERP" }
 
 export default function NewVendorPage() {
     return (
-        <div className="flex-1 p-4 pt-6 md:p-8">
+        <div className="flex-1">
             <VendorForm />
         </div>
     )

@@ -68,7 +68,7 @@ export function PageEditor({ page }: { page: Page }) {
     }
 
     return (
-        <div className="mx-auto max-w-6xl space-y-6 px-4 pb-12">
+        <div className="max-w-6xl space-y-6">
             <div className="flex flex-col gap-3 border-b pb-5 sm:flex-row sm:items-end sm:justify-between">
                 <div className="space-y-1">
                     <Link href="/admin/website/pages" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">

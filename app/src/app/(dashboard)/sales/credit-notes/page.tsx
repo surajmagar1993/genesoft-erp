@@ -9,7 +9,7 @@ import { loadCreditNoteList } from "./credit-note-list-data"
 
 export const dynamic = "force-dynamic"
 
-export const metadata = { title: "Credit Notes | Genesoft ERP", description: "Credit you owe customers: use it on their invoices or refund it." }
+export const metadata = { title: "Credit notes | Genesoft ERP", description: "Credit you owe customers: use it on their invoices or refund it." }
 
 export default async function CreditNotesPage({ searchParams }: { searchParams: Promise<ListParams> }) {
     const list = await loadCreditNoteList(await searchParams)

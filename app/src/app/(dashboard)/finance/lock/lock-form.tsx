@@ -32,6 +32,8 @@ export function LockForm({ lockDate, today }: { lockDate: string | null; today: 
         }
     })
 
+    // Beside the date, or after the reason when opening a locked period asks for one
+    const saveButton = <Button type="submit" disabled={pending || (to || null) === lockDate}>{pending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" /> : <Lock className="mr-1.5 h-4 w-4" aria-hidden="true" />} Save</Button>
     return (
         <form className="space-y-3" onSubmit={async (e) => {
             e.preventDefault()
@@ -43,6 +45,7 @@ export function LockForm({ lockDate, today }: { lockDate: string | null; today: 
                     <Label htmlFor="lock-date">Lock up to and including</Label>
                     <Input id="lock-date" type="date" max={dayBefore(today)} value={to} onChange={(e) => setTo(e.target.value)} />
                 </div>
+                {!opening && saveButton}
                 {lockDate && <Button type="button" variant="ghost" size="sm" onClick={() => setTo("")}>Remove the lock</Button>}
             </div>
             {opening && (
@@ -51,7 +54,7 @@ export function LockForm({ lockDate, today }: { lockDate: string | null; today: 
                     <Input id="lock-reason" value={reason} maxLength={500} required onChange={(e) => setReason(e.target.value)} placeholder="Enter the reason (kept in the activity log)" />
                 </div>
             )}
-            <Button type="submit" size="sm" disabled={pending || (to || null) === lockDate}>{pending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" /> : <Lock className="mr-1.5 h-4 w-4" aria-hidden="true" />} Save</Button>
+            {opening && saveButton}
         </form>
     )
 }

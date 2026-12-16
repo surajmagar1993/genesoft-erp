@@ -39,7 +39,7 @@ export function PruneLogsButton() {
             className="h-10 px-4 gap-2 border-danger/20 text-danger hover:bg-danger-tint hover:text-danger transition"
         >
             <Trash2 className="h-3.5 w-3.5" />
-            {isPending ? "Pruning..." : "Prune Logs"}
+            {isPending ? "Pruning..." : "Prune logs"}
         </Button>
     )
 }

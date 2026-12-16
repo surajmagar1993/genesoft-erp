@@ -33,7 +33,7 @@ export default async function AdminAuditPage() {
                         Changes made from this console: businesses, users, pricing, settings and the website.
                     </CardDescription>
                 </CardHeader>
-                <CardContent className="p-0">
+                <CardContent className="p-0 max-h-[480px] overflow-auto" tabIndex={0} aria-label="Super Admin actions">
                     <Table>
                         <TableHeader>
                             <TableRow>
@@ -63,7 +63,7 @@ export default async function AdminAuditPage() {
                                         <TableCell className="text-sm text-muted-foreground">
                                             {formatDistanceToNow(new Date(log.createdAt))} ago
                                         </TableCell>
-                                        <TableCell className="text-right pr-6 text-xs font-mono text-muted-foreground">
+                                        <TableCell title={JSON.stringify(log.metadata)} className="text-right pr-6 text-xs font-mono text-muted-foreground max-w-[320px] truncate">
                                             {JSON.stringify(log.metadata)}
                                         </TableCell>
                                     </TableRow>
@@ -91,7 +91,7 @@ export default async function AdminAuditPage() {
                         business to see its full log; its admins see the same log in Settings → Activity log.
                     </CardDescription>
                 </CardHeader>
-                <CardContent className="p-0">
+                <CardContent className="p-0 max-h-[480px] overflow-auto" tabIndex={0} aria-label="Client activity">
                     <ActivityLogTable rows={clientActivity} showBusiness emptyText="No client activity recorded yet." />
                 </CardContent>
             </Card>

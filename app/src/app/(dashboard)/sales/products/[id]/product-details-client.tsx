@@ -110,10 +110,10 @@ export default function ProductDetailsClient({ detail, isIndia, taxLabel, listQu
                 </dl>
             </div>
 
-            <div className="grid gap-4 xl:grid-cols-2">
+            <div className="grid items-start gap-4 xl:grid-cols-2">
                 <section aria-labelledby="item-details" className="rounded-lg border bg-card p-4">
                     <h3 id="item-details" className="mb-3 text-base font-semibold">Details</h3>
-                    <dl className="grid grid-cols-[9rem_minmax(0,1fr)] gap-x-3 gap-y-2 text-sm">
+                    <dl className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-3 gap-y-2 text-sm sm:grid-cols-[7rem_minmax(0,1fr)_7rem_minmax(0,1fr)]">
                         {details.map(([k, v]) => (
                             <div key={k} className="contents">
                                 <dt className="text-muted-foreground">{k}</dt>

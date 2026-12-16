@@ -6,7 +6,7 @@ import { NewCreditNoteForm } from "./new-credit-note-form"
 
 export const dynamic = "force-dynamic"
 
-export const metadata = { title: "New Credit Note | Genesoft ERP" }
+export const metadata = { title: "New credit note | Genesoft ERP" }
 
 /** Issue a credit note (?customerId= / ?invoiceId= pick them in advance); managers only, as on the server */
 export default async function NewCreditNotePage({ searchParams }: { searchParams: Promise<{ customerId?: string; invoiceId?: string }> }) {

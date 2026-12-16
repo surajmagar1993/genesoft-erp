@@ -38,8 +38,8 @@ export async function PublicFooter() {
 
     return (
         <footer className="bg-s-footer text-[#D9D4CC]">
-            <div className={`${SITE_CONTAINER} grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))] lg:py-[72px]`}>
-                <div className="space-y-4 md:col-span-2 lg:col-span-1">
+            <div className={`${SITE_CONTAINER} grid grid-cols-2 gap-x-6 gap-y-10 py-14 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))] lg:py-[72px]`}>
+                <div className="col-span-2 space-y-4 lg:col-span-1">
                     <Link href="/" className="inline-flex" aria-label="Genesoft Infotech home">
                         <BrandLogo on="dark" className="h-12" />
                     </Link>
