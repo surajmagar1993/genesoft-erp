@@ -18,7 +18,7 @@ export default async function CyclePage({ params }: { params: Promise<{ id: stri
     if (!d) notFound()
     const c = d.cycle
     return (
-        <div className="mx-auto max-w-5xl space-y-4">
+        <div className="space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-start gap-2">
                     <Button asChild variant="ghost" size="icon" aria-label="Back to performance"><Link href="/hr/performance"><ArrowLeft className="h-4 w-4" /></Link></Button>

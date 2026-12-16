@@ -21,7 +21,7 @@ export default async function EmployeeLeaveBalancePage({ params, searchParams }:
     if (!d) notFound()
     const n = (v: number) => (v ? v : "—")
     return (
-        <div className="mx-auto max-w-4xl space-y-4">
+        <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                     <Button asChild variant="ghost" size="icon" aria-label="Back to leave balances">

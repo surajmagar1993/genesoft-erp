@@ -19,7 +19,7 @@ export default async function EmployeeAttendancePage({ params, searchParams }: {
     const w = data.week
     const base = `/hr/attendance/${data.employee.id}?week=`
     return (
-        <div className="mx-auto max-w-5xl space-y-4">
+        <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                     <Button asChild variant="ghost" size="icon" aria-label="Back to attendance">

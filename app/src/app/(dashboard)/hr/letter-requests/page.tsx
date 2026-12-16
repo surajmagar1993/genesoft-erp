@@ -13,10 +13,10 @@ export default async function LetterRequestsPage() {
     const res = manager ? await listLetterRequests() : null
     const templates = manager ? await prisma.letterTemplate.findMany({ where: { tenantId: await getTenantId() }, orderBy: { createdAt: "asc" }, select: { id: true, kind: true } }) : []
     return (
-        <div className="mx-auto max-w-4xl space-y-4">
+        <div className="space-y-4">
             <div>
                 <h1 className="text-xl font-semibold">Letter requests</h1>
-                <p className="text-sm text-muted-foreground">Letters your people asked for in My Space. Issuing fills in what they need it for.</p>
+                <p className="max-w-3xl text-sm text-muted-foreground">Letters your people asked for in My Space. Issuing fills in what they need it for.</p>
             </div>
             {!manager ? (
                 <p className="rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground">Letter requests are answered by people with Full HR access. Ask for a letter in My Space.</p>

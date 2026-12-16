@@ -44,7 +44,7 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
     const lifecycle = planAllows(config, plan.tier, "hr") && planAllows(config, plan.tier, "lifecycle")
     const row = (k: string, v: React.ReactNode) => (v ? <div className="flex justify-between gap-3 py-1"><dt className="text-muted-foreground">{k}</dt><dd className="text-right">{v}</dd></div> : null)
     return (
-        <div className="mx-auto max-w-6xl space-y-4">
+        <div className="space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-start gap-2">
                     <Button asChild variant="ghost" size="icon" aria-label="Back to employees"><Link href="/hr"><ArrowLeft className="h-4 w-4" /></Link></Button>

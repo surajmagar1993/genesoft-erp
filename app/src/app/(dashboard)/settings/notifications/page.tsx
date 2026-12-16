@@ -11,10 +11,10 @@ export default async function NotificationsPage({ searchParams }: { searchParams
     const unreadOnly = sp.view === "unread"
     const res = await listNotifications(Number(sp.page) || 1, unreadOnly)
     return (
-        <div className="mx-auto max-w-3xl space-y-4">
+        <div className="space-y-4">
             <div>
                 <h1 className="text-xl font-semibold">Notifications</h1>
-                <p className="text-sm text-muted-foreground">Approvals waiting for you, decisions on what you submitted, and other things the app tells you about.</p>
+                <p className="max-w-3xl text-sm text-muted-foreground">Approvals waiting for you, decisions on what you submitted, and other things the app tells you about.</p>
             </div>
             {res.success
                 ? <NotificationsList key={`${res.data.page}-${unreadOnly}`} {...res.data} unreadOnly={unreadOnly} />

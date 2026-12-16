@@ -17,11 +17,11 @@ const STATUS: Record<string, string> = { ACTIVE: "Active", PAUSED: "Paused", STO
 export default async function RecurringPurchasesPage() {
     const res = await listRecurringPurchases()
     return (
-        <div className="mx-auto max-w-5xl space-y-4">
+        <div className="space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                     <h1 className="text-xl font-semibold">Recurring bills and expenses</h1>
-                    <p className="text-sm text-muted-foreground">On each run day a draft is made for you to check (amounts can change); nothing goes into the books until you open the bill or approve the expense.</p>
+                    <p className="max-w-3xl text-sm text-muted-foreground">On each run day a draft is made for you to check (amounts can change); nothing goes into the books until you open the bill or approve the expense.</p>
                 </div>
                 <RequireRole min="USER"><Button asChild size="sm"><Link href="/finance/recurring/new"><Plus className="mr-1.5 h-4 w-4" aria-hidden="true" /> New schedule</Link></Button></RequireRole>
             </div>

@@ -15,7 +15,7 @@ const LABEL: Record<string, string> = { PENDING: "Waiting", APPROVED: "Approved"
 export default async function CompOffPage() {
     const [{ rows, configured }, canEdit] = await Promise.all([getCompOffRequests(), canManageHR()])
     return (
-        <div className="mx-auto max-w-5xl space-y-4">
+        <div className="space-y-4">
             <h1 className="text-xl font-semibold">Comp-off</h1>
             {!configured && (
                 <p className="rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground">

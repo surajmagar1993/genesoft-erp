@@ -17,7 +17,7 @@ export default async function HolidaysPage({ searchParams }: { searchParams: Pro
     const edit = canEdit && data.policies
     const weekday = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" })
     return (
-        <div className="mx-auto max-w-3xl space-y-4">
+        <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                     <Button asChild variant="ghost" size="icon" aria-label="Back to HR settings">

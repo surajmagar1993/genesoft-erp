@@ -15,7 +15,7 @@ export default async function ChecklistsPage() {
     const manager = await canManageHR()
     const res = manager ? await listChecklistTemplates() : null
     return (
-        <div className="mx-auto max-w-3xl space-y-4">
+        <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                     <Button asChild variant="ghost" size="icon" aria-label="Back to HR settings"><Link href="/hr/settings"><ArrowLeft className="h-4 w-4" /></Link></Button>

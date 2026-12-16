@@ -13,10 +13,10 @@ export default async function ExitsPage() {
     const manager = await canManageHR()
     const res = manager ? await exitSummary() : null
     return (
-        <div className="mx-auto max-w-4xl space-y-4">
+        <div className="space-y-4">
             <div>
                 <h1 className="text-xl font-semibold">Exits</h1>
-                <p className="text-sm text-muted-foreground">Start an exit from an employee&apos;s page. They stay active until the exit is completed.</p>
+                <p className="max-w-3xl text-sm text-muted-foreground">Start an exit from an employee&apos;s page. They stay active until the exit is completed.</p>
             </div>
             {!manager ? (
                 <p className="rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground">Exits are managed by people with Full HR access.</p>
