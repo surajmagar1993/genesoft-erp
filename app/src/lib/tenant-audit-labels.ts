@@ -10,6 +10,7 @@ export const TENANT_ACTION_LABEL: Record<string, string> = {
     TENANT_PLAN_CHANGED_BY_STRIPE: "Plan changed by Stripe",
     TENANT_CLOSED_BY_OWNER: "Workspace closed",
     DATA_EXPORT: "Data exported",
+    STATEMENT_LINK_CREATED: "Customer statement shared by link",
     ITEM_SERIALS_ON: "Serial numbers switched on for an item",
     ITEM_SERIALS_OFF: "Serial numbers switched off for an item",
     ITEM_SERIALS_WRITTEN_OFF: "Units written off by serial number",

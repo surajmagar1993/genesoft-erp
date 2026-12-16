@@ -4,12 +4,13 @@ import { useMemo, useState, useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import Papa from "papaparse"
-import { ArrowLeft, ChevronDown, Download, FileText, Pencil, Receipt, ShoppingCart, Trash2 } from "lucide-react"
+import { ArrowLeft, ChevronDown, Download, FileText, Link2, Pencil, Receipt, ShoppingCart, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { deleteContact, type Contact } from "@/app/actions/crm/contacts"
 import { RequireRole } from "@/components/auth/role-context"
 import { confirmAction } from "@/components/confirm-dialog"
-import type { CustomerLedgerData, CustomerTransactionRow, CustomerTransactions, LedgerEntry } from "@/app/actions/crm/ledger"
+import { createStatementLink, type CustomerLedgerData, type CustomerTransactionRow, type CustomerTransactions, type LedgerEntry } from "@/app/actions/crm/ledger"
+import { unwrap } from "@/lib/action-result"
 import type { Task } from "@/app/actions/crm/tasks"
 import type { CommunicationLog } from "@/app/actions/crm/communications"
 import type { PortalStatus } from "@/app/actions/crm/portal-actions"
@@ -159,7 +160,7 @@ export default function CustomerDetailsClient({ contact, ledger, transactions, i
                     {/* Amounts are in the business's currency (the ledger converts foreign documents) */}
                     {ledger.restricted
                         ? <p className="text-sm text-muted-foreground">Your access doesn&apos;t include this customer&apos;s statement.</p>
-                        : <Statement entries={ledger.entries} currency={currency} customerName={contact.display_name} />}
+                        : <Statement contactId={contact.id} entries={ledger.entries} currency={currency} customerName={contact.display_name} />}
                 </TabsContent>
                 <TabsContent value="activity" className="mt-4 grid gap-4 xl:grid-cols-2">
                     {/* Both bring their own heading and add button */}
@@ -320,13 +321,26 @@ function TransactionSection({ title, rows, dueLabel, statusLabel = "Status", ope
 }
 
 /* ── Statement ── */
-function Statement({ entries: newestFirst, currency, customerName }: { entries: LedgerEntry[]; currency: string; customerName: string }) {
+function Statement({ contactId, entries: newestFirst, currency, customerName }: { contactId: string; entries: LedgerEntry[]; currency: string; customerName: string }) {
     // The ledger comes newest first; a statement reads oldest first with a running balance
     const entries = useMemo(() => [...newestFirst].reverse(), [newestFirst])
     const [from, setFrom] = useState("")
     const [to, setTo] = useState("")
     const day = (iso: string) => iso.slice(0, 10)
     const { opening, shown, closing, totals } = statementRange(entries, from, to)
+
+    const [sharing, startShare] = useTransition()
+    const range = new URLSearchParams({ ...(from ? { from } : {}), ...(to ? { to } : {}) }).toString()
+    const share = () => startShare(async () => {
+        try {
+            const { path, expiresAt } = unwrap(await createStatementLink(contactId, from, to))
+            const url = `${window.location.origin}${path}`
+            await navigator.clipboard.writeText(url).catch(() => { throw new Error(`Copy this link: ${url}`) })
+            toast.success(`Link copied. It works until ${formatDocDate(expiresAt)}; anyone with it can download this statement.`)
+        } catch (error) {
+            toast.error(error instanceof Error ? error.message : "The link couldn't be made")
+        }
+    })
 
     const download = () => {
         const rows = [
@@ -356,7 +370,13 @@ function Statement({ entries: newestFirst, currency, customerName }: { entries: 
                         <Input id="st-to" type="date" className="w-40" value={to} onChange={(e) => setTo(e.target.value)} />
                     </div>
                     <Button variant="outline" onClick={download} disabled={!shown.length && !from}>
-                        <Download className="mr-1.5 h-4 w-4" aria-hidden="true" /> Download CSV
+                        <Download className="mr-1.5 h-4 w-4" aria-hidden="true" /> CSV
+                    </Button>
+                    <Button asChild variant="outline">
+                        <a href={`/api/customers/${contactId}/statement${range ? `?${range}` : ""}`} download><Download className="mr-1.5 h-4 w-4" aria-hidden="true" /> PDF</a>
+                    </Button>
+                    <Button variant="outline" onClick={share} disabled={sharing}>
+                        <Link2 className="mr-1.5 h-4 w-4" aria-hidden="true" /> Copy share link
                     </Button>
                 </div>
             </div>

@@ -6,23 +6,16 @@ import { isUuid } from "@/lib/utils"
 import { reportCaught } from "@/lib/error-reporting"
 import { roundMoney } from "@/lib/gst-engine"
 import { toBaseRate } from "@/lib/exchange-rates"
+import { customerStatementLines, type StatementLine } from "@/lib/customer-statement"
+import { createStatementToken, STATEMENT_LINK_DAYS } from "@/lib/statement-share"
+import { safeAction } from "@/lib/safe-action"
+import { logTenantAudit } from "@/lib/tenant-audit"
 
 /** Module access checked by the tenant helpers (src/lib/access.ts) */
 const MODULE = ["crm", "sales", "finance"] as const
 
-export type LedgerEntryType = "INVOICE" | "PAYMENT" | "CREDIT_NOTE" | "REFUND" | "OPENING_BALANCE"
-
-export interface LedgerEntry {
-  id: string
-  date: string
-  type: LedgerEntryType
-  reference: string
-  description: string
-  debit: number
-  credit: number
-  balance: number
-  currency_code: string
-}
+export type { LedgerEntryType } from "@/lib/customer-statement"
+export type LedgerEntry = StatementLine
 
 export interface LedgerSummary {
   totalInvoiced: number
@@ -56,13 +49,8 @@ export async function getCustomerLedger(contactId: string): Promise<CustomerLedg
   const now = new Date()
   const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
 
-  const [dbEntries, tenant, lateInvoices] = await Promise.all([
-    prisma.ledgerEntry.findMany({
-      where: { contactId, tenantId },
-      // Oldest first: the running balance is worked out below in date order (the stored one is as of saving,
-      // which is wrong for back-dated entries)
-      orderBy: [{ date: "asc" }, { createdAt: "asc" }]
-    }),
+  const [oldestFirst, tenant, lateInvoices] = await Promise.all([
+    customerStatementLines(tenantId, contactId),
     prisma.tenant.findUnique({
       where: { id: tenantId },
       select: { currencyCode: true }
@@ -75,40 +63,8 @@ export async function getCustomerLedger(contactId: string): Promise<CustomerLedg
   ])
 
   if (!tenant) throw new Error("Tenant not found")
-
-  // The statement shows document numbers, not database ids
-  const ids = [...new Set(dbEntries.map((e) => e.referenceId).filter((x): x is string => !!x))]
-  const [invoiceRefs, paymentRefs, creditRefs] = ids.length
-    ? await Promise.all([
-        prisma.invoice.findMany({ where: { tenantId, id: { in: ids } }, select: { id: true, invoiceNumber: true } }),
-        // Payment ids are cuids, credit note ids uuids
-        prisma.payment.findMany({ where: { tenantId, id: { in: ids } }, select: { id: true, reference: true, invoice: { select: { invoiceNumber: true } } } }),
-        prisma.creditNote.findMany({ where: { tenantId, id: { in: ids.filter(isUuid) } }, select: { id: true, creditNoteNumber: true } }),
-      ])
-    : [[], [], []]
-  const refs = new Map<string, string>([
-    ...invoiceRefs.map((i) => [i.id, i.invoiceNumber] as [string, string]),
-    ...paymentRefs.map((p) => [p.id, p.reference || (p.invoice ? `Payment for ${p.invoice.invoiceNumber}` : "Payment")] as [string, string]),
-    ...creditRefs.map((c) => [c.id, c.creditNoteNumber] as [string, string]),
-  ])
-
-  // Map to UI format, with the running balance in date order; then newest first
-  let running = 0
-  const entries: LedgerEntry[] = dbEntries.map((e) => {
-    const amount = Number(e.amount)
-    running = roundMoney(running + amount)
-    return {
-      id: e.id,
-      date: e.date.toISOString(),
-      type: e.type as LedgerEntryType,
-      reference: (e.referenceId && refs.get(e.referenceId)) || "—",
-      description: e.description || "",
-      debit: amount > 0 ? amount : 0,
-      credit: amount < 0 ? Math.abs(amount) : 0,
-      balance: running,
-      currency_code: e.currencyCode,
-    }
-  }).reverse()
+  // Newest first for the screen
+  const entries: LedgerEntry[] = [...oldestFirst].reverse()
 
   // Calculate summary
   const latestBalance = entries.length > 0 ? entries[0].balance : 0
@@ -211,4 +167,21 @@ export async function getCustomerTransactions(contactId: string): Promise<Custom
     const list = (ok: unknown) => (ok ? [] : null)
     return { invoices: list(sales), quotes: list(sales), orders: list(sales), payments: list(money), creditNotes: list(money), unusedCredits: money ? 0 : null }
   }
+}
+
+
+async function _createStatementLink(contactId: string, from = "", to = "") {
+  // Same access as the statement itself: Sales or Finance
+  const tenantId = await getTenantId(["sales", "finance"])
+  const contact = isUuid(contactId) ? await prisma.contact.findFirst({ where: { id: contactId, tenantId }, select: { id: true, displayName: true } }) : null
+  if (!contact) throw new Error("Customer not found")
+  const day = (v: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "")
+  const expiresAt = new Date(Date.now() + STATEMENT_LINK_DAYS * 86_400_000)
+  const token = createStatementToken(tenantId, contact.id, day(from), day(to), expiresAt)
+  await logTenantAudit(tenantId, "STATEMENT_LINK_CREATED", { target: { type: "contact", id: contact.id }, metadata: { customer: contact.displayName, from: day(from) || null, to: day(to) || null, expiresAt: expiresAt.toISOString() } })
+  return { path: `/api/statement/${token}`, expiresAt: expiresAt.toISOString() }
+}
+/** A link anyone can open for STATEMENT_LINK_DAYS to download this customer's statement (logged in the activity log) */
+export async function createStatementLink(...args: Parameters<typeof _createStatementLink>) {
+  return safeAction(() => _createStatementLink(...args))
 }
