@@ -5,7 +5,7 @@ import { runWorkflowEvent } from "@/lib/workflow-engine"
 import { generateInvoiceFromProfile } from "@/lib/recurring-runner"
 import { pruneSystemLogs, reportCaught } from "@/lib/error-reporting"
 import { expireLapsedPlans } from "@/lib/plan-expiry"
-import { sendTrialReminders } from "@/lib/trial-reminders"
+import { sendRenewalReminders, sendTrialReminders } from "@/lib/trial-reminders"
 import { applyDueSalaryRevisions } from "@/lib/salary"
 import { runDueRecurringPurchases } from "@/lib/recurring-purchases"
 
@@ -92,6 +92,8 @@ export async function GET(req: Request) {
     // Trials ending soon or just ended: bell + email to the admins, once each
     const trialReminders = await sendTrialReminders(now)
     failures += trialReminders.failed
+    const renewalReminders = await sendRenewalReminders(now)
+    failures += renewalReminders.failed
 
     // 3. Time-based workflow triggers
     let fired = 0
@@ -207,6 +209,7 @@ export async function GET(req: Request) {
         plansDowngraded: plans.downgraded,
         plansExpired: plans.expired,
         trialReminders: trialReminders.sent,
+        renewalReminders: renewalReminders.sent,
         logsPruned,
     })
 }

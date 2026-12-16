@@ -8,7 +8,7 @@ vi.mock("resend", () => ({
 }))
 
 import { prisma } from "@/lib/prisma"
-import { planPromptPath, sendTrialReminders } from "@/lib/trial-reminders"
+import { planPromptPath, sendRenewalReminders, sendTrialReminders } from "@/lib/trial-reminders"
 import { addUser, createTestTenant } from "./helpers"
 
 const DAY = 86_400_000
@@ -64,5 +64,45 @@ describe("trial reminders", () => {
 
         const paid = await createTestTenant({ plan: "PRO" })
         expect(await planPromptPath(paid.user.id)).toBeNull()
+    })
+})
+
+describe("renewal reminders", () => {
+    beforeEach(() => {
+        sent.length = 0
+        process.env.RESEND_API_KEY = "re_test"
+        process.env.RESEND_DOMAIN = "genesoftinfotech.com"
+    })
+
+    async function paidBusiness(renewsIn: number, extra: Record<string, unknown> = {}) {
+        const { tenant, user } = await createTestTenant({ plan: "FREE", trialDays: 15 })
+        const renewalDate = new Date(Date.now() + renewsIn).toISOString()
+        await prisma.tenant.update({
+            where: { id: tenant.id },
+            data: { plan: "PRO", isTrial: false, settings: { subscription: { billingCycle: "MONTHLY", renewalDate, ...extra } } },
+        })
+        await addUser(tenant.id, "MANAGER")
+        return { tenant, admin: user, renewalDate }
+    }
+
+    it("asks the admins to renew 7 days before, once per renewal date", async () => {
+        const due = await paidBusiness(5 * DAY)
+        const early = await paidBusiness(10 * DAY)
+        const comped = await paidBusiness(2 * DAY, { compedByPlatform: true })
+        const leaving = await paidBusiness(2 * DAY, { scheduledDowngrade: { targetPlan: "FREE", effectiveDate: new Date(Date.now() + 2 * DAY).toISOString() } })
+
+        await sendRenewalReminders()
+        await sendRenewalReminders()
+        const got = await notes(due.tenant.id)
+        expect(got.map((n) => [n.userId, n.link])).toEqual([[due.admin.id, "/settings?tab=billing"]])
+        expect(got[0].title).toMatch(/^Renew your Pro plan by /)
+        expect(sent.filter((m) => m.to.includes(due.admin.email))).toHaveLength(1)
+        for (const t of [early, comped, leaving]) expect(await notes(t.tenant.id)).toHaveLength(0)
+
+        // Renewed: a new renewal date gets its own reminder when it comes near
+        const next = new Date(Date.now() + 35 * DAY).toISOString()
+        await prisma.tenant.update({ where: { id: due.tenant.id }, data: { settings: { subscription: { billingCycle: "MONTHLY", renewalDate: next }, renewalReminders: { [due.renewalDate]: "x" } } } })
+        await sendRenewalReminders(new Date(Date.now() + 30 * DAY))
+        expect(await notes(due.tenant.id)).toHaveLength(2)
     })
 })

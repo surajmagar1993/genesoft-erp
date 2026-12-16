@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { daysLeft, planBanner, trialReminderDue } from "@/lib/plan-alerts"
+import { daysLeft, planBanner, renewalReminderDue, trialReminderDue } from "@/lib/plan-alerts"
 
 const DAY = 86_400_000
 const now = Date.UTC(2026, 11, 16, 10)
@@ -34,5 +34,19 @@ describe("plan alerts", () => {
         expect(trialReminderDue(new Date(now + 3600_000), now)).toBe("soon")
         expect(trialReminderDue(new Date(now - 3600_000), now)).toBe("ended")
         expect(trialReminderDue(new Date(now - 8 * DAY), now)).toBeNull()
+    })
+})
+
+describe("renewalReminderDue", () => {
+    const at = (days: number) => new Date(now + days * 86_400_000).toISOString()
+    it("is due from 7 days before the renewal date until it", () => {
+        expect(renewalReminderDue({ plan: "PRO", isTrial: false, trialEndsAt: null, renewalDate: at(7) }, now)).toBe(true)
+        expect(renewalReminderDue({ plan: "PRO", isTrial: false, trialEndsAt: null, renewalDate: at(8) }, now)).toBe(false)
+        expect(renewalReminderDue({ plan: "PRO", isTrial: false, trialEndsAt: null, renewalDate: at(-1) }, now)).toBe(false)
+    })
+    it("skips free, platform-given and already-changing plans", () => {
+        expect(renewalReminderDue({ plan: "FREE", isTrial: false, trialEndsAt: null, renewalDate: at(2) }, now)).toBe(false)
+        expect(renewalReminderDue({ plan: "PRO", isTrial: false, trialEndsAt: null, renewalDate: at(2), compedByPlatform: true }, now)).toBe(false)
+        expect(renewalReminderDue({ plan: "PRO", isTrial: false, trialEndsAt: null, renewalDate: at(2), scheduledDowngrade: { targetPlan: "BASIC" } }, now)).toBe(false)
     })
 })

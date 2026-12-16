@@ -60,3 +60,18 @@ export function trialReminderDue(trialEndsAt: Date | string, now: number): Trial
     if (end <= now) return now - end < 7 * DAY_MS ? "ended" : null
     return daysLeft(end, now) <= TRIAL_REMIND_DAYS ? "soon" : null
 }
+
+/** Reminder sent this many days before a paid plan's period ends */
+export const RENEWAL_REMIND_DAYS = 7
+
+/**
+ * Whether a paid plan's "renew by" reminder is due: from RENEWAL_REMIND_DAYS
+ * before its renewal date until that date. Plans given by the platform and
+ * businesses that scheduled a change themselves get none.
+ */
+export function renewalReminderDue(s: PlanState & { scheduledDowngrade?: unknown }, now: number): boolean {
+    if (s.plan === "FREE" || s.compedByPlatform || s.scheduledDowngrade || !s.renewalDate) return false
+    const renewal = new Date(s.renewalDate).getTime()
+    if (!Number.isFinite(renewal) || renewal <= now) return false
+    return daysLeft(renewal, now) <= RENEWAL_REMIND_DAYS
+}
