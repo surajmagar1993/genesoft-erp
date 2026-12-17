@@ -40,6 +40,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   // Invoice PDF fonts (Noto Sans + Noto Sans Arabic, read from disk by src/lib/pdf/fonts.ts) and the
   // "Powered by" Genesoft mark: any server function may email an invoice PDF, so every function carries them (~490 KB)
   outputFileTracingIncludes: { "/**": ["./src/lib/pdf/fonts/*.ttf", "./src/lib/pdf/assets/*.png"] },
