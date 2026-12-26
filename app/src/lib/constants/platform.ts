@@ -8,7 +8,6 @@
  * Emails: `email` (info@) for general queries and the website forms,
  * `welcomeEmail` (hello@) for welcome emails to clients, `careersEmail`
  * (careers@) for job applications.
- * PLATFORM_GSTIN is optional; when unset no tax ID is printed.
  */
 export const PLATFORM = {
     productName: "Genesoft ERP",
@@ -22,7 +21,8 @@ export const PLATFORM = {
     phone: process.env.PLATFORM_PHONE || "+91 8888885285",
     /** The main number is also on WhatsApp Business */
     whatsapp: "+91 8888885285",
-    gstin: process.env.PLATFORM_GSTIN || "",
+    /** Printed on plan receipts, which the browser draws: a server-only env variable wouldn't reach them */
+    gstin: "27AAICG9629C1ZF",
     website: "https://genesoftinfotech.com",
     address: {
         line1: "Shivtirtha Bungalow, Lane 15, Khese Park",

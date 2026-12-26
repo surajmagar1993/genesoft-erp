@@ -244,7 +244,7 @@ Done on 2026-10-14: general ledger (all documents post double-entry journals; tr
 **Needs a key or account from the owner:**
 - [ ] Live payments (deferred until go-live by the owner): Razorpay live keys, with international cards switched on in the Razorpay account (every region now pays through Razorpay).
 - [x] `SUPABASE_SERVICE_ROLE_KEY` is set on Vercel (Production + Preview, since 2026-10-15): uploads, super admin "create tenant" login and 2FA reset.
-- [ ] `PLATFORM_GSTIN` for Genesoft's own subscription receipts.
+- [x] Genesoft's GSTIN on its own subscription receipts (2026-12-27, `PLATFORM.gstin`).
 - [ ] Legal review of Privacy, Terms and Refund pages.
 
 **Product gaps:**

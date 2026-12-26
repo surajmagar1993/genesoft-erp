@@ -25,6 +25,7 @@ describe("user text can't become HTML", () => {
             taxAmount: 179.82, totalAmount: 1178.82, status: "PAID", paymentMethod: "<b>card</b>", transactionRef: `pay_"><script>x</script>`,
         }
         const html = formatSaaSInvoiceReceiptHtml(inv)
+        expect(html).toContain("GSTIN: 27AAICG9629C1ZF")
         expect(html).not.toContain(ATTACK)
         expect(html).not.toContain("<script>x")
         expect(html).not.toContain("<b>card</b>")
