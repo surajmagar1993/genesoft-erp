@@ -33,7 +33,7 @@
     "papaparse": "^5.7.2",
     "pg": "^8.23.1",
     "postcode-validator": "^3.15.1",
-    "prisma": "^7.10.1",
+    "prisma": "^8.0.1",
     "qrcode": "^1.5.4",
     "radix-ui": "^1.9.1",
     "razorpay": "^2.9.8",
