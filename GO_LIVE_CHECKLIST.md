@@ -30,7 +30,8 @@ domain: links come from `NEXT_PUBLIC_SITE_URL` (`src/lib/app-url.ts`).
 - [ ] Switch Razorpay from test to live keys (Razorpay is the only gateway; turn on international cards in the Razorpay account).
 - [x] Genesoft's GSTIN on subscription receipts (2026-12-27, `PLATFORM.gstin`).
 - [x] Domain renewal for genesoftinfotech.com: renewed by the owner 2026-11-16, registry expiry now 2027-12-05 (GoDaddy). Turn auto-renew on, or renew again before then.
-- [ ] Supabase backups / a separate production database (free plan: no backups, PITR off).
+- [x] Nightly encrypted backup of the database and uploaded files on the owner's computer (2026-12-27; user timer `genesoft-backup`, 02:30, kept 30 days; restore tested: 162 of 162 tables match). `ENCRYPTION_KEY` isn't in it: keep it in a password manager, or stored credentials can't be read after a restore.
+- [ ] A second backup copy away from that computer, and later Supabase Pro (daily backups) / a separate production database.
 - [ ] Legal review of the website legal pages (IT Rental Terms now have the owner's rules, 2026-11-14; WhatsApp/own-email-server lines removed from Terms, Privacy and DPA).
 - [ ] Publish IT Rental Terms in Super Admin → Website → Pages (draft-only until then: hidden from the footer and sitemap).
 - [ ] Welcome email: one live test from hello@genesoftinfotech.com.
