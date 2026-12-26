@@ -3676,7 +3676,7 @@ model SiteContentVersion {
 
 model SiteItem {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  /// portfolio | client | testimonial | stat | team | job | rental_item
+  /// portfolio | client | testimonial | stat | team | job | rental_item | game (checked by site_items_kind_check)
   kind      String
   slug      String?
   data      Json     @default("{}")

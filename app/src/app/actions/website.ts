@@ -24,6 +24,7 @@ import {
     type SiteSettingsData,
 } from "@/lib/site-cms"
 import { OWNER_TODO } from "@/lib/legal-markdown"
+import { gameProblem } from "@/lib/games"
 
 /**
  * Super Admin → Website. Every action checks for a super admin and is written
@@ -271,8 +272,14 @@ async function _saveItem(input: { id?: string; kind: ItemKind; values: Record<st
     if (input.status === "published" && def.confirmLabel && !input.confirmed) {
         throw new Error(`Tick "${def.confirmLabel}" before publishing.`)
     }
-    let slug: string | null = null
-    if (def.hasSlug) {
+    if (input.kind === "game") {
+        const problem = gameProblem(data, input.status === "published")
+        if (problem) throw new Error(problem)
+    }
+    // The stores hold links to a game's pages: its address doesn't move while it's published
+    const kept = input.kind === "game" && input.id ? await prisma.siteItem.findFirst({ where: { id: input.id, kind: "game", status: "published" }, select: { slug: true } }) : null
+    let slug: string | null = kept?.slug ?? null
+    if (def.hasSlug && !slug) {
         const base = slugify(String(data[def.titleField] ?? "")) || "item"
         slug = base
         for (let n = 2; ; n++) {

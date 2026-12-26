@@ -81,7 +81,7 @@ function CodeTable({ name }: { name: LegalTable }) {
     return <Table head={["Provider", "What for", "Where"]} rows={SUBPROCESSORS.map((s) => [<span key="n" className="font-medium text-s-ink">{s.name}</span>, s.purpose, s.location])} />
 }
 
-function BlockView({ b }: { b: Block }) {
+export function BlockView({ b }: { b: Block }) {
     if (b.t === "p")
         return (
             <p>

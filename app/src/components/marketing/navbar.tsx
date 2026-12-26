@@ -22,6 +22,7 @@ const ERP_LINKS: MenuLink[] = [
 ]
 
 const LINKS: MenuLink[] = [
+    { href: "/games", label: "Games" },
     { href: "/portfolio", label: "Portfolio" },
     { href: "/about", label: "About" },
     { href: "/careers", label: "Careers" },
@@ -65,7 +66,7 @@ function NavMenu({ label, active, children }: { label: string; active: boolean; 
                 aria-expanded={open}
                 onClick={() => setOpen((o) => !o)}
                 className={cn(
-                    "flex items-center gap-1 rounded-md px-3 py-2 text-[15px] font-semibold transition-colors hover:text-s-ink",
+                    "flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-2 xl:px-3 text-[15px] font-semibold transition-colors hover:text-s-ink",
                     active ? "text-s-orange-text" : "text-s-text"
                 )}
             >
@@ -110,7 +111,7 @@ export function PublicNavbar() {
                     <BrandLogo priority className="h-9 md:h-11 xl:h-12" />
                 </Link>
 
-                <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
+                <nav className="hidden items-center lg:flex xl:gap-1" aria-label="Main">
                     <NavMenu label="Services" active={pathname.startsWith("/services")}>
                         {SERVICES.map((s) => (
                             <MenuItem key={s.slug} href={`/services/${s.slug}`} label={s.name} text={s.short.split(",")[0]} icon={<ServiceIcon name={s.icon} className="h-5 w-5" />} />
@@ -129,7 +130,7 @@ export function PublicNavbar() {
                             key={l.href}
                             href={l.href}
                             className={cn(
-                                "rounded-md px-3 py-2 text-[15px] font-semibold transition-colors hover:text-s-ink",
+                                "whitespace-nowrap rounded-md px-2 py-2 xl:px-3 text-[15px] font-semibold transition-colors hover:text-s-ink",
                                 isActive(pathname, l.href) ? "text-s-orange-text" : "text-s-text"
                             )}
                         >
@@ -139,12 +140,12 @@ export function PublicNavbar() {
                 </nav>
 
                 <div className="flex items-center gap-2">
-                    <Link href="/login" className="hidden px-2.5 text-[15px] font-semibold text-s-ink hover:text-s-orange-text lg:inline">
+                    <Link href="/login" className="hidden whitespace-nowrap px-2 text-[15px] xl:px-2.5 font-semibold text-s-ink hover:text-s-orange-text lg:inline">
                         Sign in
                     </Link>
                     <Link
                         href="/contact"
-                        className="hidden h-11 items-center rounded-[10px] bg-s-orange px-[18px] text-[15px] font-semibold text-s-on-orange transition-colors hover:brightness-95 sm:flex"
+                        className="hidden h-11 items-center whitespace-nowrap rounded-[10px] bg-s-orange px-[18px] text-[15px] font-semibold text-s-on-orange transition-colors hover:brightness-95 sm:flex"
                     >
                         Get a quote
                     </Link>

@@ -138,7 +138,7 @@ function LegalCheck({ text }: { text: string }) {
             )}
             {todos > 0 && (
                 <p className="text-warning">
-                    {todos} {todos === 1 ? "note" : "notes"} still to fill in ({OWNER_TODO} …]). Save as a draft until they&apos;re done; publishing is blocked.
+                    {todos} {todos === 1 ? "note" : "notes"} still to fill in ({OWNER_TODO} …]). This text can&apos;t go on the website until they&apos;re done.
                 </p>
             )}
         </div>

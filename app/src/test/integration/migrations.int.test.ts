@@ -6,6 +6,7 @@ import net from "node:net"
 import path from "node:path"
 import { PGlite } from "@electric-sql/pglite"
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket"
+import { ITEM_KINDS } from "@/lib/site-cms-shared"
 
 const appRoot = path.resolve(__dirname, "../../..")
 const freePort = () =>
@@ -32,6 +33,10 @@ describe("database migrations", () => {
         const names = fs.readdirSync(dir).filter((d) => /^\d+_/.test(d)).sort((a, b) => parseInt(a) - parseInt(b))
         expect(names[0]).toBe("0_baseline")
         for (const name of names) await db.exec(fs.readFileSync(path.join(dir, name, "migration.sql"), "utf8"))
+
+        // The database limits the website's list kinds: a new kind in the code needs a migration too
+        for (const { kind } of ITEM_KINDS) await db.query("insert into site_items (kind) values ($1)", [kind])
+        await expect(db.query("insert into site_items (kind) values ('nonsense')")).rejects.toThrow(/site_items_kind_check/)
 
         const port = await freePort()
         const server = new PGLiteSocketServer({ db, port, host: "127.0.0.1" })

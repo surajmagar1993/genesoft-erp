@@ -110,6 +110,23 @@ export function softwareLd(base: string, description: string): Ld {
     }
 }
 
+/** One of our games, as published. No rating or price: only what the page itself says. */
+export function gameLd(base: string, g: { slug: string; title: string; tagline: string; platforms: string; genre: string; image: string; storeUrls: string[] }): Ld {
+    return {
+        "@context": "https://schema.org",
+        "@type": ["VideoGame", "MobileApplication"],
+        name: g.title,
+        description: g.tagline,
+        url: `${base}/games/${g.slug}`,
+        applicationCategory: "GameApplication",
+        operatingSystem: g.platforms.replace(" and ", ", "),
+        ...(g.genre ? { genre: g.genre } : {}),
+        ...(g.image ? { image: g.image } : {}),
+        ...(g.storeUrls.length ? { installUrl: g.storeUrls[0], sameAs: g.storeUrls } : {}),
+        publisher: { "@id": orgId(base), "@type": "Organization", name: PLATFORM.brandName, url: base },
+    }
+}
+
 const EMPLOYMENT: Record<string, string> = { "Full-time": "FULL_TIME", "Part-time": "PART_TIME", Internship: "INTERN", Contract: "CONTRACTOR" }
 
 /** A published job post. Remote jobs are marked as such; others are placed at the location given. */

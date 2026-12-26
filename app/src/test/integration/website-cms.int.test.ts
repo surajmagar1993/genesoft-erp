@@ -16,7 +16,9 @@ import {
     updateLead,
     getSiteSettingsAdmin,
 } from "@/app/actions/website"
-import { getPageContent, getPublishedItems, getSiteSettings } from "@/lib/site-cms"
+import { getPageContent, getPublishedItems, getSiteSettings, itemKindDef } from "@/lib/site-cms"
+import { GAME_PRIVACY_STARTER, gamePrivacyReady } from "@/lib/games"
+import { parseLegal } from "@/lib/legal-markdown"
 import { sendContactMessage } from "@/app/actions/public/contact"
 import { actAs, createTestTenant } from "./helpers"
 
@@ -108,6 +110,32 @@ describe("Super Admin → Website", () => {
         const b = await saveItem({ kind: "job", values: job, status: "published", confirmed: false })
         expect(a.success && b.success && a.data.slug !== b.data.slug).toBe(true)
         expect((await listItemsAdmin("job")).length).toBeGreaterThanOrEqual(2)
+    })
+
+    it("games: 'Out now' needs a store link and a finished privacy policy, and a published game keeps its address", async () => {
+        await superAdmin()
+        const blank = Object.fromEntries(itemKindDef("game")!.fields.map((f) => [f.name, f.starter ?? ""]))
+        const game = { ...blank, title: "Test Runner", status: "In development", platforms: "Android and iOS", tagline: "A test game." }
+        const save = (values: Record<string, string>, id?: string) => saveItem({ id, kind: "game", values, status: "published", confirmed: true })
+
+        const first = await save(game)
+        if (!first.success) throw new Error(first.error)
+        const { id, slug } = first.data
+        expect(slug).toBe("test-runner")
+        // The starting policy still has notes for the owner, so its page stays hidden
+        expect(gamePrivacyReady((await getPublishedItems("game"))[0].data)).toBe(false)
+
+        const out = { ...game, status: "Out now" }
+        expect(await save(out, id)).toMatchObject({ success: false, error: expect.stringMatching(/App Store link/) })
+        expect(await save({ ...out, playUrl: "https://play.google.com.evil.example/x" }, id)).toMatchObject({ success: false, error: expect.stringMatching(/play\.google\.com/) })
+        const linked = { ...out, playUrl: "https://play.google.com/store/apps/details?id=test" }
+        expect(await save(linked, id)).toMatchObject({ success: false, error: expect.stringMatching(/privacy policy/) })
+
+        const done = await save({ ...linked, title: "Test Runner 2", privacy: "## Privacy\nNothing is collected.", privacyDate: "1 January 2027" }, id)
+        expect(done).toMatchObject({ success: true, data: { slug: "test-runner" } })
+        expect(gamePrivacyReady((await getPublishedItems("game"))[0].data)).toBe(true)
+
+        expect(parseLegal(GAME_PRIVACY_STARTER).map((s) => s.id)).toContain("delete-data") // the game page links here
     })
 
     it("website forms land in the leads inbox, where status and notes can be updated", async () => {

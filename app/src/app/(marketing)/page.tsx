@@ -5,6 +5,7 @@ import { ServiceIcon } from "@/components/marketing/service-icon"
 import { Eyebrow, H1, H2, Lead, ProcessSteps, SiteButton } from "@/components/marketing/ui"
 import { whatsappHref } from "@/lib/constants/platform"
 import { getPageContent, getPublishedItems, getServiceShorts, getSiteSettings, list, text } from "@/lib/site-cms"
+import { GameFeature } from "@/components/marketing/game-feature"
 import { PortfolioCard } from "@/components/marketing/portfolio-card"
 import { PROCESS, SERVICES, WHY_US } from "@/lib/site-content"
 import { pageMeta } from "@/lib/seo"
@@ -18,13 +19,14 @@ export async function generateMetadata() {
 }
 
 export default async function HomePage() {
-    const [site, home, clients, stats, testimonials, work] = await Promise.all([
+    const [site, home, clients, stats, testimonials, work, games] = await Promise.all([
         getSiteSettings(),
         getPageContent("page:home"),
         getPublishedItems("client"),
         getPublishedItems("stat"),
         getPublishedItems("testimonial"),
         getPublishedItems("portfolio"),
+        getPublishedItems("game"),
     ])
     const shorts = await getServiceShorts(SERVICES.map((s) => s.slug))
     const quote = testimonials[0]
@@ -128,6 +130,13 @@ export default async function HomePage() {
                     </div>
                 </div>
             </section>
+
+            {/* Our game: only once one is published in Super Admin → Website → Games */}
+            {games[0] && (
+                <section className="pb-14 md:pb-24">
+                    <div className={SITE_CONTAINER}><GameFeature item={games[0]} /></div>
+                </section>
+            )}
 
             {/* Why us */}
             <section className="pb-14 md:pb-24">

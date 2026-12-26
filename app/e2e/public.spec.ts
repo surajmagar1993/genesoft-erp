@@ -3,7 +3,7 @@ import { collectErrors, ERROR_SCREEN } from "./helpers"
 
 /** The public website and sign-in pages: load, no errors, no sideways scrolling on a phone. */
 const PAGES = [
-    "/", "/services", "/services/software-development", "/services/it-rentals", "/portfolio", "/about", "/careers", "/contact",
+    "/", "/services", "/services/software-development", "/services/it-rentals", "/games", "/portfolio", "/about", "/careers", "/contact",
     "/erp", "/erp/pricing", "/privacy", "/terms", "/refund-policy", "/delivery-policy", "/cookie-policy", "/dpa",
     "/login", "/register", "/forgot-password",
 ]

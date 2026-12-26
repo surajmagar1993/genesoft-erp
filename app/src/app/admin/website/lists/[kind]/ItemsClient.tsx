@@ -18,6 +18,9 @@ import { FieldInput } from "../../_components/field-input"
 type Item = Awaited<ReturnType<typeof listItemsAdmin>>[number]
 type Editing = { id?: string; values: Record<string, string>; status: "draft" | "published"; confirmed: boolean }
 
+/** Where each kind with its own page lives on the website */
+const PATHS: Partial<Record<ItemKind, string>> = { job: "careers", portfolio: "portfolio", game: "games" }
+
 export function ItemsClient({ kind, items }: { kind: ItemKind; items: Item[] }) {
     const def = itemKindDef(kind)!
     const router = useRouter()
@@ -33,7 +36,7 @@ export function ItemsClient({ kind, items }: { kind: ItemKind; items: Item[] }) 
             }
         })
 
-    const blank = (): Editing => ({ values: Object.fromEntries(def.fields.map((f) => [f.name, ""])), status: "draft", confirmed: false })
+    const blank = (): Editing => ({ values: Object.fromEntries(def.fields.map((f) => [f.name, f.starter ?? ""])), status: "draft", confirmed: false })
 
     const save = () =>
         run(async () => {
@@ -79,7 +82,7 @@ export function ItemsClient({ kind, items }: { kind: ItemKind; items: Item[] }) 
                             <div className="flex min-w-0 flex-col">
                                 <span className="truncate font-medium">{item.title}</span>
                                 <span className="text-xs text-muted-foreground">
-                                    {item.slug ? `/${kind === "job" ? "careers" : "portfolio"}/${item.slug} · ` : ""}Updated {new Date(item.updatedAt).toLocaleDateString()}
+                                    {item.slug ? `/${PATHS[kind] ?? "portfolio"}/${item.slug} · ` : ""}Updated {new Date(item.updatedAt).toLocaleDateString()}
                                 </span>
                             </div>
                             <div className="flex flex-wrap items-center gap-2">

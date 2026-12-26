@@ -7,6 +7,7 @@ import { PLATFORM } from "@/lib/constants/platform"
 import { SERVICES, RENTAL_CATEGORIES } from "@/lib/site-content"
 import { LEGAL_DEFS } from "@/lib/legal-content"
 import { parseInline, parseLegal } from "@/lib/legal-markdown"
+import { GAME_PLATFORMS, GAME_PRIVACY_STARTER, GAME_SCREENSHOTS, GAME_STATUSES } from "@/lib/games"
 
 // ---------------------------------------------------------------- fields
 
@@ -38,6 +39,8 @@ export interface FieldDef {
     required?: boolean
     options?: string[]
     max?: number
+    /** Text a new list item starts with */
+    starter?: string
 }
 
 export type Pair = { title: string; text: string }
@@ -158,6 +161,19 @@ export const PAGE_DEFS: PageDef[] = [
             ],
         },
     },
+    {
+        key: "page:games",
+        label: "Games",
+        path: "/games",
+        fields: [
+            { name: "heading", label: "Heading", type: "text", required: true, max: 120 },
+            { name: "lead", label: "Intro", type: "textarea", required: true, max: 400 },
+        ],
+        defaults: {
+            heading: "Our games",
+            lead: "We're making our own mobile game, planned for Google Play and the App Store. This is where you'll find it, along with player support and its privacy policy.",
+        },
+    },
     ...SERVICES.map((s) => ({
         key: `service:${s.slug}`,
         label: `Service: ${s.name}`,
@@ -195,7 +211,7 @@ export function pageDef(key: string): PageDef | undefined {
 
 // ---------------------------------------------------------------- lists
 
-export type ItemKind = "portfolio" | "client" | "testimonial" | "stat" | "team" | "job" | "rental_item"
+export type ItemKind = "portfolio" | "client" | "testimonial" | "stat" | "team" | "job" | "rental_item" | "game"
 
 export interface ItemKindDef {
     kind: ItemKind
@@ -323,6 +339,35 @@ export const ITEM_KINDS: ItemKindDef[] = [
         fields: [
             { name: "name", label: "Category name", type: "text", required: true, max: 60 },
             { name: "text", label: "Short description", type: "text", required: true, max: 160 },
+        ],
+    },
+    {
+        kind: "game",
+        label: "Games",
+        singular: "game",
+        titleField: "title",
+        hasSlug: true,
+        confirmLabel: "The details are correct and we own or may use the images",
+        shownOn: "Games page, the game's own page and Home",
+        fields: [
+            { name: "title", label: "Game name", type: "text", required: true, max: 80, help: "Its web address is made from the name and stays the same while the game is published, because the stores link to it." },
+            { name: "status", label: "Stage", type: "select", options: [...GAME_STATUSES], required: true },
+            { name: "platforms", label: "Made for", type: "select", options: [...GAME_PLATFORMS], required: true },
+            { name: "tagline", label: "One line about the game", type: "text", required: true, max: 160 },
+            { name: "about", label: "About the game", type: "textarea", max: 3000 },
+            { name: "features", label: "What's in it", type: "lines", help: "One per line" },
+            { name: "genre", label: "Type of game", type: "text", max: 60 },
+            { name: "ageRating", label: "Age rating", type: "text", max: 60, help: "As given by the stores" },
+            { name: "price", label: "Price", type: "text", max: 80, help: "Mention ads and in-app purchases if it has them" },
+            { name: "icon", label: "App icon (square)", type: "image" },
+            { name: "cover", label: "Main picture (wide)", type: "image" },
+            ...GAME_SCREENSHOTS.map((name, i): FieldDef => ({ name, label: `Screenshot ${i + 1}`, type: "image" })),
+            { name: "trailer", label: "Trailer link", type: "url" },
+            { name: "playUrl", label: "Google Play link", type: "url", help: "Out now needs at least one store link" },
+            { name: "appStoreUrl", label: "App Store link", type: "url" },
+            { name: "supportEmail", label: "Player support email", type: "email", help: "Empty = the website's general email" },
+            { name: "privacyDate", label: "Privacy policy: last updated", type: "text", max: 40, help: "The date this text was last changed" },
+            { name: "privacy", label: "Privacy policy", type: "legal", max: 60000, starter: GAME_PRIVACY_STARTER, help: `Its page appears once every [OWNER: …] note is replaced and the date is filled in. ${LEGAL_HELP}` },
         ],
     },
 ]
