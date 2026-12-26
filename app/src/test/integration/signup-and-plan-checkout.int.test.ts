@@ -1,6 +1,6 @@
 import { unwrap } from "@/lib/action-result"
 import crypto from "node:crypto"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { prisma } from "@/lib/prisma"
 import { register } from "@/app/(auth)/actions"
 import { createPlanCheckout, verifyRazorpayPayment } from "@/app/actions/saas/razorpay"
@@ -87,6 +87,17 @@ describe("sign-up", () => {
 })
 
 describe("plan checkout (Razorpay, test mode)", () => {
+    it("sells no plan on the real site while Razorpay still has test keys", async () => {
+        const { user } = await createTestTenant({ plan: "FREE" })
+        actAs(user)
+        vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://genesoftinfotech.com")
+        try {
+            await expect(createPlanCheckout("PRO", "MONTHLY").then(unwrap)).rejects.toThrow(/aren't open yet/)
+        } finally {
+            vi.unstubAllEnvs()
+        }
+    })
+
     it("charges the live price, applies the plan only after a verified payment, once", async () => {
         const { tenant, user } = await createTestTenant({ plan: "FREE" })
         await prisma.pricingPlan.create({

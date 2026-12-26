@@ -1,6 +1,7 @@
 "use server"
 
 import { safeAction } from "../../../lib/safe-action"
+import { indexingAllowed } from "../../../lib/indexing"
 import { razorpay } from "../../../lib/razorpay"
 import { getTenantAdminId, getTenantId } from "../../../lib/get-tenant-id"
 import type { BillingCycle, PlanTier } from "../../../lib/saas-subscription-engine"
@@ -31,6 +32,10 @@ async function _createPlanCheckout(plan: PlanTier, cycle: BillingCycle = "MONTHL
 
   const keyId = process.env.RAZORPAY_KEY_ID
   if (!keyId || !process.env.RAZORPAY_KEY_SECRET) throw new Error("Razorpay is not configured")
+  // Test keys take test cards, which would give paid plans away on the real site
+  if (keyId.startsWith("rzp_test_") && indexingAllowed()) {
+    throw new Error("Online plan payments aren't open yet. Please contact us to upgrade your plan.")
+  }
 
   try {
     const order = await razorpay.orders.create({
