@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { deleteItem, listItemsAdmin, moveItem, saveItem } from "@/app/actions/website"
 import { unwrap } from "@/lib/action-result"
 import { itemKindDef, type ItemKind } from "@/lib/site-cms-shared"
+import { LocalDateTime } from "@/components/local-date-time"
 import { FieldInput } from "../../_components/field-input"
 
 type Item = Awaited<ReturnType<typeof listItemsAdmin>>[number]
@@ -82,7 +83,7 @@ export function ItemsClient({ kind, items }: { kind: ItemKind; items: Item[] }) 
                             <div className="flex min-w-0 flex-col">
                                 <span className="truncate font-medium">{item.title}</span>
                                 <span className="text-xs text-muted-foreground">
-                                    {item.slug ? `/${PATHS[kind] ?? "portfolio"}/${item.slug} · ` : ""}Updated {new Date(item.updatedAt).toLocaleDateString()}
+                                    {item.slug ? `/${PATHS[kind] ?? "portfolio"}/${item.slug} · ` : ""}Updated <LocalDateTime value={item.updatedAt} dateOnly />
                                 </span>
                             </div>
                             <div className="flex flex-wrap items-center gap-2">

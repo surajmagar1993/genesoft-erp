@@ -12,7 +12,7 @@ export function GameFeature({ item }: { item: PublicItem }) {
     const d = item.data
     const picture = text(d.cover) || text(d.icon)
     return (
-        <article className="grid overflow-hidden rounded-[28px] border border-s-border bg-s-card md:grid-cols-2">
+        <article className="grid w-full overflow-hidden rounded-[28px] border border-s-border bg-s-card md:grid-cols-2">
             <div className="flex min-w-0 flex-col items-start justify-center gap-4 p-6 md:p-10">
                 <h2 className="text-balance font-display text-3xl font-semibold leading-tight text-s-ink xl:text-4xl">{text(d.title)}</h2>
                 <p className="text-lg leading-relaxed">{text(d.tagline)}</p>

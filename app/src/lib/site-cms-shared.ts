@@ -171,7 +171,7 @@ export const PAGE_DEFS: PageDef[] = [
         ],
         defaults: {
             heading: "Our games",
-            lead: "We're making our own mobile game, planned for Google Play and the App Store. This is where you'll find it, along with player support and its privacy policy.",
+            lead: "We make our own mobile games. This is where you'll find each one, along with player support and its privacy policy.",
         },
     },
     ...SERVICES.map((s) => ({

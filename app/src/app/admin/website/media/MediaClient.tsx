@@ -72,9 +72,9 @@ export function MediaClient({ media }: { media: Media[] }) {
                             <div className="space-y-2 p-3">
                                 <Input
                                     aria-label="Alt text"
-                                    value={alts[m.id] ?? ""}
+                                    value={alts[m.id] ?? m.alt}
                                     onChange={(e) => setAlts((a) => ({ ...a, [m.id]: e.target.value }))}
-                                    onBlur={() => alts[m.id] !== m.alt && run(async () => { unwrap(await updateMediaAlt(m.id, alts[m.id])); toast.success("Alt text saved") })}
+                                    onBlur={() => (alts[m.id] ?? m.alt) !== m.alt && run(async () => { unwrap(await updateMediaAlt(m.id, alts[m.id])); toast.success("Alt text saved") })}
                                     className="h-8"
                                 />
                                 <div className="flex items-center justify-between text-xs text-muted-foreground">

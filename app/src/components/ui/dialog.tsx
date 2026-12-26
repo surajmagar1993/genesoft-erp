@@ -191,11 +191,14 @@ function ModalSurface({
         aria-describedby={hasDesc ? descId : undefined}
         className={className}
         onCancel={(e) => {
+          // React also hands us this event from a dialog (or file input) opened inside this one
+          if (e.target !== e.currentTarget) return
           // Animate Esc / back-gesture closes too, and let an open Select or menu take the Esc first
           e.preventDefault()
           if (!el?.querySelector(OPEN_LAYER)) setOpen(false)
         }}
-        onClose={() => {
+        onClose={(e) => {
+          if (e.target !== e.currentTarget) return // a dialog inside this one closed
           // Closed by the browser anyway (e.g. a repeated Esc it won't let us cancel)
           setClosing(false)
           if (open) setOpen(false)

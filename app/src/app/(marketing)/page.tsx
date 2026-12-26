@@ -131,10 +131,13 @@ export default async function HomePage() {
                 </div>
             </section>
 
-            {/* Our game: only once one is published in Super Admin → Website → Games */}
+            {/* The first game in Super Admin → Website → Games, once one is published */}
             {games[0] && (
                 <section className="pb-14 md:pb-24">
-                    <div className={SITE_CONTAINER}><GameFeature item={games[0]} /></div>
+                    <div className={`${SITE_CONTAINER} flex flex-col items-start gap-6`}>
+                        <GameFeature item={games[0]} />
+                        {games.length > 1 && <SiteButton href="/games" variant="secondary">See all our games</SiteButton>}
+                    </div>
                 </section>
             )}
 

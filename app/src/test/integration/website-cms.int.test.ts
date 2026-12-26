@@ -19,6 +19,10 @@ import {
 import { getPageContent, getPublishedItems, getSiteSettings, itemKindDef } from "@/lib/site-cms"
 import { GAME_PRIVACY_STARTER, gamePrivacyReady } from "@/lib/games"
 import { parseLegal } from "@/lib/legal-markdown"
+import { renderToStaticMarkup } from "react-dom/server"
+import HomePage from "@/app/(marketing)/page"
+import GamesPage from "@/app/(marketing)/games/page"
+import GamePage from "@/app/(marketing)/games/[slug]/page"
 import { sendContactMessage } from "@/app/actions/public/contact"
 import { actAs, createTestTenant } from "./helpers"
 
@@ -136,6 +140,19 @@ describe("Super Admin → Website", () => {
         expect(gamePrivacyReady((await getPublishedItems("game"))[0].data)).toBe(true)
 
         expect(parseLegal(GAME_PRIVACY_STARTER).map((s) => s.id)).toContain("delete-data") // the game page links here
+
+        // A second game: both are listed, each keeps its own page and policy, Home links to the rest
+        const home = async () => renderToStaticMarkup(await HomePage())
+        expect(await home()).not.toContain("See all our games")
+        expect(await save({ ...game, title: "Other Game" })).toMatchObject({ success: true, data: { slug: "other-game" } })
+        const listed = renderToStaticMarkup(await GamesPage())
+        expect(listed).toContain('href="/games/test-runner"')
+        expect(listed).toContain('href="/games/other-game"')
+        expect(await home()).toContain("See all our games")
+        const other = renderToStaticMarkup(await GamePage({ params: Promise.resolve({ slug: "other-game" }) }))
+        expect(other).toContain("Other Game")
+        expect(other).not.toContain("Test Runner")
+        expect(other).not.toContain("/privacy") // its own policy isn't finished
     })
 
     it("website forms land in the leads inbox, where status and notes can be updated", async () => {
