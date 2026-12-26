@@ -1,7 +1,7 @@
 # 🚀 Remaining Tasks Tracker
 *(Auto-updated — pending modules only)*
 
-> **Last Updated:** 2026-12-07 | Testing on genesoftdev.vercel.app, not live yet. **Start with "Open items" at the bottom.**
+> **Last Updated:** 2026-12-07 | Website live on genesoftinfotech.com since 2026-12-27. **Start with "Open items" at the bottom.**
 >
 > The ✅ entries below were written in September 2026 when each module was first built. Several overstate what shipped: the government-filing modules (GST returns, e-way bills, TDS, UAE VAT 201, KSA ZATCA phase 2, UK MTD, Australia BAS) only prepare figures and files, aren't connected to any government system, and are hidden behind `NEXT_PUBLIC_ENABLE_COMPLIANCE_MODULES`; "official/NIC-compliant/statutory" means "follows the published format", not certified. Stripe/PayPal invoice checkout and portal online payment aren't live. See "Known Gaps" and "Open items".
 
@@ -237,7 +237,7 @@ Done on 2026-11-13 (owner's request; local commits, see git log): **Razorpay is 
 Done on 2026-10-14: general ledger (all documents post double-entry journals; trial balance, balance sheet, account ledger, opening balances, rebuild); P&L fixed (expenses, payroll, credit notes were missing); built-in error monitoring (System Logs + email alerts, no Sentry); marketing emails with unsubscribe links; workspace data export + close workspace + super admin permanent delete; customer ledger no longer assumes INR (UAE/UK/… balances were converted from INR by mistake); payments moved to Prisma with tenant checks; integration test suite.
 
 **Deferred until go-live (decided by the owner):**
-- [ ] Rotate the credentials in old git history (repo is public): Supabase DB password, Resend key, Razorpay secrets, super admin password. See `GO_LIVE_CHECKLIST.md`.
+- [ ] Rotate the credentials in old git history (repo is public): Razorpay secrets and super admin password still to do (Supabase DB password and Resend key replaced 2026-12-27). See `GO_LIVE_CHECKLIST.md`.
 - [ ] Database backups: Supabase free plan has none and pauses idle projects (upgrade to Pro, or a nightly dump).
 - [x] Renew genesoftinfotech.com: renewed 2026-11-16, expires 2027-12-05 (checked in the registry).
 

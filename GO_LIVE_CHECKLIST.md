@@ -1,17 +1,17 @@
 # Go-live & migration checklist
 
 Owner: **Genesoft Infotech** · Domain: **genesoftinfotech.com**
-Testing today runs on Vercel (`genesoftdev.vercel.app`) + Supabase + Resend. When moving to the final
+Live since 2026-12-27 on Vercel (project `genesoftdev`) + Supabase + Resend. When moving to the final
 domain or a single hosting platform, update every place below. Nothing in the code hardcodes the testing
 domain: links come from `NEXT_PUBLIC_SITE_URL` (`src/lib/app-url.ts`).
 
 ## 1. Domain switch to genesoftinfotech.com
-- [ ] DNS: point the app host (e.g. `app.genesoftinfotech.com`) at the hosting platform.
-- [ ] `NEXT_PUBLIC_SITE_URL` = the new https URL (all environments).
-- [ ] Supabase → Auth: set `site_url` to https://genesoftinfotech.com in `app/supabase/config.toml` (the redirect list already includes the domain) and `supabase config push` from `app/`. Email logos follow `{{ .SiteURL }}`, so they move with it.
+- [x] DNS (2026-12-27): genesoftinfotech.com uses Vercel's nameservers (ns1/ns2.vercel-dns.com), www redirects to it. Mail, webmail and cPanel still point to the GoDaddy hosting (118.139.183.180), so keep that hosting. Its shared mail certificate expires 2027-01-30: check that it renewed. To go back: ns67/ns68.domaincontrol.com.
+- [x] `NEXT_PUBLIC_SITE_URL` = https://genesoftinfotech.com on Production (2026-12-27); Preview and Development keep the test address so they aren't indexed.
+- [x] (2026-12-27) Supabase → Auth: set `site_url` to https://genesoftinfotech.com in `app/supabase/config.toml` (the redirect list already includes the domain) and `supabase config push` from `app/`. Email logos follow `{{ .SiteURL }}`, so they move with it.
 - [ ] Razorpay webhook URL → `<site>/api/webhooks/razorpay` (event `order.paid`).
 - [ ] WhatsApp (Meta) webhook URL → `<site>/api/webhooks/whatsapp` (only if WhatsApp is switched back on).
-- [ ] Cloudflare Turnstile: widget created, site key set on Vercel (2026-11-13). Still to do: `TURNSTILE_SECRET_KEY` on Vercel (Sensitive, Production + Preview); the widget's hostnames must include the final domain(s) (and `TURNSTILE_HOSTNAMES` if the domain differs from the defaults).
+- [x] Cloudflare Turnstile (2026-12-27): on, Production only (`TURNSTILE_SECRET_KEY`); the widget allows genesoftinfotech.com, genesoftdev.vercel.app and localhost.
 - [ ] Indexing: only genesoftinfotech.com is indexed (`src/lib/indexing.ts`); check robots/sitemap on the final domain.
 - [ ] Resend: sender domain is already `genesoftinfotech.com` (`RESEND_DOMAIN`). Keep it verified.
 

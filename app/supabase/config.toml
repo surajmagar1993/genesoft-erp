@@ -4,14 +4,19 @@
 project_id = "uyksfgdeypxganpbmuhk"
 
 [auth]
-# Switch to https://genesoftinfotech.com at go-live (GO_LIVE_CHECKLIST.md)
-site_url = "https://genesoftdev.vercel.app"
+# The live website since 2026-12-27
+site_url = "https://genesoftinfotech.com"
 additional_redirect_urls = [
   "https://genesoftdev.vercel.app/**",
   "https://genesoftinfotech.com/**",
   "https://www.genesoftinfotech.com/**",
   "http://localhost:3000/**",
   "http://localhost:3001/**",
+  # Added by Supabase's Vercel integration (2026-12-27): this project's own Vercel addresses
+  "https://genesoftdev-surajmagar1993s-projects.vercel.app/",
+  "https://genesoftdev-surajmagar1993s-projects.vercel.app/**",
+  "https://genesoftdev-*-surajmagar1993s-projects.vercel.app",
+  "https://genesoftdev-*-surajmagar1993s-projects.vercel.app/**",
 ]
 
 [auth.email.template.confirmation]

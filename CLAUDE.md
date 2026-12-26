@@ -1,4 +1,4 @@
-> **Last Updated:** 2026-12-07 (Phase 6 done, unslop pass done, compact density + sidebar sections + rental from items, Phase 7 Tally export) | **Status:** testing on genesoftdev.vercel.app, not live yet | Open work: `REMAINING_TASKS.md` → "Open items"
+> **Last Updated:** 2026-12-07 (Phase 6 done, unslop pass done, compact density + sidebar sections + rental from items, Phase 7 Tally export) | **Status:** website live on genesoftinfotech.com since 2026-12-27 (Vercel; DNS at Vercel, mail still on the GoDaddy hosting, which must stay); plan payments closed there until live Razorpay keys (`createPlanCheckout` refuses test keys on the real site) | Open work: `REMAINING_TASKS.md` → "Open items"
 
 ## 🎯 Project Overview
 Multi-tenant SaaS ERP & CRM built with Next.js 16, TypeScript, Tailwind CSS, Prisma, and Supabase.
