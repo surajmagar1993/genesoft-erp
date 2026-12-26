@@ -107,23 +107,28 @@ export interface PublicItem {
 }
 
 /** Published items of a kind that may be shown (confirmed, when the kind needs it), in order. */
-export const getPublishedItems = cache(async (kind: ItemKind): Promise<PublicItem[]> => {
+const loadPublishedItems = cache(async (kind: ItemKind): Promise<PublicItem[]> => {
     const def = itemKindDef(kind)
+    const rows = await prisma.siteItem.findMany({
+        where: { kind, status: "published", ...(def?.confirmLabel ? { confirmed: true } : {}) },
+        orderBy: [{ sort: "asc" }, { createdAt: "asc" }],
+        select: { id: true, slug: true, data: true, createdAt: true },
+    })
+    return rows.map((r) => ({ id: r.id, slug: r.slug, data: asObject(r.data) as Record<string, FieldValue>, createdAt: r.createdAt }))
+})
+
+export const getPublishedItems = cache(async (kind: ItemKind): Promise<PublicItem[]> => {
     try {
-        const rows = await prisma.siteItem.findMany({
-            where: { kind, status: "published", ...(def?.confirmLabel ? { confirmed: true } : {}) },
-            orderBy: [{ sort: "asc" }, { createdAt: "asc" }],
-            select: { id: true, slug: true, data: true, createdAt: true },
-        })
-        return rows.map((r) => ({ id: r.id, slug: r.slug, data: asObject(r.data) as Record<string, FieldValue>, createdAt: r.createdAt }))
+        return await loadPublishedItems(kind)
     } catch (err) {
         console.error(`getPublishedItems(${kind}) failed`, err)
         return []
     }
 })
 
+/** Null only when there is no such item. A database failure throws, so a real page is never shown (and cached) as "not found". */
 export async function getPublishedItem(kind: ItemKind, slug: string): Promise<PublicItem | null> {
-    return (await getPublishedItems(kind)).find((i) => i.slug === slug) ?? null
+    return (await loadPublishedItems(kind)).find((i) => i.slug === slug) ?? null
 }
 
 /** Helpers for reading typed values out of content */

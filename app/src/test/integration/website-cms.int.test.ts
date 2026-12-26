@@ -16,7 +16,7 @@ import {
     updateLead,
     getSiteSettingsAdmin,
 } from "@/app/actions/website"
-import { getPageContent, getPublishedItems, getSiteSettings, itemKindDef } from "@/lib/site-cms"
+import { getPageContent, getPublishedItem, getPublishedItems, getSiteSettings, itemKindDef } from "@/lib/site-cms"
 import { GAME_PRIVACY_STARTER, gamePrivacyReady } from "@/lib/games"
 import { parseLegal } from "@/lib/legal-markdown"
 import { renderToStaticMarkup } from "react-dom/server"
@@ -153,6 +153,19 @@ describe("Super Admin → Website", () => {
         expect(other).toContain("Other Game")
         expect(other).not.toContain("Test Runner")
         expect(other).not.toContain("/privacy") // its own policy isn't finished
+    })
+
+    it("a database failure is an error on an item's page, never a cached 'not found'; lists just come up empty", async () => {
+        const quiet = vi.spyOn(console, "error").mockImplementation(() => {})
+        const broken = vi.spyOn(prisma.siteItem, "findMany").mockRejectedValue(new Error("EMAXCONN"))
+        try {
+            await expect(getPublishedItem("game", "any-game")).rejects.toThrow("EMAXCONN")
+            expect(await getPublishedItems("game")).toEqual([])
+        } finally {
+            broken.mockRestore()
+            quiet.mockRestore()
+        }
+        expect(await getPublishedItem("game", "no-such-game")).toBeNull()
     })
 
     it("website forms land in the leads inbox, where status and notes can be updated", async () => {

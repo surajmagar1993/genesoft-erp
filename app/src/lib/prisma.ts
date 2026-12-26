@@ -1,6 +1,7 @@
 import { PrismaClient } from "@prisma/client"
 import { PrismaPg } from "@prisma/adapter-pg"
 import { Pool } from "pg"
+import { attachDatabasePool } from "@vercel/functions"
 
 const prismaClientSingleton = (): PrismaClient => {
   const connectionString = process.env.DATABASE_URL
@@ -38,9 +39,12 @@ const prismaClientSingleton = (): PrismaClient => {
   const pool = new Pool({
     connectionString,
     max: Number(process.env.PG_POOL_MAX || 5),
-    idleTimeoutMillis: 10_000,
+    idleTimeoutMillis: 5_000,
     connectionTimeoutMillis: 10_000,
   })
+  // Vercel freezes idle instances, which stops the idle timer: without this their connections stay
+  // open and a burst of visitors uses up the pooler (EMAXCONN, 2026-12-27). Does nothing off Vercel.
+  attachDatabasePool(pool)
   const adapter = new PrismaPg(pool)
   
   return new PrismaClient({ adapter })
