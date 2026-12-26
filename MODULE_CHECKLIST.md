@@ -1,6 +1,6 @@
 # 📋 ERP & CRM Module Checklist (MVP Status)
 
-> **Last Updated:** 2026-11-29. ✅ = built. ⏸ = switched off for businesses (`NEXT_PUBLIC_ENABLE_PARKED_MODULES`), ❌ = removed. Government-filing modules are hidden (`NEXT_PUBLIC_ENABLE_COMPLIANCE_MODULES`) and aren't connected to any government system. Current rules: `CLAUDE.md`; pending work: `REMAINING_TASKS.md`.
+> **Last Updated:** 2026-12-27. **Deleted for good on 2026-12-16 (migration 37):** Email Integration, Web Forms, WhatsApp, RFQ, Budgeting and the Report builder; their entries below are history. ✅ = built. ⏸ = switched off for businesses (`NEXT_PUBLIC_ENABLE_PARKED_MODULES`), ❌ = removed. Government-filing modules are hidden (`NEXT_PUBLIC_ENABLE_COMPLIANCE_MODULES`) and aren't connected to any government system. Current rules: `CLAUDE.md`; pending work: `REMAINING_TASKS.md`.
 
 ### 🔴 P1: Core Business Operations — ✅ COMPLETE
 
@@ -75,8 +75,8 @@
 - [x] **Deals / Opportunities** 🔴 — Sales pipeline, interactive stage progression stepper, auto-calibrated probabilities, weighted forecast, linked tasks & communications, quote generator (`/crm/deals/[id]`) ✅ **(2026-09-14)**
 - [x] **Tasks & Activities** 🔴 — Follow-ups, calls, meetings, reminders ✅
 - [x] **Notes & Communication Log** 🔴 — Track all interactions per contact, lead & deal ✅
-- [x] **Email Integration** 🟡 — Send/receive emails within CRM, templates ✅ — ⏸ switched off 2026-11-12
-- [x] **Web Forms / Lead Capture** 🟡 — Embeddable forms for website ✅ (2026-09-12) — ⏸ switched off 2026-11-12
+- [x] **Email Integration** 🟡 — ❌ deleted 2026-12-16
+- [x] **Web Forms / Lead Capture** 🟡 — ❌ deleted 2026-12-16
 
 ---
 
@@ -111,7 +111,7 @@
 - [x] **Purchase Orders** 🟡 ✅ **(2026-09-10)**
 - [x] **Bills / Vendor Invoices** 🟡 ✅ **(2026-09-10)**
 - [x] **Purchase Receipts** 🟡 ✅ **(2026-09-10)**
-- [x] **Request for Quotation (RFQ)** 🟢 — Multi-vendor tender solicitation, side-by-side bid comparison matrix, line-level pricing & variance analysis, printable tender slips, and 1-click Purchase Order awarding (`/purchase/rfq`) ✅ **(2026-09-17)** (ALL PURCHASE & PROCUREMENT COMPLETE 📦)
+- [x] ❌ *Deleted 2026-12-16:* **Request for Quotation (RFQ)** 🟢 — Multi-vendor tender solicitation, side-by-side bid comparison matrix, line-level pricing & variance analysis, printable tender slips, and 1-click Purchase Order awarding (`/purchase/rfq`) ✅ **(2026-09-17)** (ALL PURCHASE & PROCUREMENT COMPLETE 📦)
 
 ---
 
@@ -140,7 +140,7 @@
 - [x] **Vendor credits** 🟢 — supplier credits used on bills or refunded, in the ledger and reports (`/finance/vendor-credits`, Phase 6 Step 2) ✅ **(2026-12-02)**
 - [x] **Recurring bills and expenses** 🟢 — drafts on each run day for someone to check (`/finance/recurring`, Phase 6 Step 3) ✅ **(2026-12-02)**
 - [ ] **Timesheets**, **bank reconciliation (rebuild)** — Phase 6 Steps 2–6 (`PHASE6_PLAN.md`)
-- [x] **Budgeting** 🟢 — Departmental/cost-center budget planning, fiscal year targets, line-item expense caps, dynamic GL actuals aggregation, variance analysis (favorable vs unfavorable), spend threshold watchdog, and CSV reporting (`/finance/budgets`, `/app/actions/finance/budgets.ts`) ✅ **(2026-09-17)** (ALL FINANCE & ACCOUNTING COMPLETE 📊)
+- [x] ❌ *Deleted 2026-12-16:* **Budgeting** 🟢 — Departmental/cost-center budget planning, fiscal year targets, line-item expense caps, dynamic GL actuals aggregation, variance analysis (favorable vs unfavorable), spend threshold watchdog, and CSV reporting (`/finance/budgets`, `/app/actions/finance/budgets.ts`) ✅ **(2026-09-17)** (ALL FINANCE & ACCOUNTING COMPLETE 📊)
 
 ---
 
@@ -246,7 +246,7 @@
 ## 🏠 Rental Management
 
 - [x] **Asset Management** 🟡 ✅ **(2026-09-12)**
-- [x] **Rental Agreements** 🟡 ✅ **(2026-09-12)**
+- [x] **Rental invoices** (replaced rental agreements 2026-12-08: units, returns, deposits, rental customers) 🟡 ✅
 - [x] **Rental Invoicing** 🟡 ✅ **(2026-09-12)**
 - [x] **Rental Scheduling** 🟢 ✅ **(2026-09-12)**
 - [x] **Returns & Damage Tracking** 🟢 ✅ **(2026-09-12)**
@@ -287,7 +287,7 @@
 - [x] **Multi-Region Cloud Mesh & Edge Telemetry** 🟡 — Live jurisdiction tenant distribution, distributed cloud edge clusters (`BOM1`, `DXB1`, `RUH1`, `IAD1`, `LHR1`, `SYD1`), latency metrics, and statutory tax engines (`/admin/regions`) ✅ **(2026-09-15)**
 - [x] **Workflow Automation** 🟢 — Visual trigger-condition-action business rule studio across Sales, CRM, Inventory, Finance, HR, and Support, with prebuilt enterprise automation recipes, audit execution logging, active/pause toggles, and live rule simulator (`/settings/workflows`, `/app/actions/settings/workflows.ts`, `workflow_rules` & `workflow_executions` tables) ✅ **(2026-09-18)**
 - [ ] **API Access** 🟢
-- [x] **Webhooks** 🟢 ✅ (Razorpay `/api/webhooks/razorpay`; WhatsApp `/api/webhooks/whatsapp` while the module is off) — Stripe removed 2026-11-13
+- [x] **Webhooks** 🟢 ✅ (Razorpay `/api/webhooks/razorpay`) — Stripe removed 2026-11-13
 - [ ] **White Labeling** 🟢
 
 ---

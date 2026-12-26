@@ -1,6 +1,6 @@
 # ERP & CRM Multi-Platform SaaS — Master Task Tracker
 
-> **Last Updated:** 2026-12-02 (v21) — history up to September 2026 is kept below as written; see "October–November 2026" at the end for what changed since, and `REMAINING_TASKS.md` → "Open items" for pending work.
+> **Last Updated:** 2026-12-27 (v22) — history up to September 2026 is kept below as written; see "October–November 2026" at the end for what changed since, and `REMAINING_TASKS.md` → "Open items" for pending work.
 >
 > **Was (2026-09-17, v14):** **Branch:** `main` | **P2 Progress:** 100% COMPLETE ✅ | **P3 in Progress:** Project Management & Invoice Features 100% COMPLETE ✅ | Payroll, Manufacturing, Budgets & RFQ COMPLETE ✅
 
@@ -286,3 +286,8 @@ Details in `git log`, `BUG_REPORT.md` and `REMAINING_TASKS.md`.
 - **2026-12-02 — Phase 6 Step 5 timesheets** (migration 28): Projects → Timesheets (a person's week, Submit / Withdraw / Reopen), approval through the timesheet rule, frozen weeks, invoiced hours locked; with a rule only approved weeks are billed; invoice time for a date range.
 - **2026-12-02 — Phase 6 Step 6 bank reconciliation rebuilt** (migration 29): Finance → Bank Reconciliation is back on: import a bank CSV (columns remembered, duplicates skipped), match lines to journal entries on the bank's ledger account (suggestions), record an expense or transfer from a line, exclude, finish a statement when it adds up; old screen and demo seeding removed.
 - **2026-12-06 — Phase 6 Step 7 checks**: tsc, lint, 483 tests, axe sweep (11 screens × light/dark × 4 widths, clean), Chrome as Fixo. Phase 6 done.
+- [x] Phases 2–7 done (HR foundation, Forms, Reports, HR lifecycle, Books controls, Tally export); step by step in `PHASE2_PLAN.md` … `PHASE7_PLAN.md` **(2026-12-01 → 2026-12-07)**
+- [x] Rental invoices replace agreements (`RENTAL_INVOICES_PLAN.md`), rental customers page **(2026-12-09, 2026-12-16)**
+- [x] Serial items (`SERIAL_ITEMS_PLAN.md`, migrations 35–36); Australian payroll super and leave; `DESIGN.md` design system **(2026-12-14 → 2026-12-16)**
+- [x] CRM Emails, WhatsApp, Web Forms, RFQ, Budgets and the Report builder deleted (migration 37); trial and renewal reminders; credit note and statement PDFs **(2026-12-16)**
+- [x] genesoftinfotech.com live on Vercel, spam check on, Games section with the Jump N Traps page and privacy policy (migration 38) **(2026-12-27)**

@@ -1,6 +1,6 @@
 # 🤖 AI System Context — Genesoft ERP & CRM
 
-> **Last Updated:** 2026-11-29
+> **Last Updated:** 2026-12-27 (website live on genesoftinfotech.com)
 >
 > **Read `CLAUDE.md` first.** Its Security Rules describe the code as it is today and override anything below. The module sections further down were written when each module was first built (2026-03 to 2026-09) and are kept for history; where they disagree with `CLAUDE.md`, `CLAUDE.md` wins.
 

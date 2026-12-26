@@ -1,6 +1,6 @@
 # Genesoft ERP — Test Cases
 
-> **Last Updated:** 2026-11-18 | Run on **genesoftdev.vercel.app** (or `http://localhost:3000` with `npm run dev` in `app/`).
+> **Last Updated:** 2026-12-27 | The live site is **genesoftinfotech.com**; run these on **genesoftdev.vercel.app** (the same app and database) (or `http://localhost:3000` with `npm run dev` in `app/`).
 > Go top to bottom. Each case: **Steps → Expected**. Mark ✅ / ❌ and note the time of any failure, so it can be found in Super Admin → System Logs.
 
 **What you need**
@@ -198,12 +198,14 @@ s(){ curl -s -o /dev/null -w '%{http_code}\n' "$@"; }
 | 12.7 | `s -X POST -H "x-razorpay-signature: bad" -d '{"event":"payment.captured"}' $B/api/webhooks/razorpay` | **400** | A fake payment is refused |
 | 12.8 | `curl -s -X POST $B/api/session/activity` | `{"expired":true}` | Signed out: no session to extend |
 | 12.9 | `s -X POST -H 'content-type: application/json' -d '{"message":"test"}' $B/api/client-error` | **204** | Browser error report accepted (logged as WARN, never emailed) |
-| 12.10 | `s -X POST $B/api/forms/abc/submit` | **404** | Web forms are switched off |
-| 12.11 | `s "$B/api/webhooks/whatsapp?hub.mode=subscribe&hub.verify_token=x&hub.challenge=1"` | **403** | Wrong verify token |
+| 12.10 | `s -X POST $B/api/forms/abc/submit` | **404** | Web Forms were deleted (2026-12-16) |
+| 12.11 | `s "$B/api/webhooks/whatsapp"` | **404** | WhatsApp was deleted (2026-12-16) |
 | 12.12 | `s -X POST "$B/api/unsubscribe?token=bad"` | **400** | Unsigned unsubscribe link is refused |
 | 12.13 | `s "$B/api/unsubscribe?token=bad"` | **307** | Sent to the unsubscribe page, which shows the error |
 | 12.14 | `s $B/portal/badtoken` | **404** | An unknown portal link shows nothing |
 | 12.15 | `curl -sI $B/ \| grep -iE "strict-transport\|x-frame\|content-security\|x-content-type\|referrer"` | All 5 headers present | Security headers |
+| 12.16 | `curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' "$B/contact%5C"` | **308** to `/contact` | A stray backslash at the end of an address opens the page |
+| 12.17 | `s $B/games/jump-n-traps/privacy` | **200** | The game's privacy policy is public (Google Play and AdMob use it) |
 
 **Signed-in API checks (in the browser, signed in as the business admin):**
 

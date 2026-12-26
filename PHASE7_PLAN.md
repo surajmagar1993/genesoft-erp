@@ -1,6 +1,6 @@
 # Phase 7 plan: Accountant hand-off, starting with the Tally export
 
-> **Written:** 2026-12-07 | **Status:** Step 0 done, Step 1 in progress | Why: the founder-pack buyer panel's top objection was "my CA uses Tally" (8 of 18) | Phases 1–6: `PHASE1_PLAN.md` … `PHASE6_PLAN.md` (done)
+> **Written:** 2026-12-07 | **Status:** all steps done 2026-12-07 (migration 31 followed for lasting Tally names) | Why: the founder-pack buyer panel's top objection was "my CA uses Tally" (8 of 18) | Phases 1–6: `PHASE1_PLAN.md` … `PHASE6_PLAN.md` (done)
 
 ## Owner decisions (2026-12-07)
 - **Who:** anyone with Finance **view** access can download (so a CA added as a view-only member can); every download goes in the activity log.
@@ -18,12 +18,12 @@
 
 ## Steps
 ### Step 0: Plan ✅ 2026-12-07
-### Step 1: Export engine and screen
+### Step 1: Export engine and screen ✅ 2026-12-07
 - `src/lib/tally-xml.ts` (pure: names, groups, voucher types, XML) + `src/lib/tally-export.ts` (reads the ledger).
 - Download `GET /api/finance/tally-export?part=masters|vouchers&from=&to=` (session API, Finance VIEW, audited `TALLY_EXPORT`).
 - Screen Finance → Export to Tally (`/finance/tally`): date range (default: this financial year to today), what will be exported (ledgers, vouchers by type, debits = credits check), the two downloads and the import steps for the CA.
 - Tests: unit (XML, names, types) + integration (invoice, payment, credit note, bill, bill payment, expense, opening balances → files balance and refs match).
-### Step 2: Check everything
+### Step 2: Check everything ✅ 2026-12-07
 - tsc, lint, tests, axe on the new screen, Chrome as Fixo (download both files), docs.
 
 ## Known limits (said on the screen)

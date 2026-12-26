@@ -6,6 +6,8 @@
 **Database**: Supabase PostgreSQL (Port 5432 Direct Connection)  
 **Monorepo Structure**: Root Workspace Delegation (`workspaces: ["app"]`)  
 
+> **Historical (note of 2026-12-27).** The live setup is in `GO_LIVE_CHECKLIST.md` and `CLAUDE.md`. Since this audit: `app/` is the only npm project (no root workspace), the site is live on genesoftinfotech.com, and the Turnstile spam check is on.
+
 ---
 
 ## 1. Executive Summary

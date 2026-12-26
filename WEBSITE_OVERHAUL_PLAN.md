@@ -1,6 +1,8 @@
 # Genesoft Infotech website overhaul: plan
 
-> **Status (15 Oct 2026):** Phase 1 live. Phase 2 built: content tables (run on live), Super Admin → Website (settings, pages with draft/publish/history, lists, media, leads inbox), forms save leads, careers applications with private CVs. Phase 5 legal editor built: every legal page is editable in Super Admin → Website → Pages → Legal (draft/publish/history, "last updated" on publish); Privacy now covers website enquiries, quote requests and job applications; Cookie Policy lists the website theme setting; IT Rental Terms is a draft with 9 `[OWNER: …]` rules to fill in and stays hidden until published. Structured data and link previews built (15 Oct 2026). Turnstile spam check built (off until the owner adds the keys). Next: owner fills rental rules, adds Turnstile keys, legal review, testing, then go-live (domain). Owner decisions are in §2, open items in §14.
+> **Status (27 Dec 2026): live on genesoftinfotech.com** (domain moved to Vercel, spam check on, Games section added). Still open: legal review, publishing the IT Rental Terms; see `GO_LIVE_CHECKLIST.md`.
+>
+> **Earlier (15 Oct 2026):** Phase 1 live. Phase 2 built: content tables (run on live), Super Admin → Website (settings, pages with draft/publish/history, lists, media, leads inbox), forms save leads, careers applications with private CVs. Phase 5 legal editor built: every legal page is editable in Super Admin → Website → Pages → Legal (draft/publish/history, "last updated" on publish); Privacy now covers website enquiries, quote requests and job applications; Cookie Policy lists the website theme setting; IT Rental Terms is a draft with 9 `[OWNER: …]` rules to fill in and stays hidden until published. Structured data and link previews built (15 Oct 2026). Turnstile spam check built (off until the owner adds the keys). Next: owner fills rental rules, adds Turnstile keys, legal review, testing, then go-live (domain). Owner decisions are in §2, open items in §14.
 > **Started:** 15 October 2026 · **Owner:** Genesoft Infotech · **Built in:** this repo (`app/`, Next.js), deployed on Vercel.
 
 ---
@@ -257,7 +259,9 @@ Every save is recorded in **Admin Audit**. Pages have **Draft → Preview → Pu
 - **Placement:** the cookie and privacy links go in the footer, and the contact and quote forms link to them.
 - **Review:** everything gets a **legal review** before go-live.
 
-## 11. Moving the domain (go-live)
+## 11. Moving the domain (go-live): done 2026-12-27
+
+> Done with Vercel's nameservers; mail stays on the GoDaddy hosting (keep it). As-built details: `GO_LIVE_CHECKLIST.md` §1. The steps below are the original plan.
 
 1. Build and test everything on **genesoftdev.vercel.app**.
 2. Owner reviews and approves.
@@ -265,7 +269,7 @@ Every save is recorded in **Admin Audit**. Pages have **Draft → Preview → Pu
 4. In GoDaddy DNS (owner login needed), point the site records to Vercel. **Keep the email (MX) records unchanged**, so info@ and hello@ keep working.
 5. Add the Resend DNS records for sending from genesoftinfotech.com.
 6. Update `NEXT_PUBLIC_SITE_URL`, the Supabase auth redirect URLs, and the Razorpay webhook address (Stripe was removed 2026-11-13) to the new domain.
-7. **Turn on auto-renew** for the domain (it expires 5 Dec 2026).
+7. **Turn on auto-renew** for the domain (renewed 2026-11-16, now expires 5 Dec 2027).
 8. Keep the old GoDaddy site files as a backup for 30 days.
 
 ## 12. Build phases

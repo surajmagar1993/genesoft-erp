@@ -42,7 +42,8 @@ Genesoft is a modern, multi-tenant SaaS ERP and CRM platform built with Next.js 
 - **Customer Self-Service Portal (`/portal/[token]`)**: Client portal for viewing and downloading invoices, checking transaction history, and submitting support tickets without consuming user seats. Customers can't pay online from it.
 
 ### ⏸ Switched off (code and data kept)
-- **CRM Emails, WhatsApp, Web Forms and Finance → Bank Reconciliation** are hidden for every business behind `NEXT_PUBLIC_ENABLE_PARKED_MODULES` (`PARKED_ROUTES` in `src/lib/features.ts`).
+- **Manufacturing and Inventory → Batches** are hidden for every business behind `NEXT_PUBLIC_ENABLE_PARKED_MODULES` (`src/lib/features.ts`).
+- CRM Emails, WhatsApp, Web Forms, Purchase → RFQ, Finance → Budgets and the Report builder were deleted for good on 2026-12-16 (migration 37).
 - **Government-filing modules** are hidden behind `NEXT_PUBLIC_ENABLE_COMPLIANCE_MODULES`; the engines below only prepare figures and files and aren't connected to any government system.
 - The POS Terminal was removed completely on 2026-11-12. Stripe and PayPal were removed on 2026-11-13: Razorpay is the only payment gateway.
 
@@ -102,16 +103,15 @@ Create `.env.local` in `app/` (never commit it). Variables the code reads:
 | `RESEND_API_KEY`, `RESEND_DOMAIN` | For email | Transactional email; sender domain must be verified in Resend. |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | For SaaS billing | Plan checkout and the `/api/webhooks/razorpay` signature check. |
 | `SUPABASE_SERVICE_ROLE_KEY` | For uploads & admin | Server-only uploads to Supabase Storage (`src/lib/storage.ts`: tenant logos, website media, CVs), Super Admin create-tenant login and 2FA reset. Never expose it to the browser. |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Optional | Cloudflare Turnstile spam check on website forms and sign-up. Off until both are set. The site key is public; store the secret as a Sensitive variable. |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Optional | Cloudflare Turnstile spam check on website forms and sign-up. On since 2026-12-27 (secret set on Production only); off wherever the secret is missing. The site key is public; store the secret as a Sensitive variable. |
 | `TURNSTILE_HOSTNAMES` | No | Comma-separated hostnames a Turnstile token may come from. Default: genesoftinfotech.com, www.genesoftinfotech.com, genesoftdev.vercel.app, localhost and the host of `NEXT_PUBLIC_SITE_URL`. |
 | `NEXT_PUBLIC_ALLOW_INDEXING` | No | Overrides search-engine indexing (by default only genesoftinfotech.com is indexed; test copies send noindex). |
-| `NEXT_PUBLIC_ENABLE_PARKED_MODULES` | No | `true` brings back CRM Emails, WhatsApp, Web Forms and Bank Reconciliation. |
-| `CRON_SECRET` | Recommended | Protects the daily job at `/api/cron/workflows` (scheduled in `vercel.json`): overdue-invoice / bill-due workflow rules, due recurring invoices and IMAP inbox sync. Vercel sends it automatically; without it the job refuses to run. |
+| `NEXT_PUBLIC_ENABLE_PARKED_MODULES` | No | `true` brings back Manufacturing and Inventory → Batches. |
+| `CRON_SECRET` | Recommended | Protects the daily job at `/api/cron/workflows` (scheduled in `vercel.json`): overdue-invoice / bill-due workflow rules, due recurring invoices, recurring bill and expense drafts, plan expiry, trial and renewal reminders. Vercel sends it automatically; without it the job refuses to run. |
 | `MARKETING_UNSUBSCRIBE_SECRET` | Optional | Signs the unsubscribe links in marketing emails (Admin → Marketing Emails). Falls back to `ENCRYPTION_KEY`, then `CRON_SECRET`. Changing whichever one is used breaks the links in emails already sent, so set this once and keep it. |
 | `ERROR_ALERT_EMAIL` | Optional | Where new-error alerts go (default: errorserp@genesoftinfotech.com, `PLATFORM.errorAlertEmail`). Every server error is also kept in Admin → System Logs. |
 | `SYSTEM_LOG_RETENTION_DAYS` | Optional | How long System Logs are kept (default 30); the daily job deletes older ones. |
-| `WHATSAPP_WEBHOOK_VERIFY_TOKEN` | Optional | Platform-wide Meta webhook verify token (tenants also get their own). Only used while WhatsApp is switched back on. |
-| `ENCRYPTION_KEY` | Recommended | Encrypts stored tenant credentials (gateway keys, WhatsApp tokens, SMTP passwords). Any long random string, e.g. `openssl rand -base64 32`. Changing it makes stored secrets unreadable. |
+| `ENCRYPTION_KEY` | Recommended | Encrypts stored tenant credentials (gateway keys, SMTP passwords). Any long random string, e.g. `openssl rand -base64 32`. Changing it makes stored secrets unreadable. |
 | `PLATFORM_GSTIN` | Optional | Genesoft's own GSTIN, printed on platform subscription receipts. Unset = no tax ID printed. `PLATFORM_LEGAL_NAME`, `PLATFORM_EMAIL`, `PLATFORM_PHONE` override the defaults in `src/lib/constants/platform.ts`. |
 | `COMPANY_NAME`, `COMPANY_ADDRESS`, `COMPANY_GSTIN`, `COMPANY_STATE` | No | Last-resort seller details for single-company installs. Leave unset on the SaaS: each tenant's own Settings are used, and nothing is invented when they're empty. |
 | `NEXT_PUBLIC_ENABLE_COMPLIANCE_MODULES` | No | `true` shows the government-filing modules (GST returns, TDS, e-way, VAT 201, ZATCA returns, MTD, BAS, 1099). Leave unset until they're connected to the official APIs. |

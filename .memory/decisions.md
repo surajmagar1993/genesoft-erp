@@ -133,13 +133,13 @@
 
 ## [2026-10-15] Company Website and CMS in the Same App
 - **Decision**: genesoftinfotech.com is the company site (`(marketing)`), the ERP product lives under `/erp`; content edited in Super Admin → Website (`site_*` tables, draft → publish); separate site theme tokens. Plan: `WEBSITE_OVERHAUL_PLAN.md`.
-- **Status**: ✅ Phases 1–2 live; legal pages editable; Turnstile waiting on keys.
+- **Status**: ✅ Phases 1–2 live; legal pages editable; live on genesoftinfotech.com with Turnstile on since 2026-12-27.
 
 ---
 
 ## [2026-11-12] Switch Off Unfinished Modules, Remove POS
 - **Decision**: CRM Emails, WhatsApp, Web Forms and Bank Reconciliation hidden behind `NEXT_PUBLIC_ENABLE_PARKED_MODULES` (code and data kept); the POS Terminal removed completely. Not advertised while off.
-- **Status**: ✅ Live. Unused `pos_sessions` table still in the DB.
+- **Status**: ✅ Live. Superseded 2026-12-16: Emails, WhatsApp and Web Forms deleted (migration 37); Bank Reconciliation rebuilt and on. `pos_sessions` dropped.
 
 ---
 
@@ -169,3 +169,11 @@
 ## [2026-12-02] Phase 6 scope and transaction locking
 - **Decision**: Owner chose locking, vendor credits, recurring bills/expenses (as drafts), approval chains (expenses, bills, POs, timesheets), timesheets and a lean bank reconciliation rebuild; HR extras later. Locking: `settings.books.lockDate`, admins reopen with a reason; checked in every dated money action and in the ledger (locked journals are never voided or re-posted).
 - **Status**: ✅ Step 1 live (b591f6d); Steps 2–7 in `PHASE6_PLAN.md`.
+
+## [2026-12-16] Unused modules deleted instead of parked
+- **Decision**: CRM Emails, WhatsApp, Web Forms, RFQ, Budgets and the Report builder removed with their tables (migration 37). Manufacturing and Batches stay switched off.
+- **Status**: ✅ Live.
+
+## [2026-12-27] Website live; what stays where
+- **Decision**: genesoftinfotech.com uses Vercel's nameservers; mail stays on the GoDaddy hosting, which also serves other domains, so it is kept. Plan payments stay closed on the real site until live Razorpay keys. The repo stays public. Backups wait for Supabase Pro (nightly job built, tested, switched off). CI no longer cancels runs on `main`.
+- **Status**: ✅ Live.
