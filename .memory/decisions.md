@@ -177,3 +177,7 @@
 ## [2026-12-27] Website live; what stays where
 - **Decision**: genesoftinfotech.com uses Vercel's nameservers; mail stays on the GoDaddy hosting, which also serves other domains, so it is kept. Plan payments stay closed on the real site until live Razorpay keys. The repo stays public. Backups wait for Supabase Pro (nightly job built, tested, switched off). CI no longer cancels runs on `main`.
 - **Status**: ✅ Live.
+
+## [2026-12-27] Leftover files removed
+- **Decision**: loose SQL scripts, one-off check scripts, 10 old `verify-*` scripts, unused components and starter files deleted; all `.md` files kept. The live access rules were saved first in `app/prisma/access-rules.sql`. The 7 `verify-*` scripts for the hidden tax engines stay until those engines have unit tests.
+- **Status**: ✅ Done.

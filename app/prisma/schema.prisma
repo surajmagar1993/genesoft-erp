@@ -1387,7 +1387,7 @@ model AdminAuditLog {
 }
 
 /// What a business's own people did (and the billing system / Super Admin acting
-/// on it): tenant_audit_migration.sql. Super Admin actions live in AdminAuditLog.
+/// on it): rules in prisma/access-rules.sql. Super Admin actions live in AdminAuditLog.
 model TenantAuditLog {
   id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   tenantId   String   @map("tenant_id") @db.Uuid
@@ -3639,7 +3639,7 @@ model Company {
 
 // ============================================
 // PUBLIC WEBSITE CONTENT (Super Admin → Website)
-// Platform-wide, no tenant. SQL: website_cms_migration.sql (adds CHECKs on
+// Platform-wide, no tenant. SQL: prisma/access-rules.sql (has the CHECKs on
 // kind/status and a partial unique index on site_items(kind, slug)).
 // ============================================
 

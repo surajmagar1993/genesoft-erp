@@ -40,7 +40,6 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // One-off maintenance scripts outside the app source
     "scripts/**",
-    "check-migration.ts",
   ]),
 ]);
 

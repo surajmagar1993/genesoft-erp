@@ -20,7 +20,7 @@ changes, update every place below. Nothing in the code hardcodes a domain: links
       once a day with header `Authorization: Bearer $CRON_SECRET`.
 - [ ] Copy every env var (see `app/README.md`). Keep `ENCRYPTION_KEY` **identical** or stored secrets become unreadable.
 - [ ] Database: Supabase Postgres + Auth stay unless you also migrate them (then: auth users, RLS policies,
-      `app/*.sql` hardening scripts, storage).
+      storage buckets: all in `app/prisma/access-rules.sql`, run after `prisma migrate deploy`).
 
 ## 3. Before real customers
 - [ ] Rotate the credentials in old git history (the repo is public): Supabase DB password and Resend key done 2026-12-27. **Still to do: the Super Admin password and the Razorpay keys/webhook secret.**
