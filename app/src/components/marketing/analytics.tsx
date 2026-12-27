@@ -77,7 +77,9 @@ export function Analytics() {
         loadGoogle()
         win()[off] = false
         // The path only: addresses can carry what someone typed or a message
-        win().gtag!("event", "page_view", { page_location: location.origin + pathname, page_title: document.title })
+        // ("set", so the events Google's script sends by itself, such as time on page, get the same address)
+        win().gtag!("set", { page_location: location.origin + pathname, page_title: document.title })
+        win().gtag!("event", "page_view")
         // The script stays loaded when the visitor moves on to the app or a games page: silence it there
         return () => {
             win()[off] = true
