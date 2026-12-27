@@ -290,4 +290,5 @@ Details in `git log`, `BUG_REPORT.md` and `REMAINING_TASKS.md`.
 - [x] Rental invoices replace agreements (`RENTAL_INVOICES_PLAN.md`), rental customers page **(2026-12-09, 2026-12-16)**
 - [x] Serial items (`SERIAL_ITEMS_PLAN.md`, migrations 35–36); Australian payroll super and leave; `DESIGN.md` design system **(2026-12-14 → 2026-12-16)**
 - [x] CRM Emails, WhatsApp, Web Forms, RFQ, Budgets and the Report builder deleted (migration 37); trial and renewal reminders; credit note and statement PDFs **(2026-12-16)**
-- [x] genesoftinfotech.com live on Vercel, spam check on, Games section with the Jump N Traps page and privacy policy (migration 38) **(2026-12-27)**
+- [x] genesoftinfotech.com live on Vercel, spam check on, Games section (migration 38) **(2026-12-27)**
+- [x] Continue with Google and Google Analytics (only after Allow) live on genesoftinfotech.com **(2026-12-27)**

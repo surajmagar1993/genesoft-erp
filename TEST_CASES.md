@@ -205,7 +205,7 @@ s(){ curl -s -o /dev/null -w '%{http_code}\n' "$@"; }
 | 12.14 | `s $B/portal/badtoken` | **404** | An unknown portal link shows nothing |
 | 12.15 | `curl -sI $B/ \| grep -iE "strict-transport\|x-frame\|content-security\|x-content-type\|referrer"` | All 5 headers present | Security headers |
 | 12.16 | `curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' "$B/contact%5C"` | **308** to `/contact` | A stray backslash at the end of an address opens the page |
-| 12.17 | `s $B/games/jump-n-traps/privacy` | **200** | The game's privacy policy is public (Google Play and AdMob use it) |
+| 12.17 | `s $B/games/<slug>/privacy` (a published game) | **200** | A game's privacy policy is public (the app stores use it) |
 
 **Signed-in API checks (in the browser, signed in as the business admin):**
 
