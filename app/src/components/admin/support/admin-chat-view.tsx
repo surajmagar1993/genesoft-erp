@@ -3,7 +3,7 @@ import { unwrap } from "@/lib/action-result"
 
 import React, { useState } from "react"
 import { useChatMessages, Message } from "@/hooks/use-chat-messages"
-import { replyToTicket } from "@/app/actions/saas/admin"
+import { getTicketMessages, replyToTicket } from "@/app/actions/saas/admin"
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
@@ -17,7 +17,7 @@ interface AdminChatViewProps {
 }
 
 export function AdminChatView({ ticketId, initialMessages }: AdminChatViewProps) {
-  const { messages } = useChatMessages(ticketId, initialMessages)
+  const { messages, refresh } = useChatMessages(ticketId, initialMessages, getTicketMessages)
   const [reply, setReply] = useState("")
   const [isSending, setIsSending] = useState(false)
 
@@ -29,6 +29,7 @@ export function AdminChatView({ ticketId, initialMessages }: AdminChatViewProps)
     try {
       unwrap(await replyToTicket(ticketId, reply))
       setReply("")
+      await refresh()
       toast.success("Reply dispatched")
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to send reply")

@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState, useEffect } from "react"
-import { getTickets, createTicket, addMessage, TicketStatus, TicketPriority } from "@/app/actions/support/tickets"
+import { getTicket, getTickets, createTicket, addMessage, TicketStatus, TicketPriority } from "@/app/actions/support/tickets"
 import { useChatMessages } from "@/hooks/use-chat-messages"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -16,6 +16,8 @@ import { unwrap } from "@/lib/action-result"
 
 type Ticket = Awaited<ReturnType<typeof getTickets>>[number]
 
+const loadMessages = async (ticketId: string) => (await getTicket(ticketId))?.messages ?? null
+
 export default function SupportPage() {
   const [tickets, setTickets] = useState<Ticket[]>([])
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null)
@@ -28,7 +30,7 @@ export default function SupportPage() {
   const [initialMsg, setInitialMsg] = useState("")
   const [priority, setPriority] = useState<TicketPriority>("MEDIUM")
 
-  const { messages: liveMessages } = useChatMessages(selectedTicket?.id || null, selectedTicket?.messages || [])
+  const { messages: liveMessages, refresh } = useChatMessages(selectedTicket?.id || null, selectedTicket?.messages || [], loadMessages)
 
   const loadTickets = async () => {
     const data = await getTickets()
@@ -62,8 +64,7 @@ export default function SupportPage() {
     try {
       unwrap(await addMessage(selectedTicket.id, newMessage, false))
       setNewMessage("")
-      // No need to manually refresh messages - the useChatMessages hook will catch the 'INSERT' event
-      // However, we update the ticket list to refresh the 'updatedAt' timestamp in the sidebar
+      await refresh()
       await loadTickets()
     } catch {
             toast.error("Failed to send message")
