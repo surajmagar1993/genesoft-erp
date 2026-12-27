@@ -1,9 +1,23 @@
 import crypto from "node:crypto"
-import { describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { NextRequest } from "next/server"
 import { prisma } from "@/lib/prisma"
-import { finishSignup } from "@/app/(auth)/actions"
-import { signInAs } from "./fake-supabase"
+import { finishSignup, signInWithGoogle } from "@/app/(auth)/actions"
+import { GET } from "@/app/auth/google/route"
+import { resetRateLimits } from "@/lib/rate-limit"
+import { idTokenSignIns, signInAs } from "./fake-supabase"
 import { addUser, createTestTenant } from "./helpers"
+
+const request = vi.hoisted(() => {
+    process.env.NEXT_PUBLIC_ENABLE_GOOGLE_SIGN_IN = "true"
+    process.env.GOOGLE_CLIENT_ID = "test-client"
+    process.env.GOOGLE_CLIENT_SECRET = "test-secret"
+    return { origin: "https://app.example.test", cookies: new Map<string, string>() }
+})
+vi.mock("next/headers", () => ({
+    headers: async () => new Headers({ origin: request.origin }),
+    cookies: async () => ({ get: (n: string) => request.cookies.get(n), set: (n: string, v: string) => void request.cookies.set(n, v) }),
+}))
 
 // No request here for the welcome email to run after
 vi.mock("next/server", async (original) => ({ ...(await original<typeof import("next/server")>()), after: () => {} }))
@@ -69,5 +83,63 @@ describe("finishing a sign-up that came through Google", () => {
         expect(await redirectOf(() => finishSignup(form()))).toMatch(/already belongs to a business/)
         signInAs({ ...member, email_confirmed_at: new Date().toISOString() })
         expect(await redirectOf(() => finishSignup(form()))).toBe("/reports")
+    })
+})
+
+describe("going to Google and back", () => {
+    afterEach(() => {
+        vi.unstubAllGlobals()
+        resetRateLimits()
+        request.origin = "https://app.example.test"
+    })
+
+    const back = (query: string, cookie = request.cookies.get("gs_google")) =>
+        GET(new NextRequest(`https://app.example.test/auth/google?${query}`, { headers: cookie ? { cookie: `gs_google=${cookie}` } : {} }))
+
+    it("sends the visitor to Google with our own address, and signs in only the reply that belongs to this browser", async () => {
+        await googleUser()
+        const google = new URL(await redirectOf(signInWithGoogle))
+        const q = google.searchParams
+        expect(google.origin).toBe("https://accounts.google.com")
+        expect(q.get("redirect_uri")).toBe("https://app.example.test/auth/google")
+        const [state, nonce, verifier] = request.cookies.get("gs_google")!.split(".")
+        expect(q.get("state")).toBe(state)
+        expect(q.get("nonce")).toBe(crypto.createHash("sha256").update(nonce).digest("hex"))
+        expect(q.get("code_challenge")).toBe(crypto.createHash("sha256").update(verifier).digest("base64url"))
+
+        const fetched = vi.fn(async (_url: string, _init: { body: URLSearchParams }) => Response.json({ id_token: "id", access_token: "at" }))
+        vi.stubGlobal("fetch", fetched)
+        // Someone else's reply, no cookie, or the visitor pressed Cancel: nothing is asked of Google
+        for (const res of [await back("code=c&state=other"), await back(`code=c&state=${state}`, ""), await back(`error=access_denied&state=${state}`)]) {
+            expect(res.headers.get("location")).toContain("/login?error=")
+        }
+        expect(fetched).not.toHaveBeenCalled()
+
+        const res = await back(`code=c&state=${state}`)
+        expect(res.headers.get("location")).toBe("https://app.example.test/finish-signup")
+        expect(res.headers.get("set-cookie")).toMatch(/gs_google=;.*Max-Age=0/)
+        expect(Object.fromEntries(fetched.mock.calls[0][1].body)).toMatchObject({ code: "c", code_verifier: verifier, redirect_uri: "https://app.example.test/auth/google" })
+        expect(idTokenSignIns.at(-1)).toEqual({ provider: "google", token: "id", access_token: "at", nonce })
+    })
+
+    it("goes back to sign in when Google or Supabase refuses, and starts from the main address only", async () => {
+        vi.spyOn(console, "error").mockImplementation(() => {})
+        await redirectOf(signInWithGoogle)
+        const state = request.cookies.get("gs_google")!.split(".")[0]
+        vi.stubGlobal("fetch", async () => Response.json({ error: "invalid_grant" }, { status: 400 }))
+        expect((await back(`code=c&state=${state}`)).headers.get("location")).toContain("/login?error=")
+        expect(await prisma.systemLog.count({ where: { message: { contains: "Google refused" } } })).toBe(0) // a stale code isn't an error
+        signInAs(null)
+        vi.stubGlobal("fetch", async () => Response.json({ id_token: "id", access_token: "at" }))
+        expect((await back(`code=c&state=${state}`)).headers.get("location")).toContain("/login?error=")
+
+        // A loop with a made-up cookie stops reaching Google
+        const asked = vi.fn(async () => Response.json({ error: "invalid_grant" }, { status: 400 }))
+        vi.stubGlobal("fetch", asked)
+        for (let i = 0; i < 40; i++) await back("code=x&state=a", "a.b.c")
+        expect(asked.mock.calls.length).toBeLessThanOrEqual(20)
+
+        request.origin = "https://other.example.test"
+        expect(await redirectOf(signInWithGoogle)).toBe("https://app.example.test/login")
     })
 })

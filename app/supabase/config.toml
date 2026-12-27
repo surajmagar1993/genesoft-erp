@@ -19,6 +19,13 @@ additional_redirect_urls = [
   "https://genesoftdev-*-surajmagar1993s-projects.vercel.app/**",
 ]
 
+# Continue with Google. The secret is never saved here: set GOOGLE_CLIENT_SECRET in the shell
+# before any `supabase config diff` or `config push`.
+[auth.external.google]
+enabled = true
+client_id = "872392291062-jr3097qjg3u6dvq4dsgtlc6ijf4u19sn.apps.googleusercontent.com"
+secret = "env(GOOGLE_CLIENT_SECRET)"
+
 [auth.email.template.confirmation]
 subject = "Welcome to Genesoft ERP: confirm your email"
 content_path = "./email-templates/supabase/confirmation.html"

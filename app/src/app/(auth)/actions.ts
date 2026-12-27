@@ -12,6 +12,7 @@ import { sendWelcomeEmailOnce } from '@/lib/welcome-email'
 import { clientIp, getPlatformGate } from '@/lib/platform-security'
 import { createWorkspace, readNewBusiness } from '@/lib/new-workspace'
 import { GOOGLE_SIGN_IN } from '@/lib/features'
+import { GOOGLE_COOKIE, GOOGLE_COOKIE_OPTIONS, startGoogleSignIn } from '@/lib/google-oauth'
 import { cookies, headers } from 'next/headers'
 import { LOGIN_LOCK_MINUTES, claimPasswordReset, clearLoginFailures, loginLocked, recordLoginFailure } from '@/lib/login-lockout'
 import { IDLE_COOKIE, IDLE_COOKIE_OPTIONS, makeIdleCookie } from '@/lib/idle-session'
@@ -160,18 +161,16 @@ export async function register(formData: FormData) {
 /** Continue with Google: off to Google, back at /auth/google. Signs in, or starts a sign-up for a new address. */
 export async function signInWithGoogle() {
   if (!GOOGLE_SIGN_IN) redirect('/login')
-  const supabase = await createClient()
-  // Back to the address the visitor is on, where the sign-in cookies live (Supabase only accepts our own list)
-  const origin = (await headers()).get('origin') || appUrl()
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: 'google',
-    options: { redirectTo: `${origin}/auth/google`, queryParams: { prompt: 'select_account' } },
-  })
-  if (error || !data.url) {
-    if (error) await reportCaught(error, 'signInWithGoogle')
+  // Google only returns to our main address, and the cookies must be set there: start from it
+  const origin = (await headers()).get('origin')
+  if (origin && origin !== appUrl()) redirect(`${appUrl()}/login`)
+  const start = startGoogleSignIn()
+  if (!start) {
+    await reportCaught(new Error('GOOGLE_CLIENT_ID or GOOGLE_CLIENT_SECRET is missing'), 'signInWithGoogle')
     redirect(`/login?error=${encodeURIComponent("Google sign-in isn't available right now. Please use your email and password.")}`)
   }
-  redirect(data.url)
+  ;(await cookies()).set(GOOGLE_COOKIE, start.cookie, GOOGLE_COOKIE_OPTIONS)
+  redirect(start.url)
 }
 
 /** Second step for a new person who came through Google: their business. */

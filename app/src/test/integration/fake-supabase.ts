@@ -12,6 +12,8 @@ type TestUser = { id: string; email: string; email_confirmed_at?: string; user_m
 let currentUser: TestUser = null
 export const signUps: { email: string; password: string; options?: unknown }[] = []
 
+export const idTokenSignIns: Record<string, string>[] = []
+
 export function signInAs(user: TestUser) {
     currentUser = user
 }
@@ -167,6 +169,10 @@ export function fakeSupabaseClient() {
     return {
         auth: {
             getUser: async () => ({ data: { user: currentUser }, error: null }),
+            signInWithIdToken: async (params: Record<string, string>) => {
+                idTokenSignIns.push(params)
+                return currentUser ? { data: { user: currentUser }, error: null } : { data: { user: null }, error: new Error("bad ID token") }
+            },
             signOut: async () => {
                 currentUser = null
                 return { error: null }

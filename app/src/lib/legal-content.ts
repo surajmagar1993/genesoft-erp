@@ -468,6 +468,9 @@ export const COOKIE_ITEMS = [
         lasts: "Until you sign out or your session ends",
         needed: "Strictly necessary",
     },
+    ...(GOOGLE_SIGN_IN
+        ? [{ name: "gs_google", kind: "Cookie", purpose: "Protects your sign-in while you go to Google and back.", lasts: "10 minutes, or until you're back", needed: "Strictly necessary" }]
+        : []),
     {
         name: "sidebar_state",
         kind: "Cookie",
