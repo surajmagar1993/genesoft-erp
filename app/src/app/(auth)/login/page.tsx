@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { AlertCircle, CheckCircle2, LogIn } from 'lucide-react'
 import { pageMeta } from '@/lib/seo'
+import { GoogleButton } from '@/components/auth/google-button'
 
 export const metadata = pageMeta({ noIndex: true, title: 'Sign in | Genesoft ERP', description: 'Sign in to your Genesoft ERP workspace.', path: '/login' })
 
@@ -43,6 +44,8 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           <AlertDescription>{decodeURIComponent(message)}</AlertDescription>
         </Alert>
       )}
+
+      <GoogleButton />
 
       {/* Form */}
       <form action={login} className="space-y-4">

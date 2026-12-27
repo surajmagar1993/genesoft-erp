@@ -59,11 +59,16 @@ export async function acceptInvite(formData: FormData) {
     if (limit) back("This workspace has no free seats on its plan. Ask your admin to upgrade the plan or free up a seat.")
 
     const supabase = await createClient()
-    const { data, error } = await supabase.auth.signUp({
-        email: invite.email,
-        password,
-        options: { emailRedirectTo: `${appUrl()}/auth/confirm?next=/reports`, data: { full_name: fullName } },
-    })
+    // Pressed "Continue with Google" before opening the invitation: already signed in with this address, no business yet
+    const { data: { user: current } } = await supabase.auth.getUser()
+    const signedIn = !!current?.email_confirmed_at && current.email?.toLowerCase() === invite.email.toLowerCase()
+    const { data, error } = signedIn
+        ? await supabase.auth.updateUser({ password, data: { full_name: fullName } })
+        : await supabase.auth.signUp({
+            email: invite.email,
+            password,
+            options: { emailRedirectTo: `${appUrl()}/auth/confirm?next=/reports`, data: { full_name: fullName } },
+        })
     if (error) back(error.message)
     // Supabase returns a user with no identities when the email is already registered
     if (!data.user || (Array.isArray(data.user.identities) && data.user.identities.length === 0)) {
@@ -90,5 +95,6 @@ export async function acceptInvite(formData: FormData) {
     }
 
     await logTenantAudit(tenantId, "TEAM_INVITE_ACCEPTED", { target: { type: "INVITE", id: invite.id }, actor: { id: userId, email: invite.email }, metadata: { role: invite.role } })
+    if (signedIn) redirect("/reports")
     redirect("/login?message=You've+joined+the+team.+Confirm+your+email+if+asked,+then+sign+in.")
 }

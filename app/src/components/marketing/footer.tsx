@@ -6,6 +6,8 @@ import { PLATFORM, telHref, whatsappHref } from "@/lib/constants/platform"
 import { getLegalLinks, getSiteSettings } from "@/lib/site-cms"
 import { SocialIcon } from "@/components/marketing/social-icon"
 import { SERVICES } from "@/lib/site-content"
+import { CookieSettingsButton } from "@/components/marketing/analytics"
+import { GA_ID } from "@/lib/features"
 
 const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
     { title: "Services", links: SERVICES.map((s) => ({ href: `/services/${s.slug}`, label: s.name })) },
@@ -97,7 +99,10 @@ export async function PublicFooter() {
             <div className="border-t border-[#3A3733]">
                 <div className={`${SITE_CONTAINER} flex flex-col gap-2 py-5 text-xs text-[#A39E96] md:flex-row md:items-center md:justify-between`}>
                     <p>© {year} {PLATFORM.brandName}. All rights reserved.</p>
-                    <Link href="/sitemap" className="hover:text-white">Sitemap</Link>
+                    <div className="flex gap-4">
+                        {GA_ID && <CookieSettingsButton />}
+                        <Link href="/sitemap" className="hover:text-white">Sitemap</Link>
+                    </div>
                 </div>
             </div>
         </footer>

@@ -58,9 +58,8 @@ const getTenantContext = cache(async (): Promise<TenantContext> => {
   const profile = await prisma.user.findUnique({ where: { id: user.id }, select: { tenantId: true, role: true, isActive: true } })
 
   if (!profile?.tenantId) {
-    console.error("Critical: User has no profile or tenant_id", user.id)
-    // In SaaS mode, we cannot continue without a tenantId
-    redirect("/login?error=Session+configuration+error.+Please+contact+support.")
+    // Signed in with Google but no business yet (or never finished): ask for it
+    redirect("/finish-signup")
   }
 
   if (profile.isActive === false) {

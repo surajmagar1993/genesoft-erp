@@ -65,3 +65,9 @@ export function isParkedModule(key: string): boolean {
     const enabled = PARKED_MODULES_ENABLED || process.env.NEXT_PUBLIC_ENABLE_PARKED_MODULES === "true"
     return !enabled && PARKED_MODULE_KEYS.includes(key)
 }
+
+/** "Continue with Google": on once Google is set up in Supabase Auth */
+export const GOOGLE_SIGN_IN = process.env.NEXT_PUBLIC_ENABLE_GOOGLE_SIGN_IN === "true"
+
+/** Google Analytics measurement ID (G-…) for the public website; empty = no analytics and no cookie question */
+export const GA_ID = process.env.NEXT_PUBLIC_GA_ID || ""

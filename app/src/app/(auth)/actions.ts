@@ -1,7 +1,6 @@
 'use server'
 
 import { planPromptPath } from '@/lib/trial-reminders'
-import type { Prisma } from "@prisma/client"
 import { revalidatePath } from 'next/cache'
 import { appUrl } from "@/lib/app-url"
 import { redirect } from 'next/navigation'
@@ -11,12 +10,12 @@ import { after } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { sendWelcomeEmailOnce } from '@/lib/welcome-email'
 import { clientIp, getPlatformGate } from '@/lib/platform-security'
-import { cleanWorkspaceSlug } from '@/lib/workspace-slug'
+import { createWorkspace, readNewBusiness } from '@/lib/new-workspace'
+import { GOOGLE_SIGN_IN } from '@/lib/features'
 import { cookies, headers } from 'next/headers'
 import { LOGIN_LOCK_MINUTES, claimPasswordReset, clearLoginFailures, loginLocked, recordLoginFailure } from '@/lib/login-lockout'
 import { IDLE_COOKIE, IDLE_COOKIE_OPTIONS, makeIdleCookie } from '@/lib/idle-session'
 import { TURNSTILE_FAILED, turnstileEnabled, verifyTurnstile } from '@/lib/turnstile'
-import { SIGNUP_COUNTRIES, getTaxJurisdiction } from '@/lib/tax-jurisdiction'
 import { reportCaught } from '@/lib/error-reporting'
 
 const ALREADY_REGISTERED = 'This email already has an account. Sign in, or use "Forgot password?". If you never confirmed it, check your inbox for the confirmation email.'
@@ -81,30 +80,10 @@ export async function register(formData: FormData) {
 
   const fullName = formData.get('fullName') as string
   const email = formData.get('email') as string
-  const company = formData.get('company') as string
-  // Cleaned again on the server: never trust the browser's version
-  const slug = cleanWorkspaceSlug(String(formData.get('slug') || ''))
   const password = formData.get('password') as string
-  const requestedPlan = String(formData.get('plan') || '').toUpperCase()
-
-  // Business country decides currency, number format and document tax
-  // Nothing is preselected on the form: a missing country is an error, never India by default
-  const countryChoice = String(formData.get('country') || '').toUpperCase()
-  let countryCode = countryChoice
-  let currencyCode = ''
-  if (countryChoice === 'OTHER') {
-    countryCode = String(formData.get('otherCountry') || '').trim().toUpperCase()
-    currencyCode = String(formData.get('otherCurrency') || '').trim().toUpperCase()
-    if (!/^[A-Z]{2}$/.test(countryCode) || !/^[A-Z]{3}$/.test(currencyCode)) {
-      redirect('/register?error=Choose+your+country+from+the+list')
-    }
-  } else if (!(SIGNUP_COUNTRIES as readonly string[]).includes(countryChoice)) {
-    redirect('/register?error=Choose+your+business+country')
-  } else {
-    currencyCode = getTaxJurisdiction(countryChoice).currencyCode
-  }
+  const business = readNewBusiness(formData)
+  if ('error' in business) redirect(`/register?error=${encodeURIComponent(business.error)}`)
   const marketingOptIn = formData.get('marketingOptIn') === 'yes'
-  const intendedPlan = ['BASIC', 'PRO', 'ENTERPRISE'].includes(requestedPlan) ? requestedPlan : null
 
   if (!(await getPlatformGate()).allowSignups) {
     redirect('/register?error=New+signups+are+currently+closed')
@@ -114,13 +93,9 @@ export async function register(formData: FormData) {
     redirect(`/register?error=${encodeURIComponent(TURNSTILE_FAILED)}`)
   }
 
-  if (!slug || slug.length < 3) {
-    redirect('/register?error=Choose+a+workspace+URL+of+at+least+3+letters+or+numbers')
-  }
-
   // 1. Check if slug (domain) is already taken
   const existingTenant = await prisma.tenant.findUnique({
-    where: { domain: slug.toLowerCase() }
+    where: { domain: business.slug }
   })
 
   if (existingTenant) {
@@ -140,7 +115,7 @@ export async function register(formData: FormData) {
       emailRedirectTo: `${appUrl()}/auth/confirm?next=/reports`,
       data: {
         full_name: fullName,
-        company_name: company,
+        company_name: business.company,
         // Marketing email consent: unticked by default, recorded with a timestamp
         marketing_opt_in: marketingOptIn,
         marketing_consent_at: new Date().toISOString(),
@@ -157,42 +132,22 @@ export async function register(formData: FormData) {
     redirect('/register?error=Failed+to+create+authentication+account')
   }
 
+  // Supabase answers an address it already knows (e.g. someone who used Google and never finished) with a
+  // made-up user that has no identities: creating a business for that id would lock its owner out
+  if (authData.user.identities?.length === 0) {
+    redirect(`/login?message=${encodeURIComponent(ALREADY_REGISTERED)}`)
+  }
+
   try {
     // 3. Create Tenant and Profile in Prisma
-    await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
-      const tenant = await tx.tenant.create({
-        data: {
-          name: company,
-          domain: slug.toLowerCase(),
-          plan: 'FREE',
-          countryCode,
-          currencyCode,
-          billingRegion: countryCode,
-          fiscalYearStart: getTaxJurisdiction(countryCode).fiscalYearStartMonth ?? 1,
-          isTrial: true,
-          trialEndsAt: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000), // 15 days trial
-          // Remember the plan picked on the pricing page so Billing can offer it
-          ...(intendedPlan ? { settings: { subscription: { intendedPlan } } } : {}),
-        }
-      })
-
-      await tx.user.create({
-        data: {
-          id: authData.user!.id,
-          tenantId: tenant.id,
-          fullName: fullName,
-          email,
-          role: 'ADMIN',
-        }
-      })
-    })
+    await createWorkspace({ id: authData.user.id, email, fullName }, business)
   } catch (dbError) {
     // The same email signing up again before confirming gets its existing user back from Supabase
     if ((dbError as { code?: string })?.code === 'P2002') {
       redirect(`/login?message=${encodeURIComponent(ALREADY_REGISTERED)}`)
     }
     // Nothing was saved (one transaction); the unconfirmed Supabase user can sign up again
-    await reportCaught(dbError, 'register: creating the business', { slug, country: countryCode })
+    await reportCaught(dbError, 'register: creating the business', { slug: business.slug, country: business.countryCode })
     redirect('/register?error=We+couldn%27t+set+up+your+workspace.+Please+try+again+or+contact+support.')
   }
 
@@ -200,6 +155,65 @@ export async function register(formData: FormData) {
   if (authData.session) after(() => sendWelcomeEmailOnce(authData.user!.id))
 
   redirect('/login?message=Account+created+successfully.+Please+sign+in.')
+}
+
+/** Continue with Google: off to Google, back at /auth/google. Signs in, or starts a sign-up for a new address. */
+export async function signInWithGoogle() {
+  if (!GOOGLE_SIGN_IN) redirect('/login')
+  const supabase = await createClient()
+  // Back to the address the visitor is on, where the sign-in cookies live (Supabase only accepts our own list)
+  const origin = (await headers()).get('origin') || appUrl()
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: `${origin}/auth/google`, queryParams: { prompt: 'select_account' } },
+  })
+  if (error || !data.url) {
+    if (error) await reportCaught(error, 'signInWithGoogle')
+    redirect(`/login?error=${encodeURIComponent("Google sign-in isn't available right now. Please use your email and password.")}`)
+  }
+  redirect(data.url)
+}
+
+/** Second step for a new person who came through Google: their business. */
+export async function finishSignup(formData: FormData) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user?.email || !user.email_confirmed_at) redirect('/login')
+
+  const back = (error: string) => redirect(`/finish-signup?error=${encodeURIComponent(error)}`)
+  if (await prisma.user.findUnique({ where: { id: user.id }, select: { id: true } })) redirect('/reports')
+  if (!(await getPlatformGate()).allowSignups) return back('New signups are currently closed')
+
+  const business = readNewBusiness(formData)
+  if ('error' in business) return back(business.error)
+  const fullName = String(formData.get('fullName') || '').trim()
+  if (!fullName) return back('Enter your full name')
+
+  if (await prisma.tenant.findUnique({ where: { domain: business.slug }, select: { id: true } })) return back('Workspace URL is already taken')
+  if (await prisma.user.findFirst({ where: { email: { equals: user.email, mode: 'insensitive' } }, select: { id: true } })) {
+    return back('This email already belongs to a business. Please contact support.')
+  }
+
+  try {
+    await createWorkspace({ id: user.id, email: user.email, fullName }, business)
+  } catch (dbError) {
+    if ((dbError as { code?: string })?.code !== 'P2002') await reportCaught(dbError, 'finishSignup: creating the business', { slug: business.slug, country: business.countryCode })
+    return back("We couldn't set up your workspace. Please try again or contact support.")
+  }
+
+  const { error } = await supabase.auth.updateUser({
+    data: {
+      full_name: fullName,
+      company_name: business.company,
+      marketing_opt_in: formData.get('marketingOptIn') === 'yes',
+      marketing_consent_at: new Date().toISOString(),
+      marketing_consent_source: 'signup',
+    },
+  })
+  if (error) await reportCaught(error, 'finishSignup: saving the email choice')
+
+  after(() => sendWelcomeEmailOnce(user.id))
+  redirect((await planPromptPath(user.id)) ?? '/reports')
 }
 
 export async function forgotPassword(formData: FormData) {

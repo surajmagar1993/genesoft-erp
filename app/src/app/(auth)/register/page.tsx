@@ -9,6 +9,8 @@ import { AlertCircle, UserPlus } from 'lucide-react'
 import { WorkspaceSlugInput } from '@/components/auth/workspace-slug-input'
 import { CountrySelect } from '@/components/auth/country-select'
 import { Turnstile } from '@/components/turnstile'
+import { GoogleButton } from '@/components/auth/google-button'
+import { SignupConsent } from '@/components/auth/signup-consent'
 import { pageMeta } from '@/lib/seo'
 
 export const metadata = pageMeta({ title: 'Start your free trial | Genesoft ERP', description: 'Create your Genesoft ERP workspace: 15-day free trial, no card needed.', path: '/register' })
@@ -43,6 +45,8 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
           <AlertDescription>{decodeURIComponent(error)}</AlertDescription>
         </Alert>
       )}
+
+      <GoogleButton />
 
       <form action={register} className="space-y-4">
         {chosenPlan && <input type="hidden" name="plan" value={chosenPlan} />}
@@ -89,25 +93,7 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
           />
         </div>
 
-        <label htmlFor="marketingOptIn" className="flex items-start gap-2.5 text-xs text-muted-foreground leading-relaxed cursor-pointer">
-          <input
-            id="marketingOptIn"
-            name="marketingOptIn"
-            type="checkbox"
-            value="yes"
-            className="mt-0.5 h-4 w-4 shrink-0 rounded border-input accent-primary"
-          />
-          <span>
-            Send me product news, tips and offers by email. Optional. You can unsubscribe anytime.
-          </span>
-        </label>
-
-        <p className="text-xs text-muted-foreground leading-relaxed">
-          By creating an account you agree to our{' '}
-          <Link href="/terms" target="_blank" className="underline hover:text-foreground">Terms of Service</Link>,{' '}
-          <Link href="/privacy" target="_blank" className="underline hover:text-foreground">Privacy Policy</Link> and{' '}
-          <Link href="/refund-policy" target="_blank" className="underline hover:text-foreground">Refund Policy</Link>.
-        </p>
+        <SignupConsent />
 
         <Turnstile action="signup" />
 

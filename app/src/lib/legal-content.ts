@@ -7,6 +7,11 @@
  * legal review before go-live (WEBSITE_OVERHAUL_PLAN.md §10).
  */
 
+import { GA_ID, GOOGLE_SIGN_IN } from "@/lib/features"
+
+// The policies describe Google Analytics and Google sign-in only while each is switched on
+const ANALYTICS = GA_ID !== ""
+
 export interface LegalDef {
     /** site_content key, "legal:<slug>" */
     key: string
@@ -102,7 +107,8 @@ This policy explains how we handle personal data when you visit our website, sen
 We play two roles. For your **account data** (who you are, how you pay us) and for what you send us through the website, we decide how it's used. For the **business data** you put into Genesoft ERP (your customers, invoices, employees and so on) you decide, and we process it only to run the service for you.
 
 ## What we collect {#what-we-collect}
-- **Account details:** your name, work email, phone number, company name, country and currency. Passwords are handled by our sign-in provider and stored only in hashed form.
+- **Account details:** your name, work email, phone number, company name, country and currency. Passwords are handled by our sign-in provider and stored only in hashed form.${GOOGLE_SIGN_IN ? `
+- **If you continue with Google:** Google gives us your name, email address and profile picture. We use them only to sign you in and set up your account, and we can't see your Google password, emails or files.` : ""}
 - **Business data you enter:** contacts, leads, products, invoices, bills, expenses, employees, attendance and other records you choose to keep in your workspace.
 - **Billing details:** your plan and payment history. Card and bank details are entered with Razorpay; we never see or store full card numbers.
 - **Technical data:** IP address, browser and device type, and logs of sign-ins and important actions, which we use to keep accounts secure.
@@ -135,7 +141,7 @@ We send product news, tips and offers **only to people who have opted in**. You 
 ## Why we're allowed to use your data {#legal-basis}
 In India we process personal data under the Digital Personal Data Protection Act, 2023: with your consent, or for the legitimate uses the Act allows, such as providing the service you signed up for, answering a request you sent us, and meeting legal obligations.
 
-If you're in the UK or the European Union, our legal bases are: performing our contract with you (running the service) or taking steps you asked for before one (answering an enquiry or quote request), our legitimate interests (security, improving the service, considering job applications), your consent (marketing emails) and legal obligations (tax records).
+If you're in the UK or the European Union, our legal bases are: performing our contract with you (running the service) or taking steps you asked for before one (answering an enquiry or quote request), our legitimate interests (security, improving the service, considering job applications), your consent (marketing emails${ANALYTICS ? " and website analytics" : ""}) and legal obligations (tax records).
 
 ## Who we share data with {#sharing}
 We don't sell personal data. We share it only with providers that help us run our website and Genesoft ERP, under contracts that protect it. For data your business keeps about its own customers and staff, see our [Data Processing Agreement](/dpa).
@@ -143,7 +149,8 @@ We don't sell personal data. We share it only with providers that help us run ou
 - **Vercel:** hosting of the website and app.
 - **Resend:** sending emails.
 - **Cloudflare (Turnstile):** the spam check on our website forms and sign-up page. It looks at technical signals such as your IP address and browser to tell people from bots, and doesn't use advertising cookies.
-- **Razorpay**: taking payments.
+- **Razorpay**: taking payments.${ANALYTICS ? `
+- **Google (Analytics):** counting visits to our public website, only if you allow it. Google receives the pages you open, your browser and device type and your approximate location. We've switched off its advertising features, and it isn't used inside Genesoft ERP or on our games pages.` : ""}
 
 We may also share data if the law requires it, to protect people's safety, or as part of a merger or sale of our business (with the same protections).
 
@@ -172,7 +179,7 @@ You can ask us to:
 Email {email} to use any of these rights. If your request is about business data a company stores about you in its workspace (for example, you're one of its customers), we'll pass it to that company, which decides.
 
 ## Cookies {#cookies}
-We use only the cookies needed to keep you signed in and to remember basic preferences, such as whether the side menu is open. We don't use advertising or cross-site tracking cookies. The [Cookie Policy](/cookie-policy) lists each one.
+We use only the cookies needed to keep you signed in and to remember basic preferences, such as whether the side menu is open. ${ANALYTICS ? "If you allow it, Google Analytics cookies also help us count visits to our public website. " : ""}We don't use advertising or cross-site tracking cookies. The [Cookie Policy](/cookie-policy) lists each one.
 
 ## Children {#children}
 Our website and Genesoft ERP are for people aged 18 and over. We don't knowingly collect data from children.
@@ -247,17 +254,17 @@ You can cancel anytime. Refunds are covered by our [Refund & Cancellation Policy
 {legalName}, {address}. Email: {email}. Phone: {phone}.`
 
 const COOKIES = `## What cookies are {#what}
-Cookies are small files a website saves in your browser. Browser storage works in a similar way but stays on your device. We use both only to make our website and Genesoft ERP work and to remember your settings.
+Cookies are small files a website saves in your browser. Browser storage works in a similar way but stays on your device. We use ${ANALYTICS ? "them" : "both only"} to make our website and Genesoft ERP work and to remember your settings${ANALYTICS ? ", and, only if you allow it, to count visits to our public website" : ""}.
 
 ## The cookies we use {#ours}
 {cookieTable}
-We don't use advertising cookies, analytics cookies or anything that tracks you across other websites.
+We don't use advertising cookies${ANALYTICS ? "" : ", analytics cookies"} or anything that tracks you across other websites.${ANALYTICS ? " Google Analytics is never used inside Genesoft ERP, in customer portals or on our games pages." : ""}
 
 ## Cookies from payment providers {#payments}
 When you pay for a plan, the payment window is provided by Razorpay. It may set its own cookies, for example to prevent fraud. Those cookies are covered by their own policies.
 
 ## Your choices {#control}
-You can block or delete cookies in your browser settings. If you block the sign-in cookie you won't be able to stay signed in. Because we only use cookies that the service needs or that remember your own settings, we don't show a cookie banner.
+You can block or delete cookies in your browser settings. If you block the sign-in cookie you won't be able to stay signed in. ${ANALYTICS ? "Analytics cookies are set only if you choose Allow when we ask. You can change your mind at any time with **Cookie settings** at the bottom of our website; choosing No thanks deletes them." : "Because we only use cookies that the service needs or that remember your own settings, we don't show a cookie banner."}
 
 ## More about your data {#more}
 See our [Privacy Policy](/privacy) for how we handle personal data, or email {email} with any questions.`
@@ -386,7 +393,7 @@ export const LEGAL_DEFS: LegalDef[] = [
         title: "Privacy Policy",
         label: "Privacy Policy",
         metaDescription: "How Genesoft Infotech collects, uses and protects personal data on its website and in Genesoft ERP, including enquiries, job applications and marketing email consent.",
-        builtInUpdated: "16 November 2026",
+        builtInUpdated: ANALYTICS || GOOGLE_SIGN_IN ? "27 December 2026" : "16 November 2026",
         summary:
             "**In short:** we collect what we need to answer your enquiries, run Genesoft ERP and bill you. Your business data belongs to you. We don't sell personal data. We send marketing emails only if you opt in, and you can stop them anytime.",
         body: PRIVACY,
@@ -418,9 +425,9 @@ export const LEGAL_DEFS: LegalDef[] = [
         path: "/cookie-policy",
         title: "Cookie Policy",
         label: "Cookie Policy",
-        metaDescription: "The few cookies Genesoft Infotech uses to keep you signed in and remember your settings. No advertising or tracking cookies.",
-        builtInUpdated: "16 November 2026",
-        summary: "**In short:** we use a sign-in cookie and a small setting (whether the side menu is open). No advertising or tracking cookies.",
+        metaDescription: "The few cookies Genesoft Infotech uses to keep you signed in and remember your settings. No advertising cookies.",
+        builtInUpdated: ANALYTICS ? "27 December 2026" : "16 November 2026",
+        summary: "**In short:** we use a sign-in cookie and a small setting (whether the side menu is open). " + (ANALYTICS ? "Analytics cookies only if you allow them. No advertising cookies." : "No advertising or tracking cookies."),
         body: COOKIES,
     },
     {
@@ -474,13 +481,20 @@ export const COOKIE_ITEMS = [
         purpose: "Remembers which sections of the side menu you keep open.",
         lasts: "Until you clear your browser data",
         needed: "Preference",
-    },    {
+    },
+    {
         name: "genesoft:dismissed-announcement, plan-banner-dismissed",
         kind: "Local storage",
         purpose: "Remembers a notice you closed (a platform announcement, or a trial or plan reminder for the rest of that day).",
         lasts: "Until you clear your browser data",
         needed: "Preference",
     },
+    ...(ANALYTICS
+        ? [
+            { name: "site-analytics", kind: "Local storage", purpose: "Remembers whether you allowed analytics cookies on our website.", lasts: "Until you clear your browser data", needed: "Preference" },
+            { name: "_ga, _ga_…", kind: "Cookies (Google Analytics)", purpose: "Tell one visit to our public website from another, so we can count them.", lasts: "Up to 2 years", needed: "Analytics, only if you allow it" },
+        ]
+        : []),
 ]
 
 /** Providers that process customer data for us. Keep in step with the Privacy Policy. */

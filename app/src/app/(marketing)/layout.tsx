@@ -4,6 +4,8 @@ import { PublicFooter } from "@/components/marketing/footer"
 import { WhatsAppButton, PhoneActionBar } from "@/components/marketing/contact-actions"
 import { SITE_THEME_SCRIPT } from "@/lib/site-theme-script"
 import { SiteThemeSync } from "@/components/marketing/site-theme"
+import { Analytics } from "@/components/marketing/analytics"
+import { GA_ID } from "@/lib/features"
 
 // Built once and kept: publishing in Super Admin → Website refreshes it at once
 // (revalidatePath in actions/website.ts); otherwise it is rebuilt at most hourly.
@@ -32,6 +34,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
             <PublicFooter />
             <WhatsAppButton />
             <PhoneActionBar />
+            {GA_ID && <Analytics />}
         </div>
     )
 }

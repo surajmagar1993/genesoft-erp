@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma"
  * (PostgREST), writing a column the table doesn't have is an error, so tests
  * catch payloads that don't match the database.
  */
-type TestUser = { id: string; email: string; user_metadata?: Record<string, unknown> } | null
+type TestUser = { id: string; email: string; email_confirmed_at?: string; user_metadata?: Record<string, unknown> } | null
 
 let currentUser: TestUser = null
 export const signUps: { email: string; password: string; options?: unknown }[] = []

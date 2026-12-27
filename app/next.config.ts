@@ -15,13 +15,17 @@ const supabase = (() => {
     return "https://*.supabase.co"
   }
 })()
+// Google Analytics on the public website, only when it is set up (src/components/marketing/analytics.tsx)
+const ga = process.env.NEXT_PUBLIC_GA_ID
+  ? { script: " https://www.googletagmanager.com", connect: " https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com" }
+  : { script: "", connect: "" }
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://checkout.razorpay.com https://*.razorpay.com https://challenges.cloudflare.com`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://checkout.razorpay.com https://*.razorpay.com https://challenges.cloudflare.com${ga.script}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  `connect-src 'self' ${supabase} ${supabase.replace("https://", "wss://")} https://*.razorpay.com https://challenges.cloudflare.com`,
+  `connect-src 'self' ${supabase} ${supabase.replace("https://", "wss://")} https://*.razorpay.com https://challenges.cloudflare.com${ga.connect}`,
   "frame-src 'self' https://*.razorpay.com https://challenges.cloudflare.com",
   "worker-src 'self' blob:",
   "media-src 'self' blob:",
