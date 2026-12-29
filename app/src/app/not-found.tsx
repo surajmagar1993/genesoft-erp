@@ -11,7 +11,7 @@ export default function NotFound() {
     return (
         <div className="light flex min-h-screen flex-col bg-card text-foreground [color-scheme:light]">
             <header className="border-b border-border">
-                <div className="mx-auto flex h-16 w-full max-w-[1600px] items-center px-4 sm:px-6 lg:px-10 xl:px-16 md:h-[72px]">
+                <div className="mx-auto flex h-16 w-full max-w-[2560px] items-center px-4 sm:px-6 lg:px-10 xl:px-16 md:h-[72px]">
                     <Link href="/" aria-label="Genesoft Infotech home">
                         <BrandLogo on="light" className="h-9 md:h-11" />
                     </Link>
